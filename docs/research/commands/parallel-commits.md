@@ -90,8 +90,8 @@ One real run stopped after three concurrent `HEAD` changes, as the original comm
 
 The current command saves the reviewed private-index diff once, with `--binary --full-index --no-renames`. [`commit-parallel.py`](../../../dot_claude/commands/git/commit/scripts/parallel/commit-parallel.py) checks that snapshot and runs publication in one process, with at most 10 attempts within a 30-second retry window. Each new base receives only the saved patch; no working files are reread. A patch application failure requires ownership review, and other Git errors stop the run.
 
-[`test-parallel-commit.py`](../../../scripts/inspect/test-parallel-commit.py) uses disposable repositories to check successful publication, four consecutive collisions, preservation of later working edits and foreign staged content, overlapping edits, retry exhaustion, snapshot validation, and a shared-index refresh failure after successful publication.
+[`test-parallel-commit.py`](../../../dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py) uses disposable repositories to check successful publication, four consecutive collisions, preservation of later working edits and foreign staged content, overlapping edits, retry exhaustion, snapshot validation, and a shared-index refresh failure after successful publication.
 
 ```sh
-python3 -B scripts/inspect/test-parallel-commit.py
+python3 -B dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py
 ```

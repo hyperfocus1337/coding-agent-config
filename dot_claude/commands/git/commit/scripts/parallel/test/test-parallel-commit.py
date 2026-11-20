@@ -1,4 +1,4 @@
-"""Run: python3 scripts/inspect/test-parallel-commit.py. Uses disposable Git repositories."""
+"""Run: python3 dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py. Uses disposable Git repositories."""
 
 import contextlib
 import importlib.util
@@ -10,10 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SOURCE = (
-    Path(__file__).resolve().parents[2]
-    / "dot_claude/commands/git/commit/scripts/parallel/commit-parallel.py"
-)
+SOURCE = Path(__file__).resolve().parents[1] / "commit-parallel.py"
 spec = importlib.util.spec_from_file_location("parallel", SOURCE)
 assert spec is not None and spec.loader is not None
 parallel = importlib.util.module_from_spec(spec)

@@ -7,6 +7,6 @@ Chezmoi installs the helper at `~/.claude/commands/git/commit/scripts/parallel/c
 Run the checks from the repository root:
 
 ```sh
-ruff check --no-cache dot_claude/commands/git/commit/scripts/parallel/commit-parallel.py scripts/inspect/test-parallel-commit.py
-python3 -B scripts/inspect/test-parallel-commit.py
+ruff check --no-cache dot_claude/commands/git/commit/scripts/parallel/commit-parallel.py dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py
+python3 -B dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py
 ```

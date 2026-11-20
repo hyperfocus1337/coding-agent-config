@@ -356,10 +356,10 @@ left: 1 paths
 
 ## Checks
 
-[`test-parallel-commit.py`](../../../scripts/inspect/test-parallel-commit.py) checks the current helper in disposable repositories, including retries, snapshot validation, preservation of working files and foreign staged content, and failures after publication. It does not reproduce the historical object IDs on this page.
+[`test-parallel-commit.py`](../../../dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py) checks the current helper in disposable repositories, including retries, snapshot validation, preservation of working files and foreign staged content, and failures after publication. It does not reproduce the historical object IDs on this page.
 
 ```sh
-python3 -B scripts/inspect/test-parallel-commit.py
+python3 -B dot_claude/commands/git/commit/scripts/parallel/test/test-parallel-commit.py
 ```
 
 ## What stays after the run

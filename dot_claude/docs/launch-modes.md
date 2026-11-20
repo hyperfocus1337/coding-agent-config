@@ -60,7 +60,7 @@ claude-exclude-rules tools
 
 The launcher merges `claudeMdExcludes` into the mode's settings for this launch without changing files. Existing exclusions still apply, including exclusions from other settings layers, so an include selection cannot restore a rule excluded elsewhere. `--settings` is rejected when filters are active, because it would replace the selection. An inherited `CLAUDE_CODE_DISABLE_CLAUDE_MDS` is not cleared.
 
-Run the mode and filter tests with `python3 scripts/inspect/test-claude-rules.py`. Tests for shells that are not installed are skipped.
+Run the mode and filter tests with `python3 dot_claude/cli/test/test-claude-rules.py`. Tests for shells that are not installed are skipped.
 
 ## Switches
 

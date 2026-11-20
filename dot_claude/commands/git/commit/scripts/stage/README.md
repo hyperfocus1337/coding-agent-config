@@ -15,6 +15,6 @@ Give one more pair per replacement. The helper stops with an error, and leaves t
 Run the checks from the repository root:
 
 ```sh
-ruff check --no-cache dot_claude/commands/git/commit/scripts/stage/stage-replace.py scripts/inspect/test-stage-replace.py
-python3 -B scripts/inspect/test-stage-replace.py
+ruff check --no-cache dot_claude/commands/git/commit/scripts/stage/stage-replace.py dot_claude/commands/git/commit/scripts/stage/test/test-stage-replace.py
+python3 -B dot_claude/commands/git/commit/scripts/stage/test/test-stage-replace.py
 ```

@@ -1,4 +1,4 @@
-"""Run: python3 scripts/inspect/test-stage-replace.py. Uses disposable Git repositories."""
+"""Run: python3 dot_claude/commands/git/commit/scripts/stage/test/test-stage-replace.py. Uses disposable Git repositories."""
 
 import importlib.util
 import os
@@ -9,10 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SOURCE = (
-    Path(__file__).resolve().parents[2]
-    / "dot_claude/commands/git/commit/scripts/stage/stage-replace.py"
-)
+SOURCE = Path(__file__).resolve().parents[1] / "stage-replace.py"
 spec = importlib.util.spec_from_file_location("stage_replace", SOURCE)
 assert spec is not None and spec.loader is not None
 stage_replace = importlib.util.module_from_spec(spec)
