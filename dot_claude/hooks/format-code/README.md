@@ -2,13 +2,13 @@
 
 Formats the files that a Write, an Edit, or a Bash call changed, with the formatter for the extension of each file. It runs after each tool call, so the model reads back formatted files, and Markdown and Org tables stay aligned while the model edits them.
 
-| Extensions                                                  | Formatter                                                                   | Command                                    | Key          |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ | ------------ |
-| `.md` `.ts` `.json` `.css` `.html` `.yaml` `.toml` and more | [oxfmt](docs/oxfmt.md), all files in one run                                | `oxfmt <files>`                            | `oxfmt`      |
-| `.org`                                                      | [Org table alignment](docs/org-tables.md) in Emacs, all files in one run    | `emacs --batch --no-init-file --eval <el>` | `org-tables` |
-| `.tf` `.tfvars`                                             | [terraform fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt) | `terraform fmt -no-color <file>`           | `terraform`  |
-| `.sh` `.bash`                                               | [shfmt](https://github.com/mvdan/sh)                                        | `shfmt -l -w [-i 2 -ci] <file>`            | `shfmt`      |
-| `.py` `.pyi`                                                | [ruff format](https://docs.astral.sh/ruff/formatter/)                       | `ruff format --force-exclude <file>`       | `ruff`       |
+| Extensions                                                  | Formatter                                                                   | Command                                         | Key          |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- | ------------ |
+| `.md` `.ts` `.json` `.css` `.html` `.yaml` `.toml` and more | [oxfmt](docs/oxfmt.md), all files in one run                                | `oxfmt <files>`                                 | `oxfmt`      |
+| `.org`                                                      | [Org table alignment](docs/org-tables.md) in Emacs, all files in one run    | `emacs --batch --no-init-file --eval <el>`      | `org-tables` |
+| `.tf` `.tfvars`                                             | [terraform fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt) | `terraform fmt -no-color <file>`                | `terraform`  |
+| `.sh` `.bash`                                               | [shfmt](https://github.com/mvdan/sh)                                        | `shfmt -l -w [-i 2 -ci] <file>`                 | `shfmt`      |
+| `.py` `.pyi`                                                | [ruff format](https://docs.astral.sh/ruff/formatter/)                       | `ruff format --no-cache --force-exclude <file>` | `ruff`       |
 
 [`docs/oxfmt.md`](docs/oxfmt.md) lists the oxfmt extensions. A Bash call gives oxfmt only `.md` and `.markdown`, see [Bash: Markdown only](docs/oxfmt.md#bash-markdown-only).
 

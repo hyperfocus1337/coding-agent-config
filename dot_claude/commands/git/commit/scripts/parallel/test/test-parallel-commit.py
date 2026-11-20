@@ -5,12 +5,15 @@ import importlib.util
 import io
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1] / "commit-parallel.py"
+# A run without -B would write a __pycache__ folder beside the helper.
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("parallel", SOURCE)
 assert spec is not None and spec.loader is not None
 parallel = importlib.util.module_from_spec(spec)

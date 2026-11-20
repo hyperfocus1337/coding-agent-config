@@ -6,6 +6,6 @@ export const ruff: Formatter = {
   key: "ruff",
   extensions: ["py", "pyi"],
   // --force-exclude: the exclude list of the ruff config applies also to a file that the command
-  // names.
-  runs: eachFile(async (file) => ["ruff", "format", "--force-exclude", file]),
+  // names. --no-cache writes no .ruff_cache folder into the repository.
+  runs: eachFile(async (file) => ["ruff", "format", "--no-cache", "--force-exclude", file]),
 };

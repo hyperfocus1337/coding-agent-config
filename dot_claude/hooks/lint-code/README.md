@@ -14,7 +14,7 @@ The hook finds the Git repository root and checks supported regular files from t
 
 | Extensions                                                   | Linter                                               |
 | ------------------------------------------------------------ | ---------------------------------------------------- |
-| `.py`                                                        | `ruff check --quiet`                                 |
+| `.py`                                                        | `ruff check --quiet --no-cache`                      |
 | `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts` | `oxlint --deny-warnings`                             |
 | `.sh`, `.bash`                                               | `shellcheck -S warning`                              |
 | `.yml`, `.yaml`                                              | `yamllint --strict` or `ansible-lint -q`             |

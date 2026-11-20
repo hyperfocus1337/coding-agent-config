@@ -49,7 +49,7 @@ const files = [
 const routed = stub();
 await lint(files, routed.io, settings);
 assert.deepEqual(routed.ran, [
-  ["ruff", "check", "--quiet", "a.py"],
+  ["ruff", "check", "--quiet", "--no-cache", "a.py"],
   ["oxlint", "--deny-warnings", "b.tsx"],
   ["oxlint", "--deny-warnings", "c.cjs"],
   ["oxlint", "--deny-warnings", "c.mts"],

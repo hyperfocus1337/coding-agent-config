@@ -7,7 +7,9 @@
     "CLAUDE_CODE_PLUGIN_DIRS": "{{ range $i, $hook := list "lint-prose" "enforce-cli-tools" "track-session-changes" "format-code" "toggle-hook" }}{{ if $i }}:{{ end }}{{ $.chezmoi.homeDir }}/.claude/hooks/{{ $hook }}{{ end }}",
     "CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS": "300000",
     "ENABLE_LSP_TOOL": "1",
-    "ENABLE_PROMPT_CACHING_1H": "1"
+    "ENABLE_PROMPT_CACHING_1H": "1",
+    "PYTHONPYCACHEPREFIX": "{{ $.chezmoi.homeDir }}/.cache/pycache",
+    "RUFF_NO_CACHE": "true"
   },
   "attribution": {
     "commit": "",
