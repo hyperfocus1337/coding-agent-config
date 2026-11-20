@@ -51,7 +51,7 @@ Diffs are against the repository at `1fd9bcf`, after a Prettier 3.9.9 pass, on c
 | taplo 0.10.0                                  | 0.10.0 (2025-05-23)        | MIT               | One native binary                | TOML only                                             | 0 of the 2 `.toml` that parse      | 18 ms (TOML)                       | Not applicable                          |
 | tombi 1.9.0                                   | 1.9.0 (2026-10-22)         | MIT               | One native binary                | TOML only                                             | 1 of the 2 `.toml` that parse      | 16 ms (TOML)                       | Not applicable                          |
 
-On the other types, verified locally: oxfmt, dprint, Biome, and deno fmt left all 6 YAML files as Prettier did. oxfmt left all 29 JSON files that parse as Prettier did, and changed 1 of 98 TypeScript files (`scripts/extensions/hooks/perf.ts`: 2 union types in an `as` cast). The 2 chezmoi `modify_*.json` scripts are shell, and every formatter, also Prettier, fails on them and leaves them as they are. The oxfmt binary took 4.9 ms on one TOML file and on one YAML file.
+On the other types, verified locally: oxfmt, dprint, Biome, and deno fmt left all 6 YAML files as Prettier did. oxfmt left all 29 JSON files that parse as Prettier did, and changed 1 of 98 TypeScript files (`scripts/inspect/hooks-perf.ts`: 2 union types in an `as` cast). The 2 chezmoi `modify_*.json` scripts are shell, and every formatter, also Prettier, fails on them and leaves them as they are. The oxfmt binary took 4.9 ms on one TOML file and on one YAML file.
 
 ### Markdown style knobs
 
@@ -104,13 +104,13 @@ The steps for when the conditions above are true. One core serves Claude Code, p
    - Change the amend hint text, which names Prettier.
    - Optionally add `.jsonc`, `.json5`, `.less`, and `.toml` to `EDITED`. A chezmoi `modify_` script or `.tmpl` file does not parse, so oxfmt leaves it as it is, and the hook fails open.
 5. **Tests:** `dot_claude/hooks/format-prettier/test/check.ts` and `dot_config/git/hooks/format-staged-files/test/check.ts` require `prettier` on `PATH`. Add `oxfmt`, and a case for the oxfmt config lookup.
-6. **Performance script:** in `scripts/extensions/hooks/perf.ts`, add `oxfmt` to `WRITERS` (line 528), to the `mtime` check (line 648), and to the `format-prettier` row (line 676). Then run `just hooks-perf`.
+6. **Performance script:** in `scripts/inspect/hooks-perf.ts`, add `oxfmt` to `WRITERS` (line 528), to the `mtime` check (line 648), and to the `format-prettier` row (line 676). Then run `just hooks-perf`.
 7. **Docs:** update `dot_claude/hooks/format-prettier/README.md` (requirements, command, "Prettier's own ignore rules"), `docs/implementation.md`, `docs/testing.md`, the row in `dot_claude/hooks/README.md`, the oxfmt row in `docs/hooks/ideas.md`, and add a decision to `docs/hooks/decisions.md`.
 8. **Name (optional):** [`decisions.md`](../../hooks/decisions.md) says each hook name says what it covers. A rename of `format-prettier` changes `dot_claude/private_settings.json.tmpl`, `dot_codex/modify_hooks.json` (lines 22, 52, and the `SessionStart` message at line 126), `dot_pi/agent/modify_settings.json`, `dot_omp/private_agent/private_config.yml`, `dot_claude/hooks/toggle-hook/core.ts` and its README and test, the formatter list in `dot_config/git/hooks/format-staged-files/main.ts`, the `plugin.json`, the git config key `agent-hook.format-prettier.enabled`, and the `AGENT_HOOKS_DISABLE` value. Each changed Codex entry must be trusted again in the Codex TUI.
 
 ### Risks
 
-- **Churn in this repository:** 16 files change on the first run: the 15 command files (none after step 1) and `perf.ts`.
+- **Churn in this repository:** 16 files change on the first run: the 15 command files (none after step 1) and `hooks-perf.ts`.
 - **Churn in other repositories:** without the config check of step 4, each edited JS, TS, CSS, or JSON file in a project with a Prettier config gets width 100 and default options. A `prettier --check` in the CI of that project then fails.
 - **Formatter conflicts:** the agent hook and the pre-commit hook run the same `command.ts`, so they agree. A conflict can come from an editor or CI that runs Prettier on the same files. In this repository, that affects the files in the first risk only.
 - **Version churn:** oxfmt releases each week, with breaking changes in 2 of the last 3 minor versions. Pin it, and read the release notes before an upgrade.

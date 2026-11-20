@@ -1,0 +1,9 @@
+{
+  "name": "hooks-check",
+  "private": true,
+  "description": "Type definitions for scripts/check/hooks/check.sh and scripts/check/pi/check.sh. chezmoi ignores scripts/.",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.6"
+  }
+}

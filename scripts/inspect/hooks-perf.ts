@@ -11,7 +11,7 @@
  * points into it. No historical command runs: it is only the payload. The
  * durationMs values and the hook output in the transcripts are not read.
  *
- * Run: node scripts/extensions/hooks/perf.ts [--write DIR] [--hook NAME]...
+ * Run: node scripts/inspect/hooks-perf.ts [--write DIR] [--hook NAME]...
  * [--limit N] [--render], or `just hooks-perf`. --limit caps the calls of
  * each hook, for a smoke test. --render replays nothing: it writes the
  * report again from results.json.
@@ -35,7 +35,7 @@ import { dirname, extname, join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-const REPO = join(import.meta.dirname, "../../..");
+const REPO = join(import.meta.dirname, "../..");
 const output = (argv: string[]) =>
   spawnSync(argv[0]!, argv.slice(1), {
     cwd: REPO,
@@ -1218,7 +1218,7 @@ function publish(results: Results) {
   writeFileSync(join(data, "summary.csv"), summary);
   writeFileSync(join(data, "slowest.csv"), slowest);
   const intro =
-    "`scripts/extensions/hooks/perf.ts` writes this file and the CSV files in this folder, so do not edit them. The [README](../README.md) tells how to read them.";
+    "`scripts/inspect/hooks-perf.ts` writes this file and the CSV files in this folder, so do not edit them. The [README](../README.md) tells how to read them.";
   writeFileSync(join(data, "README.md"), `# Run data\n\n${intro}\n\n${block}\n`);
 }
 

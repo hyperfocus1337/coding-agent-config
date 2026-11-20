@@ -141,7 +141,7 @@ update-marketplaces:
 # Type-check the pi extensions in dot_pi/agent/extensions and run their self-checks.
 [group('pi')]
 pi-check:
-    "{{ SCRIPTS }}/extensions/pi/check.sh"
+    "{{ SCRIPTS }}/check/pi/check.sh"
 
 # Apply the pi tree only: extensions, settings, AGENTS.md symlink. Leaves ~/.claude alone.
 [group('pi')]
@@ -181,7 +181,7 @@ pi-update-all:
 # Type-check and validate the TypeScript hooks in dot_claude/hooks, then run each test/check.ts.
 [group('hooks')]
 hooks-check:
-    "{{ SCRIPTS }}/extensions/hooks/check.sh"
+    "{{ SCRIPTS }}/check/hooks/check.sh"
 
 # Check all supported code files, including clean files. Missing tools fail the check.
 [group('hooks')]
@@ -196,12 +196,12 @@ hooks-e2e:
 # Time the TypeScript hooks on tool calls replayed from ~/.claude/projects, and update docs/hooks/performance/. Takes hours.
 [group('hooks')]
 hooks-perf:
-    node "{{ SCRIPTS }}/extensions/hooks/perf.ts" --write "{{ REPO }}/docs/hooks/performance"
+    node "{{ SCRIPTS }}/inspect/hooks-perf.ts" --write "{{ REPO }}/docs/hooks/performance"
 
 # Write docs/hooks/performance/ again from the results of the last hooks-perf run, with no replay. Takes seconds.
 [group('hooks')]
 hooks-perf-render:
-    node "{{ SCRIPTS }}/extensions/hooks/perf.ts" --render --write "{{ REPO }}/docs/hooks/performance"
+    node "{{ SCRIPTS }}/inspect/hooks-perf.ts" --render --write "{{ REPO }}/docs/hooks/performance"
 
 # Print docs/hooks/performance/data/<file>.csv sorted by a column: numbers largest first, text A to Z. An agent keeps only its rows. Example: just hooks-perf-sort p95_ms summary "Claude Code"
 [group('hooks')]
@@ -233,7 +233,7 @@ cloud-tools-bump:
 # Lint the changed and untracked files: lint-code, Vale on Markdown, and oxfmt. Run it before you report a change as done.
 [group('lint & format')]
 check-changed:
-    "{{ SCRIPTS }}/lint/check-changed.sh"
+    "{{ SCRIPTS }}/check/changed.sh"
 
 # Shellcheck all scripts. find recurses, so nested dirs (e.g. extensions/apm/, templates/web/) are covered.
 [group('lint & format')]

@@ -61,7 +61,7 @@ fi
   exit 1
 }
 
-PI_PACKAGE="$("${REPO}/scripts/extensions/pi/package.sh")"
+PI_PACKAGE="$("${REPO}/scripts/check/pi/package.sh")"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT

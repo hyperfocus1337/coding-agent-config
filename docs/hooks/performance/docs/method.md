@@ -1,6 +1,6 @@
 # Method of the performance test
 
-This document tells how [`perf.ts`](../../../../scripts/extensions/hooks/perf.ts) measures the hooks, which data it keeps, and where the numbers can be wrong. The [README](../README.md) gives the usage and the findings.
+This document tells how [`hooks-perf.ts`](../../../../scripts/inspect/hooks-perf.ts) measures the hooks, which data it keeps, and where the numbers can be wrong. The [README](../README.md) gives the usage and the findings.
 
 ## Steps
 

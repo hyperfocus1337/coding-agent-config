@@ -19,7 +19,7 @@ done
 # The Node types come from the @types/node that hooks/check.sh installs. A global pi install does
 # not bring them on every machine: the pnpm global virtual store links no dependencies of pi
 # beside it. Install when node_modules is missing or older than the lockfile.
-NODE_PACKAGE="${REPO}/scripts/extensions/hooks"
+NODE_PACKAGE="${REPO}/scripts/check/hooks"
 if [[ ! -f ${NODE_PACKAGE}/node_modules/.modules.yaml || ${NODE_PACKAGE}/pnpm-lock.yaml -nt ${NODE_PACKAGE}/node_modules/.modules.yaml ]]; then
   (cd "${NODE_PACKAGE}" && pnpm install --frozen-lockfile)
 fi
@@ -27,7 +27,7 @@ NODE_TYPES="${NODE_PACKAGE}/node_modules/@types"
 
 # The installed pi package, found by package.sh. Set PI_PACKAGE to skip the
 # search.
-PI_PACKAGE="$("${REPO}/scripts/extensions/pi/package.sh")"
+PI_PACKAGE="$("${REPO}/scripts/check/pi/package.sh")"
 PI_TYPES="${PI_PACKAGE}/dist/index.d.ts"
 # pi-tui ships with the pi package, and an extension that draws its own component
 # imports it by name; jiti aliases it at run time, tsc needs the path. An installer

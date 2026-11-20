@@ -1,10 +1,14 @@
-# stale
+# inspect
+
+These scripts check the deployed state and real agent sessions, not the source files in this repository. The checks of the source files are in [`scripts/check/`](../check/README.md).
+
+## stale
 
 Reports leftover files after a rename or a move in each directory that chezmoi manages directly under an agent home: `~/.claude/`, `~/.codex/`, `~/.pi/agent/`, or `~/.omp/agent/`. Today that is `~/.claude/{commands,hooks,rules,skills}`, `~/.codex/hooks`, and `~/.pi/agent/extensions`. The script reads the directories from `chezmoi managed`, so a new directory in `dot_claude/` or `dot_pi/agent/` is scanned without an edit. The agent homes are listed in [`stale-homes.txt`](stale-homes.txt), so a new agent home needs one line there.
 
 The script never scans an agent home itself, or the whole home directory. A home holds runtime state that chezmoi does not manage, such as `auth.json`, `sessions/`, and sqlite databases, and `clean-stale` would offer it for deletion. [`stale.sh`](stale.sh) reads only, unless you pass `--delete`.
 
-## What counts as stale
+### What counts as stale
 
 | Check                                                                                                         | Why the path is left behind                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,7 +23,7 @@ The first two checks skip the paths that a channel other than chezmoi owns, and 
 
 To skip a new path that another tool writes, add a line to `stale-owned.txt`.
 
-## Running it
+### Running it
 
 ```bash
 just stale
@@ -31,7 +35,7 @@ Exit code 0 means no stale paths. Exit code 1 means the report lists at least on
 HOME=/tmp/fakehome scripts/inspect/stale.sh
 ```
 
-## Why a script and not a chezmoi feature
+### Why a script and not a chezmoi feature
 
 chezmoi has three related features, and none covers the whole job:
 
@@ -41,7 +45,7 @@ chezmoi has three related features, and none covers the whole job:
 
 Empty source directories and stale catalog rows have no chezmoi equivalent.
 
-## Deleting the stale paths
+### Deleting the stale paths
 
 ```bash
 just clean-stale
@@ -62,3 +66,7 @@ On the host, `just clean-stale-all` runs `clean-stale` locally, then inside the 
 Run it after a Claude Code upgrade. It takes about 25 s and spends tokens. A failed run keeps its test repository under `~/.cache/hooks-e2e/`, its pty log, and its transcript, and prints their paths.
 
 [`nested-claude.py`](nested-claude.py) drives the session in a pty until the transcript shows `end_turn`. Use it for other end-to-end hook tests too: its docstring lists the arguments, the environment variables, and the dialogs and variables that block a nested session.
+
+## hooks-perf
+
+`just hooks-perf` runs [`hooks-perf.ts`](hooks-perf.ts). It replays the tool calls of the Claude Code transcripts in `~/.claude/projects/` through each TypeScript hook and writes the run times to [`docs/hooks/performance/`](../../docs/hooks/performance/README.md). It takes hours. `just hooks-perf-render` writes the docs again from the last results in seconds.

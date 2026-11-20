@@ -1,6 +1,6 @@
 # Run data
 
-`scripts/extensions/hooks/perf.ts` writes this file and the CSV files in this folder, so do not edit them. The [README](../README.md) tells how to read them.
+`scripts/inspect/hooks-perf.ts` writes this file and the CSV files in this folder, so do not edit them. The [README](../README.md) tells how to read them.
 
 - Date: 2026-10-20 to 2026-10-21
 - Commit: `c50c4fc11e39f4492bb1bdcc6335ba543c5d07b6`, the hooks from a `git archive` of it

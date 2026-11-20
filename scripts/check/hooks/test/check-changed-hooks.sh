@@ -8,8 +8,8 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 cd "${WORK}"
 git init -q
-mkdir -p scripts/extensions/hooks dot_claude/hooks/a/test dot_claude/hooks/b/test dot_claude/hooks/c/test
-cp "${HERE}/check-changed-hooks.sh" scripts/extensions/hooks/
+mkdir -p scripts/check/hooks dot_claude/hooks/a/test dot_claude/hooks/b/test dot_claude/hooks/c/test
+cp "${HERE}/../check-changed-hooks.sh" scripts/check/hooks/
 echo 'console.log("a ran"); process.exit(1);' >dot_claude/hooks/a/test/check.ts
 # Each fake test fails, so each test that runs shows as a FAILED line.
 printf '// imports "../../a/core.ts"\nprocess.exit(1);\n' >dot_claude/hooks/b/test/check.ts
@@ -17,7 +17,7 @@ echo 'process.exit(1);' >dot_claude/hooks/c/test/check.ts
 git add -A
 git -c user.name=example -c user.email=example@example.com -c core.hooksPath=/dev/null commit -qm seed
 
-run() { echo "$1" | scripts/extensions/hooks/check-changed-hooks.sh; }
+run() { echo "$1" | scripts/check/hooks/check-changed-hooks.sh; }
 [[ "$(run '{}' 2>&1)" == "" ]] || {
   echo "FAIL: no change runs no test"
   exit 1
