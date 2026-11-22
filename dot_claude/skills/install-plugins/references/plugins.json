@@ -137,6 +137,18 @@
       "status": "project-candidate",
       "why": "launches an npx MCP server. At project scope it loads only in a repo that needs browser debugging. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md.",
       "use_when": "repo where debugging means driving a real browser"
+    },
+    {
+      "id": "modern-web-guidance@googlechrome",
+      "marketplace": {
+        "source": "GoogleChrome/modern-web-guidance"
+      },
+      "url": "https://developer.chrome.com/docs/modern-web-guidance",
+      "scope": "project",
+      "status": "project-candidate",
+      "requires": ["npx"],
+      "why": "skills only, with no hooks, MCP servers, or LSP: modern-web-guidance and chrome-extensions, about 460 resident tokens together. Same skills as the GoogleChrome/modern-web-guidance/skills/<name> APM row in install-skills, which can take modern-web-guidance without chrome-extensions. Take the plugin when the repo also builds a Chrome extension, and do not install both. Its SKILL.md runs `npx -y modern-web-guidance@latest`, so every run takes the newest npm release, and the CLI sends each search query to Google telemetry. In the project, set `DISABLE_TELEMETRY=1` in the `env` of `.claude/settings.json`, and do not allowlist the npx command, so each run asks first. A pinned fork was rejected because it goes stale.",
+      "use_when": "repo with a web frontend, especially one that builds a Chrome extension"
     }
   ]
 }

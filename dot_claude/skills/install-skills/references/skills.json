@@ -146,6 +146,16 @@
       "status": "user-keep",
       "why": "model-invocable, about 90 resident tokens of description. The repo root has no SKILL.md or apm.yml, so the subpath ref takes the one skill under skills/. Guidance mode by default; the six-phase audit and its report files run only on an explicit full audit request.",
       "use_when": "security questions, focused reviews, or a full codebase audit in any repo"
+    },
+    {
+      "id": "GoogleChrome/modern-web-guidance/skills/<name>",
+      "channel": "apm",
+      "skills": ["modern-web-guidance"],
+      "scope": "project",
+      "status": "project-candidate",
+      "requires": ["npx"],
+      "why": "about 230 resident tokens for one skill, and its description tells the agent to run it first on every HTML, CSS, and client-side JavaScript task, so it belongs only where there is a web frontend. The repo root is an Agent Plugins package that apm 0.35 installs natively only for the copilot target, so the bare ref fails for claude and each skill is one install of its subpath ref. Optional extra: chrome-extensions, about 230 more tokens, for a repo that builds a Chrome extension. For the plugin route, use the modern-web-guidance@googlechrome row in install-plugins, and do not install both. Its SKILL.md runs `npx -y modern-web-guidance@latest`, so every run takes the newest npm release, and the CLI sends each search query to Google telemetry. In the project, set `DISABLE_TELEMETRY=1` in the `env` of `.claude/settings.json`, and do not allowlist the npx command, so each run asks first. A pinned fork was rejected because it goes stale.",
+      "use_when": "repo with a web frontend: HTML, CSS, or client-side JavaScript"
     }
   ]
 }
