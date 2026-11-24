@@ -149,6 +149,17 @@
       "requires": ["npx"],
       "why": "skills only, with no hooks, MCP servers, or LSP: modern-web-guidance and chrome-extensions, about 460 resident tokens together. Same skills as the GoogleChrome/modern-web-guidance/skills/<name> APM row in install-skills, which can take modern-web-guidance without chrome-extensions. Take the plugin when the repo also builds a Chrome extension, and do not install both. Its SKILL.md runs `npx -y modern-web-guidance@latest`, so every run takes the newest npm release, and the CLI sends each search query to Google telemetry. In the project, set `DISABLE_TELEMETRY=1` in the `env` of `.claude/settings.json`, and do not allowlist the npx command, so each run asks first. A pinned fork was rejected because it goes stale.",
       "use_when": "repo with a web frontend, especially one that builds a Chrome extension"
+    },
+    {
+      "id": "figma@claude-plugins-official",
+      "marketplace": {
+        "source": "anthropics/claude-plugins-official"
+      },
+      "url": "https://github.com/figma/mcp-server-guide",
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "bundles the remote Figma MCP server at https://mcp.figma.com/mcp, which signs in through OAuth, and all 17 Figma skills, about 2,100 resident tokens. Several skill descriptions tell the agent to load them before every Figma MCP tool call. A single plugin MCP server or skill cannot be disabled on its own, so scope is the only lever. Same skills as the figma/mcp-server-guide/skills/<name> APM row in install-skills, which can take a 7-skill subset at about 1,000 tokens but brings no MCP server. Take the plugin when the repo needs the server and the wider skill set, and do not install both. The upstream repo has no marketplace.json, so the official listing is the only marketplace. It is pinned to a commit and can lag.",
+      "use_when": "repo that implements Figma designs in code and needs the Figma MCP server"
     }
   ]
 }

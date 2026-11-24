@@ -156,6 +156,23 @@
       "requires": ["npx"],
       "why": "about 230 resident tokens for one skill, and its description tells the agent to run it first on every HTML, CSS, and client-side JavaScript task, so it belongs only where there is a web frontend. The repo root is an Agent Plugins package that apm 0.35 installs natively only for the copilot target, so the bare ref fails for claude and each skill is one install of its subpath ref. Optional extra: chrome-extensions, about 230 more tokens, for a repo that builds a Chrome extension. For the plugin route, use the modern-web-guidance@googlechrome row in install-plugins, and do not install both. Its SKILL.md runs `npx -y modern-web-guidance@latest`, so every run takes the newest npm release, and the CLI sends each search query to Google telemetry. In the project, set `DISABLE_TELEMETRY=1` in the `env` of `.claude/settings.json`, and do not allowlist the npx command, so each run asks first. A pinned fork was rejected because it goes stale.",
       "use_when": "repo with a web frontend: HTML, CSS, or client-side JavaScript"
+    },
+    {
+      "id": "figma/mcp-server-guide/skills/<name>",
+      "channel": "apm",
+      "skills": [
+        "figma-use",
+        "figma-design-to-code",
+        "figma-implement-motion",
+        "figma-code-connect",
+        "figma-generate-design",
+        "figma-generate-library",
+        "figma-create-new-file"
+      ],
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "about 1,000 resident tokens for the 7 design-to-code and code-to-design skills, and several descriptions tell the agent to load them before every call of a Figma MCP tool, so they belong only where a repo works from Figma files. The repo root is a Claude plugin package with no apm.yml or SKILL.md, so the bare ref fails and each skill is one install of its subpath ref. Upstream ships 17 skills under skills/, about 2,100 resident tokens together. Optional extras: figma-swiftui for an iOS repo, figma-use-motion, figma-3d-transforms, figma-shaders, figma-generative-plugins, figma-code-workflows, figma-generate-diagram, figma-spec, figma-use-figjam, figma-use-slides. The skills call the tools of the remote Figma MCP server at https://mcp.figma.com/mcp and do nothing without it. For the plugin route, which bundles that server and all 17 skills, use the figma@claude-plugins-official row in install-plugins, and do not install both.",
+      "use_when": "repo that implements Figma designs in code, or pushes its UI or design tokens back into Figma"
     }
   ]
 }
