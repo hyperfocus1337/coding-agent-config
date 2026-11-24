@@ -416,6 +416,39 @@ export function hunkLine(header: string): number | undefined {
 }
 
 /**
+ * Over this many new files in one call, the new files under a new folder are
+ * logged as one A line of that folder: a `pnpm install` before `node_modules/`
+ * was in .gitignore logged 22,098 files, and each scan of the log in Emacs
+ * took seconds.
+ */
+const MAX_ADDED = 1000;
+
+/**
+ * The new folders of the work tree that hold one of `added`, as `git status`
+ * gives them without `--untracked-files=all`. A nested repo also shows as a new
+ * folder, but no new file of the call is in it, so it is left out.
+ */
+async function newFolders(
+  io: Io,
+  top: string,
+  env: Record<string, string>,
+  added: string[],
+): Promise<string[] | undefined> {
+  const status = await git(
+    io,
+    top,
+    ["--no-optional-locks", "status", "--porcelain=v2", "-z", "--untracked-files=normal"],
+    env,
+  );
+  if (!status || status.truncated) return undefined;
+  return status.stdout
+    .split("\0")
+    .filter((entry) => entry.startsWith("? ") && entry.endsWith("/"))
+    .map((entry) => resolve(top, entry.slice(2, -1)))
+    .filter((folder) => added.some((file) => file.startsWith(`${folder}/`)));
+}
+
+/**
  * The files that differ between the index of a call and the work tree, with
  * the first changed line and the blobs of each. `git status` gives the paths
  * and the before blobs in one process, one `hash-object` writes the after
@@ -445,7 +478,7 @@ async function diffCall(io: Io, where: Where, repo: Repo, link: string): Promise
   const entries = status.stdout.split("\0");
   // The last entry of a cut output can be cut too.
   if (status.truncated) entries.pop();
-  const changes: Change[] = [];
+  let changes: Change[] = [];
   const add = (status: Change["status"], file: string, before?: string) =>
     changes.push({
       status,
@@ -465,11 +498,20 @@ async function diffCall(io: Io, where: Where, repo: Repo, link: string): Promise
       add(xy[1] === "D" ? "D" : "M", fields.slice(8).join(" "), fields[7]);
     else if (entry.startsWith("? ") && !entry.endsWith("/")) add("A", entry.slice(2));
   }
+  const added = changes.filter((change) => change.status === "A").map(({ path }) => path);
+  const folders = added.length > MAX_ADDED ? await newFolders(io, top, env, added) : undefined;
+  if (folders?.length) {
+    const inFolder = (path: string) => folders.some((folder) => path.startsWith(`${folder}/`));
+    changes = changes.filter((change) => change.status !== "A" || !inFolder(change.path));
+    for (const folder of folders) changes.push({ status: "A", path: folder, repo: top });
+  }
   const ids = await storeFiles(
     io,
     where,
     repo,
-    changes.filter((change) => change.status !== "D").map(({ path }) => path),
+    changes
+      .filter((change) => change.status !== "D" && !folders?.includes(change.path))
+      .map(({ path }) => path),
   );
   for (const change of changes) change.after = ids.get(change.path);
   if (!changes.some((change) => change.status === "M")) return changes;

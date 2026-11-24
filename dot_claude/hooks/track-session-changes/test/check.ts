@@ -235,6 +235,29 @@ await check("Bash: a failed call still counts", () => {
   assert.deepEqual(logged(), [`Bash\tM\t${r1}\t${r1}/new.txt\t2`]);
 });
 
+await check("Bash: over 1000 new files, a new folder gives one line, a nested repo none", () => {
+  const rb = repo("rbig", { "a.txt": "a\n" });
+  sh(
+    rb,
+    "mkdir sub && git -C sub init -q && git -C sub -c user.name=t -c user.email=t@t commit -q --allow-empty -m i",
+  );
+  bash(
+    rb,
+    () =>
+      sh(
+        rb,
+        "mkdir -p deps/x && for i in $(seq 1 1001); do echo $i >deps/x/f$i; done; echo n >top.txt",
+      ),
+    { session: "sbig" },
+  );
+  assert.deepEqual(logged("sbig").sort(), [
+    `Bash\tA\t${rb}\t${rb}/deps\t`,
+    `Bash\tA\t${rb}\t${rb}/top.txt\t1`,
+  ]);
+  const folder = rows("sbig").find((line) => line.split("\t")[5] === `${rb}/deps`)!;
+  assert.deepEqual(folder.split("\t").slice(7), ["", ""]);
+});
+
 await check("the repo objects stay untouched, and no pending call is left", () => {
   assert.equal(objectCount(), repoObjects);
   assert.deepEqual(fs.readdirSync(path.join(stateOf("s1"), "pending")), []);

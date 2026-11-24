@@ -143,6 +143,8 @@ The log has one line per file per call, with tab-separated fields:
 
 When a shell call moves `HEAD` of a repo, for example with a commit, the hook also writes a `C` line for that repo. Its path and line are empty, and `before` and `after` hold the commit IDs of `HEAD` before and after the call. `before` is empty for the first commit of a repo. See [Commits](docs/implementation.md#commits) for the limits.
 
+When one shell call adds more than 1,000 files, each new folder that holds them gets one `A` line, with empty `line`, `before` and `after`, in place of a line per file. A folder of 22,098 files from a `pnpm install` before `node_modules/` was in `.gitignore` made each scan of the log in Emacs take seconds. The files outside such folders keep a line each.
+
 A line with 7 fields has no `before` and `after`. A blob ID is empty also when the hook cannot know it, see [Blobs](#blobs). The `agent-changed-files` package reads the blobs to find the changes of one session in a file.
 
 ## Settings

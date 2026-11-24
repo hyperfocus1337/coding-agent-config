@@ -64,7 +64,7 @@ A Bash call starts 2 git processes per repo when it changes nothing, 3 when it a
 
 1. The start of the call finds the repos. `rev-parse --show-cdup --path-format=absolute --git-path objects --git-path index` gives the repo top, the object directory, and the repo index in one process. `repos.json` keeps the result per directory, so `rev-parse` runs once per directory per session.
 2. The start of the call runs `git add -A` on a copy of the session index of the repo, links the copy to `calls/<id>.<n>.<ms>.index`, and renames the copy back to the session index.
-3. The end of the call runs `git --no-optional-locks status --porcelain=v2 -z --untracked-files=all --no-renames --ignore-submodules=dirty` against the link: the work tree column gives `M` and `D`, and an untracked file gives `A`.
+3. The end of the call runs `git --no-optional-locks status --porcelain=v2 -z --untracked-files=all --no-renames --ignore-submodules=dirty` against the link: the work tree column gives `M` and `D`, and an untracked file gives `A`. Over 1,000 `A` files, a second `git status --untracked-files=normal` gives the new folders, and each folder that holds one of the files gets one `A` line in place of its files, with no blob. A nested repo also shows as a new folder there, but none of the files is in it, so it gets no line.
 4. When a file was added or changed, one `git hash-object -w --stdin-paths` writes the after blobs, see [Blobs](#blobs).
 5. Only when a tracked file changed, the end of the call runs `diff-files -p -U0 --diff-filter=MT` against the link for the lines.
 
