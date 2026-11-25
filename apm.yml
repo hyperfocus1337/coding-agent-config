@@ -27,13 +27,12 @@ dependencies:
   mcp:
     - name: context7
       registry: false
-      transport: stdio
-      command: npx
-      args:
-        - -y
-        - "@upstash/context7-mcp"
-      env:
-        CONTEXT7_API_KEY: ${CONTEXT7_API_KEY}
+      # Remote server: a local npx server downloads about 87 MB on a cold start, and a start
+      # stopped by the 30 s connect timeout can leave a broken copy in the npx cache.
+      transport: http
+      url: https://mcp.context7.com/mcp
+      headers:
+        Authorization: "Bearer ${CONTEXT7_API_KEY}"
   # LSP servers. Binary must be on $PATH at install time.
   lsp:
     - name: pyright

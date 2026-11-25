@@ -48,4 +48,4 @@ MCP servers are declared in `apm.yml` and deployed globally at user scope via `a
 
 Docs: [github.com/upstash/context7](https://github.com/upstash/context7?tab=readme-ov-file#installation)
 
-Gives Claude on-demand access to current library documentation for any framework or package. Use for code generation, API lookups, and setup instructions where accurate, version-specific documentation is critical. This APM-managed server is the only context7 channel: the context7 plugin bundled a second copy of the same server and was removed.
+Gives Claude on-demand access to current library documentation for any framework or package. Use for code generation, API lookups, and setup instructions where accurate, version-specific documentation is critical. This APM-managed server is the only context7 channel: the context7 plugin bundled a second copy of the same server and was removed. It is the remote server `https://mcp.context7.com/mcp`, and the key goes in an `Authorization: Bearer` header. A local `npx` server downloaded about 87 MB on a cold start, and a start that the 30 s connect timeout stopped could leave a broken copy in the npx cache.

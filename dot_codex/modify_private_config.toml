@@ -22,8 +22,7 @@ model_reasoning_effort = "high"
 web_search = "live"
 
 [mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
+url = "https://mcp.context7.com/mcp"
 
 [features]
 memories = true
@@ -31,13 +30,12 @@ memories = true
 """)
 
 # ── Context7 API key ──────────────────────────────────────────────────────────
-# Codex passes only HOME, PATH, and a few more variables to a stdio MCP server,
+# Codex reads a bearer_token_env_var from its own environment, which has no key,
 # so the key from the repo's .envrc goes into the file, as apm does for Claude.
 # Without a key, a key from an earlier apply stays.
 envrc = Path(os.environ["CHEZMOI_SOURCE_DIR"], ".envrc")
 text = envrc.read_text() if envrc.exists() else ""
-if match := re.search(r"^export CONTEXT7_API_KEY=[\"']?([^\"'\s]+)", text, re.M):
-    OURS["mcp_servers"]["context7"]["env"] = {"CONTEXT7_API_KEY": match[1]}
+key = match[1] if (match := re.search(r"^export CONTEXT7_API_KEY=[\"']?([^\"'\s]+)", text, re.M)) else None
 
 # ── Standalone chat folder ────────────────────────────────────────────────────
 # The ChatGPT desktop app gives each Codex chat outside a project a work folder,
@@ -55,6 +53,15 @@ def merge(current, ours):
 
 # Empty stdin (no ~/.codex/config.toml yet) parses to an empty document.
 doc = tomlkit.parse(sys.stdin.read())
+
+# Context7 was a local npx server: its stdio keys go, and its key moves to the header.
+context7 = doc.get("mcp_servers", {}).get("context7", {})
+old_key = context7.pop("env", {}).get("CONTEXT7_API_KEY")
+key = key or old_key
+context7.pop("command", None)
+context7.pop("args", None)
+if key:
+    OURS["mcp_servers"]["context7"]["http_headers"] = {"Authorization": f"Bearer {key}"}
 merge(doc, OURS)
 
 # ── PreToolUse hooks stay on ──────────────────────────────────────────────────

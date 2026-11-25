@@ -98,7 +98,11 @@ The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), r
 
 ### Context7 API key
 
-The script also writes `CONTEXT7_API_KEY` into `[mcp_servers.context7.env]`. Codex passes only a fixed set of variables, such as `HOME` and `PATH`, to a stdio MCP server, so the key must be in the file, as `apm` writes it for Claude. The script takes the key from the `export CONTEXT7_API_KEY=` line in `.envrc` at the repository root, which chezmoi gives as `CHEZMOI_SOURCE_DIR`. `.envrc` is in `.gitignore` and `.chezmoiignore`, so the key reaches only `~/.codex/config.toml`, at mode 0600. Without a key, the script keeps the key from an earlier apply. `chezmoi diff` prints the key when it changes.
+The script also writes the key into `[mcp_servers.context7.http_headers]` as `Authorization = "Bearer <key>"`. Codex reads a `bearer_token_env_var` from its own environment, which does not have the key, so the key must be in the file, as `apm` writes it for Claude. The script takes the key from the `export CONTEXT7_API_KEY=` line in `.envrc` at the repository root, which chezmoi gives as `CHEZMOI_SOURCE_DIR`. Without a key, the script keeps the key from an earlier apply.
+
+`.envrc` is in `.gitignore` and `.chezmoiignore`, so the key reaches only `~/.codex/config.toml`, at mode 0600. `chezmoi diff` prints the key when it changes.
+
+The script removes the `command`, `args`, and `env` keys of the earlier local `npx` server, and moves a key from `env` to the header.
 
 ## Out of scope
 
