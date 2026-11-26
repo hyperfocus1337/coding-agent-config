@@ -31,3 +31,9 @@ Anthropic's hosted design MCP, backing Claude's design and artifact styling tool
 ### orbit (http)
 
 GitLab Orbit tooling over the GitLab API. The endpoint URL is prompted for and defaults to `https://gitlab.com/api/v4/orbit/mcp`; point it at your own instance if you are not on gitlab.com. If your instance rejects unauthenticated requests, add an `Authorization: Bearer ${GITLAB_TOKEN}` header and export `GITLAB_TOKEN`.
+
+### paper (http)
+
+Paper's hosted design canvas: read and write artboards, computed styles, text, and design tokens. Endpoint: `https://mcp.paper.design`. It signs in with a Paper account through OAuth on first use (`/mcp` in Claude Code, `codex mcp login paper` in Codex), so no secret and no desktop app are needed. Docs: [paper-design/agent-plugins](https://github.com/paper-design/agent-plugins).
+
+On a machine that runs Paper Desktop, Claude Code can take the `paper-desktop@paper` plugin through `install-plugins` instead; it talks to the running app and acts on the open file. Do not install both.

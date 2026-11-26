@@ -169,7 +169,7 @@
       "url": "https://github.com/paper-design/agent-plugins",
       "scope": "project",
       "status": "project-candidate",
-      "why": "MCP server only, with no skills, hooks, or LSP. It starts the stdio server `${HOME}/.paper/bin/paper mcp`, which the Paper Desktop app installs, so it works only on a machine that runs Paper Desktop and not in the devcontainer. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Without the desktop app, the hosted server at https://mcp.paper.design signs in through OAuth, but this marketplace has no Claude plugin for it: add it through install-mcp.",
+      "why": "MCP server only, with no skills, hooks, or LSP. It starts the stdio server `${HOME}/.paper/bin/paper mcp`, which the Paper Desktop app installs, so it works only on a machine that runs Paper Desktop and not in the devcontainer. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Without the desktop app, the hosted server at https://mcp.paper.design signs in through OAuth, but this marketplace has no Claude plugin for it: take the paper row in install-mcp. Do not install both.",
       "use_when": "repo that turns Paper designs into code or code into Paper designs, on a machine with Paper Desktop"
     }
   ]

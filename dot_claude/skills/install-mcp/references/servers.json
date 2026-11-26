@@ -82,6 +82,19 @@
         "transport": "http",
         "url": "{{ORBIT_URL}}"
       }
+    },
+    "paper": {
+      "summary": "Paper hosted design canvas: read and write artboards, styles, text, and tokens.",
+      "docs": "https://github.com/paper-design/agent-plugins",
+      "secrets": [],
+      "prompts": [],
+      "notes": "Signs in with a Paper account through OAuth on first use: `/mcp` in Claude Code, `codex mcp login paper` in Codex. Needs no desktop app. On a machine with Paper Desktop, Claude Code can take the paper-desktop@paper plugin from install-plugins instead, which acts on the open file. Do not install both.",
+      "dep": {
+        "name": "paper",
+        "registry": false,
+        "transport": "http",
+        "url": "https://mcp.paper.design"
+      }
     }
   }
 }
