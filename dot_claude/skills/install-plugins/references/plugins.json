@@ -160,6 +160,17 @@
       "status": "project-candidate",
       "why": "bundles the remote Figma MCP server at https://mcp.figma.com/mcp, which signs in through OAuth, and all 17 Figma skills, about 2,100 resident tokens. Several skill descriptions tell the agent to load them before every Figma MCP tool call. A single plugin MCP server or skill cannot be disabled on its own, so scope is the only lever. Same skills as the figma/mcp-server-guide/skills/<name> APM row in install-skills, which can take a 7-skill subset at about 1,000 tokens but brings no MCP server. Take the plugin when the repo needs the server and the wider skill set, and do not install both. The upstream repo has no marketplace.json, so the official listing is the only marketplace. It is pinned to a commit and can lag.",
       "use_when": "repo that implements Figma designs in code and needs the Figma MCP server"
+    },
+    {
+      "id": "paper-desktop@paper",
+      "marketplace": {
+        "source": "paper-design/agent-plugins"
+      },
+      "url": "https://github.com/paper-design/agent-plugins",
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "MCP server only, with no skills, hooks, or LSP. It starts the stdio server `${HOME}/.paper/bin/paper mcp`, which the Paper Desktop app installs, so it works only on a machine that runs Paper Desktop and not in the devcontainer. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Without the desktop app, the hosted server at https://mcp.paper.design signs in through OAuth, but this marketplace has no Claude plugin for it: add it through install-mcp.",
+      "use_when": "repo that turns Paper designs into code or code into Paper designs, on a machine with Paper Desktop"
     }
   ]
 }
