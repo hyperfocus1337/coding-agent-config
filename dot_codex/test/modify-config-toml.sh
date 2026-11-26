@@ -63,12 +63,12 @@ trusted_hash = "sha256:def"
 # cmux-codex-hook-trust-1 end
 EOF
 run <"$in" >"$out"
-check "repo model wins" 'rg -qx "model = \"gpt-6.1-sol\"" "$out" && rg -qx "model_reasoning_effort = \"high\"" "$out"'
+check "keeps current model" 'rg -qx "model = \"drift-model\"" "$out" && rg -qx "model_reasoning_effort = \"high\"" "$out"'
 check "url replaces stdio keys" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c == {"url": "https://mcp.context7.com/mcp"}'\'' "$out"'
 check "adds key at end of table" 'rg -A1 -x "js_repl = false" "$out" | rg -qx "memories = true"'
 check "live web search stays at root" 'python3 -c '\''import sys, tomllib; assert tomllib.load(open(sys.argv[1], "rb"))["web_search"] == "live"'\'' "$out"'
 check "chat folder in XDG data dir" 'rg -A2 -x "\[desktop\]" "$out" | rg -qxF "projectlessWorkspaceRoot = \"$HOME/.local/share/codex/chats\"" && rg -qx "followUpQueueMode = \"queue\"" "$out"'
-check "changes only repo keys" '[ "$(diff "$in" "$out" | rg -c "^[<>]")" = 10 ]'
+check "changes only repo keys" '[ "$(diff "$in" "$out" | rg -c "^[<>]")" = 8 ]'
 check "keeps cmux markers" 'rg -qx "# cmux-codex-hook-trust-1 end" "$out" && rg -qx "# cmux-codex-hooks-feature-1 end" "$out"'
 check "keeps literal string" 'rg -qxF "SERVICES = '"'"'{\"browser\":\"x\"}'"'"'" "$out"'
 check "keeps table order" '[ "$(rg -n -x "\[tui\]" "$out" | cut -d: -f1)" -lt "$(rg -n -F "[hooks.state.\"/a:stop:1:0\"]" "$out" | cut -d: -f1)" ]'
