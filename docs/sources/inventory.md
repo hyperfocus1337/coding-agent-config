@@ -119,21 +119,21 @@ Installed by a vendor CLI that ships with a companion binary. Source of truth fo
 
 Bundled inside plugins from various marketplaces. Source of truth for the set: [`../../dot_claude/skills/install-plugins/references/plugins.json`](../../dot_claude/skills/install-plugins/references/plugins.json), which [`../../scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) executes. The reasoning on which plugins could move to APM is in [`../research/install/plugin-migration.md`](../research/install/plugin-migration.md).
 
-| Plugin                                                                                               | Marketplace          | Provides                                             | Kind     |
-| ---------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------- | -------- |
-| [`feature-dev`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev) | official             | `/feature-dev:feature-dev`                           | command  |
-| [`feature-dev`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev) | official             | `code-architect`, `code-explorer`, `code-reviewer`   | subagent |
-| [`mattpocock-skills`](https://github.com/mattpocock/skills)                                          | mattpocock           | 25 engineering and productivity skills (table below) | skill    |
-| [`ast-grep`](https://github.com/ast-grep/agent-skill)                                                | ast-grep/agent-skill | `ast-grep:ast-grep`                                  | skill    |
-| [`astral`](https://github.com/astral-sh/claude-code-plugins/tree/main/plugins/astral)                | astral-sh            | `astral:ruff`, `astral:ty`, `astral:uv`              | skill    |
-| [`codex`](https://github.com/openai/codex-plugin-cc)                                                 | openai               | `codex:rescue`, `codex:setup`                        | skill    |
-| [`codex`](https://github.com/openai/codex-plugin-cc)                                                 | openai               | codex-rescue                                         | subagent |
-| [`pyright-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp) | official             | pyright                                              | LSP      |
-| [`watch`](https://github.com/bradautomates/claude-video)                                             | claude-video         | `watch:watch`                                        | skill    |
-| [`glab`](https://gitlab.com/gitlab-org/ai/skills)                                                    | gitlab               | GitLab CLI skills                                    | skill    |
-| [`cloudflare`](https://github.com/cloudflare/skills)                                                 | cloudflare           | Cloudflare skills                                    | skill    |
-| [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)                       | chrome-devtools      | browser automation                                   | MCP      |
-| [`notion-workspace-plugin`](https://github.com/makenotion/claude-code-notion-plugin)                 | notion               | Notion workspace access                              | skill    |
+| Plugin                                                                                               | Marketplace             | Provides                                             | Kind     |
+| ---------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------- | -------- |
+| [`feature-dev`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev) | official                | `/feature-dev:feature-dev`                           | command  |
+| [`feature-dev`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev) | official                | `code-architect`, `code-explorer`, `code-reviewer`   | subagent |
+| [`mattpocock-skills`](https://github.com/mattpocock/skills)                                          | mattpocock              | 25 engineering and productivity skills (table below) | skill    |
+| [`ast-grep`](https://github.com/ast-grep/agent-skill)                                                | ast-grep/agent-skill    | `ast-grep:ast-grep`                                  | skill    |
+| [`astral`](https://github.com/astral-sh/claude-code-plugins/tree/main/plugins/astral)                | astral-sh               | `astral:ruff`, `astral:ty`, `astral:uv`              | skill    |
+| [`codex`](https://github.com/openai/codex-plugin-cc)                                                 | openai                  | `codex:rescue`, `codex:setup`                        | skill    |
+| [`codex`](https://github.com/openai/codex-plugin-cc)                                                 | openai                  | codex-rescue                                         | subagent |
+| [`pyright-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp) | official                | pyright                                              | LSP      |
+| [`watch`](https://github.com/hyperfocus1337/claude-video)                                            | claude-video-openrouter | `watch:watch`                                        | skill    |
+| [`glab`](https://gitlab.com/gitlab-org/ai/skills)                                                    | gitlab                  | GitLab CLI skills                                    | skill    |
+| [`cloudflare`](https://github.com/cloudflare/skills)                                                 | cloudflare              | Cloudflare skills                                    | skill    |
+| [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp)                       | chrome-devtools         | browser automation                                   | MCP      |
+| [`notion-workspace-plugin`](https://github.com/makenotion/claude-code-notion-plugin)                 | notion                  | Notion workspace access                              | skill    |
 
 ### Matt Pocock skills (`mattpocock-skills`)
 

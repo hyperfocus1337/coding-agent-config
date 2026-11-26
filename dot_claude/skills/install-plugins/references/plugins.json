@@ -116,15 +116,15 @@
       "use_when": "repo that connects to Neon Postgres and needs the Neon MCP server"
     },
     {
-      "id": "watch@claude-video",
+      "id": "watch@claude-video-openrouter",
       "marketplace": {
-        "source": "bradautomates/claude-video"
+        "source": "hyperfocus1337/claude-video"
       },
-      "url": "https://github.com/bradautomates/claude-video",
+      "url": "https://github.com/hyperfocus1337/claude-video",
       "scope": "local",
       "status": "local-candidate",
       "requires": ["ffmpeg", "yt-dlp"],
-      "why": "personal tool, not a team convention. Its SessionStart hook prints a setup reminder every session until ffmpeg and yt-dlp are installed.",
+      "why": "personal tool, not a team convention. Its SessionStart hook prints a setup reminder every session until ffmpeg and yt-dlp are installed. Installed from the fork, which adds an OpenRouter provider for the Gemini engine (upstream PR bradautomates/claude-video#284). Return to watch@claude-video from bradautomates/claude-video after that PR is merged.",
       "use_when": "one-off questions about a video, after running its setup script"
     },
     {
