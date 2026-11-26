@@ -2,7 +2,7 @@
 
 Mods are Claude Code plugins that change Claude's own interface or behaviour: a pane, a band above the prompt, a slash command, a hook on tool calls. Each one is a directory with `.claude-plugin/plugin.json` and a hooks module under `hooks/`.
 
-This directory is a local marketplace named `local-mods`. `private_settings.json.tmpl` registers it in `extraKnownMarketplaces` as a `directory` source at `~/.claude/mods`. It does not list the mods in `enabledPlugins`, because Claude Code installs each plugin listed there automatically. Install a mod by hand when you want it.
+This directory is a local marketplace named `local-mods`. `modify_private_settings.json.tmpl` registers it in `extraKnownMarketplaces` as a `directory` source at `~/.claude/mods`. It does not list the mods in `enabledPlugins`, because Claude Code installs each plugin listed there automatically. Install a mod by hand when you want it.
 
 `claude plugin install` also keeps a copy per version under `~/.claude/plugins/cache/local-mods/`. `claude plugin list` reports that a mod is read from `~/.claude/mods`, but a session kept the old code after an edit, a `/reload-plugins` and a restart. Bump the version for each edit, so the copy is refreshed too.
 

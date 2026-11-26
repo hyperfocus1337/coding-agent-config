@@ -1,3 +1,14 @@
+#!/bin/sh
+# chezmoi modify script for ~/.claude/settings.json: chezmoi sends the current file on stdin and
+# writes stdout back, so Claude Code's own writes (plugin install, /config) never cause an apply
+# conflict. The keys in $ours win; keys only Claude Code writes stay from the current file.
+# Objects merge key by key; arrays from $ours replace the current ones.
+# shortcut: a key removed from $ours stays in the current file, add a del() when one must go.
+set -eu
+
+# ── Settings this repo owns ───────────────────────────────────────────────────
+ours=$(
+	cat <<'EOF'
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "syncClaudeAiSkills": false,
@@ -212,3 +223,9 @@
   "skipAutoPermissionPrompt": true,
   "$comment": "skillOverrides must stay in this file: Claude Code ignores it in settings-minimal.json (the --settings layer). Docs: ../docs/research/context/disabled-tools.md"
 }
+EOF
+)
+
+# ── Merge over the current file ───────────────────────────────────────────────
+# Empty stdin (no ~/.claude/settings.json yet) reads as {}.
+jq -n --argjson ours "$ours" '([inputs] | .[0] // {}) * $ours'
