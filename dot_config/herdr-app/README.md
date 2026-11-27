@@ -1,6 +1,6 @@
 # Herdr app setup
 
-chezmoi manages `keys.json`, the `layouts/compact.json` layout and the `mods/focus-last` and `mods/tabs-emacs` mods (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+chezmoi manages `keys.json`, the `layouts/compact.json` layout and the `mods/focus-last`, `mods/reopen-tab` and `mods/tabs-emacs` mods (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
 
 ## Layout
 
@@ -34,6 +34,10 @@ Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that 
 ## Focus last
 
 `` ⌥` `` goes back to the previous space, like cmux Focus Last, and `` ⌘⌥` `` to the previous tab. How it works and how to start it: [mods/focus-last/README.md](mods/focus-last/README.md).
+
+## Reopen closed tab
+
+⌘⇧T opens the last closed tab again, in its space and at its position, with the folder and start command of its first pane. The scrollback does not come back. How it works and how to start it: [mods/reopen-tab/README.md](mods/reopen-tab/README.md).
 
 ## Not ported
 
