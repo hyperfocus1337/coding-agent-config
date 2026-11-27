@@ -1,6 +1,10 @@
 # Herdr app setup
 
-chezmoi manages `keys.json` and the `mods/focus-last` mod (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+chezmoi manages `keys.json`, the `layouts/compact.json` layout and the `mods/focus-last` mod (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+
+## Layout
+
+`layouts/compact.json` is a copy of the shipped `main` layout (Herdr 0.1.18) with `terminal_padding` set to `[0, 4]` in place of `[14, 12]`: no empty row at the top and bottom of a pane, and 4 px at the left and right sides. The shipped layout sets this value, so `terminal_padding` in `settings.json` has no effect. Herdr does not update a copied layout. After a Herdr upgrade, compare `cloned_from.version` with the shipped `main.json` and copy its changes by hand. The app records the selected layout itself; on a new machine, run `herdr-app do layout.switch --name compact`, then start the focus-last window again (see [Focus last](#focus-last)), because a layout switch closes it.
 
 ## Keys
 
