@@ -1,0 +1,26 @@
+# Herdr app setup
+
+chezmoi manages only `keys.json` (`dot_config/herdr-app/keys.json` in the chezmoi source, `~/.config/herdr-app/keys.json` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+
+## Keys
+
+The file starts from the Herdr defaults and copies the cmux shortcuts from [../private_cmux/README.md](../private_cmux/README.md). Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with the defaults in `herdr-app --skill` and add them by hand.
+
+| Keys                          | Action                                               |
+| ----------------------------- | ---------------------------------------------------- |
+| ⇧← ⇧→                         | `tab.prev`, `tab.next`                               |
+| ⇧↑ ⇧↓                         | `space.prev`, `space.next`                           |
+| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                   |
+| ⌘1…9                          | `tab.select` (Herdr default)                         |
+| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9   |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions |
+
+The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
+
+## Terminal keys
+
+Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that kkp turns on for Doom, Herdr sends ⌘ as Super, so the `terminal` section sends the text of the Ghostty keybinds for these keys: ⌘X (M-x), ⌘⇧[ ⌘⇧] (C-M-arrow), ⌘↑ ⌘↓ (C-M-S-arrow) and ⌃⇧Tab (C-S-<tab>, Herdr itself sends Shift+Super+Tab). ⌃Tab also has a line, because without it the global `tab.next` binding takes the key. ⌥← ⌥→ and ⌘K have no line: Herdr itself sends the same text as Ghostty for them, as a key log from 2026-11-27 showed. The Karabiner rule `cmux_ctrl_tab.json` acts only while cmux is frontmost, so Herdr gets the real ⌃Tab. Edit a sequence in both files.
+
+## Not ported
+
+Herdr has no command for these cmux bindings: `moveWorkspaceUp`/`Down` (`space.move` takes only an absolute index), `next`/`prevSidebarTabInGroup`, `jumpToUnread`, `markOldestUnreadAndJumpNext` and `focusHistoryLast`. A mod can add them.
