@@ -1,6 +1,6 @@
 # Herdr app setup
 
-chezmoi manages only `keys.json` (`dot_config/herdr-app/keys.json` in the chezmoi source, `~/.config/herdr-app/keys.json` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+chezmoi manages `keys.json` and the `mods/focus-last` mod (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
 
 ## Keys
 
