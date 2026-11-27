@@ -40,8 +40,8 @@ export default class FocusLast extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
-        if (c.endsWith("back")) this.back("space");
-        else if (c.endsWith("tab")) this.back("tab");
+        if (c === "back") this.back("space");
+        else if (c === "tab") this.back("tab");
         cx.notify();
       }
     });
