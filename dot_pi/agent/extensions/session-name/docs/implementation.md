@@ -1,0 +1,9 @@
+# Implementation
+
+`index.ts` listens to `agent_settled` and starts a request only when `ctx.mode` is `tui`, Pi is idle, a model is selected, no request runs, the session has used fewer than 3 attempts, and `pi.getSessionName()` is empty. The handler starts the request and returns at once: Pi waits for every `agent_settled` handler, and defers a new prompt until they return, so a waiting handler would hold the next prompt for up to 60 seconds. The active branch must hold at least one user and one assistant text message. The request goes through `ctx.modelRegistry.streamSimple` with a 60-second timeout, `maxTokens: 512`, and `reasoning: "minimal"`. The prompt and the excerpt rules come from the cmux naming extension in the sandbox repository, `scripts/cmux/pi-cmux-naming.ts`.
+
+`cleanTitle` keeps the first non-empty line, strips quotes, joins whitespace, cuts to 50 characters, and rejects control and format characters. Before `pi.setSessionName`, the handler checks again that the session has no name and that the session ID did not change. `session_start` and `session_shutdown` abort a running request, and `session_start` resets the attempt count.
+
+Pi itself does the rest: `setSessionName` emits `session_info_changed`, and interactive mode then calls `updateTerminalTitle`, which writes `π - <name> - <cwd basename>` as an OSC title. The last group in `test/check.ts` asserts this against the installed package, because Herdr shows no name if Pi stops doing it.
+
+`test/check.ts` uses a fake `ExtensionAPI` and model registry to check that the handler returns before the request ends, naming, no repeat request, `/name` during the request, a session switch during the request, the abort on shutdown, an error reply, an unusable reply, a branch without an answer, print, JSON, and RPC mode, the retry after a failure, and the attempt limit.
