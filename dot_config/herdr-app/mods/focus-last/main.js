@@ -61,8 +61,6 @@ export default class FocusLast extends View {
     const f = focused();
     this.history = { space: [], tab: [] };
     this.current = { space: f?.space ?? null, tab: f?.tab ?? null };
-    // A hidden window is not rendered on every focus change, so poll focus instead.
-    cx.timer.every(300, () => this.track());
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
@@ -94,7 +92,10 @@ export default class FocusLast extends View {
     if (id) run(kind + ".select", { id });
   }
 
+  // Herdr renders every mod when spaces() changes, also on each space or tab switch.
   render() {
+    spaces();
+    if (this.current) this.track();
     return div();
   }
 }
