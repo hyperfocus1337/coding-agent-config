@@ -22,4 +22,4 @@ herdr-app do mod.open --name focus-last
 herdr-app check ~/.config/herdr-app/mods/focus-last
 ```
 
-Run `mod.open` once after the first install, or when `` ⌥` `` does nothing in the layout where the window runs. `herdr-app status` lists the window under `overlays` as `focus-last`.
+Run `mod.open` once after the first install, or when `` ⌥` `` does nothing in the layout where the window runs. `herdr-app check` also runs a self-check of the history rules. `herdr-app status` lists the window under `overlays` as `focus-last`.
