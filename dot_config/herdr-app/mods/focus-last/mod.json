@@ -1,0 +1,16 @@
+{
+  "place": "none",
+  "title": "Focus Last",
+  "palette": [
+    {
+      "title": "Focus Last",
+      "command": "focus-last.back",
+      "words": "previous space history"
+    },
+    {
+      "title": "Focus Last Tab",
+      "command": "focus-last.tab",
+      "words": "previous tab history"
+    }
+  ]
+}
