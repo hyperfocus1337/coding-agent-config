@@ -53,7 +53,7 @@ export default class FocusLast extends View {
         frame: "none",
         at: { x: 0, y: 0 },
       });
-      closeOverlay(p.overlay);
+      if (p.overlay) closeOverlay(p.overlay);
       return;
     }
     // shortcut: history lives in memory and starts empty after a restart or layout switch; persist
