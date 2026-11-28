@@ -63,6 +63,10 @@
     "shift-left": "tab.prev",
     "shift-down": "space.next",
     "shift-up": "space.prev",
+    "ctrl-shift-up": "move-space.up",
+    "ctrl-shift-down": "move-space.down",
+    "ctrl-shift-,": "move-space.up",
+    "ctrl-shift-.": "move-space.down",
     "cmd-shift-,": {
       "command": "tab.move",
       "args": {

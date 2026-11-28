@@ -1,6 +1,6 @@
 # Herdr app setup
 
-chezmoi manages `keys.json`, the `layouts/compact.json` layout and the `mods/focus-last`, `mods/reopen-tab` and `mods/tabs-emacs` mods (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
+chezmoi manages `keys.json`, the `layouts/compact.json` layout and the `mods/focus-last`, `mods/move-space`, `mods/reopen-tab` and `mods/tabs-emacs` mods (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start. Herdr reloads `keys.json` live after `chezmoi apply`. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
 
 ## Layout
 
@@ -21,6 +21,7 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⇧← ⇧→                         | `tab.prev`, `tab.next`                               |
 | ⇧↑ ⇧↓                         | `space.prev`, `space.next`                           |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                   |
+| ⌃⇧↑ ⌃⇧↓ ⌃⇧, ⌃⇧.               | move the space one place up or down (see below)      |
 | ⌘1…9                          | `tab.select` (Herdr default)                         |
 | ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9   |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions |
@@ -39,6 +40,15 @@ Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that 
 
 ⌘⇧T opens the last closed tab again, in its space and at its position, with the folder and start command of its first pane. The scrollback does not come back. How it works and how to start it: [mods/reopen-tab/README.md](mods/reopen-tab/README.md).
 
+## Move space
+
+The `mods/move-space` mod moves the shown space one place up or down, like cmux `moveWorkspaceUp`/`Down`:
+
+- ⌃⇧↑ or ⌃⇧, (the cmux key) moves it up.
+- ⌃⇧↓ or ⌃⇧. (the cmux key) moves it down.
+
+In cmux, ⌃⇧↑ ⌃⇧↓ select the previous or next sidebar tab in the group, which Herdr does not have. How it works and how to start it: [mods/move-space/README.md](mods/move-space/README.md).
+
 ## Not ported
 
-Herdr has no command for these cmux bindings: `moveWorkspaceUp`/`Down` (`space.move` takes only an absolute index), `next`/`prevSidebarTabInGroup`, `jumpToUnread` and `markOldestUnreadAndJumpNext`. A mod can add them.
+Herdr has no command for these cmux bindings: `next`/`prevSidebarTabInGroup`, `jumpToUnread` and `markOldestUnreadAndJumpNext`. A mod can add them.
