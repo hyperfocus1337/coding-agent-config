@@ -17,17 +17,17 @@ The user wants a repository to work in a Claude Code cloud session (claude.ai/co
 ## Inputs you gather (ask the user)
 
 1. **Target repository**: the current working directory unless told otherwise.
-2. **Settings profile**: `minimal` (the default) or `full`. See [Profiles](#profiles).
+2. **Settings profile**: `minimal` (the default, same as `claude`) or `full` (same as `claude-full`). See [Profiles](#profiles).
 3. **Commit or not**: the write lands in a repository that is usually not this one. Ask before committing.
 
 There is no scope question. See [Scope](#scope).
 
 ## Profiles
 
-| Profile             | Merges                                               |
-| :------------------ | :--------------------------------------------------- |
-| `minimal` (default) | `assets/settings.json`, then `settings-minimal.json` |
-| `full`              | `assets/settings.json` only                          |
+| Profile             | Merges                                               | Same as locally |
+| :------------------ | :--------------------------------------------------- | :-------------- |
+| `minimal` (default) | `assets/settings.json`, then `settings-minimal.json` | `claude`        |
+| `full`              | `assets/settings.json` only                          | `claude-full`   |
 
 Locally, `settings.json` sets `attribution` and the `claude` shell function adds `settings-minimal.json` with `--settings`. A cloud session starts without either. The bootstrap writes `~/.claude/settings.json` during `SessionStart`, which is too late: Claude Code builds the permission rules before `SessionStart` runs, so a deny that the hook writes does not apply in that session. Only the repository can carry these keys.
 
