@@ -27,6 +27,12 @@ if [ -z "${CONTEXT7_API_KEY:-}" ] && [ -f "$REPO_ROOT/.envrc" ]; then
   . "$REPO_ROOT/.envrc"
 fi
 
+# apm checks every ref against the GitHub API, which allows 60 requests an hour without a token.
+# apm.yml has about 30 refs, so lend apm the gh login when the caller set no token.
+if [ -z "${GH_TOKEN:-}" ] && command -v gh >/dev/null && GH_TOKEN="$(gh auth token 2>/dev/null)"; then
+  export GH_TOKEN
+fi
+
 # --- Install ---
 # Stage manifest: `apm install -g` reads ~/.apm/, not $PWD.
 echo "==> Staging apm.yml manifest"
