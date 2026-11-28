@@ -8,7 +8,7 @@ chezmoi manages these mods in `~/.config/herdr-app/mods/`. Herdr writes the othe
 | [move-space](move-space/README.md) | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                         |
 | [reopen-tab](reopen-tab/README.md) | ⌘⇧T                 | opens the last closed tab again, with its folder and command       |
 | [spaces-git](spaces-git/README.md) | none                | a clone of the shipped `spaces` mod that shows uncommitted changes |
-| [tabs-emacs](#tabs-emacs)          | none                | a clone of the shipped `tabs` mod that shows the Doom buffer name  |
+| [tabs-emacs](tabs-emacs/README.md) | none                | a clone of the shipped `tabs` mod that shows the Doom buffer name  |
 
 ## Kept window mods
 
@@ -22,14 +22,6 @@ focus-last, move-space and reopen-tab have `"place": "none"`. One copy of each r
 ## Check
 
 `herdr-app check ~/.config/herdr-app/mods/<mod>` loads the mod and runs its self-check. Run it after each edit to `main.js`. The check gives an empty `terminals()`, so live fields such as `foreground` need a test in the running app.
-
-## tabs-emacs
-
-The `tabs` block of `../layouts/compact.json` uses `tabs-emacs`, a `mod.clone` of the shipped `tabs` mod (Herdr 0.1.18). The shipped mod shows the live terminal title only for an agent, so a Doom tab showed `emacsclient`. The clone also takes a title in the Doom form `<buffer> – Doom Emacs`, with an optional ` [<daemon>]` after it, and shows only the buffer name. A tab that you named with `tab.rename` keeps its name.
-
-`herdr-app check ~/.config/herdr-app/mods/tabs-emacs` runs a self-check of this rule. If you change `frame-title-format` in `dot_doom.d/config.org`, also change the `EMACS` pattern in `tabs-emacs/main.js`.
-
-Herdr does not update a clone. After a Herdr upgrade, compare `cloned_from.version` in `tabs-emacs/mod.json` with the shipped `tabs` mod and copy its changes by hand.
 
 ## Writing a mod
 

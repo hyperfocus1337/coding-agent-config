@@ -1,0 +1,27 @@
+# tabs-emacs
+
+A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it.
+
+## What a tab shows
+
+The shipped mod shows the live terminal title only for an agent, so a Doom tab showed `emacsclient`. The clone also takes a title in the Doom frame title form and shows only the buffer name:
+
+| Terminal title                | Tab label        |
+| ----------------------------- | ---------------- |
+| `config.org – Doom Emacs`     | `config.org`     |
+| `*a – b* – Doom Emacs [test]` | `*a – b*`        |
+| another title, such as `vim`  | the program name |
+
+The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
+
+## Keep it in step with Doom
+
+The `EMACS` pattern in `main.js` matches the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the other.
+
+## Check and upgrade
+
+```sh
+herdr-app check ~/.config/herdr-app/mods/tabs-emacs
+```
+
+The check also runs a self-check of the title rule, with the examples in the table above. Herdr does not update a clone. After a Herdr upgrade, compare `cloned_from.version` in `mod.json` with the shipped `tabs` mod and copy its changes by hand.
