@@ -20,6 +20,7 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`move-space`)   |
 | ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)  |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)        |
+| ⌘⇧C                           | copy the label of the shown tab (`tabs-extras`)      |
 | ⌘1…9                          | `tab.select` (Herdr default)                         |
 | ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9   |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions |
