@@ -32,9 +32,10 @@ MISE_VERSION="2026.10.18"
 export PATH="$LOCAL_BIN:$PATH"
 
 # --- Prerequisites ---
-# mise installs the CLI tools in templates/web/mise.toml (chezmoi), and apm
-# installs the dependencies. The cloud base image ships git, npm, uv, and the
-# claude CLI. Each guard lets a restarted session skip work already done.
+# mise installs the CLI tools in templates/web/mise.toml (chezmoi), apm installs
+# the dependencies, and pyright is the language server for the pyright LSP. The
+# cloud base image ships git, npm, uv, and the claude CLI. Each guard lets a
+# restarted session skip work already done.
 
 if ! command -v mise &>/dev/null; then
   echo "==> Installing mise $MISE_VERSION"
@@ -50,6 +51,15 @@ if ! command -v apm &>/dev/null; then
   # still lands if it fails. See README "Lessons learned" for why.
   uv tool install apm-cli ||
     echo "WARN: apm-cli install failed; skipping APM manifest." >&2
+fi
+
+if ! command -v pyright-langserver &>/dev/null; then
+  echo "==> Installing pyright language server"
+  # npm's global prefix, not ~/.local: CLAUDE_ENV_FILE puts ~/.local/bin on PATH
+  # only for Bash calls, and Claude Code starts the language server itself. apm
+  # registers the LSP only when this binary is on PATH. Non-fatal, like apm.
+  npm install -g --silent pyright ||
+    echo "WARN: pyright install failed; the pyright LSP will not register." >&2
 fi
 
 # --- Clone or update the config repo ---
