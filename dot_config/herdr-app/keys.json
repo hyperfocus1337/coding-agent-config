@@ -138,7 +138,7 @@
     "cmd-f": "terminal.search",
     "cmd-a": "terminal.select_all",
     "cmd-c": "terminal.copy",
-    "cmd-v": "terminal.paste",
+    "cmd-v": "paste-image.paste",
     "ctrl-v": "terminal.paste_image",
     "alt-backspace": "send:\u0017",
     "cmd-left": "send:\u0001",

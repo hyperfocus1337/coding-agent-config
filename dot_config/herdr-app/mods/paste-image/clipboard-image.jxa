@@ -1,0 +1,27 @@
+// Run with osascript -l JavaScript. When the clipboard holds an image and no text or file, save it
+// as a PNG in the user temp folder and put the image back with a file URL beside it. Prints the
+// path, or "skip" when the clipboard needs no change.
+ObjC.import("AppKit");
+
+function run() {
+  const pb = $.NSPasteboard.generalPasteboard;
+  const types = ObjC.deepUnwrap(pb.types) || [];
+  if (types.includes("public.file-url") || types.includes("public.utf8-plain-text")) return "skip";
+  let png = pb.dataForType("public.png");
+  if (!png.isNil()) png = $.NSData.dataWithData(png);
+  if (png.isNil()) {
+    const tiff = pb.dataForType("public.tiff");
+    if (tiff.isNil()) return "skip";
+    png = $.NSBitmapImageRep.imageRepWithData(tiff).representationUsingTypeProperties(
+      $.NSBitmapImageFileTypePNG,
+      $({}),
+    );
+  }
+  const path = $.NSTemporaryDirectory().js + "herdr-paste-" + Date.now() + ".png";
+  if (!png.writeToFileAtomically(path, true)) throw new Error("cannot write " + path);
+  // declareTypes, not writeObjects with an NSPasteboardItem: that lost the file URL in 2 of 4 runs.
+  pb.declareTypesOwner($(["public.png", "public.file-url"]), $());
+  pb.setDataForType(png, "public.png");
+  pb.setStringForType($.NSURL.fileURLWithPath(path).absoluteString, "public.file-url");
+  return path;
+}

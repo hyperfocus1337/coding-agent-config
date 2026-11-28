@@ -12,19 +12,20 @@ chezmoi manages `keys.json`, the `layouts/compact.json` layout and the mods in `
 
 The file starts from the Herdr defaults and copies the cmux shortcuts from [../private_cmux/README.md](../private_cmux/README.md). Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with the defaults in `herdr-app --skill` and add them by hand.
 
-| Keys                          | Action                                               |
-| ----------------------------- | ---------------------------------------------------- |
-| ⇧← ⇧→                         | `tab.prev`, `tab.next`                               |
-| ⇧↑ ⇧↓                         | `space.prev`, `space.next`                           |
-| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                   |
-| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`move-space`)   |
-| ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)  |
-| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)        |
-| ⌘⇧I                           | go to the agent that needs you (`jump-attention`)    |
-| ⌘⇧C                           | copy the label of the shown tab (`tabs-extras`)      |
-| ⌘1…9                          | `tab.select` (Herdr default)                         |
-| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9   |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions |
+| Keys                          | Action                                                  |
+| ----------------------------- | ------------------------------------------------------- |
+| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                  |
+| ⇧↑ ⇧↓                         | `space.prev`, `space.next`                              |
+| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                      |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`move-space`)      |
+| ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)     |
+| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)           |
+| ⌘⇧I                           | go to the agent that needs you (`jump-attention`)       |
+| ⌘⇧C                           | copy the label of the shown tab (`tabs-extras`)         |
+| ⌘V                            | paste; a clipboard image as a file path (`paste-image`) |
+| ⌘1…9                          | `tab.select` (Herdr default)                            |
+| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9      |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions    |
 
 The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 
