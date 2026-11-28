@@ -5,8 +5,9 @@
 # this file raw over https and pipes it to bash, so it must be self-contained.
 #
 # It installs the portable config: the whole ~/.claude (skills, commands, rules,
-# hooks, CLAUDE.md) plus the cloud APM manifest in this folder (MCP servers
-# and the pyright LSP, no skills). It deliberately skips the Claude plugin
+# hooks, CLAUDE.md), the formatters, linters, and type checkers that the agent
+# hooks run, plus the cloud APM manifest in this folder (MCP servers and the
+# pyright LSP, no skills). It deliberately skips the Claude plugin
 # marketplace and playwright browsers, which would turn a per-session hook into a
 # multi-minute install. The statusline is left out: chezmoi drops it when
 # CLAUDE_CODE_REMOTE=true. See README.md for the trade-off and MCP secret setup.
@@ -32,10 +33,9 @@ MISE_VERSION="2026.10.18"
 export PATH="$LOCAL_BIN:$PATH"
 
 # --- Prerequisites ---
-# mise installs the CLI tools in templates/web/mise.toml (chezmoi), apm installs
-# the dependencies, and pyright is the language server for the pyright LSP. The
-# cloud base image ships git, npm, uv, and the claude CLI. Each guard lets a
-# restarted session skip work already done.
+# mise installs the CLI tools in templates/web/mise.toml, and apm installs the
+# dependencies. The cloud base image ships git, npm, uv, and the claude CLI. Each
+# guard lets a restarted session skip work already done.
 
 if ! command -v mise &>/dev/null; then
   echo "==> Installing mise $MISE_VERSION"
@@ -51,15 +51,6 @@ if ! command -v apm &>/dev/null; then
   # still lands if it fails. See README "Lessons learned" for why.
   uv tool install apm-cli ||
     echo "WARN: apm-cli install failed; skipping APM manifest." >&2
-fi
-
-if ! command -v pyright-langserver &>/dev/null; then
-  echo "==> Installing pyright language server"
-  # npm's global prefix, not ~/.local: CLAUDE_ENV_FILE puts ~/.local/bin on PATH
-  # only for Bash calls, and Claude Code starts the language server itself. apm
-  # registers the LSP only when this binary is on PATH. Non-fatal, like apm.
-  npm install -g --silent pyright ||
-    echo "WARN: pyright install failed; the pyright LSP will not register." >&2
 fi
 
 # --- Clone or update the config repo ---
@@ -79,19 +70,39 @@ fi
 # the GitHub release lookups that the cloud proxy answers with 403. With the
 # versions host off, mise sends no requests to mise-versions.jdx.dev, which is
 # not on the cloud allowlist.
+# The npm: tools install with pnpm, from the npm registry.
 echo "==> Installing CLI tools with mise"
-export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
-mise -C "$REPO_DIR/templates/web" install
-# Link each tool into ~/.local/bin, which CLAUDE_ENV_FILE puts on PATH for the
-# session's Bash calls below. A mise shim would not work there: the session's repo
-# has no mise config that selects these tools.
-ln -sf "$(mise -C "$REPO_DIR/templates/web" which chezmoi)" "$LOCAL_BIN/chezmoi"
-# Every agent hook runs dcg from this path, see
-# dot_claude/hooks/block-destructive-commands/README.md.
-ln -sf "$(mise -C "$REPO_DIR/templates/web" which dcg)" "$LOCAL_BIN/dcg"
+WEB_DIR="$REPO_DIR/templates/web"
+export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false MISE_NPM_PACKAGE_MANAGER=pnpm
+# The hook tools are optional, so a failed install warns. chezmoi and dcg are
+# required: `mise which` stops the script when either is missing.
+mise -C "$WEB_DIR" install ||
+  echo "WARN: mise install failed; some hook tools may be missing." >&2
+mise -C "$WEB_DIR" which chezmoi >/dev/null
+mise -C "$WEB_DIR" which dcg >/dev/null
+# Link every tool binary into ~/.local/bin, which CLAUDE_ENV_FILE puts on PATH for
+# the session's Bash calls below. A mise shim would not work there: the session's
+# repo has no mise config that selects these tools. Every agent hook runs dcg from
+# ~/.local/bin/dcg, see dot_claude/hooks/block-destructive-commands/README.md.
+for dir in $(mise -C "$WEB_DIR" bin-paths); do
+  for bin in "$dir"/*; do
+    if [ -f "$bin" ] && [ -x "$bin" ]; then ln -sf "$bin" "$LOCAL_BIN/"; fi
+  done
+done
+
+# --- Python linters for the lint-code hook ---
+# Not in mise.toml: the pipx backend needs a mise-managed Python in locked mode.
+# uv installs from PyPI, which the cloud proxy allows, into ~/.local/bin.
+for spec in yamllint==1.38.0 ansible-lint==26.11.1; do
+  if ! command -v "${spec%%==*}" &>/dev/null; then
+    echo "==> Installing ${spec%%==*}"
+    uv tool install "$spec" ||
+      echo "WARN: ${spec%%==*} install failed." >&2
+  fi
+done
 
 # Claude Code runs CLAUDE_ENV_FILE before each Bash command, so the binaries in
-# ~/.local/bin (mise, apm, chezmoi, dcg) resolve after this hook exits too.
+# ~/.local/bin resolve after this hook exits too.
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   echo "export PATH=\"$LOCAL_BIN:\$PATH\"" >>"$CLAUDE_ENV_FILE"
 fi

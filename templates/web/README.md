@@ -4,11 +4,11 @@ Drop-in pack that brings the coding-agent-config environment into a Claude Code 
 
 Cloud sessions start from a minimal base image. None of the config in this repo is present until something installs it. This pack wires a `SessionStart` hook that runs once at the beginning of every session and installs the config before the agent starts working.
 
-Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config plus the cloud APM manifest in [`apm.yml`](apm.yml) (MCP servers and the pyright LSP, no skills). It deliberately skips the user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
+Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config, the tools that the agent hooks run, and the cloud APM manifest in [`apm.yml`](apm.yml) (MCP servers and the pyright LSP, no skills). It deliberately skips the user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
 
 ## What is in here
 
-`bootstrap.sh` is the real installer. It is self-contained: it installs its own prerequisites (mise, the CLI tools in [`mise.toml`](mise.toml) such as chezmoi, apm, and pyright), clones this repo, applies the config, and installs the cloud APM manifest. It is hosted in this public repo and fetched raw over https, so it always runs the latest version and lives in exactly one place.
+`bootstrap.sh` is the real installer. It is self-contained: it installs its own prerequisites (mise, apm, and the CLI tools in [`mise.toml`](mise.toml)), clones this repo, applies the config, and installs the cloud APM manifest. It is hosted in this public repo and fetched raw over https, so it always runs the latest version and lives in exactly one place.
 
 Do not move or rename `bootstrap.sh`. Its path is part of the hook URL in every repository already bootstrapped, and `raw.githubusercontent.com` does not redirect.
 
@@ -50,12 +50,16 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 
 ## What gets installed
 
-`bootstrap.sh` installs any missing prerequisites (mise, apm, and the pyright language server), clones this repo to `~/coding-agent-config`, and then:
+`bootstrap.sh` installs any missing prerequisites (mise and apm), clones this repo to `~/coding-agent-config`, and then:
 
-- **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml), such as chezmoi and dcg, from the URLs and checksums in [`mise.lock`](mise.lock). Each tool gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find mise, apm, chezmoi, and dcg after the hook exits.
+- **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml) from the URLs and checksums in [`mise.lock`](mise.lock):
+  - chezmoi and dcg, which the config needs. The script stops when either one is missing.
+  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues. The `npm:` tools install with pnpm, which mise also installs.
+  - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
+- **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
 - **the cloud APM manifest** from [`apm.yml`](apm.yml): the MCP servers and the pyright LSP, but no skill bundles, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). MCP servers that interpolate secrets register with whatever env vars are set at session start; see [MCP servers and secrets](#mcp-servers-and-secrets).
-  - The pyright LSP registers only if `pyright-langserver` is on `$PATH`, so the script installs pyright with `npm install -g` before this step. It uses the npm global prefix, not `~/.local/bin`, because `CLAUDE_ENV_FILE` adds `~/.local/bin` only for Bash calls, and Claude Code starts the language server itself.
+  - The pyright LSP registers only if `pyright-langserver` is on `$PATH`. The mise step puts it in `~/.local/bin` before this step. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the PATH that Claude Code started with.
   - apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`, and Claude Code scans for plugins before the hook runs. To load the LSP in the session that ran the bootstrap, run `/reload-plugins --force`.
 
 It deliberately **skips**, to keep session start fast:
@@ -99,23 +103,32 @@ Git reads these variables before any config file, so they also override an ident
 
 The prerequisite steps look unusual because a cloud session is not a normal shell. Four things bit us, and the fixes are why the script reads the way it does.
 
-**apm installs from PyPI, not its official installer.** The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, which downloads a release binary from the `microsoft/apm` GitHub repo. Cloud sessions scope GitHub access to only the session's whitelisted repo, so that download fails with "GitHub access to this repository is not enabled for this session. Use `add_repo` to request access." `add_repo` does not help here: it is an interactive, per-session grant, and the bootstrap runs unattended from the `SessionStart` hook before any interactive turn, so nothing is there to call it. It also only grants a repo's API, while the binary is a release asset served from a separate host that the grant may not cover. apm also ships as the `apm-cli` wheel on PyPI, which the proxy does reach, and the base image already has `uv`, so `uv tool install apm-cli` sidesteps GitHub entirely and needs no grant and no interaction.
+### apm installs from PyPI, not its official installer
 
-**A failed apm step must not abort the rest.** The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. Both apm steps now warn and continue, so the config lands even when apm cannot. The pyright install does the same.
+The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, which downloads a release binary from the `microsoft/apm` GitHub repo. Cloud sessions scope GitHub access to only the session's whitelisted repo, so that download fails with "GitHub access to this repository is not enabled for this session. Use `add_repo` to request access." `add_repo` does not help here: it is an interactive, per-session grant, and the bootstrap runs unattended from the `SessionStart` hook before any interactive turn, so nothing is there to call it. It also only grants a repo's API, while the binary is a release asset served from a separate host that the grant may not cover. apm also ships as the `apm-cli` wheel on PyPI, which the proxy does reach, and the base image already has `uv`, so `uv tool install apm-cli` sidesteps GitHub entirely and needs no grant and no interaction.
 
-**CLI tools install with mise in locked mode.** The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/releases/<tag>` before it downloads. The GitHub proxy only serves API requests for repositories attached to the session, so that lookup gets a 403. mise's aqua backend fails the same way: it reads release metadata from `mise-versions.jdx.dev`, which is not on the cloud allowlist, and then falls back to `api.github.com`. Only the `releases/download/` URLs go through.
+### A failed apm step must not abort the rest
 
-The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install.
+The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. Both apm steps now warn and continue, so the config lands even when apm cannot. The hook tool installs do the same.
+
+### CLI tools install with mise in locked mode
+
+The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/releases/<tag>` before it downloads. The GitHub proxy only serves API requests for repositories attached to the session, so that lookup gets a 403. mise's aqua backend fails the same way: it reads release metadata from `mise-versions.jdx.dev`, which is not on the cloud allowlist, and then falls back to `api.github.com`. Only the `releases/download/` URLs go through.
+
+The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install. The `npm:` tools are the exception: `mise.lock` pins them by version, the files in `.mise/locks/` pin their dependencies with integrity hashes, and pnpm fetches them from the npm registry, which the proxy allows.
 
 To change the pins:
 
-- dcg and chezmoi follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit both files and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
-- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`, and commit both files.
+- chezmoi and every tool that the host mise config also pins (dcg, pnpm, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
+- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
+- For yamllint and ansible-lint, edit the versions in `bootstrap.sh`.
 
-**`apm install -g` reads a global manifest, not the project one.** `-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and abort with "No `~/.apm/apm.yml` found" even when run from inside the repo, which is why the earlier `cd "$REPO_DIR" && apm install -g` produced a complete-but-empty install. The script now copies this folder's `apm.yml` to `~/.apm/apm.yml` before installing, which is deterministic across builds and cwd. It also drops `--refresh`, which the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents as not valid with `--global`.
+### `apm install -g` reads a global manifest, not the project one
+
+`-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and abort with "No `~/.apm/apm.yml` found" even when run from inside the repo, which is why the earlier `cd "$REPO_DIR" && apm install -g` produced a complete-but-empty install. The script now copies this folder's `apm.yml` to `~/.apm/apm.yml` before installing, which is deterministic across builds and cwd. It also drops `--refresh`, which the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents as not valid with `--global`.
 
 ## Tips
 
 - **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
-- **Fail fast, except for apm and pyright.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The two apm steps and the pyright install are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
+- **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The two apm steps and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
 - **Test before relying on it.** Run `bootstrap.sh` in a clean Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true` to catch missing dependencies before a live session hits them.

@@ -2,6 +2,125 @@
 
 lockfile_version = 3
 
+[[tools."aqua:astral-sh/ruff"]]
+version = "0.17.6"
+backend = "aqua:astral-sh/ruff"
+specifiers = ["0.17.6"]
+
+[tools."aqua:astral-sh/ruff"."platforms.linux-arm64"]
+checksum = "sha256:d4eea36ee6228f6c6bbcf0aea4ebf66fe0e595eedc6cffe628d7b8ba3623390f"
+url = "https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/768306985"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/ruff"."platforms.linux-x64"]
+checksum = "sha256:94b33791f48cd54ab35ad673a443a5c001d3e6d87effeaba9899070b700d45f3"
+url = "https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/768307340"
+provenance = "github-attestations"
+
+[[tools."aqua:koalaman/shellcheck"]]
+version = "0.11.0"
+backend = "aqua:koalaman/shellcheck"
+specifiers = ["0.11.0"]
+
+[tools."aqua:koalaman/shellcheck"."platforms.linux-arm64"]
+checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
+
+[tools."aqua:koalaman/shellcheck"."platforms.linux-x64"]
+checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
+
+[[tools."aqua:mvdan/sh"]]
+version = "3.14.1"
+backend = "aqua:mvdan/sh"
+specifiers = ["3.14.1"]
+
+[tools."aqua:mvdan/sh"."platforms.linux-arm64"]
+checksum = "sha256:5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320869"
+
+[tools."aqua:mvdan/sh"."platforms.linux-x64"]
+checksum = "sha256:76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320883"
+
+[[tools."aqua:oxc-project/oxc/oxlint"]]
+version = "1.95.0"
+backend = "aqua:oxc-project/oxc/oxlint"
+specifiers = ["1.95.0"]
+
+[tools."aqua:oxc-project/oxc/oxlint"."platforms.linux-arm64"]
+checksum = "sha256:8cb1fa1ac7ab4a6caae3003ffa1d6b2cf1b939fda977dddc971234ee6fccb8c7"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.95.0/oxlint-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/783612649"
+
+[tools."aqua:oxc-project/oxc/oxlint"."platforms.linux-x64"]
+checksum = "sha256:180d51ffd469995f394ba379a4b6f73c55ddb98443df442e3e456951d874a5f1"
+checksum_source = "mise-versions"
+url = "https://github.com/oxc-project/oxc/releases/download/oxlint_v1.95.0/oxlint-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/oxc-project/oxc/releases/assets/783612803"
+
+[[tools."aqua:rvben/rumdl"]]
+version = "0.3.4"
+backend = "aqua:rvben/rumdl"
+specifiers = ["0.3.4"]
+
+[tools."aqua:rvben/rumdl"."platforms.linux-arm64"]
+checksum = "sha256:d51bfff8c4aacebb786f701918389b3b568129cb9c16aee12567ede6869a61ad"
+url = "https://github.com/rvben/rumdl/releases/download/v0.3.4/rumdl-v0.3.4-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/741227511"
+provenance = "github-attestations"
+
+[tools."aqua:rvben/rumdl"."platforms.linux-x64"]
+checksum = "sha256:36f1524f0cfaf33f5dfe68ac19220e1bd57ded1f0f9205931f6ee1de32f4a040"
+url = "https://github.com/rvben/rumdl/releases/download/v0.3.4/rumdl-v0.3.4-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/741227513"
+provenance = "github-attestations"
+
+[[tools."aqua:terraform-linters/tflint"]]
+version = "0.66.0"
+backend = "aqua:terraform-linters/tflint"
+specifiers = ["0.66.0"]
+
+[tools."aqua:terraform-linters/tflint"."platforms.linux-arm64"]
+checksum = "sha256:1105a0a5ddee7cdac7957a3475571a946b839192ea1bc0c722c6c4686001067e"
+url = "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip"
+url_api = "https://api.github.com/repos/terraform-linters/tflint/releases/assets/724463994"
+provenance = "github-attestations"
+
+[tools."aqua:terraform-linters/tflint"."platforms.linux-x64"]
+checksum = "sha256:22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e"
+url = "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip"
+url_api = "https://api.github.com/repos/terraform-linters/tflint/releases/assets/724464090"
+provenance = "github-attestations"
+
+[[tools."aqua:vale-cli/vale"]]
+version = "3.29.0"
+backend = "aqua:vale-cli/vale"
+specifiers = ["3.29.0"]
+
+[tools."aqua:vale-cli/vale"."platforms.linux-arm64"]
+checksum = "sha256:ffff63b3aaf97ca3c7e0a0c5226a8ddf7c21f21f1695e40461b0037d2189ba74"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/796243519"
+
+[tools."aqua:vale-cli/vale"."platforms.linux-x64"]
+checksum = "sha256:00356ae1bacd1160aa415664f3ed0d34ce9ef5319c61d31123a97366ea1a2f64"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/796243509"
+
 [[tools.chezmoi]]
 version = "2.73.3"
 backend = "aqua:twpayne/chezmoi"
@@ -35,3 +154,55 @@ checksum = "sha256:dc7dcec9679f74ac3e6990959771ca0c84168eba658eff64fe9e63f917a84
 checksum_source = "mise-versions"
 url = "https://github.com/Dicklesworthstone/destructive_command_guard/releases/download/v0.15.3/dcg-x86_64-unknown-linux-musl.tar.xz"
 url_api = "https://api.github.com/repos/Dicklesworthstone/destructive_command_guard/releases/assets/620924501"
+
+[[tools."github:facebook/pyrefly"]]
+version = "1.5.0"
+backend = "github:facebook/pyrefly"
+specifiers = ["1.5.0"]
+
+[tools."github:facebook/pyrefly"."platforms.linux-arm64"]
+checksum = "sha256:352e46f708963b23545a009a23c2f4e471e14f8d1bf08c0900e1e08b346893b5"
+checksum_source = "mise-versions"
+url = "https://github.com/facebook/pyrefly/releases/download/1.5.0/pyrefly-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/facebook/pyrefly/releases/assets/765723464"
+
+[tools."github:facebook/pyrefly"."platforms.linux-x64"]
+checksum = "sha256:9ed9fe93a035c94aaf0934ec4246955b340d13031b01731b4d30091a19a5138c"
+checksum_source = "mise-versions"
+url = "https://github.com/facebook/pyrefly/releases/download/1.5.0/pyrefly-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/facebook/pyrefly/releases/assets/765723566"
+
+[[tools."npm:oxfmt"]]
+version = "0.78.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.78.0", digest = "sha256:0da2508ef998e667c28c917c70d56e9d70b8513831de5663f0e0bdfae343bf2b" }
+backend = "npm:oxfmt"
+specifiers = ["0.78.0"]
+
+[[tools."npm:pyright"]]
+version = "1.1.414"
+aube = { path = ".mise/locks/npm-pyright/1.1.414", digest = "sha256:69cd62e5613c907964fbb78b05a85eb9d12a503285d716f6529144cc884cf656" }
+backend = "npm:pyright"
+specifiers = ["1.1.414"]
+
+[[tools."npm:typescript"]]
+version = "7.0.2"
+aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b23564c68cdad7815c356edb1506fab1c42bfb8c54234134fd9650ec17" }
+backend = "npm:typescript"
+specifiers = ["7.0.2"]
+
+[[tools.pnpm]]
+version = "12.18.0"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["12.18.0"]
+
+[tools.pnpm."platforms.linux-arm64"]
+checksum = "sha256:700bd1aa4028465b80e62b7c5bec8455be60bbafaf53a3262a4ab8e2057712ac"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.18.0/pnpm-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/711505548"
+provenance = "github-attestations"
+
+[tools.pnpm."platforms.linux-x64"]
+checksum = "sha256:3726060e236c0db3e7124c0a5af123c840ba0cb76682149b63ea0baf290017c2"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.18.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/711505542"
+provenance = "github-attestations"
