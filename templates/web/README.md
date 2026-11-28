@@ -54,7 +54,7 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 
 - **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml) from the URLs and checksums in [`mise.lock`](mise.lock):
   - chezmoi and dcg, which the config needs. The script stops when either one is missing.
-  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues. The `npm:` tools install with aube, the package manager built into mise.
+  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues, and the last line before "Bootstrap complete" names each missing tool. The `npm:` tools install with aube, the package manager built into mise.
   - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
 - **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`

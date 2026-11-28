@@ -95,10 +95,10 @@ done
 # Not in mise.toml: the pipx backend needs a mise-managed Python in locked mode.
 # uv installs from PyPI, which the cloud proxy allows, into ~/.local/bin. No guard: uv
 # replaces another version of the tool and takes 10 ms when the pin is already there.
+uv_missing=""
 for spec in yamllint==1.38.0 ansible-lint==26.11.1; do
   echo "==> Installing $spec"
-  uv tool install "$spec" ||
-    echo "WARN: ${spec%%==*} install failed." >&2
+  uv tool install "$spec" || uv_missing+=" ${spec%%==*}"
 done
 
 # Claude Code runs CLAUDE_ENV_FILE before each Bash command, so the binaries in
@@ -131,5 +131,11 @@ if command -v apm &>/dev/null; then
 else
   echo "WARN: 'apm' not found; skipping APM manifest (MCP, LSP)." >&2
 fi
+
+# --- Report missing hook tools ---
+# The hook reports success even when a tool install failed. SessionStart stdout goes into the
+# agent's context, so this line tells the agent which hooks cannot work.
+missing="$(mise -C "$WEB_DIR" ls --missing | awk '{printf " %s", $1}')$uv_missing"
+if [ -n "$missing" ]; then echo "WARN: hook tools missing:$missing"; fi
 
 echo "==> Bootstrap complete"
