@@ -54,15 +54,20 @@ if ! command -v apm &>/dev/null; then
 fi
 
 # --- Clone or update the config repo ---
-if [ -d "$REPO_DIR/.git" ]; then
-  echo "==> Updating coding-agent-config"
-  # fetch + hard reset is idempotent and survives any divergence in the throwaway
-  # clone, where a plain pull could stall on a non-fast-forward.
-  git -C "$REPO_DIR" fetch --depth 1 origin main
-  git -C "$REPO_DIR" reset --hard origin/main
-else
-  echo "==> Cloning coding-agent-config"
-  git clone --depth 1 "$REPO_URL" "$REPO_DIR"
+if [ -z "${BOOTSTRAP_REEXEC:-}" ]; then
+  if [ -d "$REPO_DIR/.git" ]; then
+    echo "==> Updating coding-agent-config"
+    # fetch + hard reset is idempotent and survives any divergence in the throwaway
+    # clone, where a plain pull could stall on a non-fast-forward.
+    git -C "$REPO_DIR" fetch --depth 1 origin main
+    git -C "$REPO_DIR" reset --hard origin/main
+  else
+    echo "==> Cloning coding-agent-config"
+    git clone --depth 1 "$REPO_URL" "$REPO_DIR"
+  fi
+  # raw.githubusercontent.com can serve a copy of this file up to 5 minutes old, so
+  # run the copy that matches the clone's mise.toml and lock files.
+  BOOTSTRAP_REEXEC=1 exec bash "$REPO_DIR/templates/web/bootstrap.sh"
 fi
 
 # --- CLI tools from templates/web/mise.toml ---

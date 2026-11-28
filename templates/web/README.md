@@ -129,6 +129,6 @@ To change the pins:
 
 ## Tips
 
-- **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
+- **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, the script then runs the refreshed copy of itself, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
 - **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The two apm steps and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
 - **Test before relying on it.** Run `bootstrap.sh` in a clean Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true` to catch missing dependencies before a live session hits them.
