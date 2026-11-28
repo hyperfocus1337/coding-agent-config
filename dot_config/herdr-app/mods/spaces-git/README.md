@@ -2,6 +2,10 @@
 
 A clone of the shipped Herdr `spaces` mod (Herdr 0.1.18), made with `mod.clone`. The `spaces` block of `../../layouts/compact.json` uses it.
 
+## Why it exists
+
+The shipped `spaces` mod shows the repo and the branch of a space, and the commits ahead of and behind the upstream, but not the uncommitted changes. This clone shows the changed files and lines in the row, so you see which spaces have work that is not committed, without a look at their terminals.
+
 ## What a row shows
 
 After the space name, the row shows the repo and the branch where they are not obvious, as in the shipped mod. Then it shows the uncommitted changes to tracked files:

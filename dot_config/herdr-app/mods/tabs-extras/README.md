@@ -2,9 +2,13 @@
 
 A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it.
 
+## Why it exists
+
+The shipped `tabs` mod shows the live terminal title only for an agent, so each Doom tab showed `emacsclient` and you could not tell the tabs apart. Copy Tab Name gives Herdr the ⌘⇧C key that copies the tab title in cmux, where a Karabiner rule runs `cmux-copy-title` (see `dot_config/private_cmux/README.md`).
+
 ## What a tab shows
 
-The shipped mod shows the live terminal title only for an agent, so a Doom tab showed `emacsclient`. The clone also takes a title in the Doom frame title form and shows only the buffer name:
+The clone also takes a title in the Doom frame title form and shows only the buffer name:
 
 | Terminal title                | Tab label        |
 | ----------------------------- | ---------------- |

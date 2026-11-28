@@ -9,9 +9,13 @@ A Herdr mod, like cmux `moveWorkspaceUp` and `moveWorkspaceDown`:
 
 The palette lists them as Move Space Up and Move Space Down. From the first space, up moves the space to the end, as `tab.move` with `by` does for tabs.
 
+## Why it exists
+
+Herdr has no command to move a space one place, as cmux `moveWorkspaceUp` and `moveWorkspaceDown` do. `space.move` takes only an absolute index (1 = first) and, unlike `tab.move`, has no `by`, so a key in `keys.json` cannot move the space relative to its position.
+
 ## How it works
 
-`space.move` takes only an absolute index (1 = first). One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. The two commands in `keys.json` reach that copy through `nextCommand()`. It finds the position of the focused space in `spaces()` and runs `space.move` with the position above or below it.
+One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. The two commands in `keys.json` reach that copy through `nextCommand()`. It finds the position of the focused space in `spaces()` and runs `space.move` with the position above or below it.
 
 A copy that `mod.open` starts only opens the window and closes itself. A layout switch closes the window, and Herdr opens it again when that layout shows again, so the keys do nothing in another layout.
 

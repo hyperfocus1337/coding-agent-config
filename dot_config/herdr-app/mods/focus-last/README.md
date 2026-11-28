@@ -9,9 +9,13 @@ A Herdr mod, like cmux Focus Last:
 
 Two presses switch back and forth. The palette lists them as Focus Last and Focus Last Tab.
 
+## Why it exists
+
+Herdr has no focus history and no command to go back to the last space or tab. cmux does this with `focusHistoryLast` (History > Focus Last) on `` ⌥` ``, and this mod gives Herdr the same key.
+
 ## How it works
 
-Herdr has no focus history and no command for it. One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner). Herdr renders it on each space or tab switch, and each render records the space and tab that you left. It keeps the last 20 spaces and the last 20 tabs in memory.
+One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner). Herdr renders it on each space or tab switch, and each render records the space and tab that you left. It keeps the last 20 spaces and the last 20 tabs in memory.
 
 The two commands in `keys.json` reach that copy through `nextCommand()`. `back` reads the focus again before it moves.
 

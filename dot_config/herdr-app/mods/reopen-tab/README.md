@@ -8,9 +8,13 @@ A Herdr mod, like Reopen Closed Tab in a browser:
 
 Each press opens the next older closed tab, up to 20. The palette lists the command as Reopen Closed Tab.
 
+## Why it exists
+
+Herdr has no command to reopen a closed tab, and a closed tab ends its terminals. To get back a tab that you closed by mistake, you must open a new tab, go to its folder and start its program again, and for Claude also find the session ID.
+
 ## How it works
 
-Herdr has no command to reopen a closed tab, and a closed tab ends its terminals. One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it when the spaces change, and a timer renders it every 2 seconds. Each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the running command of its first pane.
+One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it when the spaces change, and a timer renders it every 2 seconds. Each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the running command of its first pane.
 
 `reopen` runs `tab.new` with that folder, command and name, in the old space at the old position. If the space is closed, the tab opens in the shown space. The tab gets a new terminal: the scrollback and the program state do not come back, and a tab with a split gets only its first pane. A tab that only a machine going offline hid is not recorded as closed.
 
