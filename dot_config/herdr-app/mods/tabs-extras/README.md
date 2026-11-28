@@ -20,7 +20,7 @@ The palette entry Copy Tab Name (`tabs-extras.copy-name`) copies the label of th
 
 ## Keep it in step with Doom
 
-The `EMACS` pattern in `main.js` matches the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the other.
+The `EMACS` pattern in `main.js` and the `sub` pattern in `dot_config/private_cmux/bin/executable_cmux-copy-title` match the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the others.
 
 ## Check and upgrade
 
