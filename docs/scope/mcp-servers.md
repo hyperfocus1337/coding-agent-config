@@ -42,4 +42,4 @@ On a machine that runs Paper Desktop, Claude Code can take the `paper-desktop@pa
 
 Mobbin's library of real app screens, flows, and website sections, for UI design references. Endpoint: `https://api.mobbin.com/mcp`. It signs in with a Mobbin account through OAuth on first use (`/mcp` in Claude Code, `codex mcp login mobbin` in Codex, `/mcp auth mobbin` in Gemini CLI), so no secret is needed. It needs a Mobbin Pro, Team, or Enterprise plan. Docs: [docs.mobbin.com/mcp](https://docs.mobbin.com/mcp/introduction).
 
-Claude Code can take the `mobbin@mobbin` plugin through `install-plugins` instead, which adds 4 Mobbin skills to the same server. Do not install both.
+The 4 Mobbin skills install separately through the `mobbin/skills/skills/<name>` APM row in `install-skills`, which also reaches harnesses other than Claude Code. Claude Code can take the `mobbin@mobbin` plugin through `install-plugins` instead, which bundles the same server and skills. Do not install both.

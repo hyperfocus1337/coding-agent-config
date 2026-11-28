@@ -101,7 +101,7 @@
       "docs": "https://docs.mobbin.com/mcp/introduction",
       "secrets": [],
       "prompts": [],
-      "notes": "Signs in with a Mobbin account through OAuth on first use: `/mcp` in Claude Code, `codex mcp login mobbin` in Codex, `/mcp auth mobbin` in Gemini CLI. Needs a Mobbin Pro, Team, or Enterprise plan. Claude Code can take the mobbin@mobbin plugin from install-plugins instead, which adds the Mobbin skills. Do not install both.",
+      "notes": "Signs in with a Mobbin account through OAuth on first use: `/mcp` in Claude Code, `codex mcp login mobbin` in Codex, `/mcp auth mobbin` in Gemini CLI. Needs a Mobbin Pro, Team, or Enterprise plan. The 4 Mobbin skills install separately through the mobbin/skills/skills/<name> APM row in install-skills. Claude Code can take the mobbin@mobbin plugin from install-plugins instead, which bundles this server and the skills. Do not install both.",
       "dep": {
         "name": "mobbin",
         "registry": false,
