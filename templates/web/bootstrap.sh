@@ -93,13 +93,12 @@ done
 
 # --- Python linters for the lint-code hook ---
 # Not in mise.toml: the pipx backend needs a mise-managed Python in locked mode.
-# uv installs from PyPI, which the cloud proxy allows, into ~/.local/bin.
+# uv installs from PyPI, which the cloud proxy allows, into ~/.local/bin. No guard: uv
+# replaces another version of the tool and takes 10 ms when the pin is already there.
 for spec in yamllint==1.38.0 ansible-lint==26.11.1; do
-  if ! command -v "${spec%%==*}" &>/dev/null; then
-    echo "==> Installing ${spec%%==*}"
-    uv tool install "$spec" ||
-      echo "WARN: ${spec%%==*} install failed." >&2
-  fi
+  echo "==> Installing $spec"
+  uv tool install "$spec" ||
+    echo "WARN: ${spec%%==*} install failed." >&2
 done
 
 # Claude Code runs CLAUDE_ENV_FILE before each Bash command, so the binaries in
