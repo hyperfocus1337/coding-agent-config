@@ -2,10 +2,10 @@
 
 A Herdr mod, like cmux `moveWorkspaceUp` and `moveWorkspaceDown`:
 
-| Key     | Command           | Moves the shown space    |
-| ------- | ----------------- | ------------------------ |
-| ⌃⇧↑ ⌃⇧, | `move-space.up`   | one place up, wrapping   |
-| ⌃⇧↓ ⌃⇧. | `move-space.down` | one place down, wrapping |
+| Key | Command           | Moves the shown space    |
+| --- | ----------------- | ------------------------ |
+| ⌃⇧↑ | `move-space.up`   | one place up, wrapping   |
+| ⌃⇧↓ | `move-space.down` | one place down, wrapping |
 
 The palette lists them as Move Space Up and Move Space Down. From the first space, up moves the space to the end, as `tab.move` with `by` does for tabs.
 

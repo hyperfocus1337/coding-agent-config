@@ -21,7 +21,7 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⇧← ⇧→                         | `tab.prev`, `tab.next`                               |
 | ⇧↑ ⇧↓                         | `space.prev`, `space.next`                           |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                   |
-| ⌃⇧↑ ⌃⇧↓ ⌃⇧, ⌃⇧.               | move the space one place up or down (see below)      |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (see below)      |
 | ⌘1…9                          | `tab.select` (Herdr default)                         |
 | ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9   |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions |
@@ -42,12 +42,7 @@ Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that 
 
 ## Move space
 
-The `mods/move-space` mod moves the shown space one place up or down, like cmux `moveWorkspaceUp`/`Down`:
-
-- ⌃⇧↑ or ⌃⇧, (the cmux key) moves it up.
-- ⌃⇧↓ or ⌃⇧. (the cmux key) moves it down.
-
-In cmux, ⌃⇧↑ ⌃⇧↓ select the previous or next sidebar tab in the group, which Herdr does not have. How it works and how to start it: [mods/move-space/README.md](mods/move-space/README.md).
+⌃⇧↑ and ⌃⇧↓ move the shown space one place up or down, the same keys as cmux `moveWorkspaceUp`/`Down`. The `mods/move-space` mod adds the command, because `space.move` takes only an absolute index. In cmux, ⌃⇧, ⌃⇧. go to the previous or next sidebar tab in the group, which Herdr does not have, so these keys have no binding in Herdr. How it works and how to start it: [mods/move-space/README.md](mods/move-space/README.md).
 
 ## Not ported
 
