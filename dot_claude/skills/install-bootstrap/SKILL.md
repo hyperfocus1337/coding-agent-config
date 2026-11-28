@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # install-bootstrap
 
-Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/web/bootstrap.sh`](../../../templates/web/bootstrap.sh) over https and pipes it to bash at the start of every cloud session. The script installs the portable config with chezmoi and the full APM manifest. Its human companion is [`templates/web/README.md`](../../../templates/web/README.md).
+Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/web/bootstrap.sh`](../../../templates/web/bootstrap.sh) over https and pipes it to bash at the start of every cloud session. The script installs the portable config with chezmoi and the cloud APM manifest: the MCP servers and the pyright LSP, no skills. Its human companion is [`templates/web/README.md`](../../../templates/web/README.md).
 
 With the `minimal` profile, the skill also merges [`settings-minimal.json`](../../settings-minimal.json) into the same file. Nothing else reaches the target repo. The skill reads both files from `~/.claude`, where chezmoi puts them, so it needs no network access and no push.
 

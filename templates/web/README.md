@@ -1,10 +1,10 @@
 # Web bootstrap pack
 
-Drop-in pack that brings the full coding-agent-config environment into a Claude Code cloud session, so a fresh repository opened on [claude.ai/code](https://claude.ai/code), on Android, or in CI gets the same skills, commands, hooks, plugins, and MCP servers as a local machine.
+Drop-in pack that brings the coding-agent-config environment into a Claude Code cloud session, so a fresh repository opened on [claude.ai/code](https://claude.ai/code), on Android, or in CI gets the same skills, commands, rules, hooks, and MCP servers as a local machine. It does not install the marketplace plugins.
 
 Cloud sessions start from a minimal base image. None of the config in this repo is present until something installs it. This pack wires a `SessionStart` hook that runs once at the beginning of every session and installs the config before the agent starts working.
 
-Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config plus the cloud APM manifest in [`apm.yml`](apm.yml) (MCP servers and the pyright LSP, no skills). It deliberately skips the four user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
+Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config plus the cloud APM manifest in [`apm.yml`](apm.yml) (MCP servers and the pyright LSP, no skills). It deliberately skips the user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
 
 ## What is in here
 
@@ -53,12 +53,12 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 `bootstrap.sh` installs any missing prerequisites (mise and apm), clones this repo to `~/coding-agent-config`, and then:
 
 - **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml), such as chezmoi and dcg, from the URLs and checksums in [`mise.lock`](mise.lock). Each tool gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find mise, apm, chezmoi, and dcg after the hook exits.
-- **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config` and `~/.gemini`
+- **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
 - **the cloud APM manifest** from [`apm.yml`](apm.yml): the MCP servers and the pyright LSP, but no skill bundles, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). MCP servers that interpolate secrets register with whatever env vars are set at session start; see [MCP servers and secrets](#mcp-servers-and-secrets). The pyright LSP registers only if `pyright-langserver` is on `$PATH`. apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`, and Claude Code scans for plugins before the hook runs. To load the LSP in the session that ran the bootstrap, run `/reload-plugins --force`.
 
 It deliberately **skips**, to keep session start fast:
 
-- the four user-scope Claude plugins from the marketplace
+- the user-scope Claude plugins from the marketplace, the `scope: user` rows of the [`install-plugins` catalog](../../dot_claude/skills/install-plugins/references/plugins.json)
 - playwright browser binaries
 - the statusline: `settings.json` gets no `statusLine` block and `~/.config/ccstatusline` is not written, because chezmoi gates both on `CLAUDE_CODE_REMOTE`
 
@@ -99,7 +99,7 @@ The prerequisite steps look unusual because a cloud session is not a normal shel
 
 **apm installs from PyPI, not its official installer.** The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, which downloads a release binary from the `microsoft/apm` GitHub repo. Cloud sessions scope GitHub access to only the session's whitelisted repo, so that download fails with "GitHub access to this repository is not enabled for this session. Use `add_repo` to request access." `add_repo` does not help here: it is an interactive, per-session grant, and the bootstrap runs unattended from the `SessionStart` hook before any interactive turn, so nothing is there to call it. It also only grants a repo's API, while the binary is a release asset served from a separate host that the grant may not cover. apm also ships as the `apm-cli` wheel on PyPI, which the proxy does reach, and the base image already has `uv`, so `uv tool install apm-cli` sidesteps GitHub entirely and needs no grant and no interaction.
 
-**A failed apm step must not abort the rest.** The script runs under `set -euo pipefail`. apm is installed and used before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. Both apm invocations now warn and continue (`|| echo WARN`), so the config lands even when apm cannot.
+**A failed apm step must not abort the rest.** The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. Both apm steps now warn and continue, so the config lands even when apm cannot.
 
 **CLI tools install with mise in locked mode.** The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/releases/<tag>` before it downloads. The GitHub proxy only serves API requests for repositories attached to the session, so that lookup gets a 403. mise's aqua backend fails the same way: it reads release metadata from `mise-versions.jdx.dev`, which is not on the cloud allowlist, and then falls back to `api.github.com`. Only the `releases/download/` URLs go through.
 
@@ -114,6 +114,6 @@ To change the pins:
 
 ## Tips
 
-- **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, and the repo is refreshed with fetch plus hard reset, so a re-run is cheap and safe.
+- **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
 - **Fail fast, except for apm.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The two apm steps are the deliberate exception: they warn and continue so the portable config still lands when apm is unavailable (see [Lessons learned](#lessons-learned)).
 - **Test before relying on it.** Run `bootstrap.sh` in a clean Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true` to catch missing dependencies before a live session hits them.
