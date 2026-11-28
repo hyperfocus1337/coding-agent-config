@@ -26,6 +26,12 @@ try {
   fs.mkdirSync(skills);
   assert.deepEqual(discover(), { skillPaths: [skills] });
   assert.deepEqual(discover(), { skillPaths: [skills] });
+  const agents = path.join(fixture, ".agents", "skills");
+  for (const dir of [path.join(agents, "dup"), path.join(skills, "dup"), path.join(skills, "own")])
+    fs.mkdirSync(dir, { recursive: true });
+  assert.deepEqual(discover(), { skillPaths: [path.join(skills, "own")] });
+  fs.rmSync(path.join(skills, "own"), { recursive: true });
+  assert.deepEqual(discover(), { skillPaths: [] });
   fs.rmSync(skills, { recursive: true });
   assert.equal(discover(), undefined);
   events.emit("claude-project", undefined);
@@ -33,7 +39,7 @@ try {
   events.emit("claude-project", {});
   assert.equal(discover(), undefined);
   console.log(
-    "8 checks: skills discovery skips missing paths without commands or rules extensions",
+    "10 checks: skills discovery skips missing paths and .agents duplicates without commands or rules extensions",
   );
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });

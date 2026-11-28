@@ -8,9 +8,17 @@ export default function claudeSkills(pi: ExtensionAPI): void {
   pi.events.on("claude-project", (root) => {
     local = typeof root === "string" ? root : undefined;
   });
-  pi.on("resources_discover", () =>
-    local && fs.existsSync(path.join(local, "skills"))
-      ? { skillPaths: [path.join(local, "skills")] }
-      : undefined,
-  );
+  pi.on("resources_discover", () => {
+    if (!local) return undefined;
+    const dir = path.join(local, "skills");
+    if (!fs.existsSync(dir)) return undefined;
+    // Pi loads <cwd>/.agents/skills itself, so skip copies of those to avoid collision warnings.
+    // shortcut: matches folder names, not frontmatter `name`; parse SKILL.md if the two ever differ.
+    const agents = path.join(path.dirname(local), ".agents", "skills");
+    const names = fs.readdirSync(dir);
+    const kept = names.filter((name) => !fs.existsSync(path.join(agents, name)));
+    return {
+      skillPaths: kept.length === names.length ? [dir] : kept.map((name) => path.join(dir, name)),
+    };
+  });
 }
