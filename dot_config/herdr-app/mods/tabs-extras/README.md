@@ -1,4 +1,4 @@
-# tabs-emacs
+# tabs-extras
 
 A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it.
 
@@ -21,7 +21,7 @@ The `EMACS` pattern in `main.js` matches the frame title that `frame-title-forma
 ## Check and upgrade
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/tabs-emacs
+herdr-app check ~/.config/herdr-app/mods/tabs-extras
 ```
 
 The check also runs a self-check of the title rule, with the examples in the table above. Herdr does not update a clone. After a Herdr upgrade, compare `cloned_from.version` in `mod.json` with the shipped `tabs` mod and copy its changes by hand.

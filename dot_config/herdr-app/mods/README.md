@@ -2,13 +2,13 @@
 
 chezmoi manages these mods in `~/.config/herdr-app/mods/`. Herdr writes the other mod folders there itself (the shipped mods), and rewrites them on every start.
 
-| Mod                                | Keys                | What it does                                                       |
-| ---------------------------------- | ------------------- | ------------------------------------------------------------------ |
-| [focus-last](focus-last/README.md) | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last       |
-| [move-space](move-space/README.md) | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                         |
-| [reopen-tab](reopen-tab/README.md) | ⌘⇧T                 | opens the last closed tab again, with its folder and command       |
-| [spaces-git](spaces-git/README.md) | none                | a clone of the shipped `spaces` mod that shows uncommitted changes |
-| [tabs-emacs](tabs-emacs/README.md) | none                | a clone of the shipped `tabs` mod that shows the Doom buffer name  |
+| Mod                                  | Keys                | What it does                                                       |
+| ------------------------------------ | ------------------- | ------------------------------------------------------------------ |
+| [focus-last](focus-last/README.md)   | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last       |
+| [move-space](move-space/README.md)   | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                         |
+| [reopen-tab](reopen-tab/README.md)   | ⌘⇧T                 | opens the last closed tab again, with its folder and command       |
+| [spaces-git](spaces-git/README.md)   | none                | a clone of the shipped `spaces` mod that shows uncommitted changes |
+| [tabs-extras](tabs-extras/README.md) | none                | a clone of the shipped `tabs` mod that shows the Doom buffer name  |
 
 ## Kept window mods
 

@@ -58,7 +58,7 @@ function label(tab, lead) {
 // Self-check of the Emacs title rule, run by herdr-app check.
 function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("tabs-emacs self-check: " + what);
+    if (!cond) throw new Error("tabs-extras self-check: " + what);
   };
   const lead = (title) => ({ title, program: { name: "emacsclient" } });
   const tab = { named: false };
@@ -350,7 +350,7 @@ export default class Tabs extends View {
           .child(
             button(
               "minimize",
-              w.platform === "windows" ? svg("mods/tabs-emacs/win-min.svg").size(16) : "−",
+              w.platform === "windows" ? svg("mods/tabs-extras/win-min.svg").size(16) : "−",
               () => run("window.minimize"),
             ),
           )
@@ -358,7 +358,7 @@ export default class Tabs extends View {
             button(
               "maximize",
               w.platform === "windows"
-                ? svg(`mods/tabs-emacs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16)
+                ? svg(`mods/tabs-extras/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16)
                 : "□",
               () => run("window.maximize"),
             ),
@@ -367,7 +367,7 @@ export default class Tabs extends View {
             button(
               "close-window",
               w.platform === "windows"
-                ? svg("mods/tabs-emacs/win-close.svg").size(16)
+                ? svg("mods/tabs-extras/win-close.svg").size(16)
                 : svg("mods/pane/close.svg").size(13),
               () => run("window.close"),
             ),
