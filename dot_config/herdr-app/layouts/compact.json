@@ -29,7 +29,8 @@
               "id": "spaces",
               "type": "block",
               "content": {
-                "mod": "spaces"
+                "mod": "spaces-git",
+                "props": { "ahead": false, "behind": false }
               },
               "size": {
                 "weight": 1
