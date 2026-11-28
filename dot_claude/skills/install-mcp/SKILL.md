@@ -1,6 +1,6 @@
 ---
 name: install-mcp
-description: Install a cross-agent MCP server at project, local, or user scope via apm.yml. Use when the user wants to add an MCP server (tessl, stitch, directus, claude-design, orbit, paper, or a custom one) to a repo's .mcp.json / .cursor / .codex / .gemini config instead of copying templates by hand. Entry point is the install-agent-resources skill.
+description: Install a cross-agent MCP server at project, local, or user scope via apm.yml. Use when the user wants to add an MCP server (tessl, stitch, directus, claude-design, orbit, paper, mobbin, or a custom one) to a repo's .mcp.json / .cursor / .codex / .gemini config instead of copying templates by hand. Entry point is the install-agent-resources skill.
 disable-model-invocation: true
 ---
 

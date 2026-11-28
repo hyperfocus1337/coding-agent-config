@@ -37,3 +37,9 @@ GitLab Orbit tooling over the GitLab API. The endpoint URL is prompted for and d
 Paper's hosted design canvas: read and write artboards, computed styles, text, and design tokens. Endpoint: `https://mcp.paper.design`. It signs in with a Paper account through OAuth on first use (`/mcp` in Claude Code, `codex mcp login paper` in Codex), so no secret and no desktop app are needed. Docs: [paper-design/agent-plugins](https://github.com/paper-design/agent-plugins).
 
 On a machine that runs Paper Desktop, Claude Code can take the `paper-desktop@paper` plugin through `install-plugins` instead; it talks to the running app and acts on the open file. Do not install both.
+
+### mobbin (http)
+
+Mobbin's library of real app screens, flows, and website sections, for UI design references. Endpoint: `https://api.mobbin.com/mcp`. It signs in with a Mobbin account through OAuth on first use (`/mcp` in Claude Code, `codex mcp login mobbin` in Codex, `/mcp auth mobbin` in Gemini CLI), so no secret is needed. It needs a Mobbin Pro, Team, or Enterprise plan. Docs: [docs.mobbin.com/mcp](https://docs.mobbin.com/mcp/introduction).
+
+Claude Code can take the `mobbin@mobbin` plugin through `install-plugins` instead, which adds 4 Mobbin skills to the same server. Do not install both.
