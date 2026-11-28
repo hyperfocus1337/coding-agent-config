@@ -171,6 +171,17 @@
       "status": "project-candidate",
       "why": "MCP server only, with no skills, hooks, or LSP. It starts the stdio server `${HOME}/.paper/bin/paper mcp`, which the Paper Desktop app installs, so it works only on a machine that runs Paper Desktop and not in the devcontainer. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Without the desktop app, the hosted server at https://mcp.paper.design signs in through OAuth, but this marketplace has no Claude plugin for it: take the paper row in install-mcp. Do not install both.",
       "use_when": "repo that turns Paper designs into code or code into Paper designs, on a machine with Paper Desktop"
+    },
+    {
+      "id": "mobbin@mobbin",
+      "marketplace": {
+        "source": "mobbin/skills"
+      },
+      "url": "https://docs.mobbin.com/mcp/clients/claude-code-cli",
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "bundles the hosted Mobbin MCP server at https://api.mobbin.com/mcp, which signs in through OAuth, and 4 skills (best-practices, plain-writing, redesign-screen, search), about 450 resident tokens. Needs a Mobbin Pro, Team, or Enterprise plan. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Mobbin recommends the claude.ai Mobbin connector instead, but that connector loads in every session signed in with that Claude account, and not with an API key, `claude setup-token`, Bedrock, or Vertex. For the server without the skills, or for other agents, take the mobbin row in install-mcp. Install only one of the three.",
+      "use_when": "repo with a UI that needs real app screens, flows, or website sections as design references"
     }
   ]
 }
