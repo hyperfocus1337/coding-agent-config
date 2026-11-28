@@ -1,45 +1,48 @@
 #!/usr/bin/env bash
-# Set the templates/web/mise.toml pins to the host versions: dcg from the mise
-# config in the chezmoi source, which mise-bump bumps each month, and chezmoi
-# from `chezmoi --version`. Then lock and run check.sh. Review, commit, and
-# push the change yourself. Needs docker.
+# Set the templates/web/mise.toml pins to the host versions: each tool that the
+# mise config in the chezmoi source also pins (mise-bump bumps it each month), and
+# chezmoi from `chezmoi --version`. Then lock and run check.sh. Review, commit,
+# and push the change yourself. Needs docker.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 WEB="$REPO/templates/web"
-DCG_KEY="github:Dicklesworthstone/destructive_command_guard"
 
 # --- Host versions ---
+# Each tool in mise.toml that the host config also pins, with chezmoi from
+# `chezmoi --version`. A tool the host does not pin keeps its cloud pin.
 host_config="$(chezmoi source-path)/dot_config/mise/config.toml"
-dcg="$(yq -p toml -oy ".tools[\"$DCG_KEY\"].version" "$host_config")"
-chezmoi="$(chezmoi --version | sed -n 's/^chezmoi version v\([^,]*\),.*/\1/p')"
-for pair in "dcg=$dcg" "chezmoi=$chezmoi"; do
-  [[ "${pair#*=}" =~ ^[0-9]+(\.[0-9]+)*$ ]] || {
-    echo "cloud-tools-bump: no host version for ${pair%%=*}: '${pair#*=}'" >&2
+changed=0
+while read -r key; do
+  if [[ "$key" == chezmoi ]]; then
+    new="$(chezmoi --version | sed -n 's/^chezmoi version v\([^,]*\),.*/\1/p')"
+  else
+    [[ "$(yq -p toml -oy ".tools | has(\"$key\")" "$host_config")" == true ]] || continue
+    new="$(yq -p toml -oy ".tools[\"$key\"] | (.version // .)" "$host_config")"
+  fi
+  [[ "$new" =~ ^[0-9]+(\.[0-9]+)*$ ]] || {
+    echo "cloud-tools-bump: no host version for $key: '$new'" >&2
     exit 1
   }
-done
+  old="$(yq -p toml -oy ".tools[\"$key\"]" "$WEB/mise.toml")"
+  [[ "$old" == "$new" ]] && continue
 
-# --- Compare ---
-old_dcg="$(yq -p toml -oy ".tools[\"$DCG_KEY\"]" "$WEB/mise.toml")"
-old_chezmoi="$(yq -p toml -oy '.tools.chezmoi' "$WEB/mise.toml")"
-if [[ "$old_dcg" == "$dcg" && "$old_chezmoi" == "$chezmoi" ]]; then
-  echo "cloud-tools-bump: the cloud pins match the host (dcg $dcg, chezmoi $chezmoi)"
+  # --- Write ---
+  # sed keeps the comments that a TOML rewrite would drop. Its pattern matches the
+  # current line format only, so stop if it did not match.
+  sed -E -i '' "s#^(\"?)$key(\"?) = \".*\"\$#\1$key\2 = \"$new\"#" "$WEB/mise.toml"
+  if [[ "$(yq -p toml -oy ".tools[\"$key\"]" "$WEB/mise.toml")" != "$new" ]]; then
+    echo "cloud-tools-bump: could not write the $key pin in $WEB/mise.toml" >&2
+    exit 1
+  fi
+  echo "cloud-tools-bump: $key $old -> $new"
+  changed=1
+done < <(yq -p toml -oy '.tools | keys | .[]' "$WEB/mise.toml")
+if [[ "$changed" == 0 ]]; then
+  echo "cloud-tools-bump: the cloud pins match the host"
   exit 0
 fi
-
-# --- Write ---
-# sed keeps the comments that a TOML rewrite would drop. Its patterns match the
-# current line format only, so stop if one did not match.
-sed -i '' -e "s|^chezmoi = \".*\"$|chezmoi = \"$chezmoi\"|" \
-  -e "s|^\"$DCG_KEY\" = \".*\"$|\"$DCG_KEY\" = \"$dcg\"|" "$WEB/mise.toml"
-if [[ "$(yq -p toml -oy ".tools[\"$DCG_KEY\"]" "$WEB/mise.toml")" != "$dcg" ||
-"$(yq -p toml -oy '.tools.chezmoi' "$WEB/mise.toml")" != "$chezmoi" ]]; then
-  echo "cloud-tools-bump: could not write the pins in $WEB/mise.toml" >&2
-  exit 1
-fi
-echo "cloud-tools-bump: dcg $old_dcg -> $dcg, chezmoi $old_chezmoi -> $chezmoi"
 
 # --- Lock and check ---
 (cd "$WEB" && mise lock --platform linux-x64,linux-arm64)
