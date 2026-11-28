@@ -15,7 +15,7 @@ for platform in linux/amd64 linux/arm64; do
     --add-host mise.jdx.dev:0.0.0.0 --add-host mise.run:0.0.0.0 \
     --rm node:22-bookworm bash -euo pipefail -c '
       npm install -g --prefix "$HOME/.local" --silent "mise@$1"
-      export PATH="$HOME/.local/bin:$PATH" MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false MISE_NPM_PACKAGE_MANAGER=pnpm
+      export PATH="$HOME/.local/bin:$PATH" MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
       mise -C /web install
       mise -C /web ls --current' _ "$version"
 done

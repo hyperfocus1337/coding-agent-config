@@ -54,7 +54,7 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 
 - **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml) from the URLs and checksums in [`mise.lock`](mise.lock):
   - chezmoi and dcg, which the config needs. The script stops when either one is missing.
-  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues. The `npm:` tools install with pnpm, which mise also installs.
+  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues. The `npm:` tools install with aube, the package manager built into mise.
   - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
 - **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
@@ -115,11 +115,11 @@ The script runs under `set -euo pipefail`. apm is installed before the config cl
 
 The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/releases/<tag>` before it downloads. The GitHub proxy only serves API requests for repositories attached to the session, so that lookup gets a 403. mise's aqua backend fails the same way: it reads release metadata from `mise-versions.jdx.dev`, which is not on the cloud allowlist, and then falls back to `api.github.com`. Only the `releases/download/` URLs go through.
 
-The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install. The `npm:` tools are the exception: `mise.lock` pins them by version, the files in `.mise/locks/` pin their dependencies with integrity hashes, and pnpm fetches them from the npm registry, which the proxy allows.
+The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install. The `npm:` tools are the exception: `mise.lock` pins them by version, the files in `.mise/locks/` pin their dependencies with integrity hashes, and aube fetches them from the npm registry, which the proxy allows. Do not set `MISE_NPM_PACKAGE_MANAGER=pnpm`: mise refuses an aube lock under pnpm, and the three `npm:` tools are then not installed.
 
 To change the pins:
 
-- chezmoi and every tool that the host mise config also pins (dcg, pnpm, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
+- chezmoi and every tool that the host mise config also pins (dcg, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
 - For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
 - For yamllint and ansible-lint, edit the versions in `bootstrap.sh`.
 

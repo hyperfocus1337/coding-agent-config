@@ -3,14 +3,13 @@
 # run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`,
 # and commit mise.lock. The bootstrap installs with --locked, which takes URLs and checksums from
 # the lockfile, because the cloud GitHub proxy refuses the release lookups. The npm: tools install
-# with pnpm (MISE_NPM_PACKAGE_MANAGER in bootstrap.sh) from the npm registry. mise lock also writes
+# from the npm registry with aube, the package manager built into mise. mise lock also writes
 # .mise/locks/, which pins their dependencies; commit it with mise.lock. yamllint and ansible-lint
 # are not here: the pipx backend needs a mise-managed Python in locked mode, so bootstrap.sh
 # installs them with uv.
 [tools]
 chezmoi = "2.73.3"
 "github:Dicklesworthstone/destructive_command_guard" = "0.15.3"
-pnpm = "12.18.0"
 
 # format-code
 "aqua:astral-sh/ruff" = "0.17.6"

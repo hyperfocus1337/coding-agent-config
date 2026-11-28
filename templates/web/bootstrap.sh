@@ -70,10 +70,11 @@ fi
 # the GitHub release lookups that the cloud proxy answers with 403. With the
 # versions host off, mise sends no requests to mise-versions.jdx.dev, which is
 # not on the cloud allowlist.
-# The npm: tools install with pnpm, from the npm registry.
+# The npm: tools install from the npm registry with the aube package manager that is
+# built into mise. It reads the .mise/locks files that mise lock writes, and pnpm cannot.
 echo "==> Installing CLI tools with mise"
 WEB_DIR="$REPO_DIR/templates/web"
-export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false MISE_NPM_PACKAGE_MANAGER=pnpm
+export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
 # The hook tools are optional, so a failed install warns. chezmoi and dcg are
 # required: `mise which` stops the script when either is missing.
 mise -C "$WEB_DIR" install ||
