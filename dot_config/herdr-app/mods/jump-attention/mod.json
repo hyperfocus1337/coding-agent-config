@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Jump to Attention",
+  "palette": [
+    {
+      "title": "Jump to Agent That Needs You",
+      "command": "jump-attention.next",
+      "words": "unread blocked done agent notification"
+    }
+  ]
+}
