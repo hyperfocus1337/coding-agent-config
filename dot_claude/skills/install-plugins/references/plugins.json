@@ -42,9 +42,10 @@
       },
       "url": "https://github.com/mattpocock/skills",
       "scope": "user",
-      "status": "user-keep",
-      "why": "11 visible skills at 661 resident tokens, the largest single plugin cost. Kept at user scope because the TDD, grilling, and domain-modeling loop runs often enough to pay for the tokens.",
-      "use_when": "always available"
+      "status": "superseded",
+      "why": "Moved to APM so pi loads the same skills from ~/.claude/skills. Installing the plugin as well shows each skill twice in Claude Code, once with the mattpocock-skills: prefix.",
+      "use_when": "always available",
+      "superseded_by": "the mattpocock/skills/skills/<name> apm row in install-skills, one subpath ref per skill in the root apm.yml"
     },
     {
       "id": "glab@gitlab-skills",

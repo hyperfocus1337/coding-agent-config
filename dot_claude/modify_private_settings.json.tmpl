@@ -123,7 +123,6 @@ ours=$(
     "ast-grep@ast-grep-marketplace": true,
     "astral@astral-sh": false,
     "codex@openai-codex": false,
-    "mattpocock-skills@mattpocock": true,
     "pyright-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "cc-plugin-you-should-know@builtin": true
@@ -188,12 +187,6 @@ ours=$(
         "source": "github",
         "repo": "ChromeDevTools/chrome-devtools-mcp"
       }
-    },
-    "mattpocock": {
-      "source": {
-        "source": "github",
-        "repo": "mattpocock/skills"
-      }
     }
   },
   "alwaysThinkingEnabled": true,
@@ -228,4 +221,8 @@ EOF
 
 # ── Merge over the current file ───────────────────────────────────────────────
 # Empty stdin (no ~/.claude/settings.json yet) reads as {}.
-jq -n --argjson ours "$ours" '([inputs] | .[0] // {}) * $ours'
+# Remove the retired mattpocock-skills plugin: apm.yml deploys its skills now.
+jq -n --argjson ours "$ours" '
+  ([inputs] | .[0] // {}) * $ours
+  | del(.enabledPlugins["mattpocock-skills@mattpocock"], .extraKnownMarketplaces.mattpocock)
+'

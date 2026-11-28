@@ -22,6 +22,37 @@ dependencies:
     # security-audit: defensive source-first audit workflow. Subpath ref: the repo
     # root has no SKILL.md or apm.yml.
     - git: cloudflare/security-audit-skill/skills/security-audit
+    # Matt Pocock's skills, moved off the mattpocock-skills Claude plugin so pi loads them from
+    # ~/.claude/skills. The bare mattpocock/skills ref deploys a native Claude plugin instead, so
+    # each skill is one subpath ref. Keep this list in step with upstream
+    # .claude-plugin/plugin.json.
+    - git: mattpocock/skills/skills/engineering/ask-matt
+    - git: mattpocock/skills/skills/engineering/code-review
+    - git: mattpocock/skills/skills/engineering/codebase-design
+    - git: mattpocock/skills/skills/engineering/diagnosing-bugs
+    - git: mattpocock/skills/skills/engineering/domain-modeling
+    - git: mattpocock/skills/skills/engineering/grill-with-docs
+    - git: mattpocock/skills/skills/engineering/implement
+    - git: mattpocock/skills/skills/engineering/implement-spec
+    - git: mattpocock/skills/skills/engineering/improve-codebase-architecture
+    - git: mattpocock/skills/skills/engineering/pr
+    - git: mattpocock/skills/skills/engineering/prototype
+    - git: mattpocock/skills/skills/engineering/research
+    - git: mattpocock/skills/skills/engineering/retro
+    - git: mattpocock/skills/skills/engineering/setup-matt-pocock-skills
+    - git: mattpocock/skills/skills/engineering/tdd
+    - git: mattpocock/skills/skills/engineering/to-spec
+    - git: mattpocock/skills/skills/engineering/to-tickets
+    - git: mattpocock/skills/skills/engineering/triage
+    - git: mattpocock/skills/skills/engineering/wayfinder
+    - git: mattpocock/skills/skills/engineering/wizard
+    - git: mattpocock/skills/skills/productivity/grill-me
+    - git: mattpocock/skills/skills/productivity/grilling
+    - git: mattpocock/skills/skills/productivity/handoff
+    - git: mattpocock/skills/skills/productivity/teach
+    - git: mattpocock/skills/skills/productivity/to-questionnaire
+    - git: mattpocock/skills/skills/productivity/wait-what
+    - git: mattpocock/skills/skills/productivity/writing-for-agents
   # User-scoped MCP servers. Secrets come from the environment at install time
   # (${VAR}) so this manifest stays committable.
   mcp:

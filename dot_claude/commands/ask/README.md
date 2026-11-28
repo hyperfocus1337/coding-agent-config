@@ -10,7 +10,7 @@ Four one-shot commands that ask questions before the work starts. Each takes the
 | ----------------- | --------------------------------------------------------------------------------- |
 | `/ask:questions`  | Ask every question whose answer changes the work in batches, then do the task.    |
 | `/ask:one-by-one` | Ask the same questions one at a time, then do the task.                           |
-| `/ask:grill`      | Grill me about the plan with the `mattpocock-skills:grilling` skill, then wait.   |
+| `/ask:grill`      | Grill me about the plan with the `grilling` skill, then wait.                     |
 | `/ask:interview`  | Interview me in depth about an idea, then write a spec file to `.context/plans/`. |
 
 The commands differ in what they start from, how far the questions go, and what they end with.
@@ -26,7 +26,7 @@ The commands differ in what they start from, how far the questions go, and what 
 
 `one-by-one` asks one question per message. After each answer it drops the questions the answer settles and adds the questions it raises. Use it when the answers depend on each other.
 
-`grill` hands the plan to the `mattpocock-skills:grilling` skill, which asks in rounds until every decision in the plan is settled. It does not start the work until I confirm the shared understanding. Use it to stress-test a plan, not to fill a few gaps.
+`grill` hands the plan to the `grilling` skill, which asks in rounds until every decision in the plan is settled. It does not start the work until I confirm the shared understanding. Use it to stress-test a plan, not to fill a few gaps.
 
 `interview` starts from an idea that has no plan yet. It asks about every area that applies: implementation, UI and UX, data and state, failure modes, concerns, and tradeoffs. It leaves out questions with an obvious answer, and continues in rounds until no open decision is left. Then it writes the decisions to `<cwd>/.context/plans/<slug>-spec.md` and stops. Use it when you want a spec to keep, commit, or hand to a later session, not the work itself.
 
