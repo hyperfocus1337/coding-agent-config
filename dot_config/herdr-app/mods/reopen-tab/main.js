@@ -1,7 +1,7 @@
 // Reopen Closed Tab, as in a browser: cmd-shift-t opens the last closed tab again, in its space and
-// at its place, with the folder and program of its first pane. A kept, frameless window copy
-// (props.tracker) records each tab; a copy opened with mod.open only starts that window and closes
-// itself.
+// at its place, with the folder and the running command of its first pane. A kept, frameless
+// window copy (props.tracker) records each tab; a copy opened with mod.open only starts that window
+// and closes itself.
 import { View, div } from "gpui-kit";
 import {
   spaces,
@@ -14,9 +14,85 @@ import {
   closeOverlay,
   nextCommand,
   checking,
+  readTextFile,
+  home,
+  exec,
 } from "herdr";
 
 const KEEP = 20;
+const TRACK_MS = 2000;
+// How often a process group is read again: /clear moves a running Claude to a new session ID.
+const PROBE_MS = 10000;
+const LAUNCHER = "command $argv[2..]; exec $argv[1] -li";
+const SHELLS = new Set(["fish", "zsh", "bash", "sh", "nu"]);
+// The host command that gets back into a cas agent session, which exec.sh of
+// coding-agent-sandbox keeps on the terminal while the agent runs in the container.
+const RESUME_LABEL = "coding-agent-sandbox.resume";
+
+// Claude's flags that pick a session, and whether each takes a value. A value is dropped only
+// when the next word is no flag, as Claude parses its optional --resume value.
+// shortcut: the --flag=value form is not dropped; add it if a reopened Claude gets two sessions.
+const SESSION_FLAGS = {
+  "--resume": 1,
+  "-r": 1,
+  "--continue": 0,
+  "-c": 0,
+  "--session-id": 1,
+  "--fork-session": 0,
+};
+
+function withoutFlags(argv, flags) {
+  const out = [];
+  for (let i = 0; i < argv.length; i++) {
+    const takes = flags[argv[i]];
+    if (takes === undefined) out.push(argv[i]);
+    else if (takes && argv[i + 1] && !argv[i + 1].startsWith("-")) i++;
+  }
+  return out;
+}
+
+// The {pid, comm} lines of `ps -o pid=,comm=`, comm without its folder.
+function parseGroup(stdout) {
+  return stdout
+    .split("\n")
+    .map((line) => line.trim().match(/^(\d+)\s+(.*)$/))
+    .filter(Boolean)
+    .map(([, pid, comm]) => ({ pid: Number(pid), comm: comm.split("/").pop() }));
+}
+
+// One fish word that stands for s.
+function fishQuote(s) {
+  return /^[\w@%+=:,./-]+$/.test(s) ? s : "'" + s.replace(/[\\']/g, "\\$&") + "'";
+}
+
+// The argv of tab.new for what ran in a closed tab (run: {argv, agent, session}). Claude resumes
+// its session by ID, with its own flags (`command` skips the fish function, which adds flags).
+// Pi sets its process title over its argv, so only `pi --continue` is left: the newest session of
+// the folder. Any other program goes on the fish prompt and does not run until Enter, so a git
+// push or an rm does not run twice. Nothing running (run is null): the default shell.
+// shortcut: pi has no session file per process, so --continue takes another session when two pi
+// ran in one folder; read pi's session the way coding-agent-sandbox exec.sh does under cmux.
+function reopenArgv(run) {
+  if (!run) return undefined;
+  if (run.resume) return ["fish", "-C", run.resume];
+  // A program started with the tab (a keys.json argv) starts again the same way, at once. A
+  // Claude started as fish -C 'claude ...' resumes its session.
+  if (run.launched) {
+    const [sh, flag, cmd] = run.argv;
+    const claude = sh === "fish" && flag === "-C" && /^claude(\s|$)/.test(cmd ?? "");
+    return claude && run.session ? ["fish", "-C", `${cmd} --resume ${run.session}`] : run.argv;
+  }
+  const { argv, agent, session } = run;
+  // fish -C, as keys.json starts agents: the tab stays open in fish when the program ends.
+  // shortcut: fish must be on the space's machine; use the machine's shell if a remote has none.
+  if (agent === "claude") {
+    const resume = session ? ["--resume", session] : ["--continue"];
+    const words = ["command", ...withoutFlags(argv, SESSION_FLAGS), ...resume];
+    return ["fish", "-C", words.map(fishQuote).join(" ")];
+  }
+  if (agent === "pi") return ["fish", "-C", "pi --continue"];
+  return ["fish", "-C", "commandline -r -- " + fishQuote(argv.map(fishQuote).join(" "))];
+}
 
 // The tabs of open (id -> tab) that are not in now, except tabs whose machine is not ready: an
 // offline or loading machine hides its tabs without closing them.
@@ -42,6 +118,63 @@ function selfCheck() {
     "skips a machine not ready",
   );
   ok(closedTabs(open, new Map(open), new Set([null, "vps"])).length === 0, "nothing closed");
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  ok(
+    fishQuote("it's a\\b") === "'it\\'s a\\\\b'" && fishQuote("src/a.js") === "src/a.js",
+    "fish quoting",
+  );
+  ok(same(reopenArgv(null), undefined), "nothing running");
+  ok(
+    same(reopenArgv({ resume: "cas resume claude s p" }), ["fish", "-C", "cas resume claude s p"]),
+    "a cas agent resumes",
+  );
+  ok(
+    same(reopenArgv({ argv: ["nvim", "my file"] }), [
+      "fish",
+      "-C",
+      "commandline -r -- 'nvim \\'my file\\''",
+    ]),
+    "a program goes on the prompt",
+  );
+  ok(
+    same(
+      reopenArgv({
+        argv: ["claude", "--resume", "old", "--permission-mode", "auto"],
+        agent: "claude",
+        session: "new",
+      }),
+      ["fish", "-C", "command claude --permission-mode auto --resume new"],
+    ),
+    "claude resumes its session",
+  );
+  ok(
+    same(reopenArgv({ argv: ["claude", "-c"], agent: "claude" }), [
+      "fish",
+      "-C",
+      "command claude --continue",
+    ]),
+    "claude without a session ID",
+  );
+  ok(same(reopenArgv({ argv: ["pi", ""], agent: "pi" })[2], "pi --continue"), "pi continues");
+  const key = ["fish", "-C", "claude --permission-mode auto"];
+  ok(
+    same(reopenArgv({ argv: key, launched: true, session: "s" })[2], key[2] + " --resume s"),
+    "a key-started claude resumes",
+  );
+  ok(
+    same(
+      reopenArgv({ argv: ["fish", "-C", "cas claude ."], launched: true, session: "s" })[2],
+      "cas claude .",
+    ),
+    "other key commands start again",
+  );
+  ok(
+    same(parseGroup(" 12 /opt/homebrew/bin/fish\n345 claude\n"), [
+      { pid: 12, comm: "fish" },
+      { pid: 345, comm: "claude" },
+    ]),
+    "ps lines",
+  );
 }
 
 export default class ReopenTab extends View {
@@ -65,6 +198,11 @@ export default class ReopenTab extends View {
     // them in shared() if that loses a tab you need.
     this.open = new Map();
     this.closed = [];
+    // Process group ID -> {comms, session, at}, from probe().
+    this.groups = new Map();
+    // Herdr renders this window only when spaces() changes, so a command started in a tab is
+    // seen by this timer before the tab can close.
+    cx.timer.every(TRACK_MS, (cx) => cx.notify());
     cx.spawn(async (cx) => {
       for (;;) {
         if ((await nextCommand()) === "reopen") this.reopen();
@@ -82,14 +220,15 @@ export default class ReopenTab extends View {
       for (const t of s.tabs) {
         // shortcut: only the first pane comes back; record the whole split tree if you need it.
         const p = ps.find((x) => x.tab === t.id);
-        const argv = p?.terminal && ts.find((x) => x.address === p.terminal)?.argv;
-        const tab = p?.terminal && {
+        const term = p?.terminal && ts.find((x) => x.address === p.terminal);
+        const run = term && this.running(term, s.machine);
+        const tab = term && {
           space: s.id,
           machine: s.machine,
           index: t.index,
           name: t.named ? t.name : undefined,
           folder: p.cwd ?? undefined,
-          argv: argv?.length ? argv : undefined,
+          run: run === undefined ? (this.open.get(t.id)?.run ?? null) : run,
         };
         // A tab without a terminal pane yet (or a mod tab) keeps what was known about it.
         const known = tab || this.open.get(t.id);
@@ -105,6 +244,49 @@ export default class ReopenTab extends View {
     this.open = now;
   }
 
+  // What runs in a terminal now (see reopenArgv), null for a shell with nothing in it, or
+  // undefined when that is not known: a finished terminal, which keeps what ran last.
+  running(term, machine) {
+    const fg = term.foreground;
+    if (!fg?.argv?.length) return undefined;
+    // exec.sh removes the label when the agent exits, and keeps it when the container stops,
+    // so that the session comes back as it does in cmux.
+    const resume = term.labels?.[RESUME_LABEL];
+    if (resume) return { resume };
+    // Herdr starts a tab.new argv as `fish -lic LAUNCHER fish <argv>`. The program it starts
+    // gets no process group of its own, so this fish stays the foreground while the program runs.
+    const started = fg.argv[2] === LAUNCHER ? fg.argv.slice(4) : null;
+    const agent = fg.argv[0].split("/").pop() === term.program?.key ? term.program.key : undefined;
+    if (!started && agent !== "claude") {
+      return fg.pid === term.pid && term.program?.shell ? null : { argv: fg.argv, agent };
+    }
+    const group = machine == null ? this.probe(fg.pid) : undefined;
+    if (!started) return { argv: fg.argv, agent, session: group?.session };
+    // Only shells left: the started program ended, and its fish -C shell waits for input.
+    if (group?.comms?.every((c) => SHELLS.has(c))) return null;
+    return { argv: started, launched: true, session: group?.session };
+  }
+
+  // The processes of a process group, and the session of a Claude among them, read at most every
+  // PROBE_MS. ~/.claude/sessions/<pid>.json goes when Claude exits, so it is read while it runs.
+  // shortcut: only this computer is probed; a Claude on another machine reopens with --continue.
+  probe(pgid) {
+    const known = this.groups.get(pgid);
+    if (known && Date.now() - known.at < PROBE_MS) return known;
+    this.groups.set(pgid, { ...known, at: Date.now() });
+    (async () => {
+      const ps = await exec("ps", ["-o", "pid=,comm=", "-g", String(pgid)]);
+      const procs = parseGroup(ps.stdout);
+      let session = known?.session;
+      for (const p of procs.filter((x) => x.comm === "claude")) {
+        const text = await readTextFile(`${home()}/.claude/sessions/${p.pid}.json`);
+        session = (text && JSON.parse(text).sessionId) || session;
+      }
+      this.groups.set(pgid, { comms: procs.map((x) => x.comm), session, at: Date.now() });
+    })().catch(() => {});
+    return known;
+  }
+
   reopen() {
     this.track();
     const t = this.closed.pop();
@@ -114,7 +296,7 @@ export default class ReopenTab extends View {
       name: t.name,
       space: inSpace ? t.space : undefined,
       folder: t.folder,
-      argv: t.argv,
+      argv: reopenArgv(t.run),
     });
     // tab.new adds the tab last and selects it; move it back to its place.
     if (inSpace) run("tab.move", { index: t.index });

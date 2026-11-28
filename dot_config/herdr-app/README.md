@@ -38,7 +38,7 @@ Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that 
 
 ## Reopen closed tab
 
-⌘⇧T opens the last closed tab again, in its space and at its position, with the folder and start command of its first pane. The scrollback does not come back. How it works and how to start it: [mods/reopen-tab/README.md](mods/reopen-tab/README.md).
+⌘⇧T opens the last closed tab again, in its space and at its position, with the folder and running command of its first pane: a typed command goes on the prompt, and Claude and a `cas` agent resume their session. The scrollback does not come back. How it works and how to start it: [mods/reopen-tab/README.md](mods/reopen-tab/README.md).
 
 ## Move space
 

@@ -10,9 +10,35 @@ Each press opens the next older closed tab, up to 20. The palette lists the comm
 
 ## How it works
 
-Herdr has no command to reopen a closed tab, and a closed tab ends its terminals. One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it on each change to the spaces, panes or terminals, and each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the start command (`argv`) of its first pane.
+Herdr has no command to reopen a closed tab, and a closed tab ends its terminals. One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it when the spaces change, and a timer renders it every 2 seconds. Each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the running command of its first pane.
 
 `reopen` runs `tab.new` with that folder, command and name, in the old space at the old position. If the space is closed, the tab opens in the shown space. The tab gets a new terminal: the scrollback and the program state do not come back, and a tab with a split gets only its first pane. A tab that only a machine going offline hid is not recorded as closed.
+
+## What comes back
+
+The running command is the foreground process that herdr-core reports for the terminal (`hc get <t> --json`, field `foreground`), with its `argv`.
+
+| Running when you closed the tab                                                        | The reopened tab                                                         |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Nothing, a shell waits for input                                                       | a shell in the folder                                                    |
+| A command that you typed, such as `nvim notes.md`                                      | fish with the command on the prompt; press Enter to run it               |
+| Claude that you typed                                                                  | runs `command claude <its flags> --resume <session>`                     |
+| Pi that you typed                                                                      | runs `pi --continue`                                                     |
+| A program that a key started (a `tab.new` argv in `keys.json`, such as `fish -C doom`) | starts that argv again; `fish -C 'claude ...'` gets `--resume <session>` |
+| A `cas` agent with the label `coding-agent-sandbox.resume` (see below)                 | runs the label, such as `cas resume claude <session> <project>`          |
+
+A typed command goes on the prompt and does not run, so a `git push` or an `rm` does not run twice.
+
+Herdr starts a `tab.new` argv through `fish -lic 'command $argv[2..]; exec $argv[1] -li' fish <argv>`. The program it starts gets no process group of its own, so the core reports that fish as the foreground. Every 10 seconds the mod lists the process group with `ps -g` to see whether the program still runs. For each `claude` process in the group, the mod reads the session ID from `~/.claude/sessions/<pid>.json`. Claude deletes this file when it exits, so the mod reads it while the tab is open.
+
+Limits:
+
+- Pi writes its process title over its `argv`, so its flags are lost, and no file maps a pi process to its session. `pi --continue` takes the newest session of the folder, which is another session when two pi ran there.
+- A `cas` agent runs in the coding-agent-sandbox container, so the Mac sees only `just ...` and no session. `exec.sh` in the sandbox puts the resume command in the terminal label `coding-agent-sandbox.resume`, and the mod records it with the tab (docs/cmux/resume.md in that repository). Claude gets the label after its first message. Pi gets it only for a resumed session, because its session ID reaches `exec.sh` only in cmux. Without the label, the `just ...` command goes on the prompt, and running it starts a new session.
+- Only this computer is probed. On another machine, Claude reopens with `--continue`, and the reopened tab needs fish there.
+- A tab closed within 2 seconds of a new command can come back with the command before it.
+
+## Memory
 
 The closed tabs live in memory. They are lost after a restart, after a layout switch, and after each `mod.open`.
 
