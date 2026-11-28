@@ -242,6 +242,9 @@ export default class ReopenTab extends View {
     );
     this.closed = [...this.closed, ...closedTabs(this.open, now, ready)].slice(-KEEP);
     this.open = now;
+    // A process group that is no foreground any more is not probed again.
+    const fgs = new Set(ts.map((x) => x.foreground?.pid));
+    for (const pgid of this.groups.keys()) if (!fgs.has(pgid)) this.groups.delete(pgid);
   }
 
   // What runs in a terminal now (see reopenArgv), null for a shell with nothing in it, or
@@ -277,8 +280,10 @@ export default class ReopenTab extends View {
     (async () => {
       const ps = await exec("ps", ["-o", "pid=,comm=", "-g", String(pgid)]);
       const procs = parseGroup(ps.stdout);
-      let session = known?.session;
-      for (const p of procs.filter((x) => x.comm === "claude")) {
+      // An unreadable session file keeps the last session, but only while a Claude runs.
+      const claudes = procs.filter((x) => x.comm === "claude");
+      let session = claudes.length ? known?.session : undefined;
+      for (const p of claudes) {
         const text = await readTextFile(`${home()}/.claude/sessions/${p.pid}.json`);
         session = (text && JSON.parse(text).sessionId) || session;
       }
