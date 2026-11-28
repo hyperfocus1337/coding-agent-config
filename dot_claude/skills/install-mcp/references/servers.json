@@ -114,7 +114,7 @@
       "docs": "https://developers.figma.com/docs/figma-mcp-server/",
       "secrets": [],
       "prompts": [],
-      "notes": "Signs in with a Figma account through OAuth on first use: `/mcp` in Claude Code. Figma accepts only the MCP clients it approves, and pi is not one of them. The Figma skills install separately through the figma/mcp-server-guide/skills/<name> APM row in install-skills. Claude Code can take the figma@claude-plugins-official plugin from install-plugins instead, which bundles this server and all 17 skills. Do not install both.",
+      "notes": "Signs in with a Figma account through OAuth on first use: `/mcp` in Claude Code. For Pi, set oauth.clientName to Claude Code on the figma entry in .pi/mcp.json (project scope) or ~/.pi/agent/mcp.json (user scope); keep this Pi-only setting out of the shared APM dependency and other agents' configurations. Without it, registration can fail with `OAuth dynamic client registration failed with status 403: Forbidden`. Run `/reload`, `/mcp logout figma`, then `/mcp login figma` to register again. Verified on both a host and a devcontainer; sign in separately in each environment. See docs/scope/mcp-servers.md for the JSON example. The Figma skills install separately through the figma/mcp-server-guide/skills/<name> APM row in install-skills. Claude Code can take the figma@claude-plugins-official plugin from install-plugins instead, which bundles this server and all 17 skills. Do not install both.",
       "dep": {
         "name": "figma",
         "registry": false,

@@ -46,6 +46,23 @@ The 4 Mobbin skills install separately through the `mobbin/skills/skills/<name>`
 
 ### figma (http)
 
-Figma's remote server: it reads designs, variables, and components, and writes designs back into Figma files. Endpoint: `https://mcp.figma.com/mcp`. It signs in with a Figma account through OAuth on first use (`/mcp` in Claude Code), so no secret is needed. Figma accepts only the MCP clients it approves, and pi is not one of them. Docs: [developers.figma.com](https://developers.figma.com/docs/figma-mcp-server/).
+Figma's remote server: it reads designs, variables, and components, and writes designs back into Figma files. Endpoint: `https://mcp.figma.com/mcp`. It signs in with a Figma account through OAuth on first use (`/mcp` in Claude Code), so no secret is needed. Pi can receive `OAuth dynamic client registration failed with status 403: Forbidden` before browser sign-in. Docs: [developers.figma.com](https://developers.figma.com/docs/figma-mcp-server/).
+
+For Pi, set `oauth.clientName` to `Claude Code` on the Figma entry in `.pi/mcp.json` (project scope) or `~/.pi/agent/mcp.json` (user scope):
+
+```json
+{
+  "mcpServers": {
+    "figma": {
+      "url": "https://mcp.figma.com/mcp",
+      "oauth": {
+        "clientName": "Claude Code"
+      }
+    }
+  }
+}
+```
+
+Merge this entry into the existing configuration and keep other servers unchanged. This changes the OAuth registration name; Pi remains the MCP client. Keep this Pi-only setting out of the shared APM dependency and other agents' configurations. After the change, run `/reload`, `/mcp logout figma`, then `/mcp login figma` in Pi to register again. This workaround was verified on both a host and a devcontainer; each environment needs its own sign-in.
 
 The Figma skills install separately through the `figma/mcp-server-guide/skills/<name>` APM row in `install-skills`. Claude Code can take the `figma@claude-plugins-official` plugin through `install-plugins` instead, which bundles the same server and all 17 skills. Do not install both.
