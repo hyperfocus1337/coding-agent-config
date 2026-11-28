@@ -64,15 +64,7 @@ dependencies:
       url: https://mcp.context7.com/mcp
       headers:
         Authorization: "Bearer ${CONTEXT7_API_KEY}"
-  # LSP servers. Binary must be on $PATH at install time.
-  lsp:
-    - name: pyright
-      command: pyright-langserver
-      args:
-        - --stdio
-      transport: stdio
-      extensionToLanguage:
-        .py: python
-        .pyi: python
+  # No lsp: block. apm writes it as the plugin ~/.claude/skills/apm-lsp, which collides with the
+  # pyright-lsp plugin for .py. templates/web/apm.yml keeps it, because cloud sessions skip plugins.
 includes: auto
 scripts: {}
