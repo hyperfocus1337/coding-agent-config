@@ -59,6 +59,7 @@
     "alt-`": "focus-last.back",
     "cmd-alt-`": "focus-last.tab",
     "cmd-shift-t": "reopen-tab.reopen",
+    "cmd-shift-i": "jump-attention.next",
     "cmd-shift-c": "tabs-extras.copy-name",
     "shift-right": "tab.next",
     "shift-left": "tab.prev",
