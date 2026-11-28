@@ -108,6 +108,19 @@
         "transport": "http",
         "url": "https://api.mobbin.com/mcp"
       }
+    },
+    "figma": {
+      "summary": "Figma remote server: read designs, variables, and components, and write designs back into Figma files.",
+      "docs": "https://developers.figma.com/docs/figma-mcp-server/",
+      "secrets": [],
+      "prompts": [],
+      "notes": "Signs in with a Figma account through OAuth on first use: `/mcp` in Claude Code. Figma accepts only the MCP clients it approves, and pi is not one of them. The Figma skills install separately through the figma/mcp-server-guide/skills/<name> APM row in install-skills. Claude Code can take the figma@claude-plugins-official plugin from install-plugins instead, which bundles this server and all 17 skills. Do not install both.",
+      "dep": {
+        "name": "figma",
+        "registry": false,
+        "transport": "http",
+        "url": "https://mcp.figma.com/mcp"
+      }
     }
   }
 }

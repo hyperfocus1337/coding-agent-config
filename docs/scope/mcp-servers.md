@@ -43,3 +43,9 @@ On a machine that runs Paper Desktop, Claude Code can take the `paper-desktop@pa
 Mobbin's library of real app screens, flows, and website sections, for UI design references. Endpoint: `https://api.mobbin.com/mcp`. It signs in with a Mobbin account through OAuth on first use (`/mcp` in Claude Code, `codex mcp login mobbin` in Codex, `/mcp auth mobbin` in Gemini CLI), so no secret is needed. It needs a Mobbin Pro, Team, or Enterprise plan. Docs: [docs.mobbin.com/mcp](https://docs.mobbin.com/mcp/introduction).
 
 The 4 Mobbin skills install separately through the `mobbin/skills/skills/<name>` APM row in `install-skills`, which also reaches harnesses other than Claude Code. Claude Code can take the `mobbin@mobbin` plugin through `install-plugins` instead, which bundles the same server and skills. Do not install both.
+
+### figma (http)
+
+Figma's remote server: it reads designs, variables, and components, and writes designs back into Figma files. Endpoint: `https://mcp.figma.com/mcp`. It signs in with a Figma account through OAuth on first use (`/mcp` in Claude Code), so no secret is needed. Figma accepts only the MCP clients it approves, and pi is not one of them. Docs: [developers.figma.com](https://developers.figma.com/docs/figma-mcp-server/).
+
+The Figma skills install separately through the `figma/mcp-server-guide/skills/<name>` APM row in `install-skills`. Claude Code can take the `figma@claude-plugins-official` plugin through `install-plugins` instead, which bundles the same server and all 17 skills. Do not install both.
