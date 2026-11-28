@@ -46,3 +46,23 @@ cp "$REPO_ROOT/apm.yml" "$HOME/.apm/apm.yml"
 echo "==> Installing apm deps (MCP servers + skills)"
 apm install -g --update --force
 echo "==> APM install done"
+
+# --- Drift check ---
+# apm.yml copies the Matt Pocock skill list from upstream plugin.json by hand. Warn when the two
+# differ; a failed fetch skips the check, so it never fails the install.
+PREFIX="mattpocock/skills/skills/"
+# Without pipefail a failed curl still exits 0 here, so an empty list marks the failed fetch.
+upstream="$(curl -fsSL https://raw.githubusercontent.com/mattpocock/skills/main/.claude-plugin/plugin.json |
+  jq -r '.skills[] | sub("^\\./skills/"; "")' 2>/dev/null | sort)"
+if [ -n "$upstream" ]; then
+  ours="$(yq -r '.dependencies.apm[] | select(has("git")) | .git | select(test("^'"$PREFIX"'"))
+    | sub("^'"$PREFIX"'"; "")' "$REPO_ROOT/apm.yml" | sort)"
+  if [ "$upstream" != "$ours" ]; then
+    echo "WARNING: apm.yml and upstream mattpocock/skills plugin.json list different skills."
+    echo "Add or remove these git: $PREFIX<skill> entries in apm.yml:"
+    comm -13 <(echo "$ours") <(echo "$upstream") | sed 's/^/  add:    /'
+    comm -23 <(echo "$ours") <(echo "$upstream") | sed 's/^/  remove: /'
+  fi
+else
+  echo "WARNING: could not fetch the upstream mattpocock/skills plugin.json, drift check skipped."
+fi

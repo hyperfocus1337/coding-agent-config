@@ -84,7 +84,7 @@ A bundle is either flat (the whole repo is one skill) or a repo whose `skills/` 
 
 ### Matt Pocock skills (`mattpocock/skills`)
 
-Pulled from [`mattpocock/skills`](https://github.com/mattpocock/skills) as one `apm.yml` subpath ref per skill, `mattpocock/skills/skills/<category>/<name>`, so the skills land in `~/.claude/skills` where pi also loads them. The bare `mattpocock/skills` ref is not usable: apm deploys it as a native Claude plugin to `.agents/plugins/`, and no skill reaches `~/.claude/skills`. The upstream [`plugin.json`](https://github.com/mattpocock/skills/blob/main/.claude-plugin/plugin.json) decides which skills belong in the set; `apm.yml` copies its list by hand.
+Pulled from [`mattpocock/skills`](https://github.com/mattpocock/skills) as one `apm.yml` subpath ref per skill, `mattpocock/skills/skills/<category>/<name>`, so the skills land in `~/.claude/skills` where pi also loads them. The bare `mattpocock/skills` ref is not usable: apm deploys it as a native Claude plugin to `.agents/plugins/`, and no skill reaches `~/.claude/skills`. The upstream [`plugin.json`](https://github.com/mattpocock/skills/blob/main/.claude-plugin/plugin.json) decides which skills belong in the set; `apm.yml` copies its list by hand, and `just apm` prints a warning with the skills to add or remove when the two lists differ.
 
 The tables below are a quick reference and will go stale as upstream adds, renames, or drops skills. Each skill name links to its upstream `SKILL.md`; the `Reference` column links to its aihero documentation page. The two subheaders match the upstream `skills/engineering/` and `skills/productivity/` directories. Rows sorted alphabetically.
 
