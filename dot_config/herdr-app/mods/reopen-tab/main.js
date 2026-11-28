@@ -72,6 +72,8 @@ function fishQuote(s) {
 // push or an rm does not run twice. Nothing running (run is null): the default shell.
 // shortcut: pi has no session file per process, so --continue takes another session when two pi
 // ran in one folder; read pi's session the way coding-agent-sandbox exec.sh does under cmux.
+// Each run has one of three shapes: {resume} (a cas label), {argv, launched, session} (a
+// keys.json argv) or {argv, agent, session} (a typed command).
 function reopenArgv(run) {
   if (!run) return undefined;
   if (run.resume) return ["fish", "-C", run.resume];
@@ -168,6 +170,29 @@ function selfCheck() {
     ),
     "other key commands start again",
   );
+  // running() with a fixed probe: {comms, session} of the process group.
+  const runs = (term, group) =>
+    ReopenTab.prototype.running.call({ probe: () => group }, term, null);
+  const shell = { pid: 1, program: { shell: "fish" } };
+  const fg = (argv, pid = 2) => ({ ...shell, foreground: { pid, argv } });
+  ok(runs({ ...shell, foreground: null }) === undefined, "a finished terminal is not known");
+  ok(runs(fg(["fish"], 1)) === null, "an idle shell");
+  ok(same(runs(fg(["nvim", "a"])), { argv: ["nvim", "a"] }), "a typed program");
+  const cas = { ...fg(["just"]), labels: { [RESUME_LABEL]: "cas resume claude s p" } };
+  ok(same(runs(cas), { resume: "cas resume claude s p" }), "a cas label");
+  ok(
+    same(runs({ ...cas, labels: { [RESUME_LABEL]: "rm -rf ~" } }), { argv: ["just"] }),
+    "a label that is no cas resume command is ignored",
+  );
+  const keyed = fg(["fish", "-lic", LAUNCHER, "fish", "fish", "-C", "doom"], 1);
+  ok(runs(keyed, { comms: ["fish", "fish"] }) === null, "a key-started program that ended");
+  ok(
+    same(runs(keyed, { comms: ["fish", "emacsclient"], session: undefined }), {
+      argv: ["fish", "-C", "doom"],
+      launched: true,
+    }),
+    "a key-started program that runs",
+  );
   ok(
     same(parseGroup(" 12 /opt/homebrew/bin/fish\n345 claude\n"), [
       { pid: 12, comm: "fish" },
@@ -249,13 +274,16 @@ export default class ReopenTab extends View {
 
   // What runs in a terminal now (see reopenArgv), null for a shell with nothing in it, or
   // undefined when that is not known: a finished terminal, which keeps what ran last.
+  // shortcut: foreground, pid and labels are not in herdr.d.ts (terminals() is hc ls --json); if
+  // every tab comes back as a shell after a Herdr upgrade, check these fields with hc get --json.
   running(term, machine) {
     const fg = term.foreground;
     if (!fg?.argv?.length) return undefined;
     // exec.sh removes the label when the agent exits, and keeps it when the container stops,
-    // so that the session comes back as it does in cmux.
+    // so that the session comes back as it does in cmux. Only a cas resume command runs, as
+    // the one cmux approval of exec.sh covers only that prefix.
     const resume = term.labels?.[RESUME_LABEL];
-    if (resume) return { resume };
+    if (resume?.startsWith("cas resume ")) return { resume };
     // Herdr starts a tab.new argv as `fish -lic LAUNCHER fish <argv>`. The program it starts
     // gets no process group of its own, so this fish stays the foreground while the program runs.
     const started = fg.argv[2] === LAUNCHER ? fg.argv.slice(4) : null;
