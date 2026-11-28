@@ -11,6 +11,8 @@ import {
   layout,
   settings,
   checking,
+  nextCommand,
+  notify,
 } from "herdr";
 
 function find(node, id) {
@@ -34,6 +36,10 @@ const clean = (s) =>
 // Doom's frame title (config.org, Frame title): "<buffer> – Doom Emacs", with " [<daemon>]" after
 // it for a named daemon.
 const EMACS = /^(.+) – Doom Emacs(?: \[[^\]]+\])?$/u;
+
+// The pane whose title the tab label follows: its agent, else its first pane.
+const leadOf = (id) =>
+  panes().find((p) => p.tab === id && p.program?.agent) ?? panes().find((p) => p.tab === id);
 
 function label(tab, lead) {
   const prog = lead?.program?.name;
@@ -72,8 +78,12 @@ function selfCheck() {
 }
 
 export default class Tabs extends View {
-  init() {
+  init(_p, cx) {
     if (checking()) selfCheck();
+    else
+      cx.spawn(async (cx) => {
+        for (;;) if ((await nextCommand()) === "copy-name") this.copyName(cx);
+      });
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     try {
@@ -84,6 +94,17 @@ export default class Tabs extends View {
     if (!this.panels || typeof this.panels !== "object" || Array.isArray(this.panels))
       this.panels = {};
     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
+  }
+
+  // Copies the label of the shown tab, as the tab bar shows it.
+  copyName(cx) {
+    const tab = spaces()
+      .find((s) => s.active)
+      ?.tabs.find((t) => t.active);
+    if (!tab) return;
+    const name = label(tab, leadOf(tab.id));
+    cx.write_to_clipboard(name);
+    notify({ title: "Copied tab name", body: name, level: "success" });
   }
 
   // One tab per wheel notch. A touchpad or smooth-scrolling mouse sends many
@@ -170,9 +191,7 @@ export default class Tabs extends View {
         .on_click(action)
         .child(label);
     const item = (c, i) => {
-      const lead =
-        panes().find((p) => p.tab === c.id && p.program?.agent) ??
-        panes().find((p) => p.tab === c.id);
+      const lead = leadOf(c.id);
       const program = lead?.program;
       const name = label(c, lead);
       return (

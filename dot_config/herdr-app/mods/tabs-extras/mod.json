@@ -1,6 +1,13 @@
 {
   "place": "none",
   "title": "Tabs",
+  "palette": [
+    {
+      "title": "Copy Tab Name",
+      "command": "tabs-extras.copy-name",
+      "words": "clipboard title label"
+    }
+  ],
   "cloned_from": {
     "name": "tabs",
     "version": "0.1.18"

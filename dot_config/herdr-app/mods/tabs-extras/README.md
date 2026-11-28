@@ -14,6 +14,10 @@ The shipped mod shows the live terminal title only for an agent, so a Doom tab s
 
 The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
 
+## Copy the tab name
+
+The palette entry Copy Tab Name (`tabs-extras.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.
+
 ## Keep it in step with Doom
 
 The `EMACS` pattern in `main.js` matches the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the other.
