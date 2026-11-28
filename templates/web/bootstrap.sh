@@ -90,25 +90,6 @@ fi
 echo "==> Applying config with chezmoi"
 chezmoi apply --source "$REPO_DIR" --destination "$HOME"
 
-# --- Node hook dependencies ---
-# Node-based hooks ship source but node_modules is gitignored, so chezmoi lays down
-# the source without installing deps. Install them in place, or the hook dies with
-# ERR_MODULE_NOT_FOUND on every trigger.
-if command -v npm &>/dev/null; then
-  echo "==> Installing node hook deps"
-  for pkg in "$HOME"/.claude/hooks/*/package.json; do
-    [ -e "$pkg" ] || continue # skip the literal glob if no matches
-    dir="$(dirname "$pkg")"
-    if [ -f "$dir/package-lock.json" ]; then
-      npm ci --prefix "$dir" --silent
-    else
-      npm install --prefix "$dir" --silent
-    fi
-  done
-else
-  echo "WARN: 'npm' not found; skipping node hook deps. Markdown/format hooks may fail." >&2
-fi
-
 # --- APM dependencies (cloud manifest) ---
 # `apm install -g` reads the GLOBAL manifest at ~/.apm/apm.yml, not ./apm.yml,
 # so seed it from templates/web/apm.yml first (deterministic across apm builds
