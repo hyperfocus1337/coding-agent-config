@@ -26,7 +26,7 @@ The script makes an APFS clone of `Herdr.app` for each line in its `profiles` li
 | Spaces, tabs, terminals                            | No                       | A separate core session.                              |
 | Window state, mod state, shipped mods, cloned mods | No                       | Herdr writes them in each folder.                     |
 
-A mod edit reaches both instances at once. A layout edit in chezmoi reaches the work instance at the next `chezmoi apply`. That run also writes the chezmoi layouts over the work copies, so a change to `compact.json` made in the work window is lost, as `chezmoi apply` does for the personal copy. Herdr writes its other layouts, such as `main`, in each folder itself, and the script does not touch them.
+A key change reaches both instances. A mod edit reloads the mod at once in the normal window only (see [Limits](#limits)). A layout edit in chezmoi reaches the work instance at the next `chezmoi apply`. That run also writes the chezmoi layouts over the work copies, so a change to `compact.json` made in the work window is lost, as `chezmoi apply` does for the copy of the normal instance. Herdr writes its other layouts, such as `main`, in each folder itself, and the script does not touch them.
 
 ## When the script runs
 
@@ -36,7 +36,7 @@ After a Herdr update, run `chezmoi apply`. Until then, the clone keeps the old v
 
 ## Rules
 
-- Change keys in `dot_config/herdr-app/keys.json`, then run `chezmoi apply`. A key change made in a window can change the keys of both instances, or replace the link with a normal file (see [Open points](#open-points)).
+- Change keys in `dot_config/herdr-app/keys.json`, then run `chezmoi apply`. Herdr has no key editor, and it writes `keys.json` itself only for the reset key (see [Limits](#limits)) and to update a file that was never edited. The normal window applies a change within 1 s, the work window within about 5 s.
 - Start an instance from the Dock or Raycast. A start with `open` from a terminal gives the app that terminal's whole environment, and the core that the app starts keeps that environment, also across restarts and updates.
 - In a work terminal, `hc` and `herdr-app` reach the work core and window, because the terminals get both variables.
 - macOS asks again for camera, microphone and automation access, because each clone has its own bundle id.
@@ -61,12 +61,11 @@ for mod in focus-last reopen-tab move-space jump-attention paste-image; do herdr
 | -------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Work tabs open zsh, or have variables of another program | The app was started with `open` from a terminal    | Quit the app, run `HC_SESSION=work hc server stop` (this ends its terminals), start it from the Dock.                                        |
 | A key change in chezmoi does not reach the work instance | `keys.json` in the work folder is no longer a link | `stat -f %HT ~/.config/herdr-app-work/keys.json` prints `Regular File` or nothing; delete the file if there is one and run the script again. |
-| A mod edit does not show in the work window              | Herdr may not see changes through a link           | Restart the window, or run `herdr-app do mod.open --name <mod>` with its `HERDR_APP_HOME`.                                                   |
+| A mod edit does not show in the work window              | The work window does not reload a linked mod       | Quit the work window and start it again from the Dock. Its terminals keep running in the core.                                               |
 | `herdr-app` changes the wrong window                     | `HERDR_APP_HOME` is not set in that shell          | Set it, or run the command in a terminal of that instance.                                                                                   |
 
-## Open points
+## Limits
 
-- The Herdr reset key `ctrl-alt-shift-escape` renames `keys.json` to `keys.json.reset-<time>`. In the personal window, it renames the real file, so both instances use the Herdr default keys until `chezmoi apply` writes the file again. In the work window, it renames only the link, so run the script again (see [Run a script again](../../../.chezmoiscripts/.README.md#run-a-script-again)).
-- A key change made in a window can write `keys.json` in place, which changes the keys of both instances and the chezmoi target, or write a new file over the link. This is not tested, because the test writes the live keys.
-- Herdr may watch only the real path of a mod folder, so an edit through a link may not reload the mod in the work window at once. This is not tested.
-- "Open in Herdr" in Emacs ([`agent-changed-files-open.el`](../../../dot_doom.d/packages/agent-changed-files/agent-changed-files-open.el)) runs `herdr-app` and `hc` without `HERDR_APP_HOME` and `HC_SESSION`, and starts the app with `open -a Herdr`. So it finds and opens agent sessions in the personal instance only, also for a work project.
+- The Herdr reset key `ctrl-alt-shift-escape` renames `keys.json` to `keys.json.reset-<time>`. In the normal window, it renames the real file, so both instances use the Herdr default keys until `chezmoi apply` writes the file again. In the work window, it renames only the link, so run the script again (see [Run a script again](../../../.chezmoiscripts/.README.md#run-a-script-again)).
+- The work window does not reload a mod after an edit, probably because Herdr watches only the real path of a mod folder. A test on 2026-11-29 changed a linked mod: the normal window reloaded it within 0.5 s, the work window not in 30 s. `herdr-app do mod.open` does not help, because it closes an open mod. Restart the work window.
+- "Open in Herdr" in Emacs ([`agent-changed-files-open.el`](../../../dot_doom.d/packages/agent-changed-files/agent-changed-files-open.el)) runs `herdr-app` and `hc` without `HERDR_APP_HOME` and `HC_SESSION`, and starts the app with `open -a Herdr`. So it finds and opens agent sessions in the normal instance only, also for a work project.
