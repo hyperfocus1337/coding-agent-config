@@ -41,7 +41,7 @@
               "id": "agents",
               "type": "block",
               "content": {
-                "mod": "agents"
+                "mod": "agents-extras"
               },
               "size": {
                 "weight": 1

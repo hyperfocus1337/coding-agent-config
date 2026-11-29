@@ -2,15 +2,16 @@
 
 chezmoi manages these mods in `~/.config/herdr-app/mods/`. Herdr writes the other mod folders there itself (the shipped mods), and rewrites them on every start.
 
-| Mod                                        | Keys                | What it does                                                        |
-| ------------------------------------------ | ------------------- | ------------------------------------------------------------------- |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last        |
-| [jump-attention](jump-attention/README.md) | ⌘⇧I                 | goes to the agent that needs you, like cmux Jump to Unread          |
-| [move-space](move-space/README.md)         | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                          |
-| [paste-image](paste-image/README.md)       | ⌘V                  | pastes a clipboard image as a file path, like cmux                  |
-| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                 | opens the last closed tab again, with its folder and command        |
-| [spaces-git](spaces-git/README.md)         | none                | a clone of the shipped `spaces` mod that shows uncommitted changes  |
-| [tabs-extras](tabs-extras/README.md)       | none                | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name |
+| Mod                                        | Keys                | What it does                                                           |
+| ------------------------------------------ | ------------------- | ---------------------------------------------------------------------- |
+| [agents-extras](agents-extras/README.md)   | none                | a clone of the shipped `agents` mod: the session title on its own line |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last           |
+| [jump-attention](jump-attention/README.md) | ⌘⇧I                 | goes to the agent that needs you, like cmux Jump to Unread             |
+| [move-space](move-space/README.md)         | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                             |
+| [paste-image](paste-image/README.md)       | ⌘V                  | pastes a clipboard image as a file path, like cmux                     |
+| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                 | opens the last closed tab again, with its folder and command           |
+| [spaces-git](spaces-git/README.md)         | none                | a clone of the shipped `spaces` mod that shows uncommitted changes     |
+| [tabs-extras](tabs-extras/README.md)       | none                | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name    |
 
 ## Kept window mods
 
