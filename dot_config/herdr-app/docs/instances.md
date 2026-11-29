@@ -50,7 +50,7 @@ After a Herdr update, run `chezmoi apply`. Until then, the clone keeps the old v
 ```sh
 export HERDR_APP_HOME=~/.config/herdr-app-acme
 herdr-app do layout.switch --name compact
-for mod in focus-last reopen-tab move-space jump-attention paste-image; do herdr-app do mod.open --name "$mod"; done
+for mod in focus-last reopen-tab jump-attention paste-image; do herdr-app do mod.open --name "$mod"; done
 ```
 
 4. Give the app a hotkey in Raycast Settings, Extensions, Applications. Raycast drops Cmd+W, Cmd+P, Cmd+K and Cmd+Esc without a message, so check that the hotkey is saved.

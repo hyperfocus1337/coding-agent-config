@@ -2,20 +2,19 @@
 
 chezmoi manages these mods in `~/.config/herdr-app/mods/`. Herdr writes the other mod folders there itself (the shipped mods), and rewrites them on every start.
 
-| Mod                                        | Keys                | What it does                                                           |
-| ------------------------------------------ | ------------------- | ---------------------------------------------------------------------- |
-| [agents-extras](agents-extras/README.md)   | none                | a clone of the shipped `agents` mod: the session title on its own line |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last           |
-| [jump-attention](jump-attention/README.md) | ⌘⇧I                 | goes to the agent that needs you, like cmux Jump to Unread             |
-| [move-space](move-space/README.md)         | ⌃⇧↑ ⌃⇧↓             | moves the shown space one place up or down                             |
-| [paste-image](paste-image/README.md)       | ⌘V                  | pastes a clipboard image as a file path, like cmux                     |
-| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                 | opens the last closed tab again, with its folder and command           |
-| [spaces-git](spaces-git/README.md)         | none                | a clone of the shipped `spaces` mod that shows uncommitted changes     |
-| [tabs-extras](tabs-extras/README.md)       | none                | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name    |
+| Mod                                        | Keys                | What it does                                                                          |
+| ------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------- |
+| [agents-extras](agents-extras/README.md)   | none                | a clone of the shipped `agents` mod: the session title on its own line                |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last                          |
+| [jump-attention](jump-attention/README.md) | ⌘⇧I                 | goes to the agent that needs you, like cmux Jump to Unread                            |
+| [paste-image](paste-image/README.md)       | ⌘V                  | pastes a clipboard image as a file path, like cmux                                    |
+| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                 | opens the last closed tab again, with its folder and command                          |
+| [spaces-extras](spaces-extras/README.md)   | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓       | a clone of the shipped `spaces` mod: folders, uncommitted changes, keys in list order |
+| [tabs-extras](tabs-extras/README.md)       | none                | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name                   |
 
 ## Kept window mods
 
-focus-last, jump-attention, move-space, paste-image and reopen-tab have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all five:
+focus-last, jump-attention, paste-image and reopen-tab have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all four:
 
 - Run `herdr-app do mod.open --name <mod>` once after the first install. Herdr then opens the window again at each start.
 - A layout switch closes the window, so the keys do nothing in another layout. Switch back, or run `mod.open` again.

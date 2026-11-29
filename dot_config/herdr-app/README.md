@@ -15,9 +15,9 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | Keys                          | Action                                                  |
 | ----------------------------- | ------------------------------------------------------- |
 | ⇧← ⇧→                         | `tab.prev`, `tab.next`                                  |
-| ⇧↑ ⇧↓                         | `space.prev`, `space.next`                              |
+| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`spaces-extras`)  |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                      |
-| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`move-space`)      |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`spaces-extras`)   |
 | ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)     |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)           |
 | ⌘⇧I                           | go to the agent that needs you (`jump-attention`)       |
@@ -26,6 +26,8 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⌘1…9                          | `tab.select` (Herdr default)                            |
 | ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9      |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions    |
+
+The `spaces-extras` keys are in the `layout:compact` section, because only that layout shows the mod. In another layout, the same keys do the Herdr `space.prev` and `space.next` of the `global` section, and ⌃⇧↑ ⌃⇧↓ do nothing.
 
 The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 

@@ -1,15 +1,19 @@
 {
   "place": "none",
-  "title": "Move Space",
+  "title": "Spaces",
+  "cloned_from": {
+    "name": "spaces",
+    "version": "0.1.18"
+  },
   "palette": [
     {
       "title": "Move Space Up",
-      "command": "move-space.up",
+      "command": "spaces-extras.up",
       "words": "reorder space sidebar"
     },
     {
       "title": "Move Space Down",
-      "command": "move-space.down",
+      "command": "spaces-extras.down",
       "words": "reorder space sidebar"
     }
   ]

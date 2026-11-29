@@ -65,8 +65,6 @@
     "shift-left": "tab.prev",
     "shift-down": "space.next",
     "shift-up": "space.prev",
-    "ctrl-shift-up": "move-space.up",
-    "ctrl-shift-down": "move-space.down",
     "cmd-shift-,": {
       "command": "tab.move",
       "args": {
@@ -133,6 +131,14 @@
         "argv": ["fish", "-C", "doom"]
       }
     }
+  },
+  "layout:compact": {
+    "shift-down": "spaces-extras.next",
+    "shift-up": "spaces-extras.prev",
+    "cmd-alt-]": "spaces-extras.next",
+    "cmd-alt-[": "spaces-extras.prev",
+    "ctrl-shift-up": "spaces-extras.up",
+    "ctrl-shift-down": "spaces-extras.down"
   },
   "terminal": {
     "cmd-f": "terminal.search",
