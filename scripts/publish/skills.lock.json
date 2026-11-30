@@ -1,7 +1,7 @@
 {
   "install-mcp": {
-    "version": "0.1.7",
-    "hash": "4b996e5f571e1d520ff8a8643dc33989259763fe76f2da8d6c9f199f94677971"
+    "version": "0.1.8",
+    "hash": "829a3600e80173909827fb8a6379772d3336f8c556fa928e8a90d54cadca2a95"
   },
   "meeting-summarizer": {
     "version": "0.1.4",
@@ -20,12 +20,12 @@
     "hash": "c09bcb96127a1a2bac0131541e740ad8a5e690bde98e6352cd88c11ed2e64cc8"
   },
   "install-plugins": {
-    "version": "0.1.10",
-    "hash": "b8efc5a834d3c6c5c71b109be65fc8aaf041eade307109caceefc5831674c953"
+    "version": "0.1.11",
+    "hash": "e7b26489b2f2212146034c0d3c1b2d115aa641fbca00d50c764a61460507b4ad"
   },
   "install-skills": {
-    "version": "0.1.10",
-    "hash": "9d92f650138684f2b867064d194f5598a6eac7eb2664168cdcc2308cfc786a33"
+    "version": "0.1.11",
+    "hash": "4da1d856a47baedc7542aec3be38b23ac6c8f499ad8f7e6f01ff052b7d13f325"
   },
   "technical-writing": {
     "version": "0.1.2",
