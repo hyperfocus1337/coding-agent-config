@@ -16,7 +16,7 @@ The clone also takes a title in the Doom frame title form and shows only the buf
 | `*a – b* – Doom Emacs [test]` | `*a – b*`        |
 | another title, such as `vim`  | the program name |
 
-The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
+The rule is in `label.js`, which `picker-extras` also uses. The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
 
 ## Copy the tab name
 
