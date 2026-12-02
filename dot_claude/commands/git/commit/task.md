@@ -34,7 +34,7 @@ A conversation is not a scope. Out of scope by default:
 
 If `/git:commit:plan` made a plan for this command in this conversation, use its include list and subject, with every change the user asked for since. Still run each step below to check it.
 
-1. **Repositories.** A file that the status above lists is in this repository and needs no probe. For every other file you edited, run `git -C <dir> rev-parse --show-toplevel` for its nearest existing directory.
+1. **Repositories.** A file that the status above lists is in this repository and needs no probe. For every other file you edited, run `git -C <dir> rev-parse --show-toplevel` for its nearest existing directory. Run the probe now, also for a file that the conversation checked before: an earlier check can name another directory.
    - Each top level other than the one above is a candidate.
    - `not a git repository` is an expected result, not a failure: the file is in no repository and stays out.
    - A candidate is an external repository. Leave out a candidate that is a disposable fixture, such as a test or pilot repository made to try something, or that holds only generated output, unless the user asks for it.
