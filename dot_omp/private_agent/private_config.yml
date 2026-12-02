@@ -6,7 +6,7 @@ composer:
 theme:
   dark: titanium
   light: light
-setupVersion: 2
+setupVersion: 3
 dev:
   autoqaConsent: granted
 statusLine:
@@ -25,3 +25,5 @@ extensions:
   - ~/.claude/hooks/track-session-changes/omp.ts
   - ~/.claude/hooks/lint-prose/omp.ts
   - ~/.claude/hooks/toggle-hook/pi.ts
+update:
+  auto: false
