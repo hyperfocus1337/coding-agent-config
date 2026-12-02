@@ -46,12 +46,12 @@ Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json
 
 | Tier                                   | Keys                                 |
 | -------------------------------------- | ------------------------------------ |
-| Free, no cost                          | ⌘I, ⌘L, ⌘O, ⌘R, ⌘Z                   |
+| Free, no cost                          | ⌘L, ⌘O, ⌘R, ⌘Z                       |
 | Free in Herdr, read by Doom            | ⌘K                                   |
 | Taken by `terminal` while it has focus | ⌘A, ⌘C, ⌘F, ⌘V, ⌘X                   |
 | Taken by Herdr navigation              | ⌘B, ⌘D, ⌘N, ⌘P, ⌘T, ⌘W, ⌘1…9, ⌘[, ⌘] |
 | Taken by the app keys of Herdr         | ⌘H, ⌘M, ⌘Q                           |
-| Taken by this config                   | ⌘E, ⌘G, ⌘J, ⌘S, ⌘U, ⌘Y               |
+| Taken by this config                   | ⌘E, ⌘G, ⌘I, ⌘J, ⌘S, ⌘U, ⌘Y           |
 
 What each key does per section. An empty cell means that the section does not bind the key. "here:" names the action that this config put on the key.
 
@@ -65,7 +65,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘F   |                                                   | `terminal.search`                           |
 | ⌘G   | here: `tab.new` with `doom -w magit cd`           |                                             |
 | ⌘H   | `app.hide`                                        |                                             |
-| ⌘I   |                                                   |                                             |
+| ⌘I   | here: `jump-attention.next`                       |                                             |
 | ⌘J   | here: `tab.new` with `cas pi .`                   |                                             |
 | ⌘K   |                                                   | no line, Doom reads s-k in Kitty mode       |
 | ⌘L   |                                                   |                                             |
@@ -97,7 +97,7 @@ Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K
 | --- | ---------------------------------------------------- | ------- |
 | ⌘⇧C | here: `tabs-extras.copy-name`                        |         |
 | ⌘⇧D | `pane.split:down`                                    |         |
-| ⌘⇧I | here: `jump-attention.next`                          |         |
+| ⌘⇧I | here: `jump-attention.prev`                          |         |
 | ⌘⇧J | here: `tab.new` with `pi`                            |         |
 | ⌘⇧L | `layout.switch`                                      |         |
 | ⌘⇧P | `app.palette`                                        |         |
