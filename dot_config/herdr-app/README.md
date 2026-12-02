@@ -27,6 +27,8 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9      |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions    |
 
+The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
+
 The `spaces-extras` keys are in the `layout:compact` section, because only that layout shows the mod. In another layout, the same keys do the Herdr `space.prev` and `space.next` of the `global` section, and ⌃⇧↑ ⌃⇧↓ do nothing.
 
 The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
