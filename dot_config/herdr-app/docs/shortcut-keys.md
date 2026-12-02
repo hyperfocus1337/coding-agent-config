@@ -79,7 +79,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘T   | `tab.new`                                         |                                             |
 | ⌘U   | here: `tab.new` with `cas omp .`                  |                                             |
 | ⌘V   |                                                   | `terminal.paste`, here: `paste-image.paste` |
-| ⌘W   | `tab.close`                                       |                                             |
+| ⌘W   | `tab.close`, here: `pane.close`                   |                                             |
 | ⌘X   |                                                   | here: `send:` M-x                           |
 | ⌘Y   | here: `tab.new` with `cas claude .`               |                                             |
 | ⌘Z   |                                                   |                                             |
@@ -104,7 +104,7 @@ Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K
 | ⌘⇧Q |                                                      | Log Out |
 | ⌘⇧T | here: `reopen-tab.reopen`                            |         |
 | ⌘⇧U | here: `tab.new` with `omp`                           |         |
-| ⌘⇧W | `pane.close`                                         |         |
+| ⌘⇧W | `pane.close`, here: `tab.close`                      |         |
 | ⌘⇧Y | here: `tab.new` with `claude --permission-mode auto` |         |
 
 Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘⇧, ⌘⇧. (`tab.move`), ⌘⇧/ (`app.help`) and ⌘⇧Enter (`pane.zoom`). On macOS, Herdr reads `cmd-shift-]` and `cmd-}` as the same keypress.
