@@ -8,7 +8,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, shared, setShared } from "herdr";
-import { label, leadOf } from "./label.js";
+import { label, leadOf, programOf } from "./label.js";
 
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
@@ -89,7 +89,7 @@ export default class Picker extends View {
         .map((ctx) => {
           const mine = all.filter((a) => a.tab === ctx.id);
           const lead = leadOf(ctx.id);
-          return { w, ctx, name: label(ctx, lead), program: lead?.program, mine, team: teamOf(mine.map((a) => a.address)) };
+          return { w, ctx, name: label(ctx, lead), program: programOf(lead), mine, team: teamOf(mine.map((a) => a.address)) };
         })
         .filter((c) => !f || [w.name, c.name, ...c.mine.map((a) => a.program?.name ?? "")].join(" ").toLowerCase().includes(f));
       return { w, ctxs };
@@ -131,7 +131,7 @@ export default class Picker extends View {
   glyph(t, st, program) {
     if (st === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
     // A tab with no status shows its program icon, as the tab bar does.
-    if (!st && program?.icon) return (program.tint ? svg(program.icon).text_color(t.muted) : image(program.icon)).size(12).flex_none();
+    if (!st && program?.icon) return (program.tint ? svg(program.icon).text_color(program.hue ?? t.muted) : image(program.icon)).size(12).flex_none();
     return div().w(12).flex_none().text_color(t[st] ?? t.dim).child(st === "idle" ? "○" : st ? "●" : "·");
   }
 

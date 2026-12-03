@@ -13,7 +13,7 @@ import {
   nextCommand,
   notify,
 } from "herdr";
-import { label, leadOf, selfCheck } from "./label.js";
+import { label, leadOf, programOf, selfCheck } from "./label.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -139,7 +139,7 @@ export default class Tabs extends View {
         .child(label);
     const item = (c, i) => {
       const lead = leadOf(c.id);
-      const program = lead?.program;
+      const program = programOf(lead);
       const name = label(c, lead);
       return (
         h_flex()
@@ -190,7 +190,9 @@ export default class Tabs extends View {
           .when(Boolean(program?.icon), (el) =>
             el.child(
               program.tint
-                ? svg(program.icon).size(14).text_color(t.muted)
+                ? svg(program.icon)
+                    .size(14)
+                    .text_color(program.hue ?? t.muted)
                 : image(program.icon).size(14),
             ),
           )

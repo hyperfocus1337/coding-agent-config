@@ -18,6 +18,14 @@ const EMACS = /^(.+) – Doom Emacs(?: \[[^\]]+\])?$/u;
 export const leadOf = (id) =>
   panes().find((p) => p.tab === id && p.program?.agent) ?? panes().find((p) => p.tab === id);
 
+// The program whose icon the tab shows. A Doom frame title gets the shipped Emacs icon in the
+// Emacs purple of Herdr's tile (hue): Herdr has no entry for emacsclient, and in a keys.json fish -C
+// tab it sees only fish.
+export const programOf = (lead) =>
+  EMACS.test(lead?.title ?? "")
+    ? { ...lead.program, icon: "icons/emacs.svg", tint: true, hue: "#7f5ab6" }
+    : lead?.program;
+
 export function label(tab, lead) {
   const prog = lead?.program?.name;
   const base = tab.named ? tab.name : (prog ?? "Terminal");
@@ -48,6 +56,11 @@ export function selfCheck() {
   ok(label(tab, lead("config.org – Doom Emacs")) === "config.org", "shows the buffer");
   ok(label(tab, lead("*a – b* – Doom Emacs [test]")) === "*a – b*", "drops a daemon name");
   ok(label(tab, lead("vim")) === "emacsclient", "keeps the program name for another title");
+  ok(
+    programOf(lead("a.md – Doom Emacs")).icon === "icons/emacs.svg",
+    "gives a Doom tab the Emacs icon",
+  );
+  ok(programOf(lead("vim")).icon === undefined, "keeps the program icon for another title");
   ok(
     label({ named: true, name: "mine" }, lead("x – Doom Emacs")) === "mine",
     "keeps a name the person gave",
