@@ -57,8 +57,11 @@ for profile in "${profiles[@]}"; do
 	# running instance. An APFS clone with its own icon and bundle id, so the Dock, AltTab and
 	# Raycast list it as a separate app. LSEnvironment gives it its own app folder and core session
 	# at each launch. The edits break the Developer ID signature, so it is signed again ad hoc,
-	# with the same entitlements and hardened runtime.
-	stamp="$(plutil -extract CFBundleVersion raw "$src/Contents/Info.plist") $hex"
+	# with the same entitlements and hardened runtime. Herdr's own updater would put a stock bundle in
+	# place of the clone, so HERDR_RELEASES_URL points at a closed port: the clone never finds an
+	# update, and chezmoi builds it again after an update of Herdr.app.
+	env="{\"HERDR_APP_HOME\": \"$home\", \"HC_SESSION\": \"$name\", \"HERDR_RELEASES_URL\": \"http://127.0.0.1:9\"}"
+	stamp="$(plutil -extract CFBundleVersion raw "$src/Contents/Info.plist") $hex $env"
 	if [ "$(cat "$app.source" 2>/dev/null)" = "$stamp" ] && [ -d "$app" ]; then
 		continue
 	fi
@@ -73,7 +76,7 @@ for profile in "${profiles[@]}"; do
 	plutil -replace CFBundleIdentifier -string "dev.herdr.app.$name" "$plist"
 	plutil -replace CFBundleName -string "Herdr $name" "$plist"
 	plutil -replace CFBundleDisplayName -string "Herdr $name" "$plist"
-	plutil -replace LSEnvironment -json "{\"HERDR_APP_HOME\": \"$home\", \"HC_SESSION\": \"$name\"}" "$plist"
+	plutil -replace LSEnvironment -json "$env" "$plist"
 	codesign --force -s - --options runtime --preserve-metadata=entitlements "$tmp/Herdr.app"
 
 	if [ -d "$app" ]; then

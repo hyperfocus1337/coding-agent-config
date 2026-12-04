@@ -13,7 +13,7 @@ Herdr has no profiles. Two environment variables select what an app uses:
 
 With only its own app folder, a second window shows the same spaces as the first, because Herdr labels each terminal with its space in the core. So each instance needs both variables.
 
-The script makes an APFS clone of `Herdr.app` for each line in its `profiles` list. The clone gets the bundle id `dev.herdr.app.<name>`, an icon tinted by [`app-icon-tint`](../../fish/functions/app-icon-tint.fish), and both variables in `LSEnvironment` in its `Info.plist`. The Dock, AltTab and Raycast list the clone as a separate app, so it has its own icon and its own Raycast hotkey. The edits break the Developer ID signature, so the script signs the clone again ad hoc, with the same entitlements and hardened runtime.
+The script makes an APFS clone of `Herdr.app` for each line in its `profiles` list. The clone gets the bundle id `dev.herdr.app.<name>`, an icon tinted by [`app-icon-tint`](../../fish/functions/app-icon-tint.fish), and both variables in `LSEnvironment` in its `Info.plist`. `LSEnvironment` also sets `HERDR_RELEASES_URL` to a closed port, so the clone never updates itself (see [Updates](#updates)). The Dock, AltTab and Raycast list the clone as a separate app, so it has its own icon and its own Raycast hotkey. The edits break the Developer ID signature, so the script signs the clone again ad hoc, with the same entitlements and hardened runtime.
 
 ## What each instance keeps
 
@@ -31,19 +31,19 @@ A key change reaches both instances. A mod edit reloads the mod at once in the n
 
 ## When the script runs
 
-chezmoi runs the script again when a file in `layouts/`, the list of mod folders, or the Herdr version changes. Each run links the mods and `keys.json` again, copies the layouts, and removes a link to a mod that left chezmoi. It builds the app again only when the Herdr version or the colour differs from `~/Applications/Herdr-<name>.app.source`, because a rebuild replaces the bundle of a running instance.
+chezmoi runs the script again when a file in `layouts/`, the list of mod folders, or the Herdr version changes. Each run links the mods and `keys.json` again, copies the layouts, and removes a link to a mod that left chezmoi. It builds the app again only when the Herdr version, the colour or `LSEnvironment` differs from `~/Applications/Herdr-<name>.app.source`, because a rebuild replaces the bundle of a running instance.
 
 ## Updates
 
 Herdr updates the app and herdr-core separately. Update both from the normal app, then do the step for the work instance:
 
-| Part              | Shared by the instances                    | Step for the work instance                                                                                                 |
-| ----------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Herdr app         | No, the clone is a copy of `Herdr.app`     | Run `chezmoi apply`. The script builds the clone again with the new version.                                               |
-| herdr-core binary | Yes, `~/.local/share/herdr-core`           | None. The update installs it once for all instances.                                                                       |
-| herdr-core server | No, each session runs its own core process | Click "Update herdr-core" in the work window. This restarts the work core on the installed binary. Terminals keep running. |
+| Part              | Shared by the instances                    | Step for the work instance                                                                                            |
+| ----------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Herdr app         | No, the clone is a copy of `Herdr.app`     | Run `chezmoi apply`. The script builds the clone again with the new version.                                          |
+| herdr-core binary | Yes, `~/.local/share/herdr-core`           | None. The update installs it once for all instances.                                                                  |
+| herdr-core server | No, each session runs its own core process | Run `HC_SESSION=work hc server restart`. This restarts the work core on the installed binary. Terminals keep running. |
 
-Do not update the app from the work window: the clone has an ad hoc signature, and the effect of the Herdr updater on it is not known. A core keeps the binary it started with, so the work window shows the core update until you click the button. `HC_SESSION=work hc server status` prints the version of the running work core.
+The Herdr updater replaces the whole bundle: on 2026-12-03 it put a stock copy of `Herdr.app` in place of the clone, without the bundle id and `LSEnvironment`, so Herdr-work opened the normal instance. So the clone looks for updates at `http://127.0.0.1:9`. Each check fails, and the work window shows no app or core update. A core keeps the binary it started with until it restarts. `HC_SESSION=work hc server status` prints the version of the running work core.
 
 ## Rules
 
@@ -68,13 +68,14 @@ for mod in focus-last reopen-tab jump-attention paste-image; do herdr-app do mod
 
 ## Problems
 
-| Symptom                                                   | Cause                                              | Fix                                                                                                                                          |
-| --------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Work tabs open zsh, or have variables of another program  | The app was started with `open` from a terminal    | Quit the app, run `HC_SESSION=work hc server stop` (this ends its terminals), start it from the Dock.                                        |
-| The work window shows a herdr-core update after an update | The work core still runs the old binary            | Click "Update herdr-core" in the work window (see [Updates](#updates)).                                                                      |
-| A key change in chezmoi does not reach the work instance  | `keys.json` in the work folder is no longer a link | `stat -f %HT ~/.config/herdr-app-work/keys.json` prints `Regular File` or nothing; delete the file if there is one and run the script again. |
-| A mod edit does not show in the work window               | The work window does not reload a linked mod       | Quit the work window and start it again from the Dock. Its terminals keep running in the core.                                               |
-| `herdr-app` changes the wrong window                      | `HERDR_APP_HOME` is not set in that shell          | Set it, or run the command in a terminal of that instance.                                                                                   |
+| Symptom                                                   | Cause                                                   | Fix                                                                                                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Herdr-work opens the normal window, with the normal icon  | The clone updated itself to a stock copy of `Herdr.app` | Run `chezmoi apply --include scripts`, quit the running Herdr, start Herdr-work from the Dock.                                               |
+| Work tabs open zsh, or have variables of another program  | The app was started with `open` from a terminal         | Quit the app, run `HC_SESSION=work hc server stop` (this ends its terminals), start it from the Dock.                                        |
+| The work window shows a herdr-core update after an update | The work core still runs the old binary                 | Click "Update herdr-core" in the work window (see [Updates](#updates)).                                                                      |
+| A key change in chezmoi does not reach the work instance  | `keys.json` in the work folder is no longer a link      | `stat -f %HT ~/.config/herdr-app-work/keys.json` prints `Regular File` or nothing; delete the file if there is one and run the script again. |
+| A mod edit does not show in the work window               | The work window does not reload a linked mod            | Quit the work window and start it again from the Dock. Its terminals keep running in the core.                                               |
+| `herdr-app` changes the wrong window                      | `HERDR_APP_HOME` is not set in that shell               | Set it, or run the command in a terminal of that instance.                                                                                   |
 
 ## Limits
 
