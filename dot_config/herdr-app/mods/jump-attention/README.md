@@ -17,7 +17,7 @@ Herdr has no command for cmux `jumpToUnread`. `agent.next` and `agent.prev` (⌘
 
 ## How it works
 
-One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. The command in `keys.json` reaches that copy through `nextCommand()`. It sorts the `blocked` and `done` agents of `agents()` by `seq` (higher is more recent), takes the one after the focused agent (`next`) or before it (`prev`), and runs `agent.focus` with its address.
+One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. The command in `keys.json` reaches that copy through `nextCommand()`. It sorts the `blocked` and `done` agents of `agents()` by `seq` (higher is more recent), takes the one after the agent in the focused pane (`next`) or before it (`prev`), and runs `agent.focus` with its address.
 
 ## Start or check
 

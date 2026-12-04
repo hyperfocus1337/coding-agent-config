@@ -32,6 +32,12 @@ function pick(list, current, step) {
   return next === current ? undefined : next;
 }
 
+// The agent in the focused pane, or null. focused().agent keeps the last agent you looked at while
+// a terminal that is not an agent (such as Emacs) has focus, so it cannot tell where you are.
+function currentAgent(list, f) {
+  return list.find((a) => a.pane === f?.pane)?.address ?? null;
+}
+
 // Self-check of the pick rules, run by herdr-app check.
 function selfCheck() {
   const ok = (cond, what) => {
@@ -50,6 +56,10 @@ function selfCheck() {
   ok(pick([a("b", "blocked", 1)], "b", 1) === undefined, "only the focused one needs you");
   ok(pick([a("w", "working", 1)], "w", 1) === undefined, "none needs you");
   ok(pick([], null, -1) === undefined, "prev: empty list");
+  const panes = [{ address: "b", pane: "p1" }];
+  ok(currentAgent(panes, { pane: "p1", agent: "b" }) === "b", "focused pane holds the agent");
+  ok(currentAgent(panes, { pane: "p2", agent: "b" }) === null, "focused pane holds no agent");
+  ok(currentAgent(panes, null) === null, "nothing focused");
 }
 
 export default class JumpAttention extends View {
@@ -74,7 +84,8 @@ export default class JumpAttention extends View {
         const command = await nextCommand();
         if (command === "next" || command === "prev") {
           const step = command === "next" ? 1 : -1;
-          const terminal = pick(agents(), focused()?.agent ?? null, step);
+          const list = agents();
+          const terminal = pick(list, currentAgent(list, focused()), step);
           if (terminal) run("agent.focus", { terminal });
         }
         cx.notify();
