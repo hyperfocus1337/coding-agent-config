@@ -20,7 +20,8 @@ ours=$(
     "ENABLE_LSP_TOOL": "1",
     "ENABLE_PROMPT_CACHING_1H": "1",
     "PYTHONPYCACHEPREFIX": "{{ $.chezmoi.homeDir }}/.cache/pycache",
-    "RUFF_NO_CACHE": "true"
+    "RUFF_NO_CACHE": "true",
+    "RUMDL_CACHE_DIR": "{{ $.chezmoi.homeDir }}/.cache/rumdl"
   },
   "attribution": {
     "commit": "",
