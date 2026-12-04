@@ -40,10 +40,6 @@ The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `
 
 Herdr does not read `~/.config/ghostty/config`. In the Kitty keyboard mode that kkp turns on for Doom, Herdr sends ⌘ as Super, so the `terminal` section sends the text of the Ghostty keybinds for these keys: ⌘X (M-x), ⌘⇧[ ⌘⇧] (C-M-arrow), ⌘↑ ⌘↓ (C-M-S-arrow) and ⌃⇧Tab (C-S-<tab>, Herdr itself sends Shift+Super+Tab). ⌃Tab also has a line, because without it the global `tab.next` binding takes the key. ⌥← ⌥→ and ⌘K have no line: Herdr itself sends the same text as Ghostty for them, as a key log from 2026-11-27 showed. The Karabiner rule `cmux_ctrl_tab.json` acts only while cmux is frontmost, so Herdr gets the real ⌃Tab. Edit a sequence in both files.
 
-## Second instance
-
-`~/Applications/Herdr-work.app` is a second Herdr with a blue icon, its own settings, spaces and terminals, and the same mods and keys. [docs/instances.md](docs/instances.md) describes how chezmoi builds it, what the two instances share, and how to add one.
-
 ## Not ported
 
 Herdr has no command for these cmux bindings: `next`/`prevSidebarTabInGroup` (⌃⇧, ⌃⇧.) and `markOldestUnreadAndJumpNext`. A mod can add them.

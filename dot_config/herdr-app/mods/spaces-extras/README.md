@@ -49,7 +49,7 @@ When the rules of two folders match, the deeper rule wins: `~/code/client` beats
 
 **New spaces.** A space that Herdr's new-space key (⌘N) or the palette makes goes right under the space in front, in its folder. The + in the Spaces header and on a machine header make a space in no folder, at the end.
 
-**Storage.** The folders of this computer are in `spaces-extras.json` in the app home: `~/.config/herdr-app/spaces-extras.json`, and `~/.config/herdr-app-work/spaces-extras.json` for the work instance. Each instance has its own core session and its own space ids, so each keeps its own folders.
+**Storage.** The folders of this computer are in `spaces-extras.json` in the app home: `~/.config/herdr-app/spaces-extras.json`.
 
 Another machine keeps its folders in `~/.config/herdr-spaces-extras.json` in its home, for every screen that shows its spaces. chezmoi does not manage these files. The mod reads the files again every 15 s.
 
