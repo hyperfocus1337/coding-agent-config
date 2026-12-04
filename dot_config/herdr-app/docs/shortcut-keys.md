@@ -120,11 +120,11 @@ Free with no cost: every letter except ⌃⌘Q (macOS Lock Screen). Herdr binds 
 
 ### Three modifiers plus a letter
 
-| Layer | Taken                                                                                                              | Free                          |
-| ----- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| ⌥⇧⌘   | Q, log out without a prompt (macOS); the arrows, `pane.swap`                                                       | every other letter            |
-| ⌃⇧⌘   | every letter and 1…9, when `bypass_mac_shift_option_bug.json` is on: the rule sends them for ⇧⌥                    | every letter without the rule |
-| ⌃⌥⌘   | 1…9, [ ] and `, here: the `spaces-extras`sidebar tab keys in`layout:compact`; the arrows ← →, Raycast window moves | every letter                  |
+| Layer | Taken                                                                                                                                                               | Free                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| ⌥⇧⌘   | Q, log out without a prompt (macOS); the arrows, `pane.swap`                                                                                                        | every other letter            |
+| ⌃⇧⌘   | every letter and 1…9, when `bypass_mac_shift_option_bug.json` is on: the rule sends them for ⇧⌥; 1…9 here: the `spaces-extras` sidebar tab keys in `layout:compact` | every letter without the rule |
+| ⌃⌥⌘   | the arrows ← →, Raycast window moves                                                                                                                                | every letter                  |
 
 The Karabiner rule `bypass_mac_shift_option_bug.json` acts in every app and turns ⇧⌥ and a key into ⌃⇧⌘ and that key. While it is on, a ⌃⇧⌘ action also fires on ⇧⌥ and the same key.
 
@@ -135,6 +135,7 @@ Do not take these keys for an action:
 - ⌃ and a letter goes to the program. Shells and editors use ⌃C, ⌃D, ⌃L, ⌃R, ⌃W, ⌃A, ⌃E, ⌃U, ⌃K, ⌃Z and ⌃[ (Escape).
 - ⌥ and a letter types a character on macOS. The Karabiner rule `bypass_mac_option_bug.json` turns it into ⌃⌥⇧ and that key in every app, so ⌃⌥⇧ and a letter is taken too while the rule is on.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
+- ⇧⌥[, ⇧⌥] and `` ⇧⌥` `` are taken by the `spaces-extras` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-{, M-} and M-~.
 
 ### Pairs with no cost
 

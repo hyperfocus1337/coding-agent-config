@@ -57,14 +57,14 @@ Another machine keeps its folders in `~/.config/herdr-spaces-extras.json` in its
 
 Tabs such as Personal and Work in the middle of the Spaces and Agents headers. Each tab shows its own spaces, their folders and the agents in them, so one Herdr window holds personal and work spaces. Turn them on or off with Sidebar tabs in Settings > Look, in the card of the `compact` layout (the `sidebar_tabs` option of `../../layouts/compact.json`). While they are off, the lists show every space.
 
-| To                         | Do this                                                   |
-| -------------------------- | --------------------------------------------------------- |
-| show a tab                 | click it, or press ⌃⌥⌘1…9 for tab 1 to 9                  |
-| step through the tabs      | ⌃⌥⌘] for the next tab, ⌃⌥⌘[ for the one before; both wrap |
-| go back to the tab before  | `` ⌃⌥⌘` ``                                                |
-| put a space in a tab       | drag the space onto the tab                               |
-| put a folder in a tab      | drag the folder onto the tab: all its spaces go there     |
-| make, rename, delete a tab | right-click a tab                                         |
+| To                         | Do this                                                 |
+| -------------------------- | ------------------------------------------------------- |
+| show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                 |
+| step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap |
+| go back to the tab before  | `` ⌥⇧` ``                                               |
+| put a space in a tab       | drag the space onto the tab                             |
+| put a folder in a tab      | drag the folder onto the tab: all its spaces go there   |
+| make, rename, delete a tab | right-click a tab                                       |
 
 **Rules.**
 
@@ -91,17 +91,19 @@ The time in the request is in ms, so two requests in the same second, such as �
 
 The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
 
-| Key        | Command                               | Does                                                           |
-| ---------- | ------------------------------------- | -------------------------------------------------------------- |
-| ⇧↓ ⌥⌘]     | `spaces-extras.next`                  | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑ ⌥⌘[     | `spaces-extras.prev`                  | shows the space above in the list                              |
-| ⌘O         | `spaces-extras.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
-| ⌘⇧O        | `spaces-extras.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
-| ⌃⇧↓        | `spaces-extras.down`                  | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑        | `spaces-extras.up`                    | moves the shown space one place up in its folder, wraps        |
-| ⌃⌥⌘1…9     | `spaces-extras.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
-| ⌃⌥⌘] ⌃⌥⌘[  | `spaces-extras.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
-| `` ⌃⌥⌘` `` | `spaces-extras.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
+| Key       | Command                               | Does                                                           |
+| --------- | ------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓ ⌥⌘]    | `spaces-extras.next`                  | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑ ⌥⌘[    | `spaces-extras.prev`                  | shows the space above in the list                              |
+| ⌘O        | `spaces-extras.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O       | `spaces-extras.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
+| ⌃⇧↓       | `spaces-extras.down`                  | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑       | `spaces-extras.up`                    | moves the shown space one place up in its folder, wraps        |
+| ⌥⇧1…9     | `spaces-extras.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧] ⌥⇧[   | `spaces-extras.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
+| `` ⌥⇧` `` | `spaces-extras.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
+
+Your Karabiner rule `bypass_mac_shift_option_bug.json` turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so `keys.json` binds `ctrl-shift-cmd-1` to `-9`. Without that rule, bind `alt-shift-1` to `-9` instead. The rule does not change ⌥⇧[, ⌥⇧] and `` ⌥⇧` ``, so a program in a Herdr terminal no longer gets M-{, M-} and M-~.
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 

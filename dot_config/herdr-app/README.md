@@ -18,8 +18,8 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`spaces-extras`)               |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                   |
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`spaces-extras`)                |
-| ⌃⌥⌘1…9                        | show sidebar tab 1 to 9, such as Personal and Work (`spaces-extras`) |
-| ⌃⌥⌘] ⌃⌥⌘[ `` ⌃⌥⌘` ``          | next, previous, last-shown sidebar tab (`spaces-extras`)             |
+| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`spaces-extras`) |
+| ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`spaces-extras`)             |
 | ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)                  |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                        |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)             |
