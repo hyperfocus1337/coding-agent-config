@@ -95,11 +95,15 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | ---------- | ------------------------------------- | -------------------------------------------------------------- |
 | ⇧↓ ⌥⌘]     | `spaces-extras.next`                  | shows the space below in the list; skips folded folders, wraps |
 | ⇧↑ ⌥⌘[     | `spaces-extras.prev`                  | shows the space above in the list                              |
+| ⌘O         | `spaces-extras.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O        | `spaces-extras.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
 | ⌃⇧↓        | `spaces-extras.down`                  | moves the shown space one place down in its folder, wraps      |
 | ⌃⇧↑        | `spaces-extras.up`                    | moves the shown space one place up in its folder, wraps        |
 | ⌃⌥⌘1…9     | `spaces-extras.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
 | ⌃⌥⌘] ⌃⌥⌘[  | `spaces-extras.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
 | `` ⌃⌥⌘` `` | `spaces-extras.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
+
+⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
 A move stays in the folder. To move a space to another folder, drag it. The palette lists the moves as Move Space Up and Move Space Down. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
 

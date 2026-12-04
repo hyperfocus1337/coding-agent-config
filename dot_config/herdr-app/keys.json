@@ -138,6 +138,8 @@
     "shift-up": "spaces-extras.prev",
     "cmd-alt-]": "spaces-extras.next",
     "cmd-alt-[": "spaces-extras.prev",
+    "cmd-o": "spaces-extras.changes-next",
+    "cmd-shift-o": "spaces-extras.changes-prev",
     "ctrl-shift-up": "spaces-extras.up",
     "ctrl-shift-down": "spaces-extras.down",
     "ctrl-alt-cmd-1": "spaces-extras.tab-1",

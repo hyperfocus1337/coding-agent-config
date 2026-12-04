@@ -23,6 +23,7 @@ The file starts from the Herdr defaults and copies the cmux shortcuts from [../p
 | ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)                  |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                        |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)             |
+| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`spaces-extras`)    |
 | ⌘⇧C                           | copy the label of the shown tab (`tabs-extras`)                      |
 | ⌘V                            | paste; a clipboard image as a file path (`paste-image`)              |
 | ⌘1…9                          | `tab.select` (Herdr default)                                         |

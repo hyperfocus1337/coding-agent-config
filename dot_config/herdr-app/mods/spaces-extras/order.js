@@ -9,15 +9,16 @@ import { selectTabAt, stepTab, toggleTab } from "./tabs.js";
 // v.seen, made by foldered() at each render: every space the list draws, in its order, as
 // { id, machine, folder, tree, shown }. shown is false in a folded folder.
 
-// The id of the space dir (1 down, -1 up) places from the space active, past the hidden ones and
-// round the ends; from the top when active is not in the list. null: no space to go to.
-export function step(seen, active, dir) {
+// The id of the space dir (1 down, -1 up) places from the space active, past the spaces that take
+// refuses (by default the hidden ones) and round the ends; from the top when active is not in the
+// list. null: no space to go to.
+export function step(seen, active, dir, take = (s) => s.shown) {
   const len = seen.length;
   const at = seen.findIndex((s) => s.id === active);
   const from = at >= 0 ? at : dir > 0 ? -1 : len;
   for (let n = 1; n <= len; n++) {
     const s = seen[(((from + dir * n) % len) + len) % len];
-    if (s.shown && s.id !== active) return s.id;
+    if (take(s) && s.id !== active) return s.id;
   }
   return null;
 }
@@ -53,8 +54,8 @@ export function moveIndex(order, seen, id, by) {
   return by < 0 ? before(group[j].id) : after(group[j].id);
 }
 
-// The key commands (spaces-extras.next, .prev, .up, .down, .tab-1 to .tab-9, .tab-next, .tab-prev,
-// .tab-toggle in keys.json) and the state of follow().
+// The key commands (spaces-extras.next, .prev, .changes-next, .changes-prev, .up, .down, .tab-1 to
+// .tab-9, .tab-next, .tab-prev, .tab-toggle in keys.json) and the state of follow().
 export function startOrder(v, cx) {
   v.seen = [];
   v.known = new Set(spaces().map((s) => s.id));
@@ -69,6 +70,16 @@ export function startOrder(v, cx) {
       const id = sp.find((s) => s.active)?.id;
       if (c === "next" || c === "prev") {
         const to = step(v.seen, id, c === "next" ? 1 : -1);
+        if (to) run("space.select", { id: to });
+      } else if (c === "changes-next" || c === "changes-prev") {
+        // Spaces with changed tracked files, as the row shows them; also in a folded folder.
+        const ps = panes();
+        const changed = new Set(
+          sp
+            .filter((s) => v.git[JSON.stringify([s.machine ?? null, v.place(s, ps)])]?.files > 0)
+            .map((s) => s.id),
+        );
+        const to = step(v.seen, id, c === "changes-next" ? 1 : -1, (s) => changed.has(s.id));
         if (to) run("space.select", { id: to });
       } else if (id && (c === "up" || c === "down")) {
         const index = moveIndex(
@@ -155,6 +166,10 @@ export function selfCheck() {
   ok(step(seen, "a", -1) === "c", "prev from the first wraps to the last");
   ok(step(seen, "x", 1) === "a", "next with no space in front goes to the first");
   ok(step([e("a")], "a", 1) === null, "one space");
+  const dirty = (s) => s.id !== "a";
+  ok(step(seen, "a", 1, dirty) === "b", "a filter takes a hidden space");
+  ok(step(seen, "b", 1, (s) => s.id === "b") === null, "only the active space matches");
+  ok(step(seen, "a", -1, (s) => s.id === "b") === "b", "prev with a filter");
   ok(near(seen, "c") === "a" && near(seen, "a") === "c", "near: above, else below");
   const order = ["a", "b", "b1", "c"];
   const flat = [e("a"), e("b"), e("b1", null, { tree: true }), e("c")];

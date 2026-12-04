@@ -46,14 +46,14 @@ Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json
 
 | Tier                                   | Keys                                 |
 | -------------------------------------- | ------------------------------------ |
-| Free, no cost                          | ⌘L, ⌘O, ⌘R, ⌘Z                       |
+| Free, no cost                          | ⌘L, ⌘R, ⌘Z                           |
 | Free in Herdr, read by Doom            | ⌘K                                   |
 | Taken by `terminal` while it has focus | ⌘A, ⌘C, ⌘F, ⌘V, ⌘X                   |
 | Taken by Herdr navigation              | ⌘B, ⌘D, ⌘N, ⌘P, ⌘T, ⌘W, ⌘1…9, ⌘[, ⌘] |
 | Taken by the app keys of Herdr         | ⌘H, ⌘M, ⌘Q                           |
-| Taken by this config                   | ⌘E, ⌘G, ⌘I, ⌘J, ⌘S, ⌘U, ⌘Y           |
+| Taken by this config                   | ⌘E, ⌘G, ⌘I, ⌘J, ⌘O, ⌘S, ⌘U, ⌘Y       |
 
-What each key does per section. An empty cell means that the section does not bind the key. "here:" names the action that this config put on the key.
+What each key does per section. An empty cell means that the section does not bind the key. "(compact)" marks a key of the `layout:compact` section, which wins over `global`. "here:" names the action that this config put on the key.
 
 | Key  | `global`                                          | `terminal`                                  |
 | ---- | ------------------------------------------------- | ------------------------------------------- |
@@ -71,7 +71,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘L   |                                                   |                                             |
 | ⌘M   | `window.minimize`                                 |                                             |
 | ⌘N   | `space.new`                                       |                                             |
-| ⌘O   |                                                   |                                             |
+| ⌘O   | here: `spaces-extras.changes-next` (compact)      |                                             |
 | ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras` |                                             |
 | ⌘Q   | `app.quit`                                        |                                             |
 | ⌘R   |                                                   |                                             |
@@ -91,7 +91,7 @@ A `global` action on ⌘A, ⌘C, ⌘F, ⌘V or ⌘X acts only while no terminal 
 
 ### ⌘⇧ plus a letter
 
-Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K, ⌘⇧M, ⌘⇧N, ⌘⇧O, ⌘⇧R, ⌘⇧S, ⌘⇧V, ⌘⇧X, ⌘⇧Z. The taken letters:
+Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K, ⌘⇧M, ⌘⇧N, ⌘⇧R, ⌘⇧S, ⌘⇧V, ⌘⇧X, ⌘⇧Z. The taken letters:
 
 | Key | `global`                                             | macOS   |
 | --- | ---------------------------------------------------- | ------- |
@@ -100,6 +100,7 @@ Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K
 | ⌘⇧I | here: `jump-attention.prev`                          |         |
 | ⌘⇧J | here: `tab.new` with `pi`                            |         |
 | ⌘⇧L | `layout.switch`                                      |         |
+| ⌘⇧O | here: `spaces-extras.changes-prev` (compact)         |         |
 | ⌘⇧P | `app.palette`                                        |         |
 | ⌘⇧Q |                                                      | Log Out |
 | ⌘⇧T | here: `reopen-tab.reopen`                            |         |
@@ -141,7 +142,7 @@ Each pair below is free on both keys, so it needs no deleted line and loses no f
 
 | Pattern                 | Letters                     |
 | ----------------------- | --------------------------- |
-| ⌘ and ⌘⇧, same letter   | O, R, Z                     |
+| ⌘ and ⌘⇧, same letter   | R, Z                        |
 | ⌥⌘ and ⌥⇧⌘, same letter | every letter except D, H, Q |
 | ⌥⌘ and ⌃⌘, same letter  | every letter except D, H, Q |
 
