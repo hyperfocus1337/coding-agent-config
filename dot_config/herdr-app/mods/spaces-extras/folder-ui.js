@@ -147,12 +147,18 @@ export function foldered(v, rows, machine, t, collapsed, draw) {
     if (r.w.active) v.foldActive = out.length;
     out.push(draw(r));
   };
+  v.folderSpaces = {};
   f.list.forEach((x, n) => {
-    const inside = placed.filter((r) => r.folder === x.id);
+    const all = placed.filter((r) => r.folder === x.id);
+    v.folderSpaces[x.id] = all.map((r) => r.w.id);
+    // A row of another sidebar tab is away. A folder shows in the tabs of its spaces; an empty
+    // folder shows in every tab.
+    const inside = all.filter((r) => !r.away);
+    if (all.length && !inside.length) return;
     out.push(folderHead(v, x, n, machine, inside, t, collapsed));
     for (const r of inside) add(r, x.folded);
   });
-  for (const r of placed) if (!r.folder) add(r, false);
+  for (const r of placed) if (!r.folder && !r.away) add(r, false);
   return out;
 }
 

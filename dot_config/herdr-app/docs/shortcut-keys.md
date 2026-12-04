@@ -119,11 +119,11 @@ Free with no cost: every letter except ⌃⌘Q (macOS Lock Screen). Herdr binds 
 
 ### Three modifiers plus a letter
 
-| Layer | Taken                                                                                           | Free                          |
-| ----- | ----------------------------------------------------------------------------------------------- | ----------------------------- |
-| ⌥⇧⌘   | Q, log out without a prompt (macOS); the arrows, `pane.swap`                                    | every other letter            |
-| ⌃⇧⌘   | every letter and 1…9, when `bypass_mac_shift_option_bug.json` is on: the rule sends them for ⇧⌥ | every letter without the rule |
-| ⌃⌥⌘   | none                                                                                            | every letter                  |
+| Layer | Taken                                                                                                              | Free                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| ⌥⇧⌘   | Q, log out without a prompt (macOS); the arrows, `pane.swap`                                                       | every other letter            |
+| ⌃⇧⌘   | every letter and 1…9, when `bypass_mac_shift_option_bug.json` is on: the rule sends them for ⇧⌥                    | every letter without the rule |
+| ⌃⌥⌘   | 1…9, [ ] and `, here: the `spaces-extras`sidebar tab keys in`layout:compact`; the arrows ← →, Raycast window moves | every letter                  |
 
 The Karabiner rule `bypass_mac_shift_option_bug.json` acts in every app and turns ⇧⌥ and a key into ⌃⇧⌘ and that key. While it is on, a ⌃⇧⌘ action also fires on ⇧⌥ and the same key.
 

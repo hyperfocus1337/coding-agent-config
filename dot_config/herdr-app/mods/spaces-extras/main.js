@@ -14,6 +14,8 @@ import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, newFolderButton, dropZone } from "./folder-ui.js";
+import { followTab, showing, startTabRequests, selfCheck as tabsCheck } from "./tabs.js";
+import { tabOverlayInit, tabOverlayView, tabBar } from "./tabs-ui.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -87,8 +89,8 @@ export function tone(t, status) {
 
 export default class Spaces extends View {
   init(blockProps, cx) {
-    if (overlayInit(this, cx)) return;
-    if (checking()) [gitCheck, foldersCheck, orderCheck].forEach((check) => check());
+    if (overlayInit(this, cx) || tabOverlayInit(this, cx)) return;
+    if (checking()) [gitCheck, foldersCheck, orderCheck, tabsCheck].forEach((check) => check());
     this.git = {}; // where() -> { name, branch, ahead, behind, repo, linked }, null: not a repo
     this.checked = {}; // where() -> when it was last looked at
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
@@ -120,6 +122,7 @@ export default class Spaces extends View {
     this.place = place;
     startOrder(this, cx);
     startFolders(this, cx);
+    startTabRequests(cx);
   }
 
   checkNew(cx) {
@@ -127,6 +130,7 @@ export default class Spaces extends View {
     const sp = spaces();
     for (const s of sp) if (!this.shown.has(s.id)) this.born[s.id] ??= now;
     follow(this, sp, now);
+    followTab(this, sp, now);
     const due = this.due(now, sp, panes());
     if (due.size) this.refreshGit(due, cx);
     if (sp.some((s) => !this.shown.has(s.id)) || this.orderingDue(now)) cx.notify();
@@ -369,6 +373,10 @@ export default class Spaces extends View {
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed) {
     const rows = this.ordered();
+    // Sidebar tabs: a space of another tab is away; a worktree goes with its checkout.
+    const show = showing();
+    let away = false;
+    for (const r of rows) r.away = r.tree ? away : (away = !show(r.w.id));
     this.seen = [];
     const draw = (r) => (collapsed ? this.compact(r, t) : this.row(r, t));
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
@@ -559,7 +567,7 @@ export default class Spaces extends View {
 
   render() {
     const t = theme();
-    const own = overlayView(this, t);
+    const own = overlayView(this, t) ?? tabOverlayView(this, t);
     if (own) return own;
     const collapsed = narrow();
     const palette = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];
@@ -585,9 +593,10 @@ export default class Spaces extends View {
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
-        .when(!collapsed, el => el.child("Spaces"))
+        .when(!collapsed, el => el.relative().child("Spaces").children(tabBar(this, t)))
         .child(h_flex().gap(2).when(!collapsed, (el) => el.child(newFolderButton(this, t))).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))))
+      .on_mouse_up("left", () => { this.overTab = null; })
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.
         .on_size_change((_size, cx) => { if (this.activeAt >= 0) { this.scroll.scroll_to_item(this.activeAt); cx.notify(); } })

@@ -22,6 +22,9 @@ import {
   checking,
   notify,
 } from "herdr";
+// Copies of the spaces-extras files, made by chezmoi from the .tmpl files.
+import { showing } from "./tabs.js";
+import { tabBar } from "./tabs-ui.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -384,7 +387,9 @@ export default class Agents extends View {
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
     const sort = sortOf();
-    let list = agents();
+    // Sidebar tabs (spaces-extras): only the agents of the spaces in the shown tab.
+    const show = showing();
+    let list = agents().filter((a) => show(a.space));
     this.listed = new Map(list.map((a) => [a.address, a.status]));
     const all = terminals();
     this.migratePins(all);
@@ -722,6 +727,7 @@ export default class Agents extends View {
             .flex_none()
             .items_center()
             .justify_between()
+            .relative()
             .child(div().text_size(11.5).font_medium().text_color(t.dim).child("Agents"))
             .child(
               div()
@@ -740,7 +746,8 @@ export default class Agents extends View {
                 )
                 .tooltip(`Sort agents: ${sort.label}`)
                 .child(svg(`mods/workspace-chrome/${sort.icon}.svg`).size(14)),
-            ),
+            )
+            .children(tabBar(null, t, 14, 5)),
         ),
       )
       .when(list.length === 0 && !collapsed, (el) =>

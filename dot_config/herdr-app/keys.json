@@ -139,7 +139,19 @@
     "cmd-alt-]": "spaces-extras.next",
     "cmd-alt-[": "spaces-extras.prev",
     "ctrl-shift-up": "spaces-extras.up",
-    "ctrl-shift-down": "spaces-extras.down"
+    "ctrl-shift-down": "spaces-extras.down",
+    "ctrl-alt-cmd-1": "spaces-extras.tab-1",
+    "ctrl-alt-cmd-2": "spaces-extras.tab-2",
+    "ctrl-alt-cmd-3": "spaces-extras.tab-3",
+    "ctrl-alt-cmd-4": "spaces-extras.tab-4",
+    "ctrl-alt-cmd-5": "spaces-extras.tab-5",
+    "ctrl-alt-cmd-6": "spaces-extras.tab-6",
+    "ctrl-alt-cmd-7": "spaces-extras.tab-7",
+    "ctrl-alt-cmd-8": "spaces-extras.tab-8",
+    "ctrl-alt-cmd-9": "spaces-extras.tab-9",
+    "ctrl-alt-cmd-]": "spaces-extras.tab-next",
+    "ctrl-alt-cmd-[": "spaces-extras.tab-prev",
+    "ctrl-alt-cmd-`": "spaces-extras.tab-toggle"
   },
   "terminal": {
     "cmd-f": "terminal.search",

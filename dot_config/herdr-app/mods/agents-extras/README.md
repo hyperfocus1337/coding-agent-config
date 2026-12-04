@@ -10,6 +10,10 @@ In the Priority view and for pinned agents, the shipped mod shows each agent on 
 
 A row with a title has two lines: the space name, and under it the session title in smaller dim text across the full row width. The time and the status stay at the right. The tooltip shows the full title when it is still too long. A row without a title, and every row in the "Grouped by space" view, keeps the one-line row of the shipped mod.
 
+## Sidebar tabs
+
+While the sidebar tabs of [spaces-extras](../spaces-extras/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the spaces-extras files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the spaces-extras files only.
+
 ## Wrap long titles
 
 To see the whole title, turn on wrapping. The title then wraps onto more lines and is not cut off. Herdr keeps the choice in the shared key `agents.wrap`, also after a restart. There are two ways to turn it on or off:

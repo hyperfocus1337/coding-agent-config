@@ -4,6 +4,14 @@
     "name": "main",
     "version": "0.1.18"
   },
+  "options": {
+    "sidebar_tabs": {
+      "kind": "switch",
+      "label": "Sidebar tabs",
+      "description": "Tabs such as Personal and Work above the spaces and agents lists. Each tab shows its own spaces and their agents.",
+      "default": true
+    }
+  },
   "type": "row",
   "children": [
     {

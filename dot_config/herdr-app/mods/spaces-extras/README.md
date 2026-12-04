@@ -53,16 +53,53 @@ When the rules of two folders match, the deeper rule wins: `~/code/client` beats
 
 Another machine keeps its folders in `~/.config/herdr-spaces-extras.json` in its home, for every screen that shows its spaces. chezmoi does not manage these files. The mod reads the files again every 15 s.
 
+## Sidebar tabs
+
+Tabs such as Personal and Work in the middle of the Spaces and Agents headers. Each tab shows its own spaces, their folders and the agents in them, so one Herdr window holds personal and work spaces. Turn them on or off with Sidebar tabs in Settings > Look, in the card of the `compact` layout (the `sidebar_tabs` option of `../../layouts/compact.json`). While they are off, the lists show every space.
+
+| To                         | Do this                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| show a tab                 | click it, or press ⌃⌥⌘1…9 for tab 1 to 9                  |
+| step through the tabs      | ⌃⌥⌘] for the next tab, ⌃⌥⌘[ for the one before; both wrap |
+| go back to the tab before  | `` ⌃⌥⌘` ``                                                |
+| put a space in a tab       | drag the space onto the tab                               |
+| put a folder in a tab      | drag the folder onto the tab: all its spaces go there     |
+| make, rename, delete a tab | right-click a tab                                         |
+
+**Rules.**
+
+- A space is in one tab. A space in no tab, and a space of a deleted tab, is in the first tab.
+- A new space goes in the tab that shows.
+- A folder shows in each tab that has a space in it. An empty folder shows in every tab.
+- When a space from another tab comes in front, for example from ⌥⌘1…9, the picker or ⌘I, its tab shows.
+- A tab shows the space that was last in front in it.
+- A tab that does not show has a dot when a space in it needs you or is done.
+- The Agents list shows only the agents of the shown tab.
+
+**Storage.** The tabs are in the shared key `spaces-extras.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so a space goes into a tab by a drag only.
+
+### Hotkeys from other apps
+
+⌥X shows the first tab and ⌥C the second, from any app, through Raycast hotkeys:
+
+- The scripts `herdr-tab-1.sh` (Herdr Personal) and `herdr-tab-2.sh` (Herdr Work) in `~/.config/raycast/script-commands` write `1 <time>` or `2 <time>` to `sidebar-tab/request` in the app home, then bring Herdr to the front.
+- The mod watches that folder and shows the tab of a request that is less than 15 s old, also when the script started Herdr.
+
+The time in the request is in ms, so two requests in the same second, such as ⌥X and then ⌥C with ⌥ held, both count. The scripts do not send a key, because a script that Raycast starts does not get Raycast's Accessibility access, so `osascript` may not send keystrokes.
+
 ## Keys
 
 The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
 
-| Key    | Command              | Does                                                           |
-| ------ | -------------------- | -------------------------------------------------------------- |
-| ⇧↓ ⌥⌘] | `spaces-extras.next` | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑ ⌥⌘[ | `spaces-extras.prev` | shows the space above in the list                              |
-| ⌃⇧↓    | `spaces-extras.down` | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑    | `spaces-extras.up`   | moves the shown space one place up in its folder, wraps        |
+| Key        | Command                               | Does                                                           |
+| ---------- | ------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓ ⌥⌘]     | `spaces-extras.next`                  | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑ ⌥⌘[     | `spaces-extras.prev`                  | shows the space above in the list                              |
+| ⌃⇧↓        | `spaces-extras.down`                  | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑        | `spaces-extras.up`                    | moves the shown space one place up in its folder, wraps        |
+| ⌃⌥⌘1…9     | `spaces-extras.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
+| ⌃⌥⌘] ⌃⌥⌘[  | `spaces-extras.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
+| `` ⌃⌥⌘` `` | `spaces-extras.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
 
 A move stays in the folder. To move a space to another folder, drag it. The palette lists the moves as Move Space Up and Move Space Down. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
 
@@ -79,6 +116,8 @@ The shipped `↑N` (unpushed commits) and `↓N` (upstream commits not pulled) a
 | `folders.js`   | the folder data, the rules, the folders file and new spaces in a folder                       |
 | `order.js`     | the order of the list: the keys, the moves, the space after a close, the place of a new space |
 | `folder-ui.js` | the folder rows, the folder menu, the edit dialog and the drop zone                           |
+| `tabs.js`      | the sidebar tabs: their data, the tab of a space, the tab that follows the space in front     |
+| `tabs-ui.js`   | the tabs after the list title, the tab menu and the name dialog                               |
 
 The folder menu and the edit dialog are copies of this mod in an overlay: `init` and `render` of `main.js` hand them to `folder-ui.js`.
 
@@ -96,7 +135,7 @@ The mod reads them again when a command or an agent turn ends, when something in
 herdr-app check ~/.config/herdr-app/mods/spaces-extras
 ```
 
-The check also runs the self-checks of `git.js`, `folders.js` and `order.js`. Herdr does not update a clone. After a Herdr upgrade:
+The check also runs the self-checks of `git.js`, `folders.js`, `order.js` and `tabs.js`. Herdr does not update a clone. After a Herdr upgrade:
 
 1. Compare `cloned_from.version` in `mod.json` with the version of Herdr.
 2. Compare the shipped mod of the old version with `main.js`: `git diff --no-index <old shipped main.js> main.js` shows only the hooks.
