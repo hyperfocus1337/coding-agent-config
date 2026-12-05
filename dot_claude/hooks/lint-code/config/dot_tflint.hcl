@@ -4,6 +4,8 @@
 # Install the plugins once with:
 #   tflint --init --config ~/.claude/hooks/lint-code/config/.tflint.hcl
 # A plugin that is not installed makes the hook skip Terraform files.
+# The coding-agent-sandbox image installs these plugins from its config/.tflint.hcl.
+# Keep the versions equal there: tflint finds a plugin by its exact version.
 
 plugin "terraform" {
   enabled = true
