@@ -14,12 +14,12 @@ plugin "terraform" {
 # off: it calls the AWS API and needs credentials on each run.
 plugin "aws" {
   enabled = true
-  version = "0.49.0"
+  version = "0.50.0"
   source  = "github.com/terraform-linters/tflint-ruleset-aws"
 }
 
 plugin "azurerm" {
   enabled = true
-  version = "0.32.0"
+  version = "0.33.0"
   source  = "github.com/terraform-linters/tflint-ruleset-azurerm"
 }

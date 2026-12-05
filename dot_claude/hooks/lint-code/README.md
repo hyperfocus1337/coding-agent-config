@@ -61,7 +61,7 @@ Install the linters needed for the languages you check. Missing linters produce 
 uv tool install ruff
 uv tool install ansible-lint
 pnpm add -g oxlint
-mise use -g tflint@0.64.0
+mise use -g tflint@0.66.0
 mise use -g rumdl@0.3.4
 ```
 
