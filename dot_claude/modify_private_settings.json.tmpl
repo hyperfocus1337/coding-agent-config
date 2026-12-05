@@ -222,8 +222,4 @@ EOF
 
 # ── Merge over the current file ───────────────────────────────────────────────
 # Empty stdin (no ~/.claude/settings.json yet) reads as {}.
-# Remove the retired mattpocock-skills plugin: apm.yml deploys its skills now.
-jq -n --argjson ours "$ours" '
-  ([inputs] | .[0] // {}) * $ours
-  | del(.enabledPlugins["mattpocock-skills@mattpocock"], .extraKnownMarketplaces.mattpocock)
-'
+jq -n --argjson ours "$ours" '([inputs] | .[0] // {}) * $ours'
