@@ -44,6 +44,11 @@ function engine(on: On) {
   on("fs.read", (_, e) => ({ value: FILES[e.path.split("/").pop() ?? ""] ?? "" }));
   on("command.register", () => ({ value: { command: "snippets" } }));
   on("ui.focus", { plugin: "*" }, () => ({}));
+  on("ui.render", { component: "PromptHint" }, ($, e) => {
+    const { Text } = $.ui.resolve(e);
+    // As the engine draws it: the tail after " · ".
+    return <Text>{e.props.tail ? `${e.props.hint} · ${e.props.tail}` : e.props.hint}</Text>;
+  });
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   on("command.run", () => ({ text: "" }));
   on("prompt.submit", (_, e) => ({ text: e.text }));
@@ -63,18 +68,30 @@ async function focusBand($: Engine, element: string) {
   });
 }
 
-/** ctrl+e is bound to `abovePrompt:focus`, which moves the band's ring onto the menu title. */
-const pressCtrlE = ($: Engine) => focusBand($, "snippets");
+const runSnippets = ($: Engine) => $.command.run({ command: "snippets" });
+
+const HINT = {
+  plugin: "prompt-snippets",
+  component: "PromptHint",
+  props: { isDraft: false, isWorking: false, hint: "? for shortcuts" },
+} as const;
+
+async function hintLine($: Engine) {
+  const ui = await $.ui.mount({ ...HINT, surface: "terminal" });
+  const text = (await ui.find({ type: "Text" }))?.text;
+  await ui.unmount();
+  return text;
+}
 
 async function choose($: Engine, keys: string[]) {
-  await pressCtrlE($);
+  await runSnippets($);
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
   for (const key of keys) await ui.press({ key });
   await ui.press({ key: "close" });
   await ui.unmount();
 }
 
-test("focusing the band (ctrl+e) opens the menu with only markdown snippets that have a body", async ($, on) => {
+test("/snippets opens the menu with only markdown snippets that have a body", async ($, on) => {
   engine(on);
   await start($);
 
@@ -82,7 +99,7 @@ test("focusing the band (ctrl+e) opens the menu with only markdown snippets that
   expect(await closed.find({ key: "orchestrate.md" })).toBeUndefined();
   await closed.unmount();
 
-  await pressCtrlE($);
+  await runSnippets($);
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
   expect(await ui.find({ key: "orchestrate.md" })).toBeDefined();
   expect(await ui.find({ key: "diagnose.md" })).toBeDefined();
@@ -91,14 +108,14 @@ test("focusing the band (ctrl+e) opens the menu with only markdown snippets that
   await ui.unmount();
 });
 
-test("the close button (ctrl+e in the band) closes the menu", async ($, on) => {
+test("the close button closes the menu, and the closed band draws nothing", async ($, on) => {
   engine(on);
   await start($);
   await choose($, []);
 
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
   expect(await ui.find({ key: "orchestrate.md" })).toBeUndefined();
-  expect(await ui.find({ key: "snippets" })).toBeDefined();
+  expect(await ui.findAll({ type: "Button" })).toHaveLength(0);
   await ui.unmount();
 });
 
@@ -159,23 +176,22 @@ test("a slash command is sent untouched and keeps the toggles for the next real 
   expect(message).toEqual(expect.objectContaining({ text: "Why?\n\nDo not change code." }));
 });
 
-test("the closed band names the active snippets per placement, on every surface", async ($, on) => {
+test("the hint line names ctrl+\\ snippets, then the snippets the next message gets", async ($, on) => {
   engine(on);
   await start($);
-  await choose($, ["lean.md", "push.md"]);
+  expect(await hintLine($)).toBe("? for shortcuts · ctrl+\\ snippets");
 
-  for (const surface of ["terminal", "desktop"] as const) {
-    const ui = await $.ui.mount({ ...BAND, surface });
-    expect((await ui.find({ type: "Text", text: /prepend:/ }))?.text).toBe("↑ prepend: Lean");
-    expect((await ui.find({ type: "Text", text: /append:/ }))?.text).toBe("↓ append: Push");
-    await ui.unmount();
-  }
+  await choose($, ["push.md", "lean.md"]);
+  expect(await hintLine($)).toBe("? for shortcuts · ctrl+\\ snippets: Lean · Push");
+
+  await $.prompt.submit(typed("go"));
+  expect(await hintLine($)).toBe("? for shortcuts · ctrl+\\ snippets");
 });
 
 test("preview shows the body of the focused snippet under the list", async ($, on) => {
   engine(on);
   await start($);
-  await pressCtrlE($);
+  await runSnippets($);
   await focusBand($, "push.md");
 
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });

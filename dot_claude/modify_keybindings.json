@@ -6,7 +6,8 @@
 set -eu
 
 # ── Bindings this repo owns ───────────────────────────────────────────────────
-# prompt-snippets mod (mods/prompt-snippets): ctrl+\ opens and closes its menu above the prompt.
+# prompt-snippets mod (mods/prompt-snippets): ctrl+\ opens and closes its menu above the prompt, and
+# j/k and the arrows move through it.
 ours=$(
 	cat <<'EOF'
 {

@@ -4,8 +4,6 @@ import type { EngineInterface, Register } from "claude-code";
 import type { Snippet } from "../types";
 import { applySnippets, parseSnippet, sortSnippets } from "./snippets";
 
-/** The band's menu title: always drawn, so `abovePrompt:focus` has somewhere to land. */
-export const TITLE_KEY = "snippets";
 export const CLOSE_KEY = "close";
 export const PREVIEW_KEY = "preview";
 
@@ -97,18 +95,32 @@ export const register: Register = (on) => {
     return { text: "Prompt snippets menu opened. Focus it with ctrl+x tab." };
   });
 
-  // ctrl+e is bound to `abovePrompt:focus`: the ring entering the band opens the menu.
+  // ctrl+\ is bound to `abovePrompt:focus`. Open the menu before the key goes on, so the band has
+  // rows for the focus to land on. Only atoms here: the engine waits 50 ms for this hook at most.
+  on("ui.key", { component: "Prompt", action: "abovePrompt:focus" }, async ($, e, next) => {
+    if (!(await read($, isMenuOpen)) && (await read($, snippets)).length > 0) {
+      await update($, previewing, () => null);
+      await update($, isMenuOpen, () => true);
+      void refresh($);
+      // Give the band time to draw the rows, inside the 50 ms the engine waits.
+      await $.clock.sleep(35);
+    }
+    return next(e);
+  });
+
   on("ui.focus", { component: "AbovePrompt" }, async ($, e, next) => {
     await update($, focused, () => e.element ?? null);
-    const isOpening = e.element === TITLE_KEY && !(await read($, isMenuOpen));
-    if (!isOpening) return next(e);
+    return next(e);
+  });
 
-    await openMenu($);
-    const result = await next(e);
-    const first = (await read($, snippets))[0];
-    // Refused when the band lost the keys meanwhile: the ring then stays where it was.
-    if (first) $.ui.focus({ requestId: e.requestId, key: first.id }).catch(() => undefined);
-    return result;
+  // The hint line under the prompt names the command, and the snippets the next message gets.
+  on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
+    const isOn = new Set(await read($, enabled));
+    const names = (await read($, snippets)).filter((s) => isOn.has(s.id)).map((s) => s.name);
+    const mine = names.length > 0 ? `ctrl+\\ snippets: ${names.join(" · ")}` : "ctrl+\\ snippets";
+    // The engine puts " · " before the tail itself.
+    const tail = e.props.tail ? `${e.props.tail} · ${mine}` : mine;
+    return next({ ...e, props: { ...e.props, tail } });
   });
 
   on("prompt.submit", async ($, e, next) => {
@@ -127,52 +139,24 @@ export const register: Register = (on) => {
   });
 
   on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
-    if (e.props.hasSurvey) return next(e);
+    // Closed, the menu draws nothing: the hint line under the prompt names /snippets instead.
+    if (e.props.hasSurvey || !(await read($, isMenuOpen))) return next(e);
 
     const { Box, Button, Text } = $.ui.resolve(e);
     const all = await read($, snippets);
     const isOn = new Set(await read($, enabled));
-    const active = all.filter((s) => isOn.has(s.id));
     const prepends = all.filter((s) => s.placement === "prepend");
     const appends = all.filter((s) => s.placement === "append");
-    const isOpen = await read($, isMenuOpen);
-
-    if (!isOpen) {
-      const activePrepends = active.filter((s) => s.placement === "prepend");
-      const activeAppends = active.filter((s) => s.placement === "append");
-      return (
-        <Box flexDirection="column">
-          <Button
-            key={TITLE_KEY}
-            action={CLOSE_ACTION}
-            plain
-            dimColor
-            autoFocus
-            onPress={async () => {
-              await openMenu($);
-              const first = (await read($, snippets))[0];
-              if (first)
-                await $.ui.focus({ requestId: e.requestId, key: first.id }).catch(() => undefined);
-            }}
-          >
-            ctrl+e snippets
-          </Button>
-          {activePrepends.length > 0 && (
-            <Text color="suggestion">
-              ↑ prepend: {activePrepends.map((s) => s.name).join(" · ")}
-            </Text>
-          )}
-          {activeAppends.length > 0 && (
-            <Text color="warning">↓ append: {activeAppends.map((s) => s.name).join(" · ")}</Text>
-          )}
-        </Box>
-      );
-    }
 
     const previewId = await read($, previewing);
     const preview = all.find((s) => s.id === previewId);
     const row = (snippet: Snippet) => (
-      <Button key={snippet.id} plain onPress={() => toggleSnippet($, snippet.id)}>
+      <Button
+        key={snippet.id}
+        plain
+        {...(snippet.id === all[0]?.id ? { autoFocus: true as const } : {})}
+        onPress={() => toggleSnippet($, snippet.id)}
+      >
         <Text color={isOn.has(snippet.id) ? "success" : undefined} dimColor={!isOn.has(snippet.id)}>
           {isOn.has(snippet.id) ? "[x]" : "[ ]"}
         </Text>{" "}
@@ -187,7 +171,7 @@ export const register: Register = (on) => {
           <Text color="suggestion" weight="bold">
             Prompt snippets
           </Text>
-          <Text dimColor> j/k move · space toggle · p preview · ctrl+e close</Text>
+          <Text dimColor> j/k move · enter toggle · p preview · ctrl+\ close</Text>
         </Text>
         <Text dimColor>↑ PREPEND — added before your message</Text>
         {prepends.map(row)}

@@ -13,67 +13,34 @@ mod (a hooks module), so it rewrites the text you send, as Pi does.
 claude plugin install prompt-snippets@local-mods --scope user
 ```
 
-`just chezmoi` adds the keybindings below through [`modify_keybindings.json`](../../modify_keybindings.json).
+Then start a new session, or run `/reload-plugins`.
 
 ## Usage
 
-The menu lives in the band directly above the prompt, without a frame.
+Press `ctrl+\` to open the menu in the band directly above the prompt. The keyboard moves into it at once. The `ctrl+\` and j/k bindings come from [`modify_keybindings.json`](../../modify_keybindings.json); the other keys are Claude Code's defaults:
 
-| Key                  | What it does                                                                     |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `ctrl+\`             | Open the menu; press it again to close it                                        |
-| j / k (or down / up) | Move between snippets                                                            |
-| space                | Toggle the snippet under the cursor                                              |
-| p                    | Preview the snippet under the cursor (name, placement, order, file, body)        |
-| esc                  | Hand the keyboard back to the prompt; the menu stays open, `ctrl+\` re-enters it |
+| Key                                   | What it does                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `ctrl+\`                              | Open the menu from the prompt, or close it from the menu                         |
+| j / k (or down / up, tab / shift+tab) | Move between snippets                                                            |
+| enter                                 | Toggle the snippet under the cursor, or press the `close` button                 |
+| p                                     | Preview the snippet under the cursor (name, placement, order, file, body)        |
+| esc                                   | Hand the keyboard back to the prompt; the menu stays open, `ctrl+\` re-enters it |
 
 `/snippets` opens or closes the menu as well.
 
 - Toggles apply as you make them. Toggling a snippet off again is the undo.
-- When the menu is closed, the band names the active snippets:
-  - `↑ prepend: ...` is inserted before your message
-  - `↓ append: ...` is inserted after your message
+- The hint line under the prompt ends with `· ctrl+\ snippets`. While snippets are on, it names them: `· ctrl+\ snippets: Lean · Push`.
 - When you send a message, the active snippet bodies are merged into its text:
   prepend group (sorted by `order`), then your text, then append group (sorted
   by `order`), separated by blank lines. Sending also closes the menu.
 - Toggles reset to all off after each send and at session start. A slash
   command is sent untouched and keeps the toggles for your next message.
 
-## Keybindings
+## Differences from upstream
 
-A Claude Code mod cannot register keys of its own, so the shortcuts are
-keybindings in `~/.claude/keybindings.json`:
-
-```json
-{
-  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
-  "bindings": [
-    {
-      "context": "Chat",
-      "bindings": { "ctrl+\\": "abovePrompt:focus" }
-    },
-    {
-      "context": "AbovePrompt",
-      "bindings": {
-        "ctrl+\\": "pane:next",
-        "j": "abovePrompt:next",
-        "k": "abovePrompt:previous",
-        "down": "abovePrompt:next",
-        "up": "abovePrompt:previous"
-      }
-    }
-  ]
-}
-```
-
-- `abovePrompt:focus` gives the band the keyboard; the menu opens when the focus lands on it.
-- `pane:next` is only handled by Claude Code while a pane has the keyboard, so in
-  the band it reaches the menu's buttons, which borrow it to toggle the menu.
-- Upstream binds ctrl+e. This copy uses `ctrl+\`, so ctrl+e keeps "move to end of line" in the
-  prompt, and Raycast keeps the Option keys.
-- j, k and the arrows move between the items of every plugin's band, instead
-  of scrolling it.
-- Enter and Esc in the band are Claude Code's own and cannot be rebound.
+- Upstream binds ctrl+e and draws a `ctrl+e snippets` row above the prompt, which the focus lands on. This copy binds `ctrl+\`, so ctrl+e keeps "move to end of line", and Raycast keeps the Option keys.
+- This copy draws nothing above the prompt while the menu is closed. The hint line under the prompt names the key instead. A `ui.key` hook opens the menu when `ctrl+\` is pressed at the prompt, before Claude Code moves the focus into the band.
 
 ## Snippet files
 
