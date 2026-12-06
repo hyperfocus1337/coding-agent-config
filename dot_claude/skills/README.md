@@ -28,6 +28,7 @@ The four channel skills carry `disable-model-invocation: true`. Start from `inst
 | [`explain-diff`](explain-diff/)             | Builds a self-contained HTML explainer of a code change: background, intuition, diagrams, and a quiz.           |
 | [`context-payload`](context-payload/)       | Captures the first API request of a new session, and ranks what it costs.                                       |
 | [`prose-cleanup`](prose-cleanup/)           | Scans prose with the `lint-prose` Vale rules or another Vale config, asks which files to fix, and fixes them.   |
+| [`atdd`](atdd/)                             | Writes failing Playwright acceptance tests for a user story, then hands off to `tdd` for the implementation.    |
 
 `markitdown` backs the rule in `rules/tools.md` that a binary document is converted before it is read. The agent can invoke `markitdown` itself. `unlimited-ocr` sets `disable-model-invocation`, so the agent asks the user to run `/unlimited-ocr`. `organize` declares the skill name `organize-with-comments` and pairs with the `/organize:*` commands, which pick a header style without the prompt.
 
@@ -68,3 +69,14 @@ The `explain-diff` prompt is adapted from Geoffrey Litt's `/explain-diff`. Keep 
 - [Gist](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524): the original prompt this skill is based on.
 - [Understanding is the new bottleneck](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck.html): the argument for the format. An agent writes code faster than a human reads a raw diff, so the explainer teaches the background and the intuition first, and the quiz measures what the reader understood.
 - [Talk](https://www.youtube.com/watch?v=WkBPX-oDMnA): the same argument on video.
+
+## ATDD sources
+
+The `atdd` skill is adapted from the `/atdd` command of the [`dev` plugin](https://github.com/jordyvanvorselen/claude-marketplace/tree/main/plugins/dev) by Jordy van Vorselen. The adaptation removes the dependencies on the rest of that plugin:
+
+| Upstream                                           | Here                                                    |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `beans` CLI selects, claims, and loads the story   | The story comes from the argument: text, file, or issue |
+| `/interview` skill clarifies the criteria          | `grilling` skill                                        |
+| Hand-off to `/feature-dev:feature-dev /clean-code` | Hand-off to `tdd` skill                                 |
+| Tests go in `integration-tests/`                   | Tests go in the project's existing acceptance test dir  |
