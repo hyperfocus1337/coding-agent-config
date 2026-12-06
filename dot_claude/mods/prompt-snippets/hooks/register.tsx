@@ -139,7 +139,7 @@ export const register: Register = (on) => {
   });
 
   on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
-    // Closed, the menu draws nothing: the hint line under the prompt names /snippets instead.
+    // Closed, the menu draws nothing: the hint line under the prompt names ctrl+\ instead.
     if (e.props.hasSurvey || !(await read($, isMenuOpen))) return next(e);
 
     const { Box, Button, Text } = $.ui.resolve(e);
