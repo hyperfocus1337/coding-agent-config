@@ -11,6 +11,11 @@
       "name": "replay-theater",
       "source": "./replay-theater",
       "description": "Step through the file edits Claude made in the last turn, one diff at a time."
+    },
+    {
+      "name": "prompt-snippets",
+      "source": "./prompt-snippets",
+      "description": "Toggle single-purpose prompt rules that are prepended or appended to your next message."
     }
   ]
 }

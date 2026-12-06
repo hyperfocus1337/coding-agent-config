@@ -6,9 +6,10 @@ This directory is a local marketplace named `local-mods`. `modify_private_settin
 
 `claude plugin install` also keeps a copy per version under `~/.claude/plugins/cache/local-mods/`. `claude plugin list` reports that a mod is read from `~/.claude/mods`, but a session kept the old code after an edit, a `/reload-plugins` and a restart. Bump the version for each edit, so the copy is refreshed too.
 
-| Mod                                 | Description                                                                   | Source                                                                                                                   |
-| ----------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [`replay-theater`](replay-theater/) | Step through the file edits Claude made in the last turn, one diff at a time. | [claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater) |
+| Mod                                   | Description                                                                                                                                                             | Source                                                                                                                   |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`replay-theater`](replay-theater/)   | Step through the file edits Claude made in the last turn, one diff at a time.                                                                                           | [claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater) |
+| [`prompt-snippets`](prompt-snippets/) | Toggle single-purpose prompt rules that are added before or after your next message. Its keybindings come from [`modify_keybindings.json`](../modify_keybindings.json). | [claude-marketplace](https://github.com/jordyvanvorselen/claude-marketplace/tree/main/plugins/prompt-snippets)           |
 
 ## Add a mod
 

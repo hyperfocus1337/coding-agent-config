@@ -1,0 +1,47 @@
+#!/bin/sh
+# chezmoi modify script for ~/.claude/keybindings.json: chezmoi sends the current file on stdin and
+# writes stdout back, so bindings set by hand or by /keybindings stay. Each context block in $ours
+# merges into the block with the same context, and its keys win; a new context is appended.
+# shortcut: a binding removed from $ours stays in the current file, unless the del() below drops it.
+set -eu
+
+# ── Bindings this repo owns ───────────────────────────────────────────────────
+# prompt-snippets mod (mods/prompt-snippets): ctrl+\ opens and closes its menu above the prompt.
+ours=$(
+	cat <<'EOF'
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": { "ctrl+\\": "abovePrompt:focus" }
+    },
+    {
+      "context": "AbovePrompt",
+      "bindings": {
+        "ctrl+\\": "pane:next",
+        "j": "abovePrompt:next",
+        "k": "abovePrompt:previous",
+        "down": "abovePrompt:next",
+        "up": "abovePrompt:previous"
+      }
+    }
+  ]
+}
+EOF
+)
+
+# ── Merge over the current file ───────────────────────────────────────────────
+# Empty stdin (no ~/.claude/keybindings.json yet) reads as {}.
+jq -n --argjson ours "$ours" '
+  ([inputs] | .[0] // {})
+  # Drop the ctrl+e bindings that earlier versions of this script added.
+  | .bindings |= ((. // []) | map(.bindings |= with_entries(select(
+      (.key == "ctrl+e" and (.value == "abovePrompt:focus" or .value == "pane:next")) | not))))
+  | .["$schema"] //= $ours["$schema"]
+  | .bindings = reduce $ours.bindings[] as $b (.bindings // [];
+      if any(.[]; .context == $b.context)
+      then map(if .context == $b.context then .bindings += $b.bindings else . end)
+      else . + [$b]
+      end)
+'
