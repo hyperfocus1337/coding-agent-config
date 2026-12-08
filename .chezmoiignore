@@ -24,6 +24,7 @@ README.md
 .claude/skills/**/README.md
 .claude/skills/**/test/**
 .claude/mods/README.md
+.claude/output-styles/README.md
 .claude/mods/**/README.md
 .claude/mods/**/test/**
 .codex/README.md

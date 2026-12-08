@@ -48,6 +48,18 @@ Modes on different axes stack. For example, `concisely` and `simply` together gi
 - You will act on the answer without checking it yourself: an incident, an audit, a security review.
 - You suspect that the previous answer was a guess. Run `/answer:sourced` without an argument to check it claim by claim.
 
+## Output styles
+
+Three modes also exist as output styles in `~/.claude/output-styles/`, for a whole session instead of one answer. Each style copies the bullets of its command, so change both together.
+
+| Command             | Output style                                |
+| ------------------- | ------------------------------------------- |
+| `/answer:concisely` | [`Brief`](../../output-styles/brief.md)     |
+| `/answer:stepwise`  | [`Runbook`](../../output-styles/runbook.md) |
+| `/answer:sourced`   | [`Sourced`](../../output-styles/sourced.md) |
+
+`simply` has no style: `ELI5` covers it for a session.
+
 ## Background
 
 `/answer:concisely` started from a [Claude Code tip (YouTube Shorts)](https://youtube.com/shorts/I12Mf8KBT1I) that asked for concise answers at the cost of grammar. `concisely` cuts parts of the answer instead, and keeps the grammar.

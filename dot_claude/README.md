@@ -12,6 +12,7 @@ Clone this repo and run `chezmoi apply` (or `just chezmoi` from the repo root) t
 | [`skills/`](skills/README.md)                           | On-demand skills, loaded when invoked rather than at session start. Install routing and task work.        |
 | [`hooks/`](hooks/README.md)                             | Shell commands Claude Code runs on tool lifecycle events. One directory per hook.                         |
 | [`mods/`](mods/README.md)                               | Mods, kept as the `local-mods` plugin marketplace. One directory per mod.                                 |
+| [`output-styles/`](output-styles/README.md)             | Output styles for a whole session: `ELI5`, `Brief`, `Runbook`, `Sourced`.                                 |
 | [`modify_private_settings.json.tmpl`](docs/settings.md) | Model, permission mode, hook wiring and timeouts, enabled plugins, marketplaces, status line.             |
 | [`modify_keybindings.json`](modify_keybindings.json)    | Keybindings this repo owns, merged into the current file: the `ctrl+\` menu of the `prompt-snippets` mod. |
 | [`settings-minimal.json`](docs/launch-modes.md)         | Denied tools and `disable*` keys, added by the `claude` shell function.                                   |
