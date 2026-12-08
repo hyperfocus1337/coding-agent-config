@@ -38,11 +38,12 @@ if (stdout) {
     // permission prompt of Claude Code, because the reason of an ask goes to
     // the user and not to the agent. Only in the modes that show the prompt
     // to the user (auto: tested 2026-11-01). Other modes keep the denial.
+    // Every other denial gets the hint for the dcg allow-once flow.
     let payload;
-    if (process.env.GUARD_ASK === "--ask" && output?.permissionDecision === "deny" &&
-        ["default", "acceptEdits", "plan", "auto"].includes((payload = JSON.parse(input)).permission_mode)) {
+    if (output?.permissionDecision === "deny") {
       const core = await import(pathToFileURL(process.env.GUARD_CORE).href);
-      if (core.confirmable(output)) {
+      if (process.env.GUARD_ASK === "--ask" && core.confirmable(output) &&
+          ["default", "acceptEdits", "plan", "auto"].includes((payload = JSON.parse(input)).permission_mode)) {
         const command = String(payload.tool_input?.command ?? "");
         if (core.retried(String(payload.session_id ?? ""), String(payload.cwd ?? ""), command)) {
           const why = /^Reason: (.*)$/m.exec(output.permissionDecisionReason ?? "")?.[1];
@@ -56,6 +57,9 @@ if (stdout) {
             `${output.permissionDecisionReason ?? ""}\n\n${core.RETRY_HINT}`.trim();
           stdout = JSON.stringify(parsed);
         }
+      } else {
+        output.permissionDecisionReason = core.withApprovalHint(output.permissionDecisionReason ?? "");
+        stdout = JSON.stringify(parsed);
       }
     }
   }

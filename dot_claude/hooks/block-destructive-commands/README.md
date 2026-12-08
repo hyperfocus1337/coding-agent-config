@@ -49,7 +49,7 @@ A confirmation does not register a dcg exception: `dcg allow-once list` does not
 | pi          | `pi.ts` shows a `ctx.ui.confirm` dialog with the command and the dcg reason           | `ctx.mode` is `tui`                                              |
 | Codex, omp  | None                                                                                  | Never                                                            |
 
-In all other cases, the hook denies each run without the hint and returns the `dcg allow-once` code.
+In all other cases, the hook denies each run with the dcg reason, which holds the `dcg allow-once` code, and an approval hint: show the user the command, the reason, the rule ID, and the code; the user runs the code with `!` or in a terminal; then retry the unchanged command. This hint replaces the dcg procedure that was in `rules/tools.md`, so the agent reads it only after a block.
 
 In `auto` mode, a hook `ask` shows the prompt to you and the classifier does not answer it (tested on 2026-11-01). Claude Code keeps the denial in `bypassPermissions` and `dontAsk`, because nobody tested these modes. `dontAsk` never prompts, and the reason of an `ask` goes to you and not to the agent, so the agent would not get the `dcg allow-once` code.
 

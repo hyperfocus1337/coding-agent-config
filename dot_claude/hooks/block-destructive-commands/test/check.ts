@@ -11,7 +11,17 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, FAILURE, FALLBACK, type Io, RETRY_HINT, retried, verdict } from "../core.ts";
+import {
+  APPROVAL_HINT,
+  check,
+  FAILURE,
+  FALLBACK,
+  type Io,
+  RETRY_HINT,
+  retried,
+  verdict,
+  withApprovalHint,
+} from "../core.ts";
 import { DCG, nodeIo } from "../io.ts";
 import extension from "../pi.ts";
 
@@ -204,7 +214,12 @@ for (const code of [0, 1, 2, 3, 127]) {
 writeFileSync(binary, '#!/bin/sh\ncat >/dev/null\nprintf "not json"\n', { mode: 0o755 });
 assert.equal(shell().status, 2, "invalid JSON");
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${deny}'\n`, { mode: 0o755 });
-assert.equal(shell().stdout, deny, "preserve JSON denials and approval codes");
+assert.equal(shell().stdout, deny, "keep JSON denials; no code in the reason, no hint");
+writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${complete}'\n`, { mode: 0o755 });
+const approval = JSON.parse(complete);
+approval.hookSpecificOutput.permissionDecisionReason += `\n\n${APPROVAL_HINT}`;
+assert.deepEqual(JSON.parse(shell().stdout), approval, "a code in the reason adds the hint");
+writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${deny}'\n`, { mode: 0o755 });
 // --ask, from Claude Code: a confirmable denial goes to the agent with a hint,
 // and the same command again becomes a permission prompt, only in the modes
 // that surely show it.
@@ -257,8 +272,10 @@ const again = JSON.stringify({
   permission_mode: "default",
   session_id: "g",
 });
+// The guardrails fixture has no allow-once code, so it gets no hint.
 assert.equal(ask("default", again).stdout, guardrails, "guardrails keeps the denial");
 assert.equal(ask("default", again).stdout, guardrails, "guardrails keeps it on a retry");
+assert.equal(withApprovalHint("no code"), "no code", "no code, no hint");
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${deny}'\n`, { mode: 0o755 });
 assert.equal(ask("default", "not json").status, 2, "a malformed payload blocks");
 const hangs = '#!/bin/sh\ntrap "" TERM\nwhile :; do :; done\n';
@@ -303,6 +320,7 @@ if (existsSync(DCG)) {
   assert.equal(blocked.block, true);
   assert.match(blocked.reason, /core\.git:reset-hard/);
   assert.match(blocked.reason, /dcg allow-once \d{6}\b/);
+  assert.ok(blocked.reason.endsWith(APPROVAL_HINT), "pi adds the approval hint");
 
   // pi dialog: the first denial goes to the agent, a retry asks, only in the
   // TUI, and only for a confirmable denial.

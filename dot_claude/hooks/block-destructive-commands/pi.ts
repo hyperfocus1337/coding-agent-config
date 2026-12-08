@@ -6,7 +6,7 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { RETRY_HINT, retried, verdict } from "./core.ts";
+import { RETRY_HINT, retried, verdict, withApprovalHint } from "./core.ts";
 import { nodeIo } from "./io.ts";
 
 export default function (pi: ExtensionAPI) {
@@ -18,7 +18,8 @@ export default function (pi: ExtensionAPI) {
     const denial = await verdict(command, nodeIo(ctx.cwd));
     if (!denial) return;
     // Only the TUI: an RPC client can be a program that answers dialogs itself.
-    if (!denial.confirmable || ctx.mode !== "tui") return { block: true, reason: denial.reason };
+    const blocked = { block: true, reason: withApprovalHint(denial.reason) };
+    if (!denial.confirmable || ctx.mode !== "tui") return blocked;
     // The first denial goes to the agent, so that it looks for another way.
     // The same command again in the same session asks the user.
     if (!retried(ctx.sessionManager.getSessionId(), ctx.cwd, command))
@@ -27,6 +28,6 @@ export default function (pi: ExtensionAPI) {
       await ctx.ui.confirm("dcg blocked a command. Run it once?", `${command}\n\n${denial.reason}`)
     )
       return;
-    return { block: true, reason: denial.reason };
+    return blocked;
   });
 }
