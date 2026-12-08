@@ -1,35 +1,35 @@
 {
   "install-mcp": {
-    "version": "0.1.8",
-    "hash": "829a3600e80173909827fb8a6379772d3336f8c556fa928e8a90d54cadca2a95"
+    "version": "0.1.9",
+    "hash": "3ae712a01ac6d47a958a7d4296c9bf089e39298839a3d0593053aef00a2e24e7"
   },
   "meeting-summarizer": {
-    "version": "0.1.4",
-    "hash": "72d37275ad5bc89b2526322dccb67a8b7374760bf35bc5b5b6f0164f20dc5850"
+    "version": "0.1.5",
+    "hash": "fe326f56da554a22dfbecf503e93479470c1158e2b096ab75117334b90ea1163"
   },
   "organize": {
-    "version": "0.1.1",
-    "hash": "4375e228506ba5e29a09d61cf90bf6cb67227db700e4a99e621a308d0ff605e4"
+    "version": "0.1.2",
+    "hash": "29c1246bbde91e549daa5872809e8192838d6f9bac50b24b986e09a10ca96e31"
   },
   "install-agent-resources": {
-    "version": "0.1.3",
-    "hash": "6d5d046efdd738816d62812219a67a8cab1b7de835b372b98ca6179774360802"
+    "version": "0.1.4",
+    "hash": "ec92931d72f5954971695b62ba188f26ed5ac5bc147116cd90ab8cfe70ac6dd4"
   },
   "install-bootstrap": {
     "version": "0.1.5",
     "hash": "c09bcb96127a1a2bac0131541e740ad8a5e690bde98e6352cd88c11ed2e64cc8"
   },
   "install-plugins": {
-    "version": "0.1.11",
-    "hash": "e7b26489b2f2212146034c0d3c1b2d115aa641fbca00d50c764a61460507b4ad"
+    "version": "0.1.12",
+    "hash": "d480bbc2321ad8afcc8062825df8224a126a940a10839dd97fd50b7ce1e17843"
   },
   "install-skills": {
-    "version": "0.1.11",
-    "hash": "4da1d856a47baedc7542aec3be38b23ac6c8f499ad8f7e6f01ff052b7d13f325"
+    "version": "0.1.12",
+    "hash": "15696f524704ddca9e08849f6dc0ddc2c61a1f5e829e50280716f170d0a70a70"
   },
   "technical-writing": {
-    "version": "0.1.2",
-    "hash": "cec29f7a83fd44a7c71ed40b797b5abafebf922e7383630453c9d75692670566"
+    "version": "0.1.3",
+    "hash": "e068c491bfad05949024e047c63efe041123a912e493657f833a4a26166d9b16"
   },
   "markitdown": {
     "version": "0.1.3",
@@ -50,5 +50,9 @@
   "unlimited-ocr": {
     "version": "0.1.1",
     "hash": "12a64edff1fd8e608e13c50ef3f0fe84480361f41304df8f01bc9ff91e29e122"
+  },
+  "atdd": {
+    "version": "0.1.0",
+    "hash": "5b650a45a92fd83d315ad66f770db53ce29530620a14d07113a6f48716cd9860"
   }
 }
