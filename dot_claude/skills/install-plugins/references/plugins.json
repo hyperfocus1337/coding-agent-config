@@ -8,7 +8,7 @@
       "url": "https://github.com/ast-grep/agent-skill",
       "scope": "user",
       "status": "user-keep",
-      "why": "rules/ast-grep.md points every session at this skill, so it must load everywhere. APM cannot carry it: apm 0.23.1 finds 0 skills in the nested plugin layout.",
+      "why": "Structural search applies in every repository, and only the skill description points a session at ast-grep, so it must load everywhere. APM cannot carry it: apm 0.23.1 finds 0 skills in the nested plugin layout.",
       "use_when": "structural code search in any repo"
     },
     {

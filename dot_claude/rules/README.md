@@ -3,10 +3,10 @@
 | Rule                       | What it governs                                                                                                                                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`writing.md`](writing.md) | Prose in ASD-STE100 Simplified Technical English, plus formatting: no hard wrapping, no em dashes, sentence-case headings. Requests for user input end the response in a `**Your input:**` blockquote. No attribution lines in commits or pull requests. |
-| [`tools.md`](tools.md)     | Which tool to reach for: `rg`/`fd` over Grep/Glob, LSP for navigation, ast-grep for structure, markitdown for binary documents, the scratchpad, and `pnpm`.                                                                                              |
+| [`tools.md`](tools.md)     | Which tool to reach for: `rg`/`fd` over Grep/Glob, LSP for navigation, markitdown for binary documents, the scratchpad, and `pnpm`.                                                                                                                      |
 | [`code.md`](code.md)       | How much to build: only what the task asks for, reuse before new code, and code that reads like the surrounding code.                                                                                                                                    |
 
-All three are unscoped, so they load at session start. Together with `CLAUDE.md` they are about 950 words, which is the budget the principles below defend. A scoped rule costs nothing until Claude reads a file that matches one of its globs, so scope any rule that only a few directories need.
+All three are unscoped, so they load at session start. Together with `CLAUDE.md` they are about 900 words, which is the budget the principles below defend. A scoped rule costs nothing until Claude reads a file that matches one of its globs, so scope any rule that only a few directories need.
 
 Claude Code discovers every `*.md` file in this directory on its own. Do not import them from `CLAUDE.md` with `@`. An `@` import loads the file unconditionally and bypasses its `paths:` frontmatter, which defeats the scoping.
 
@@ -31,7 +31,9 @@ The frontmatter decides when a rule loads:
 
 ## Provenance
 
-`code.md` condenses the [ponytail plugin](https://github.com/DietrichGebert/ponytail)'s `SessionStart` instructions, about 40 directives across 5,252 characters, into the judgement calls that change the default behaviour of the model. For comments, it follows the surrounding code instead of a fixed rule. The plugin is not installed; this rule carries the behaviour. It renames the upstream `ponytail:` marker to `shortcut:`, which `hooks/format-code/sweep.ts` and `hooks/enforce-cli-tools/core.ts` use to mark a deliberate shortcut with a known ceiling. `docs/research/context/instruction-load.md` covers which parts of a directive set are safe to drop and which conditions must survive.
+`code.md` condenses the [ponytail plugin](https://github.com/DietrichGebert/ponytail)'s `SessionStart` instructions, about 40 directives across 5,252 characters, into the judgement calls that change the default behaviour of the model. For comments, it follows the surrounding code instead of a fixed rule. The plugin is not installed; this rule carries the behaviour.
+
+It renames the upstream `ponytail:` marker to `shortcut:`, which `hooks/format-code/sweep.ts` and `hooks/enforce-cli-tools/core.ts` use to mark a deliberate shortcut with a known ceiling. `docs/research/context/instruction-load.md` covers which parts of a directive set are safe to drop and which conditions must survive.
 
 ## Sources
 

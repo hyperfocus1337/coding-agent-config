@@ -2,7 +2,7 @@
 
 **Scope:**
 
-Prose in answers, documentation, comments, and commit messages. Code, quoted output, and error messages stay unchanged.
+Prose in answers, documentation, comments, and commit messages. In an existing file, comments match the language and wrap width of the comments around them. Code, quoted output, and error messages stay unchanged.
 
 **Writing rules:**
 
