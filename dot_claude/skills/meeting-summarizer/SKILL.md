@@ -101,4 +101,4 @@ If the transcript has no speaker labels, write the summary without attribution a
 
 ## Reference files
 
-`reference/template.md` is the exact output skeleton to fill in. `reference/example.md` is a short worked example, including a translated line, that shows the expected style and level of detail. Load them when you need a concrete model to follow.
+`reference/template.md` is the exact output skeleton to fill in. Load it before you write the summary.

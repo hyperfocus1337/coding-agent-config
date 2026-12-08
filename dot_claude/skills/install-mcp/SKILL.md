@@ -39,7 +39,7 @@ A `dep` is transport-shaped: `stdio` carries `command`, `args`, and optional `en
 
 ### How a row is used
 
-The `dep` is the source of truth for the install command in step 6. Step 3 resolves it: `prompts` answers replace the `{{KEY}}` placeholders, `${VAR}` secrets stay literal. Every registry server is a project candidate. A user-scope server also needs a declaration in the config repo, see step 7.
+The `dep` is the source of truth for the install command in step 6. Step 3 resolves it: `prompts` answers replace the `{{KEY}}` placeholders, `${VAR}` secrets stay literal. Every registry server is a project candidate. A user-scope server also needs a declaration in the config repo, see step 8.
 
 ## Procedure
 
@@ -73,10 +73,7 @@ A `prompts` answer is baked in as a literal. A `${VAR}` is not: the agent interp
 
 #### An unset secret
 
-Never ask for or write the secret value itself. Do not just warn either. Offer one of these:
-
-- Scaffold a credentials file in the project root so there is one place to fill them in. Ask which the user prefers: `.envrc` (direnv style, `export VAR=` lines, matching this repo's own pattern; direnv loads it into the environment automatically so the agent picks it up at launch) or `.env` (plain `VAR=` lines; remind the user it only takes effect if their shell or tooling loads it before the agent starts). Append only the missing vars without duplicating an existing line, write empty placeholders and never real values, and tell the user to add the file to `.gitignore` if it is not already ignored.
-- Point at the server's official auth flow when it has one (e.g. tessl's `tessl auth login`, per `notes`/`docs`), in which case no variable is needed.
+Never ask for or write the secret value itself, and do not only warn. Offer the options in [`references/unset-secret.md`](references/unset-secret.md).
 
 ### 4. Check the server's requirements
 
@@ -141,19 +138,7 @@ No server ships a rule today. A rule file goes in `rules/` in this skill's direc
 
 ### 8. User scope
 
-Only for `user` scope, and only after the user confirms the write. A user-scope server that is not declared in the config repo disappears on the next clean rebuild.
-
-Locate the config repo in this order: `$AGENT_CONFIG_REPO`, then `/workspaces/groups/agents/coding-agent-config` if it exists, then ask.
-
-Resolve the dep as in step 3, then run the same `apm mcp install` command from the config repo root so it writes that manifest, and install globally:
-
-```bash
-cd <config-repo>
-apm mcp install <name> --transport http --url https://example.com/mcp
-./scripts/extensions/apm/install.sh
-```
-
-That script stages the manifest into `~/.apm/` and runs `apm install -g --update --force`, because `apm install -g` reads `~/.apm/`, not the working directory. The root manifest carries its own `targets:` list, today `claude` only; another agent needs that agent added there, which fans every dep of the manifest out to it. Tell the user to commit the `apm.yml` change.
+Only for `user` scope, and only after the user confirms the write. Follow [`references/user-scope.md`](references/user-scope.md): it declares the server in the config repo and installs it globally. A user-scope server that is not declared there disappears on the next clean rebuild.
 
 ## Notes
 

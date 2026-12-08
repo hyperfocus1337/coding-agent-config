@@ -64,7 +64,7 @@ Check the binaries the chosen channel needs: `apm` for the `apm` channel, and ea
 
 Match on `id` first, then on `use_when`. Show the row's `why` and `use_when`, and for an `apm` row list the skills the package currently declares: the root `apm.yml` entry, or the row's `skills` list for a subpath row.
 
-For a skill not in the catalog, ask which channel it arrives through and continue. Offer to add a row in step 5.
+For a skill not in the catalog, ask which channel it arrives through and continue. Offer to add a row in step 4.
 
 ### 2. Ask the scope and the harness
 
@@ -76,43 +76,9 @@ Then confirm the target harnesses, with `claude` preselected. Run `apm targets` 
 
 For `user` scope, skip to step 4.
 
-#### APM, whole package
+#### APM
 
-Run in the project directory, with the harnesses of step 2:
-
-```bash
-apm install <git-ref> --target <harnesses>
-```
-
-This writes `<skills-dir>` for each target, creates `apm.yml` and `apm.lock.yaml`, and adds `apm_modules/` to `.gitignore`. Commit `apm.yml` and `apm.lock.yaml`, never `apm_modules/`. A later `apm install` in that project reuses the `targets:` list the first run wrote, so a second harness needs `--target` again.
-
-#### APM, skill subset
-
-Repeat `--skill` for each skill of the package:
-
-```bash
-apm install neondatabase/agent-skills --skill neon --skill neon-postgres --target <harnesses>
-```
-
-apm writes the names into the `skills:` key of the package entry in `apm.yml` and into `apm.lock.yaml`, so a later bare `apm install` deploys the same subset. The flag is additive: a second run with `--skill neon-postgres` unions that name into the existing list instead of replacing it. `--skill '*'` resets the entry to the whole package. To drop one skill, edit the `skills:` list in `apm.yml` and re-run `apm install`.
-
-`--target` does not update the `targets:` list in `apm.yml`; apm writes that list only when it creates the file. To add a harness for later bare installs, edit the list first:
-
-```bash
-yq -i '.targets = ((.targets // []) + ["codex"] | unique)' apm.yml
-```
-
-#### APM, one skill per subpath ref
-
-For a row whose `id` carries `<name>`, run one install per entry of `skills`, with `<name>` replaced:
-
-```bash
-for name in cmux cmux-workspace cmux-settings; do
-  apm install "manaflow-ai/cmux/skills/$name" --target <harnesses> --no-policy
-done
-```
-
-Each run adds its own `git:` entry to `apm.yml` and `apm.lock.yaml`. `--skill` does not apply: the ref already names one skill. `--no-policy` skips org policy enforcement for the run, which the user's install used. The upstream repo can ship more skills than the row lists; `why` names the optional ones. Add one with the same command.
+Follow [`references/apm.md`](references/apm.md) for the row's form: a whole package, a skill subset, or one skill per subpath ref.
 
 #### Local
 
@@ -132,31 +98,11 @@ The args are split from the command because the two scopes need different ones: 
 
 Confirm the files arrived under `<skills-dir>` and ask commit or gitignore.
 
-### 4. Install at user scope, by channel
+### 4. Install at user scope
 
-Only after the user confirms the write. Then continue to step 5, which records the install.
+Only after the user confirms the write. Follow [`references/user-scope.md`](references/user-scope.md): it installs the skill through its channel and records the row in the config repo. Without the row, a clean rebuild loses the skill.
 
-| Channel      | What to run                                                                                                                                                       |
-| :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apm`        | the same `apm install ... --skill ...` command from the config repo root, then `scripts/extensions/apm/install.sh`. A subpath row adds one `git:` entry per skill |
-| `local`      | create the skill under `dot_claude/skills/`, then `just chezmoi`                                                                                                  |
-| `vendor-cli` | `command` plus `global_args`                                                                                                                                      |
-
-The root `apm.yml` carries its own `targets:` list, today `claude` only. A skill for another harness needs that harness added there, which fans every dep of the manifest out to it.
-
-A `local` skill is already deployed by chezmoi, so user scope means creating it in the config repo, not copying it.
-
-### 5. Record a user-scope install in the config repo
-
-Only for `user` scope, and only after the user confirms the write.
-
-Locate the config repo in this order: `$AGENT_CONFIG_REPO`, then `/workspaces/groups/agents/coding-agent-config` if it exists, then ask.
-
-Add or update the row in `<config-repo>/dot_claude/skills/install-skills/references/skills.json`, with `scope: "user"`, a `why`, and a `use_when`. Without the row, `scripts/extensions/skills/install.sh` cannot reproduce a `vendor-cli` skill after a clean rebuild.
-
-Skip this step for `project` and `local` scope. Those installs live in the target repo, not here.
-
-### 6. Report
+### 5. Report
 
 State the scope, the harnesses, the channel, the files written, and whether the skill is committed or gitignored. A new skill is picked up on the next session.
 

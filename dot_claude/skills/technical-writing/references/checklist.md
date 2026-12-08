@@ -4,8 +4,8 @@ Do this check before you give the text to the user. If a line fails, correct the
 
 ## Words
 
-- [ ] Each word is an approved word, a technical name, or a technical verb.
-- [ ] No word from the "Do not use" tables is in the text.
+- [ ] Each word is a common English word with one meaning, a technical name, or a technical verb.
+- [ ] There is no filler, intensifier, or vague claim such as "robust" or "seamless".
 - [ ] Each term is the same in all of the text. There are no synonyms.
 - [ ] No "-ing" word is a noun or an adjective. Technical names are exceptions.
 - [ ] No noun cluster has more than three nouns.
