@@ -1,6 +1,6 @@
 ---
 name: organize-with-comments
-description: Reorganize a configuration or code file into clearly labeled, comment-delimited sections so the contents are easier for humans to scan, prompting the user to pick a comment/header style first. Use whenever the user asks to organize, tidy, group, categorize, compartmentalize, section, or "make readable" a config file, dotfile, shell rc, .env, .conf, .ini, .toml, .yaml, terraform, nginx config, or similar. Trigger this skill even when the user does not say the word "skill", as long as the intent is to reorganize an existing file by grouping related settings under comment headers.
+description: Reorganize a config or code file into labeled, comment-delimited sections, after the user picks a header style. Use when the user asks to organize, group, or section a file such as a dotfile, shell rc, .env, .toml, .yaml, or Terraform file.
 ---
 
 # organize-with-comments
