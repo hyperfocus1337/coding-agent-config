@@ -1,7 +1,7 @@
 dist/skills/
 .DS_Store
 apm_modules/
-assets
+/assets
 .env
 .envrc
 __pycache__/
