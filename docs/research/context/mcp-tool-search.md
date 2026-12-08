@@ -23,4 +23,4 @@ Checked 2026-09-27 against Claude Code 2.1.283 and the [MCP documentation](https
 
 A deferred tool costs a `ToolSearch` round trip the first time a session uses it, while an upfront tool costs its schema in every request, also in sessions that never use it. `alwaysLoad` also makes startup wait up to 5 seconds for the server to connect, and a stdio server started through `npx -y`, such as context7, can take most of that time on a cold start.
 
-This setup keeps the default. `rules/tools.md` tells the model to use Context7 before it writes code, so a coding session pays the `ToolSearch` round trip only once.
+This setup keeps the default. The Context7 server instructions tell the model to use Context7 before it writes code, so a coding session pays the `ToolSearch` round trip only once.
