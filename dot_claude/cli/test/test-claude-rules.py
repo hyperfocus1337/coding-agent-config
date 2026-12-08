@@ -2,8 +2,10 @@
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,11 +63,13 @@ class RuleSelectionTest(unittest.TestCase):
         binary = self.home / "bin/claude"
         binary.parent.mkdir()
         binary.write_text(
-            "#!/usr/bin/env python3\n"
+            # The test's own Python, quoted, as a shebang cannot hold a path with a space.
+            f"#!/bin/sh\nexec {shlex.quote(sys.executable)} - \"$@\" <<'EOF'\n"
             "import json, os, sys\n"
             "print(json.dumps({'args': sys.argv[1:], "
             "'mcp': os.environ.get('ENABLE_CLAUDEAI_MCP_SERVERS'), "
             "'disabled_rules': os.environ.get('CLAUDE_CODE_DISABLE_CLAUDE_MDS')}))\n"
+            "EOF\n"
         )
         binary.chmod(0o755)
 
