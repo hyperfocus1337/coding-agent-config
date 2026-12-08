@@ -101,4 +101,4 @@ If the transcript has no speaker labels, write the summary without attribution a
 
 ## Reference files
 
-`reference/template.md` is the exact output skeleton to fill in. Load it before you write the summary.
+`assets/template.md` is the exact output skeleton to fill in. Load it before you write the summary.

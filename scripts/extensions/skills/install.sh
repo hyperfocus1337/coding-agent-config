@@ -16,7 +16,7 @@ set -e
 # --- Preflight ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-CATALOG="$REPO_ROOT/dot_claude/skills/install-skills/references/skills.json"
+CATALOG="$REPO_ROOT/dot_claude/skills/install-skills/assets/skills.json"
 # Harness skills directory the catalog's $SKILLS_DIR placeholder expands to.
 # User scope here is Claude; a project install of the same row picks its own.
 SKILLS_DIR="${SKILLS_DIR:-.claude/skills}"

@@ -4,12 +4,12 @@ Skills reach an agent through four channels in this repo. Each is declared in a 
 
 ## Channels
 
-| Channel        | Declared in                                                 | Installed by                          | Agents      | Project scope                            |
-| -------------- | ----------------------------------------------------------- | ------------------------------------- | ----------- | ---------------------------------------- |
-| Local          | `dot_claude/skills/`                                        | chezmoi apply (plain files)           | Claude only | copy the dir, via `install-skills`       |
-| Standalone CLI | `dot_claude/skills/install-skills/references/skills.json`   | vendor CLIs (playwright-cli, glab)    | Claude only | vendor `--path`, via `install-skills`    |
-| Plugins        | `dot_claude/skills/install-plugins/references/plugins.json` | `claude plugin install`               | Claude only | `--scope project`, via `install-plugins` |
-| APM bundle     | `apm.yml` (`dependencies.apm`)                              | `apm install` (re-resolves to latest) | Cross-agent | project `apm.yml`, via `install-skills`  |
+| Channel        | Declared in                                             | Installed by                          | Agents      | Project scope                            |
+| -------------- | ------------------------------------------------------- | ------------------------------------- | ----------- | ---------------------------------------- |
+| Local          | `dot_claude/skills/`                                    | chezmoi apply (plain files)           | Claude only | copy the dir, via `install-skills`       |
+| Standalone CLI | `dot_claude/skills/install-skills/assets/skills.json`   | vendor CLIs (playwright-cli, glab)    | Claude only | vendor `--path`, via `install-skills`    |
+| Plugins        | `dot_claude/skills/install-plugins/assets/plugins.json` | `claude plugin install`               | Claude only | `--scope project`, via `install-plugins` |
+| APM bundle     | `apm.yml` (`dependencies.apm`)                          | `apm install` (re-resolves to latest) | Cross-agent | project `apm.yml`, via `install-skills`  |
 
 Only the APM channel fans out to other agents (Gemini/Codex/Cursor) once their `targets:` are added. The other three are Claude-specific: local files land in `~/.claude`, and plugins/standalone CLIs register with Claude directly.
 
@@ -21,14 +21,14 @@ Portable skills committed as plain files under [`dot_claude/skills/`](../../dot_
 
 ## Standalone CLI skills
 
-Installed by vendor CLIs because they ship with a companion binary. The set is declared in [`skills.json`](../../dot_claude/skills/install-skills/references/skills.json), which [`scripts/extensions/skills/install.sh`](../../scripts/extensions/skills/install.sh) reads:
+Installed by vendor CLIs because they ship with a companion binary. The set is declared in [`skills.json`](../../dot_claude/skills/install-skills/assets/skills.json), which [`scripts/extensions/skills/install.sh`](../../scripts/extensions/skills/install.sh) reads:
 
 - `playwright` installed via `playwright-cli install --skills`.
 - `orbit` installed via `glab skills install orbit --path <skills dir>` (GitLab AI coding agents). Both rows are project-scope today, so the script installs neither at user scope.
 
 ## Plugin skills
 
-Most skills arrive bundled inside Claude plugins. The full list, with the marketplace and upstream URL for each, lives in [`plugins.json`](../../dot_claude/skills/install-plugins/references/plugins.json), which [`scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) reads. That catalog is the source of truth; it is not mirrored here because the set changes often. Which plugins were considered for an APM move and why they stayed on the plugin CLI is covered in [`docs/research/install/plugin-migration.md`](../research/install/plugin-migration.md).
+Most skills arrive bundled inside Claude plugins. The full list, with the marketplace and upstream URL for each, lives in [`plugins.json`](../../dot_claude/skills/install-plugins/assets/plugins.json), which [`scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) reads. That catalog is the source of truth; it is not mirrored here because the set changes often. Which plugins were considered for an APM move and why they stayed on the plugin CLI is covered in [`docs/research/install/plugin-migration.md`](../research/install/plugin-migration.md).
 
 ## APM bundle skills
 

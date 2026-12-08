@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # install-plugins
 
-Installs Claude Code plugins into a scope you choose: `project` (committed, every collaborator gets it on clone), `local` (gitignored, this machine only), or `user` (global, every session). The catalog of known plugins is [`references/plugins.json`](references/plugins.json); its human companion is [`docs/scope/plugins.md`](../../../docs/scope/plugins.md).
+Installs Claude Code plugins into a scope you choose: `project` (committed, every collaborator gets it on clone), `local` (gitignored, this machine only), or `user` (global, every session). The catalog of known plugins is [`assets/plugins.json`](assets/plugins.json); its human companion is [`docs/scope/plugins.md`](../../../docs/scope/plugins.md).
 
 Plugins whose value is a portable skill belong to the `install-skills` skill instead. Plugins whose value is a hook, an LSP bridge, an MCP server, or a bundled binary stay here, because APM cannot deploy those. The classification is in [`docs/research/install/plugin-migration.md`](../../../docs/research/install/plugin-migration.md).
 
@@ -111,7 +111,7 @@ Only for `user` scope, and only after the user confirms the write.
 
 Locate the config repo in this order: `$AGENT_CONFIG_REPO`, then `/workspaces/groups/agents/coding-agent-config` if it exists, then ask.
 
-Add or update the row in `<config-repo>/dot_claude/skills/install-plugins/references/plugins.json` with `scope: "user"`, a `why`, and a `use_when`. When the plugin ships MCP servers the user does not want loaded, also add `"<id>": false` to `enabledPlugins` in `<config-repo>/dot_claude/modify_private_settings.json.tmpl`. Then tell the user to commit both changes and, on other machines, to run `just extensions` to reproduce them.
+Add or update the row in `<config-repo>/dot_claude/skills/install-plugins/assets/plugins.json` with `scope: "user"`, a `why`, and a `use_when`. When the plugin ships MCP servers the user does not want loaded, also add `"<id>": false` to `enabledPlugins` in `<config-repo>/dot_claude/modify_private_settings.json.tmpl`. Then tell the user to commit both changes and, on other machines, to run `just extensions` to reproduce them.
 
 Skip this step for `project` and `local` scope. Those installs live in the target repo, not here.
 

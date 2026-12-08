@@ -129,7 +129,7 @@ The tables below are a quick reference and will go stale as upstream adds, renam
 
 ## By APM skill bundles, per repo
 
-Bundles that cost resident tokens in every session but earn them in one kind of repo only. They are not in the user-scope [`apm.yml`](../../apm.yml); their rows in [`skills.json`](../../dot_claude/skills/install-skills/references/skills.json) carry `scope: project` or `scope: local`, and `install-skills` writes the `skills:` subset into the target repo's own `apm.yml`. All are of kind `skill`.
+Bundles that cost resident tokens in every session but earn them in one kind of repo only. They are not in the user-scope [`apm.yml`](../../apm.yml); their rows in [`skills.json`](../../dot_claude/skills/install-skills/assets/skills.json) carry `scope: project` or `scope: local`, and `install-skills` writes the `skills:` subset into the target repo's own `apm.yml`. All are of kind `skill`.
 
 | Skill                    | Bundle                                                                                   | Description                                            |
 | ------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -156,7 +156,7 @@ The seven end-user skills below are the catalog row's `skills` list. Four more e
 
 ## By standalone CLI
 
-Installed by a vendor CLI that ships with a companion binary. Source of truth for the set: [`../../dot_claude/skills/install-skills/references/skills.json`](../../dot_claude/skills/install-skills/references/skills.json), which [`../../scripts/extensions/skills/install.sh`](../../scripts/extensions/skills/install.sh) executes.
+Installed by a vendor CLI that ships with a companion binary. Source of truth for the set: [`../../dot_claude/skills/install-skills/assets/skills.json`](../../dot_claude/skills/install-skills/assets/skills.json), which [`../../scripts/extensions/skills/install.sh`](../../scripts/extensions/skills/install.sh) executes.
 
 | Skill                                                           | Kind  | Installed via                        | Description                                             |
 | --------------------------------------------------------------- | ----- | ------------------------------------ | ------------------------------------------------------- |
@@ -165,7 +165,7 @@ Installed by a vendor CLI that ships with a companion binary. Source of truth fo
 
 ## By Claude plugins (`claude plugin install`)
 
-Bundled inside plugins from various marketplaces. Source of truth for the set: [`../../dot_claude/skills/install-plugins/references/plugins.json`](../../dot_claude/skills/install-plugins/references/plugins.json), which [`../../scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) executes. The reasoning on which plugins could move to APM is in [`../research/install/plugin-migration.md`](../research/install/plugin-migration.md).
+Bundled inside plugins from various marketplaces. Source of truth for the set: [`../../dot_claude/skills/install-plugins/assets/plugins.json`](../../dot_claude/skills/install-plugins/assets/plugins.json), which [`../../scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) executes. The reasoning on which plugins could move to APM is in [`../research/install/plugin-migration.md`](../research/install/plugin-migration.md).
 
 | Plugin                                                                                               | Marketplace             | Provides                                           | Kind     |
 | ---------------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- | -------- |

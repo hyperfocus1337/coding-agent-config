@@ -1,6 +1,6 @@
 # Project-scoped Claude plugins
 
-A plugin installed at user scope adds its skill, command, and agent descriptions to every session, in every repo. Most plugins here are needed in one kind of repo only. This page explains the plugin catalog, which records where each plugin belongs. The machine-readable source of truth is [`dot_claude/skills/install-plugins/references/plugins.json`](../../dot_claude/skills/install-plugins/references/plugins.json); when this page and the catalog disagree, the catalog wins.
+A plugin installed at user scope adds its skill, command, and agent descriptions to every session, in every repo. Most plugins here are needed in one kind of repo only. This page explains the plugin catalog, which records where each plugin belongs. The machine-readable source of truth is [`dot_claude/skills/install-plugins/assets/plugins.json`](../../dot_claude/skills/install-plugins/assets/plugins.json); when this page and the catalog disagree, the catalog wins.
 
 The catalog is read by two consumers. [`scripts/extensions/plugins/install.sh`](../../scripts/extensions/plugins/install.sh) installs every `scope: "user"` row when the machine is set up. The `install-plugins` skill reads the same file to install a plugin into one project. One declaration, two readers, no second list.
 

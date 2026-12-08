@@ -18,7 +18,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CLAUDE_HOME="$HOME/.claude" # chezmoi deploys here; set HOME to scan another copy
-CATALOG="$REPO/dot_claude/skills/install-skills/references/skills.json"
+CATALOG="$REPO/dot_claude/skills/install-skills/assets/skills.json"
 LISTS="$(dirname "${BASH_SOURCE[0]}")" # stale-homes.txt and stale-owned.txt
 
 findings=0

@@ -64,7 +64,7 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 
 It deliberately **skips**, to keep session start fast:
 
-- the user-scope Claude plugins from the marketplace, the `scope: user` rows of the [`install-plugins` catalog](../../dot_claude/skills/install-plugins/references/plugins.json)
+- the user-scope Claude plugins from the marketplace, the `scope: user` rows of the [`install-plugins` catalog](../../dot_claude/skills/install-plugins/assets/plugins.json)
 - playwright browser binaries
 - the statusline: `settings.json` gets no `statusLine` block and `~/.config/ccstatusline` is not written, because chezmoi gates both on `CLAUDE_CODE_REMOTE`
 

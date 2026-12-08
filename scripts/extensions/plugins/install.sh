@@ -33,7 +33,7 @@ fi
 # --- Preflight ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-CATALOG="$REPO_ROOT/dot_claude/skills/install-plugins/references/plugins.json"
+CATALOG="$REPO_ROOT/dot_claude/skills/install-plugins/assets/plugins.json"
 
 for bin in claude jq; do
   if ! command -v "$bin" &>/dev/null; then

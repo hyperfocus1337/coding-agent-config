@@ -1,6 +1,6 @@
 # Project-scoped agent skills
 
-A skill installed at user scope adds its name and description to every session, in every repo. Most skills answer a question that only one kind of repo asks. This page explains the skill catalog, which records where each skill belongs. The machine-readable source of truth is [`dot_claude/skills/install-skills/references/skills.json`](../../dot_claude/skills/install-skills/references/skills.json); when this page and the catalog disagree, the catalog wins.
+A skill installed at user scope adds its name and description to every session, in every repo. Most skills answer a question that only one kind of repo asks. This page explains the skill catalog, which records where each skill belongs. The machine-readable source of truth is [`dot_claude/skills/install-skills/assets/skills.json`](../../dot_claude/skills/install-skills/assets/skills.json); when this page and the catalog disagree, the catalog wins.
 
 Which skills a package deploys is not in the catalog. The root [`apm.yml`](../../apm.yml) declares that, and an `apm` row names only the package, so the subset is written once. The four install channels and their declaration files are mapped in [`docs/sources/channels.md`](../sources/channels.md).
 
@@ -34,4 +34,4 @@ Claude reads `.claude/skills/` in the project and `~/.claude/skills/` for the us
 
 ## Cost
 
-Only the name and description of a skill are loaded at session start. The body of `SKILL.md`, its `references/`, and its `scripts/` cost nothing until the skill runs. A skill with `disable-model-invocation: true` costs nothing at all and cannot be auto-selected, only invoked by name. Use the [`context-payload`](../../dot_claude/skills/context-payload/SKILL.md) skill to capture a new session's first API request and estimate the cost of its skill listings.
+Only the name and description of a skill are loaded at session start. The body of `SKILL.md`, its `references/`, `assets/`, and `scripts/` cost nothing until the skill runs. A skill with `disable-model-invocation: true` costs nothing at all and cannot be auto-selected, only invoked by name. Use the [`context-payload`](../../dot_claude/skills/context-payload/SKILL.md) skill to capture a new session's first API request and estimate the cost of its skill listings.

@@ -10,11 +10,11 @@ The script never scans an agent home itself, or the whole home directory. A home
 
 ### What counts as stale
 
-| Check                                                                                                         | Why the path is left behind                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A path in one of those directories that `chezmoi unmanaged` lists                                             | `chezmoi apply` writes the new path but never deletes the old one, so a rename in `dot_claude/` deploys twice. A path that `.chezmoiignore` covers is not listed. |
-| An empty directory in one of those directories, in `dot_claude/` or in the deployed copy                      | The files moved out, the directory stayed.                                                                                                                        |
-| A `dir` in [`skills.json`](../../dot_claude/skills/install-skills/references/skills.json) that does not exist | The catalog row still points at the directory's old path.                                                                                                         |
+| Check                                                                                                     | Why the path is left behind                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A path in one of those directories that `chezmoi unmanaged` lists                                         | `chezmoi apply` writes the new path but never deletes the old one, so a rename in `dot_claude/` deploys twice. A path that `.chezmoiignore` covers is not listed. |
+| An empty directory in one of those directories, in `dot_claude/` or in the deployed copy                  | The files moved out, the directory stayed.                                                                                                                        |
+| A `dir` in [`skills.json`](../../dot_claude/skills/install-skills/assets/skills.json) that does not exist | The catalog row still points at the directory's old path.                                                                                                         |
 
 The first two checks skip the paths that a channel other than chezmoi owns, and every path under them, so they are not reported as stale:
 

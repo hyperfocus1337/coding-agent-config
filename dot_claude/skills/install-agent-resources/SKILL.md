@@ -7,12 +7,12 @@ description: "Install an MCP server, skill, plugin, or the cloud bootstrap hook 
 
 Routes an install request to the skill that owns the channel. This skill resolves what the user asked for and hands off. It runs no install itself.
 
-| Resource        | Skill                                                | Catalog                                                                                 |
-| :-------------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------- |
-| MCP server      | [`install-mcp`](../install-mcp/SKILL.md)             | [`install-mcp/references/servers.json`](../install-mcp/references/servers.json)         |
-| Skill           | [`install-skills`](../install-skills/SKILL.md)       | [`install-skills/references/skills.json`](../install-skills/references/skills.json)     |
-| Plugin          | [`install-plugins`](../install-plugins/SKILL.md)     | [`install-plugins/references/plugins.json`](../install-plugins/references/plugins.json) |
-| Cloud bootstrap | [`install-bootstrap`](../install-bootstrap/SKILL.md) | none, one resource, matched on intent                                                   |
+| Resource        | Skill                                                | Catalog                                                                         |
+| :-------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------ |
+| MCP server      | [`install-mcp`](../install-mcp/SKILL.md)             | [`install-mcp/assets/servers.json`](../install-mcp/assets/servers.json)         |
+| Skill           | [`install-skills`](../install-skills/SKILL.md)       | [`install-skills/assets/skills.json`](../install-skills/assets/skills.json)     |
+| Plugin          | [`install-plugins`](../install-plugins/SKILL.md)     | [`install-plugins/assets/plugins.json`](../install-plugins/assets/plugins.json) |
+| Cloud bootstrap | [`install-bootstrap`](../install-bootstrap/SKILL.md) | none, one resource, matched on intent                                           |
 
 The four skills carry `disable-model-invocation: true`, so this skill is the only entry point that is auto-selected. Each stays invocable by exact name.
 

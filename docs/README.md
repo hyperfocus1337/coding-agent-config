@@ -24,11 +24,11 @@ The `sources/` folder answers "where did this command or skill come from", from 
 
 The `scope/` folder answers "does this resource belong in every session, or in one repo". A resource installed at user scope costs resident tokens in every session, in every repo. One page per channel, each the human companion to a JSON catalog that wins when the two disagree: [`skills.md`](scope/skills.md), [`plugins.md`](scope/plugins.md), and [`mcp-servers.md`](scope/mcp-servers.md). The [`install-agent-resources`](../dot_claude/skills/install-agent-resources/SKILL.md) skill is the entry point: it resolves a name against all three catalogs, then routes to `install-skills`, `install-plugins`, or `install-mcp`.
 
-| File                                     | Description                                                                 |
-| ---------------------------------------- | --------------------------------------------------------------------------- |
-| [`skills.md`](scope/skills.md)           | Project-scoped skills (catalog: `install-skills/references/skills.json`)    |
-| [`plugins.md`](scope/plugins.md)         | Project-scoped plugins (catalog: `install-plugins/references/plugins.json`) |
-| [`mcp-servers.md`](scope/mcp-servers.md) | Project-scoped MCP servers (catalog: `install-mcp/references/servers.json`) |
+| File                                     | Description                                                             |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| [`skills.md`](scope/skills.md)           | Project-scoped skills (catalog: `install-skills/assets/skills.json`)    |
+| [`plugins.md`](scope/plugins.md)         | Project-scoped plugins (catalog: `install-plugins/assets/plugins.json`) |
+| [`mcp-servers.md`](scope/mcp-servers.md) | Project-scoped MCP servers (catalog: `install-mcp/assets/servers.json`) |
 
 ## Runtime
 

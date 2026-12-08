@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # install-mcp
 
-Installs MCP servers at a scope you choose: `project` (committed, every collaborator gets it on clone), `local` (gitignored, this machine only), or `user` (global, every session). It fans them out to whichever coding agents the user names (Claude Code, Cursor, Codex, Gemini, ...). All translation is delegated to `apm` via an `apm.yml`; this skill never hand-writes per-agent config formats. The available servers are cataloged for humans in [`docs/scope/mcp-servers.md`](../../../docs/scope/mcp-servers.md); the machine source this skill reads is [`references/servers.json`](references/servers.json).
+Installs MCP servers at a scope you choose: `project` (committed, every collaborator gets it on clone), `local` (gitignored, this machine only), or `user` (global, every session). It fans them out to whichever coding agents the user names (Claude Code, Cursor, Codex, Gemini, ...). All translation is delegated to `apm` via an `apm.yml`; this skill never hand-writes per-agent config formats. The available servers are cataloged for humans in [`docs/scope/mcp-servers.md`](../../../docs/scope/mcp-servers.md); the machine source this skill reads is [`assets/servers.json`](assets/servers.json).
 
 ## When to use
 
@@ -14,14 +14,14 @@ The user wants to add one or more MCP servers. Every server in the registry is a
 
 ## Inputs you gather (ask the user)
 
-1. **Which server(s)** from the registry ([`references/servers.json`](references/servers.json)), or a custom one not listed.
+1. **Which server(s)** from the registry ([`assets/servers.json`](assets/servers.json)), or a custom one not listed.
 2. **Which scope**: `project`, `local`, or `user`. Ask every time. Preselect `project`.
 3. **Which agent(s)**: `claude`, `cursor`, `codex`, `gemini` (apm target names; others apm supports are fine too).
 4. **Target project**: default to the current working directory unless told otherwise.
 
 ## The registry
 
-[`references/servers.json`](references/servers.json) holds one entry per server, keyed by server name, under `servers`.
+[`assets/servers.json`](assets/servers.json) holds one entry per server, keyed by server name, under `servers`.
 
 ### Fields
 
@@ -49,7 +49,7 @@ Confirm `apm` is on `PATH` (`command -v apm`). Without it the install cannot run
 
 ### 1. Read the registry
 
-Load [`references/servers.json`](references/servers.json). Show the user the available servers with their one-line `summary`, and ask which to install and for which agents. For a server not in the registry, ask the user for its transport and connection details (or point them at the upstream docs) and build an apm self-defined `dep` in the same shape (`{name, registry: false, transport, ...}`); stdio needs `command`/`args`, http needs `url`/`headers`.
+Load [`assets/servers.json`](assets/servers.json). Show the user the available servers with their one-line `summary`, and ask which to install and for which agents. For a server not in the registry, ask the user for its transport and connection details (or point them at the upstream docs) and build an apm self-defined `dep` in the same shape (`{name, registry: false, transport, ...}`); stdio needs `command`/`args`, http needs `url`/`headers`.
 
 ### 2. Ask the scope
 
@@ -142,6 +142,6 @@ Only for `user` scope, and only after the user confirms the write. Follow [`refe
 
 ## Notes
 
-- [`references/servers.json`](references/servers.json) is the source of truth for the server set; its human companion is [`docs/scope/mcp-servers.md`](../../../docs/scope/mcp-servers.md). Update both when adding a server or changing connection details.
+- [`assets/servers.json`](assets/servers.json) is the source of truth for the server set; its human companion is [`docs/scope/mcp-servers.md`](../../../docs/scope/mcp-servers.md). Update both when adding a server or changing connection details.
 - A new rule file goes in `rules/` and reaches a project only through the `rule` key of a server row. Nothing else reads that directory.
 - Verified output paths (apm 0.25): Claude -> project `.mcp.json`, Cursor -> `.cursor/mcp.json`, Codex -> `.codex/config.toml`, Gemini -> `.gemini/settings.json`. Claude, Cursor, and Gemini need their dir pre-created (step 5); Codex does not. Always report apm's actual per-agent output rather than assuming.

@@ -22,7 +22,7 @@ Run `./install.sh` to install everything. The child scripts can be run individua
 
 ## Plugins
 
-Which plugins exist, where each belongs, and why is one file: [`dot_claude/skills/install-plugins/references/plugins.json`](../../dot_claude/skills/install-plugins/references/plugins.json). `plugins/install.sh` installs every `scope: "user"` row from it; the `install-plugins` skill reads the same rows to install a plugin into one repo. This page does not repeat the list, because a copy here drifts from the catalog.
+Which plugins exist, where each belongs, and why is one file: [`dot_claude/skills/install-plugins/assets/plugins.json`](../../dot_claude/skills/install-plugins/assets/plugins.json). `plugins/install.sh` installs every `scope: "user"` row from it; the `install-plugins` skill reads the same rows to install a plugin into one repo. This page does not repeat the list, because a copy here drifts from the catalog.
 
 Read the current set:
 
@@ -36,7 +36,7 @@ Enable and disable state is not in the catalog. `enabledPlugins` in [`dot_claude
 
 ## Standalone CLI skills
 
-Skills installed by a vendor CLI rather than a plugin or APM, because they ship with a companion binary. The set is declared in [`skills.json`](../../dot_claude/skills/install-skills/references/skills.json), which `skills/install.sh` reads: `playwright` via `playwright-cli install --skills`, `orbit` via `glab skills install`, and `cap` via `cap agents install`. Only `cap` is user scope, so the script installs only `cap`. The `cap` binary ships inside Cap Desktop, so the script installs the `cap` cask and links the CLI on macOS only. It skips a row whose `requires` binary is missing.
+Skills installed by a vendor CLI rather than a plugin or APM, because they ship with a companion binary. The set is declared in [`skills.json`](../../dot_claude/skills/install-skills/assets/skills.json), which `skills/install.sh` reads: `playwright` via `playwright-cli install --skills`, `orbit` via `glab skills install`, and `cap` via `cap agents install`. Only `cap` is user scope, so the script installs only `cap`. The `cap` binary ships inside Cap Desktop, so the script installs the `cap` cask and links the CLI on macOS only. It skips a row whose `requires` binary is missing.
 
 ---
 

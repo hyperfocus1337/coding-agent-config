@@ -1,6 +1,6 @@
 # Project-scoped MCP servers
 
-Some MCP servers make sense only inside a single project rather than installed user-wide through the root [`apm.yml`](../../apm.yml). This page is the catalog of those servers. The machine-readable source of truth is the `install-mcp` skill's registry at [`dot_claude/skills/install-mcp/references/servers.json`](../../dot_claude/skills/install-mcp/references/servers.json); this page is the human companion to it, so when the two disagree the registry wins.
+Some MCP servers make sense only inside a single project rather than installed user-wide through the root [`apm.yml`](../../apm.yml). This page is the catalog of those servers. The machine-readable source of truth is the `install-mcp` skill's registry at [`dot_claude/skills/install-mcp/assets/servers.json`](../../dot_claude/skills/install-mcp/assets/servers.json); this page is the human companion to it, so when the two disagree the registry wins.
 
 ## Installing
 
