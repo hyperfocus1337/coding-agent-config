@@ -3,7 +3,7 @@
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to
 // switch, right-click for its menu, drag to reorder.
 //
-// spaces-extras: this file is the shipped spaces mod (0.1.18) with small hooks, so a Herdr upgrade
+// compact-spaces: this file is the shipped spaces mod (0.1.18) with small hooks, so a Herdr upgrade
 // merges with a plain diff. The additions live in git.js (uncommitted changes), folders.js and
 // folder-ui.js (folders), and order.js (keys and moves in list order). See README.md.
 

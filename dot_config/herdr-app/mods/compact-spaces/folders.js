@@ -5,8 +5,8 @@ import { spaces, machines, run, exec, appHome, home, shared, setShared } from "h
 // shared(KEY): machine ("" is this computer) -> { list: [{ id, name, color, path, match, folded }],
 // of: { spaceId: folderId, or "" for dragged out }, at }, with the space ids that machine knows.
 // The sidebar, the folder menu and the edit dialog are separate copies; they share this state.
-const KEY = "spaces-extras.folders";
-const NEW = "spaces-extras.new";
+const KEY = "compact-spaces.folders";
+const NEW = "compact-spaces.new";
 const mkey = (machine) => machine ?? "";
 const all = () => shared(KEY) ?? {};
 export const folders = (machine) => all()[mkey(machine)] ?? { list: [], of: {} };
@@ -15,8 +15,8 @@ export const localId = (s) => (s.machine ? s.id.slice(s.machine.length + 1) : s.
 // The file of a machine. Here it is in the app home: each Herdr instance has its own core session
 // and space ids, so each keeps its own folders. Another machine keeps one file in its home, for
 // every screen that shows its spaces. The shell gets the path as $1 (empty: that default).
-const pathArg = (machine) => (machine ? "" : `${appHome()}/spaces-extras.json`);
-const FILE = 'f="${1:-$HOME/.config/herdr-spaces-extras.json}"';
+const pathArg = (machine) => (machine ? "" : `${appHome()}/compact-spaces.json`);
+const FILE = 'f="${1:-$HOME/.config/herdr-compact-spaces.json}"';
 
 async function read(machine) {
   const r = await exec("sh", ["-c", `${FILE}; cat "$f" 2>/dev/null`, "sh", pathArg(machine)], {
@@ -38,9 +38,9 @@ export function save(machine, data) {
   const next = { list: data.list, of: known(machine, data.of), at: Date.now() };
   setShared(KEY, { ...all(), [mkey(machine)]: next });
   const write = `${FILE}; mkdir -p "$(dirname "$f")" && printf '%s\\n' "$2" > "$f.tmp" && mv "$f.tmp" "$f"`;
-  exec("sh", ["-c", write, "sh", pathArg(machine), JSON.stringify(next)], { on: machine }).catch(
-    () => null,
-  );
+  exec("sh", ["-c", write, "sh", pathArg(machine), JSON.stringify(next)], {
+    on: machine,
+  }).catch(() => null);
 }
 
 // of without the spaces that closed. Only once the machine's spaces are loaded: before that,
@@ -211,7 +211,7 @@ export function adopt(sp, now) {
 // Self-check of the rules, run by herdr-app check.
 export function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("spaces-extras folders self-check: " + what);
+    if (!cond) throw new Error("compact-spaces folders self-check: " + what);
   };
   ok(rule("~/code").test("/Users/example/code/api"), "~ is any home");
   ok(rule("~/code").test("/home/example/code"), "a rule takes the folder itself");

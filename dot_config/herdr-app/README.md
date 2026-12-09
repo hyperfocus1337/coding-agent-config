@@ -8,31 +8,33 @@ chezmoi manages `keys.json`, the `layouts/compact.json` layout and the mods in `
 
 `layouts/compact.json` is a copy of the shipped `main` layout (Herdr 0.1.18) with `terminal_padding` set to `[0, 4]` in place of `[14, 12]`: no empty row at the top and bottom of a pane, and 4 px at the left and right sides. The shipped layout sets this value, so `terminal_padding` in `settings.json` has no effect. Herdr does not update a copied layout. After a Herdr upgrade, compare `cloned_from.version` with the shipped `main.json` and copy its changes by hand. The app records the selected layout itself; on a new machine, run `herdr-app do layout.switch --name compact`, then start the mod windows again (see [Kept window mods](mods/README.md#kept-window-mods)), because a layout switch closes them.
 
+The layout puts `compact-spaces`, `compact-agents` and `compact-tabs` in place of the shipped `spaces`, `agents` and `tabs` mods. When you pick another layout in Settings > Look, these three mods and the sidebar tabs go away. The theme picker changes only colours. [mods/README.md](mods/README.md) lists which mods belong to the layout and which work in every layout.
+
 ## Keys
 
 The file starts from the Herdr defaults and copies the cmux shortcuts from [../private_cmux/README.md](../private_cmux/README.md). Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with `defaults/keys.macos.json` of the new release in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json) and add them by hand.
 
-| Keys                          | Action                                                               |
-| ----------------------------- | -------------------------------------------------------------------- |
-| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                               |
-| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`spaces-extras`)               |
-| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                   |
-| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`spaces-extras`)                |
-| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`spaces-extras`) |
-| ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`spaces-extras`)             |
-| ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)                  |
-| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                        |
-| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)             |
-| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`spaces-extras`)    |
-| ⌘⇧C                           | copy the label of the shown tab (`tabs-extras`)                      |
-| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)              |
-| ⌘1…9                          | `tab.select` (Herdr default)                                         |
-| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9                   |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                 |
+| Keys                          | Action                                                                |
+| ----------------------------- | --------------------------------------------------------------------- |
+| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                |
+| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`compact-spaces`)               |
+| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                    |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                |
+| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`) |
+| ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`compact-spaces`)             |
+| ⌥\` ⌘⌥\`                      | go back to the previous space or tab (`focus-last`)                   |
+| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                         |
+| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)              |
+| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)    |
+| ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                      |
+| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)               |
+| ⌘1…9                          | `tab.select` (Herdr default)                                          |
+| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9                    |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                  |
 
 The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
 
-The `spaces-extras` keys are in the `layout:compact` section, because only that layout shows the mod. In another layout, the same keys do the Herdr `space.prev` and `space.next` of the `global` section, and ⌃⇧↑ ⌃⇧↓ do nothing.
+The `compact-spaces` keys are in the `layout:compact` section, because only that layout shows the mod. In another layout, the same keys do the Herdr `space.prev` and `space.next` of the `global` section, and ⌃⇧↑ ⌃⇧↓ do nothing.
 
 The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 

@@ -1,4 +1,4 @@
-// A clone of the shipped picker (Herdr 0.1.18): tabs show the tab bar label and icon of tabs-extras.
+// A clone of the shipped picker (Herdr 0.1.18): tabs show the tab bar label and icon of compact-tabs.
 // Go to a tab. Drops from the Terminals layout's space chip (popup, at: "top"). Spaces with
 // something that needs you come first, quiet spaces (no agent running)
 // fold into "earlier". Type to filter, ↑/↓ and Enter to go, ctrl+d to close

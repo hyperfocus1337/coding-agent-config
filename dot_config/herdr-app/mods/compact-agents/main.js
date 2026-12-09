@@ -22,7 +22,7 @@ import {
   checking,
   notify,
 } from "herdr";
-// Copies of the spaces-extras files, made by chezmoi from the .tmpl files.
+// Copies of the compact-spaces files, made by chezmoi from the .tmpl files.
 import { showing } from "./tabs.js";
 import { tabBar } from "./tabs-ui.js";
 
@@ -387,7 +387,7 @@ export default class Agents extends View {
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
     const sort = sortOf();
-    // Sidebar tabs (spaces-extras): only the agents of the spaces in the shown tab.
+    // Sidebar tabs (compact-spaces): only the agents of the spaces in the shown tab.
     const show = showing();
     let list = agents().filter((a) => show(a.space));
     this.listed = new Map(list.map((a) => [a.address, a.status]));
@@ -737,7 +737,7 @@ export default class Agents extends View {
                 .hover((s) => s.text_color(t.foreground))
                 .on_click(() =>
                   openOverlay({
-                    mod: "agents-extras",
+                    mod: "compact-agents",
                     kind: "popup",
                     width: 200,
                     height: 190,

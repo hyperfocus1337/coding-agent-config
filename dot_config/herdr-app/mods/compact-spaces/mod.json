@@ -8,12 +8,12 @@
   "palette": [
     {
       "title": "Move Space Up",
-      "command": "spaces-extras.up",
+      "command": "compact-spaces.up",
       "words": "reorder space sidebar"
     },
     {
       "title": "Move Space Down",
-      "command": "spaces-extras.down",
+      "command": "compact-spaces.down",
       "words": "reorder space sidebar"
     }
   ]

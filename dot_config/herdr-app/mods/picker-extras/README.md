@@ -4,7 +4,7 @@ A clone of the shipped Herdr `picker` mod (Herdr 0.1.18), the "Go toâ€¦" list. â
 
 ## Why it exists
 
-The shipped picker shows `tab.name`, which is the tab number for a tab that you did not name. This clone shows each tab with the label of the tab bar: the Doom buffer, the live agent title, the program name, or the name you gave. The label rule is in `../tabs-extras/label.js`. Herdr does not load a module from outside the mod folder, so `label.js.tmpl` makes chezmoi copy that file here.
+The shipped picker shows `tab.name`, which is the tab number for a tab that you did not name. This clone shows each tab with the label of the tab bar: the Doom buffer, the live agent title, the program name, or the name you gave. The label rule is in `../compact-tabs/label.js`. Herdr does not load a module from outside the mod folder, so `label.js.tmpl` makes chezmoi copy that file here.
 
 A tab with no agent status shows its program icon from the tab bar, in place of a dim dot. Typing in the search field also matches the label.
 

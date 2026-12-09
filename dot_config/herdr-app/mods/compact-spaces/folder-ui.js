@@ -16,7 +16,7 @@ import {
   newSpaceIn,
 } from "./folders.js";
 
-const MOD = "spaces-extras";
+const MOD = "compact-spaces";
 // The avatar colours, as MARK in main.js.
 const MARK = {
   ansi6: "#22a99a",

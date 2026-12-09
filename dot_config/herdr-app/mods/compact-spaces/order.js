@@ -54,7 +54,7 @@ export function moveIndex(order, seen, id, by) {
   return by < 0 ? before(group[j].id) : after(group[j].id);
 }
 
-// The key commands (spaces-extras.next, .prev, .changes-next, .changes-prev, .up, .down, .tab-1 to
+// The key commands (compact-spaces.next, .prev, .changes-next, .changes-prev, .up, .down, .tab-1 to
 // .tab-9, .tab-next, .tab-prev, .tab-toggle in keys.json) and the state of follow().
 export function startOrder(v, cx) {
   v.seen = [];
@@ -150,7 +150,7 @@ function settle(sp, s, from) {
 // Self-check of the order rules, run by herdr-app check.
 export function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("spaces-extras order self-check: " + what);
+    if (!cond) throw new Error("compact-spaces order self-check: " + what);
   };
   const e = (id, folder = null, extra = {}) => ({
     id,

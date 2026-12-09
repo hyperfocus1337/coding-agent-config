@@ -49,7 +49,7 @@ export function label(tab, lead) {
 // Self-check of the Emacs title rule, run by herdr-app check.
 export function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("tabs-extras self-check: " + what);
+    if (!cond) throw new Error("compact-tabs self-check: " + what);
   };
   const lead = (title) => ({ title, program: { name: "emacsclient" } });
   const tab = { named: false };

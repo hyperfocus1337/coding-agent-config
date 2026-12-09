@@ -2,16 +2,31 @@
 
 chezmoi manages these mods in `~/.config/herdr-app/mods/`. Herdr writes the other mod folders there itself (the shipped mods), and rewrites them on every start.
 
+Herdr loads a mod only from a folder directly in `mods/`, and a layout names a mod by its folder name (`"content": { "mod": "<folder>" }`). Subfolders such as `mods/compact/spaces/` do not load, so the name gives the split: a mod whose name starts with `compact-` belongs to the `compact` layout, and every other mod works in every layout. Herdr uses the same rule for its Herdr 98 layout: `layouts/win98.json`, `mods/win98/` and `themes/win98.json`. `compact` is a layout, not a theme: Settings > Look > Layout switches it, and the theme picker (Graphite, Ink, Moss) changes only colours.
+
+### Mods of the compact layout
+
+`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. Another layout shows the shipped mods, so these mods and their keys do nothing there.
+
 | Mod                                        | Keys                                  | What it does                                                                                        |
 | ------------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [agents-extras](agents-extras/README.md)   | none                                  | a clone of the shipped `agents` mod: the session title on its own line                              |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` ``                   | goes back to the previous space or tab, like cmux Focus Last                                        |
-| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I                                | goes to the next or previous agent that needs you, like cmux Jump to Unread                         |
-| [paste-image](paste-image/README.md)       | ⌘V                                    | pastes a clipboard image as a file path, like cmux                                                  |
-| [picker-extras](picker-extras/README.md)   | ⌘P                                    | a clone of the shipped `picker` mod: tabs show their tab bar label and icon                         |
-| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                                   | opens the last closed tab again, with its folder and command                                        |
-| [spaces-extras](spaces-extras/README.md)   | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order |
-| [tabs-extras](tabs-extras/README.md)       | none                                  | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name                                 |
+| [compact-agents](compact-agents/README.md) | none                                  | a clone of the shipped `agents` mod: the session title on its own line                              |
+| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order |
+| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                   | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name                                 |
+
+### Mods for every layout
+
+No layout block names these mods. ⌘P opens picker-extras as a popup, and the other four run in a kept window (see below).
+
+| Mod                                        | Keys                | What it does                                                                |
+| ------------------------------------------ | ------------------- | --------------------------------------------------------------------------- |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘⌥` `` | goes back to the previous space or tab, like cmux Focus Last                |
+| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I              | goes to the next or previous agent that needs you, like cmux Jump to Unread |
+| [paste-image](paste-image/README.md)       | ⌘V                  | pastes a clipboard image as a file path, like cmux                          |
+| [picker-extras](picker-extras/README.md)   | ⌘P                  | a clone of the shipped `picker` mod: tabs show their tab bar label and icon |
+| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                 | opens the last closed tab again, with its folder and command                |
+
+Herdr gives each mod only its own folder, so three chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
 ## Kept window mods
 

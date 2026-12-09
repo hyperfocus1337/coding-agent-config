@@ -55,7 +55,7 @@ export function changes(g, t) {
 // Self-check of the two parsers, run by herdr-app check.
 export function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("spaces-extras git self-check: " + what);
+    if (!cond) throw new Error("compact-spaces git self-check: " + what);
   };
   ok(changedFiles("") === 0, "no output is no files");
   ok(changedFiles(" M a b.txt\0M  c\0") === 2, "counts entries, also with a space in a name");

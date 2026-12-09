@@ -1,10 +1,10 @@
 // Sidebar tabs: named sets of spaces, such as Personal and Work. The spaces and agents lists show
 // the spaces of the selected tab. A space is in one tab; a space in no tab is in the first one. The
-// switch sidebar_tabs of the layout turns them on. agents-extras has a chezmoi copy of this file.
+// switch sidebar_tabs of the layout turns them on. compact-agents has a chezmoi copy of this file.
 import { spaces, machines, shared, setShared, layoutOptions, run } from "herdr";
 import { appHome, exec, readTextFile, watchFolder, checking } from "herdr";
 
-const KEY = "spaces-extras.tabs";
+const KEY = "compact-spaces.tabs";
 const START = [
   { id: "t1", name: "Personal" },
   { id: "t2", name: "Work" },
@@ -168,7 +168,7 @@ export function followTab(v, sp, now) {
 // Self-check of the tab rules, run by herdr-app check.
 export function selfCheck() {
   const ok = (cond, what) => {
-    if (!cond) throw new Error("spaces-extras tabs self-check: " + what);
+    if (!cond) throw new Error("compact-spaces tabs self-check: " + what);
   };
   const s = tabs({ list: START, of: { b: "t2" }, active: "t1" });
   ok(tabOf(s, "a") === "t1" && tabOf(s, "b") === "t2", "no tab is the first tab");

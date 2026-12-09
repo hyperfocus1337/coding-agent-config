@@ -1,4 +1,4 @@
-# agents-extras
+# compact-agents
 
 A clone of the shipped Herdr `agents` mod (Herdr 0.1.18), made with `mod.clone`. The `agents` block of `../../layouts/compact.json` uses it.
 
@@ -12,19 +12,19 @@ A row with a title has two lines: the space name, and under it the session title
 
 ## Sidebar tabs
 
-While the sidebar tabs of [spaces-extras](../spaces-extras/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the spaces-extras files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the spaces-extras files only.
+While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the compact-spaces files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.
 
 ## Wrap long titles
 
 To see the whole title, turn on wrapping. The title then wraps onto more lines and is not cut off. Herdr keeps the choice in the shared key `agents.wrap`, also after a restart. There are two ways to turn it on or off:
 
 - Click the clock icon at the top right of the panel, and choose Wrap long titles.
-- Run Toggle Agent Title Wrap (`agents-extras.toggle-wrap`) from the command palette. A toast shows the new state.
+- Run Toggle Agent Title Wrap (`compact-agents.toggle-wrap`) from the command palette. A toast shows the new state.
 
 ## Check and upgrade
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/agents-extras
+herdr-app check ~/.config/herdr-app/mods/compact-agents
 ```
 
 Herdr does not update a clone. After a Herdr upgrade, compare `cloned_from.version` in `mod.json` with the shipped `agents` mod and copy its changes by hand. The change from the shipped mod is the `twoLine` row in `main.js`.

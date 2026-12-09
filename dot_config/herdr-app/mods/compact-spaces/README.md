@@ -1,4 +1,4 @@
-# spaces-extras
+# compact-spaces
 
 A clone of the shipped Herdr `spaces` mod (Herdr 0.1.18). The `spaces` block of `../../layouts/compact.json` uses it. It adds folders, the uncommitted changes of each space, and keys that go by the order of the list.
 
@@ -49,9 +49,9 @@ When the rules of two folders match, the deeper rule wins: `~/code/client` beats
 
 **New spaces.** A space that Herdr's new-space key (⌘N) or the palette makes goes right under the space in front, in its folder. The + in the Spaces header and on a machine header make a space in no folder, at the end.
 
-**Storage.** The folders of this computer are in `spaces-extras.json` in the app home: `~/.config/herdr-app/spaces-extras.json`.
+**Storage.** The folders of this computer are in `compact-spaces.json` in the app home: `~/.config/herdr-app/compact-spaces.json`.
 
-Another machine keeps its folders in `~/.config/herdr-spaces-extras.json` in its home, for every screen that shows its spaces. chezmoi does not manage these files. The mod reads the files again every 15 s.
+Another machine keeps its folders in `~/.config/herdr-compact-spaces.json` in its home, for every screen that shows its spaces. chezmoi does not manage these files. The mod reads the files again every 15 s.
 
 ## Sidebar tabs
 
@@ -76,7 +76,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A tab that does not show has a dot when a space in it needs you or is done.
 - The Agents list shows only the agents of the shown tab.
 
-**Storage.** The tabs are in the shared key `spaces-extras.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so a space goes into a tab by a drag only.
+**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so a space goes into a tab by a drag only.
 
 ### Hotkeys from other apps
 
@@ -91,17 +91,17 @@ The time in the request is in ms, so two requests in the same second, such as �
 
 The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
 
-| Key       | Command                               | Does                                                           |
-| --------- | ------------------------------------- | -------------------------------------------------------------- |
-| ⇧↓ ⌥⌘]    | `spaces-extras.next`                  | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑ ⌥⌘[    | `spaces-extras.prev`                  | shows the space above in the list                              |
-| ⌘O        | `spaces-extras.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
-| ⌘⇧O       | `spaces-extras.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
-| ⌃⇧↓       | `spaces-extras.down`                  | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑       | `spaces-extras.up`                    | moves the shown space one place up in its folder, wraps        |
-| ⌥⇧1…9     | `spaces-extras.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
-| ⌥⇧] ⌥⇧[   | `spaces-extras.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
-| `` ⌥⇧` `` | `spaces-extras.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
+| Key       | Command                                | Does                                                           |
+| --------- | -------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓ ⌥⌘]    | `compact-spaces.next`                  | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑ ⌥⌘[    | `compact-spaces.prev`                  | shows the space above in the list                              |
+| ⌘O        | `compact-spaces.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O       | `compact-spaces.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
+| ⌃⇧↓       | `compact-spaces.down`                  | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑       | `compact-spaces.up`                    | moves the shown space one place up in its folder, wraps        |
+| ⌥⇧1…9     | `compact-spaces.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
+| `` ⌥⇧` `` | `compact-spaces.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
 
 Your Karabiner rule `bypass_mac_shift_option_bug.json` turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so `keys.json` binds `ctrl-shift-cmd-1` to `-9`. Without that rule, bind `alt-shift-1` to `-9` instead. The rule does not change ⌥⇧[, ⌥⇧] and `` ⌥⇧` ``, so a program in a Herdr terminal no longer gets M-{, M-} and M-~.
 
@@ -138,7 +138,7 @@ The mod reads them again when a command or an agent turn ends, when something in
 ## Check and upgrade
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/spaces-extras
+herdr-app check ~/.config/herdr-app/mods/compact-spaces
 ```
 
 The check also runs the self-checks of `git.js`, `folders.js`, `order.js` and `tabs.js`. Herdr does not update a clone. After a Herdr upgrade:

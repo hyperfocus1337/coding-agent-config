@@ -1,4 +1,4 @@
-# tabs-extras
+# compact-tabs
 
 A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it.
 
@@ -22,7 +22,7 @@ A tab with a Doom frame title shows the Emacs icon that Herdr ships, in the purp
 
 ## Copy the tab name
 
-The palette entry Copy Tab Name (`tabs-extras.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.
+The palette entry Copy Tab Name (`compact-tabs.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.
 
 ## Keep it in step with Doom
 
@@ -31,7 +31,7 @@ The `EMACS` pattern in `main.js` and the `sub` pattern in `dot_config/private_cm
 ## Check and upgrade
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/tabs-extras
+herdr-app check ~/.config/herdr-app/mods/compact-tabs
 ```
 
 The check also runs a self-check of the title rule, with the examples in the table above. Herdr does not update a clone. After a Herdr upgrade, compare `cloned_from.version` in `mod.json` with the shipped `tabs` mod and copy its changes by hand.

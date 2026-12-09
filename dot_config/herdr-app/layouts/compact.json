@@ -37,7 +37,7 @@
               "id": "spaces",
               "type": "block",
               "content": {
-                "mod": "spaces-extras",
+                "mod": "compact-spaces",
                 "props": { "ahead": false, "behind": false }
               },
               "size": {
@@ -49,7 +49,7 @@
               "id": "agents",
               "type": "block",
               "content": {
-                "mod": "agents-extras"
+                "mod": "compact-agents"
               },
               "size": {
                 "weight": 1
@@ -88,7 +88,7 @@
           "id": "tabs",
           "type": "block",
           "content": {
-            "mod": "tabs-extras"
+            "mod": "compact-tabs"
           },
           "size": {
             "px": 42

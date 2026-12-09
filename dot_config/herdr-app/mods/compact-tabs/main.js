@@ -318,7 +318,7 @@ export default class Tabs extends View {
           .child(
             button(
               "minimize",
-              w.platform === "windows" ? svg("mods/tabs-extras/svg/win-min.svg").size(16) : "−",
+              w.platform === "windows" ? svg("mods/compact-tabs/svg/win-min.svg").size(16) : "−",
               () => run("window.minimize"),
             ),
           )
@@ -326,7 +326,7 @@ export default class Tabs extends View {
             button(
               "maximize",
               w.platform === "windows"
-                ? svg(`mods/tabs-extras/svg/${w.maximized ? "win-restore" : "win-max"}.svg`).size(
+                ? svg(`mods/compact-tabs/svg/${w.maximized ? "win-restore" : "win-max"}.svg`).size(
                     16,
                   )
                 : "□",
@@ -337,7 +337,7 @@ export default class Tabs extends View {
             button(
               "close-window",
               w.platform === "windows"
-                ? svg("mods/tabs-extras/svg/win-close.svg").size(16)
+                ? svg("mods/compact-tabs/svg/win-close.svg").size(16)
                 : svg("mods/pane/close.svg").size(13),
               () => run("window.close"),
             ),

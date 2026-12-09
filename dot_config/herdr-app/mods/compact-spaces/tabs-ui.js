@@ -1,12 +1,12 @@
 // The sidebar tabs above the spaces and agents lists, the tab menu and the name dialog. The menu
-// and the dialog are copies of this mod in an overlay, as for folders. agents-extras has a chezmoi
+// and the dialog are copies of this mod in an overlay, as for folders. compact-agents has a chezmoi
 // copy of this file and calls tabBar without the drop targets.
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, openOverlay, closeOverlay, props } from "herdr";
 import { tabs, tabsOn, tabOf, selectTab, moveToTab, setTab, removeTab } from "./tabs.js";
 
-const MOD = "spaces-extras";
+const MOD = "compact-spaces";
 const URGENT = ["blocked", "done"];
 
 // In an overlay copy, set up the tab menu or the name dialog and return true.
