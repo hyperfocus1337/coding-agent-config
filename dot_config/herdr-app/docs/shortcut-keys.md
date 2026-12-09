@@ -95,7 +95,7 @@ Free with no cost: ⌘⇧A, ⌘⇧B, ⌘⇧E, ⌘⇧F, ⌘⇧G, ⌘⇧H, ⌘⇧K
 
 | Key | `global`                                             | macOS   |
 | --- | ---------------------------------------------------- | ------- |
-| ⌘⇧C | here: `compact-tabs.copy-name`                       |         |
+| ⌘⇧C | here: `compact-tabs.copy-name` (compact)             |         |
 | ⌘⇧D | `pane.split:down`                                    |         |
 | ⌘⇧I | here: `jump-attention.prev`                          |         |
 | ⌘⇧J | here: `tab.new` with `pi`                            |         |

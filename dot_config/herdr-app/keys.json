@@ -61,7 +61,6 @@
     "cmd-shift-t": "reopen-tab.reopen",
     "cmd-i": "jump-attention.next",
     "cmd-shift-i": "jump-attention.prev",
-    "cmd-shift-c": "compact-tabs.copy-name",
     "shift-right": "tab.next",
     "shift-left": "tab.prev",
     "shift-down": "space.next",
@@ -153,7 +152,8 @@
     "ctrl-shift-cmd-9": "compact-spaces.tab-9",
     "alt-shift-]": "compact-spaces.tab-next",
     "alt-shift-[": "compact-spaces.tab-prev",
-    "alt-shift-`": "compact-spaces.tab-toggle"
+    "alt-shift-`": "compact-spaces.tab-toggle",
+    "cmd-shift-c": "compact-tabs.copy-name"
   },
   "terminal": {
     "cmd-f": "terminal.search",
