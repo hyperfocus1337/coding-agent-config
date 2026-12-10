@@ -8,7 +8,7 @@ Changes that are not decided yet. Each section gives the problem, the proposed f
 
 `/clear` in Claude Code, and `/new` in Pi, start a new session id in the same process and the same terminal. The hook writes one log for each session id, so the changes before the clear stay in the log of the old session. The new session starts with an empty log.
 
-The overview of the `agent-changed-files` Emacs package then shows only the changes after the clear. The cmux title of the terminal goes to the new session, and the old session is not live. With `agent-changed-files-inactive` at `hide` and `agent-changed-files-active` at `both`, the overview hides the old session. Its files show only in the header count "N files of hidden sessions".
+The overview of the `agent-changed-files` Emacs package then shows only the changes after the clear, and the old session is not live. With `agent-changed-files-inactive` at `hide` and `agent-changed-files-active` at `both`, the overview hides the old session. Its files show only in the header count "N files of hidden sessions".
 
 Example from 2026-11-01, in the cmux terminal "Apply flymake-vale-extras tab":
 
@@ -19,7 +19,7 @@ Example from 2026-11-01, in the cmux terminal "Apply flymake-vale-extras tab":
 
 The overview showed 2 files for the terminal, and "3 files of hidden sessions".
 
-Claude Code records no link from the new session to the old one: the new transcript and the cmux session entry do not name the old session id.
+Claude Code records no link from the new session to the old one: the new transcript does not name the old session id.
 
 ### Workaround
 
@@ -46,7 +46,7 @@ Size: about 20 to 30 lines in `core.ts`, 3 to 10 lines in each adapter, and one 
 
 ### Open questions
 
-- **Resume and fork:** the copy must not run at `/resume`, where the old session is a different task, or at a Pi `fork`, where the cmux code of the package already follows the new session.
+- **Resume:** the copy must not run at `/resume`, where the old session is a different task.
 - **Old session:** its log stays, so `claude --resume` of it still works. With `agent-changed-files-inactive` at `off`, the overview then shows its files twice: in the old row and in the new row.
 - **Prune:** the alternates file points to the `objects/` of the old session. The prune deletes that folder 30 days after the last use of the old session, while the new session can still use it.
 - **Other options:** a link line in the new log that the package follows is exact too, but it adds a merge to the scan, the overview and the step commands of the package. A match by time, a transcript that starts with `/clear` about 60 ms after another transcript ends, needs no hook change, but it can link the wrong sessions when two sessions in one folder clear at about the same time.

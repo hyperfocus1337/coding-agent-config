@@ -18,7 +18,7 @@ The script never scans an agent home itself, or the whole home directory. A home
 
 The first two checks skip the paths that a channel other than chezmoi owns, and every path under them, so they are not reported as stale:
 
-- the paths in [`stale-owned.txt`](stale-owned.txt), such as `~/.claude/skills/synced/`, which Claude Code writes, and the pi extension that `cmux hooks pi install` writes
+- the paths in [`stale-owned.txt`](stale-owned.txt), such as `~/.claude/skills/synced/`, which Claude Code writes
 - the skills that `apm.yml` installs, read with `yq` from `dependencies.apm` (a `skills:` subset if the entry has one, else the last segment of the `git:` ref)
 
 To skip a new path that another tool writes, add a line to `stale-owned.txt`.
