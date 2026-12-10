@@ -4,7 +4,7 @@ chezmoi manages `keys.json`, the `layouts/compact.json` layout and the mods in `
 
 Herdr reloads `keys.json` live after `chezmoi apply`. It drops the key of a mod whose folder does not exist yet, so the `herdr-keys` script in `.chezmoiscripts` touches `keys.json` after an apply that adds or renames a mod. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
 
-[mods/README.md](mods/README.md) lists the mods, what they do, and the rules that they share.
+[mods/README.md](mods/README.md) lists the mods, what they do, and the rules that they share. [docs/container-terminals.md](docs/container-terminals.md) tells what `hc` in the devcontainer can do, and why its terminals open no tab.
 
 ## Layout
 
