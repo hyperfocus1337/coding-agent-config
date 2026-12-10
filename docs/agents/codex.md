@@ -45,6 +45,14 @@ Codex sends Claude's hook payload with Claude's tool name `Bash`, so the scripts
 | `PostToolUse` | `apply_patch` | the same three and `lint-prose`, through `apply-patch.ts`                               |
 | `Stop`        |               | `lint-code`, `type-check-code`; Codex sends `stop_hook_active`, so the loop guard works |
 
+Codex also has hooks that Claude Code does not need. They run [`hooks/agent-state.sh`](../../dot_codex/hooks/agent-state.sh), which publishes the state of the session for the coding-agent-sandbox launcher, as the Pi extension [`agent-state`](../../dot_pi/agent/extensions/agent-state/README.md) does. The launcher holds the Mac awake while Codex works, and keeps the session id for a reopened Herdr tab. Claude Code needs no hook, because the launcher reads its `~/.claude/sessions/<pid>.json`. Outside the launcher, the script does nothing.
+
+| Event               | `agent-state.sh` writes                        |
+| ------------------- | ---------------------------------------------- |
+| `UserPromptSubmit`  | `working`, and the session id from the payload |
+| `Stop`, `Interrupt` | `idle`                                         |
+| `SessionEnd`        | removes both files                             |
+
 Codex has no `PostToolUseFailure` event, and does not need one for Bash: a command that exits non-zero is a successful tool result, so `PostToolUse` fires and the file hooks run (Codex 0.163.0 source, `tools/registry.rs`). A failed `apply_patch` gets no `PostToolUse`.
 
 ### Other handlers

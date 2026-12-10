@@ -8,6 +8,17 @@ set -eu
 ours=$(cat <<'EOF'
 {
   "hooks": {
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" idle",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "hooks": [
@@ -77,6 +88,17 @@ ours=$(cat <<'EOF'
         "matcher": "apply_patch"
       }
     ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" end",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
@@ -104,6 +126,22 @@ ours=$(cat <<'EOF'
           {
             "command": "command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.claude/hooks/type-check-code/command.ts\"",
             "timeout": 60,
+            "type": "command"
+          },
+          {
+            "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" idle",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" working",
+            "timeout": 5,
             "type": "command"
           }
         ]

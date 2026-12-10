@@ -13,9 +13,13 @@ This protection has two limits:
 
 Sleep monitors such as the Raycast Coffee extension count these processes as external caffeination, one for each Claude Code session that works.
 
+## Automatic sleep prevention in coding-agent-sandbox
+
+Agents that coding-agent-sandbox starts (`cas claude`, `cas codex`, `cas pi`, `just claude` and the other agent recipes) get the same protection from the launcher on the Mac. Every 5 seconds, `scripts/agents/exec.sh` asks the container whether the agent works, and holds `caffeinate -i` while it does. Claude reports through its session file, Pi through the [`agent-state`](../../dot_pi/agent/extensions/agent-state/README.md) extension, and Codex through its [hooks](../agents/codex.md#hooks). Oh My Pi reports nothing, so it gets no protection. `docs/guides/agent-sleep.md` in coding-agent-sandbox has the details.
+
 ## Prevent idle sleep manually
 
-Use a manual `caffeinate` for any agent in a devcontainer, or to keep the Mac awake between tasks.
+Use a manual `caffeinate` for an agent in another devcontainer, or to keep the Mac awake between tasks.
 
 1. Open a terminal tab on the **Mac host**, not inside the devcontainer.
 2. Run:
@@ -42,6 +46,6 @@ A Linux devcontainer cannot run macOS `caffeinate` or prevent the Mac host from 
 - Keep the Mac connected to power for long tasks. Sleep prevention does not prevent battery exhaustion.
 - Keep the agent terminal connected. Sleep prevention does not protect a session from terminal closure, container shutdown, or Docker shutdown.
 - An agent can still stop at a permission prompt or wait for input. Sleep prevention does not approve operations.
-- Agents in a devcontainer have no automatic sleep prevention. Tying it to the devcontainer lifetime would also keep the Mac awake while that container is idle; tracking only active sessions requires a host-side monitor.
+- Agents in another devcontainer have no automatic sleep prevention. Tying it to the devcontainer lifetime would also keep the Mac awake while that container is idle; tracking only active sessions requires a host-side monitor, such as the coding-agent-sandbox launcher.
 
 See `man caffeinate` on the Mac host for the available flags.

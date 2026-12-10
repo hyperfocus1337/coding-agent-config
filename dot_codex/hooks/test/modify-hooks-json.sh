@@ -30,6 +30,7 @@ check "drops hooks of other tools" '[.. | .command? // empty | select(test("acme
 check "keeps repo hooks" '.hooks.Stop | length == 1'
 
 sh "$SCRIPT" </dev/null >"$tmp/out"
-check "empty stdin gives repo hooks" '.hooks | keys == ["PostToolUse","PreToolUse","SessionStart","Stop"]'
+check "empty stdin gives repo hooks" '.hooks | keys == ["Interrupt","PostToolUse","PreToolUse","SessionEnd","SessionStart","Stop","UserPromptSubmit"]'
+check "agent-state follows each turn" '[.hooks[][].hooks[].command | select(test("agent-state.sh"))] | length == 4'
 
 exit "$fail"
