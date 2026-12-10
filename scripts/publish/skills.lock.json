@@ -20,8 +20,8 @@
     "hash": "c09bcb96127a1a2bac0131541e740ad8a5e690bde98e6352cd88c11ed2e64cc8"
   },
   "install-plugins": {
-    "version": "0.1.12",
-    "hash": "d480bbc2321ad8afcc8062825df8224a126a940a10839dd97fd50b7ce1e17843"
+    "version": "0.1.13",
+    "hash": "2f87fdc668b67fcd58fa19d43bef574782da99b0b64f4984d69d3b098576ef48"
   },
   "install-skills": {
     "version": "0.1.12",
