@@ -11,6 +11,18 @@ A [pi](https://pi.dev/) session loads the same user-scope configuration a Claude
 
 [`dot_pi/agent/README.md`](../../dot_pi/agent/README.md) documents the settings file and the symlink. Each extension directory holds a README for its behaviour and `docs/implementation.md` for its design; [`dot_pi/agent/extensions/README.md`](../../dot_pi/agent/extensions/README.md) indexes them. [`tools-collapse`](../../dot_pi/agent/extensions/tools-collapse/README.md) hides successful built-in previews and codemode script/output through Pi 1.5's renderer API. It replaces `compact-bash`, keeps native errors and expanded views, and carries no Claude Code behaviour, so it is not part of the table above.
 
+## Launch modes
+
+The Fish functions in [`dot_config/fish/conf.d/pi.fish`](../../dot_config/fish/conf.d/pi.fish) provide three launch commands:
+
+| Command      | Behavior                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `pi`         | Current tools plus codemode, with update checks disabled.                                       |
+| `pi-code`    | Only codemode is exposed to the model. Equivalent to `pi --codemode-only`.                      |
+| `pi-vanilla` | No extensions, skills, prompt templates, or context files. Settings and credentials still load. |
+
+`pi-code` shares the normal settings, credentials, and session storage. Active tools remain available through codemode scripts, except tools marked `model-only`, which prohibit nested calls. It does not change permissions. See [`codemode-only`](../../dot_pi/agent/extensions/codemode-only/README.md) for mode lifetime and checks.
+
 ## Skills
 
 `"skills": ["~/.claude/skills", "!../../.claude/skills/synced/**"]`. pi reads the same Agent Skills standard, so every `SKILL.md` registers unchanged as `/skill:<name>`. The exclusion skips `~/.claude/skills/synced/`, the claude.ai cache Claude Code keeps per organisation, which holds duplicate skills and is not in this repository. The pattern is relative to `~/.pi/agent` because pi does not expand `~` inside a `!` pattern.
