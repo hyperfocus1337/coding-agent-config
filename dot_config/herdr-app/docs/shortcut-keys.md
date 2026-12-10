@@ -40,7 +40,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 
 ## Free keys for new actions
 
-Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json` and the Keys section of `defaults/AGENTS.md` in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app), [`../keys.json`](../keys.json), the Karabiner rules in [`../../private_karabiner/private_assets/private_complex_modifications/`](../../private_karabiner/private_assets/private_complex_modifications/README.md), and the macOS system keys. The `cmux_*.json` Karabiner rules act only while cmux is frontmost, so they take no key in Herdr. `herdr-app status` and `keys.error` report an invalid file only, not a key that another section or macOS takes, so test a new shortcut in the app.
+Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json` and the Keys section of `defaults/AGENTS.md` in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app), [`../keys.json`](../keys.json), the Karabiner rules in [`../../private_karabiner/private_assets/private_complex_modifications/`](../../private_karabiner/private_assets/private_complex_modifications/README.md), and the macOS system keys. `herdr-app status` and `keys.error` report an invalid file only, not a key that another section or macOS takes, so test a new shortcut in the app.
 
 ### ⌘ plus a letter
 
