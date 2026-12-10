@@ -16,6 +16,7 @@ ours=$(
   "quietStartup": true,
   "hideThinkingBlock": true,
   "tuiMode": "fullscreen",
+  "defaultTools": ["+codemode"],
   "terminal": {
     "showTerminalProgress": true
   },
