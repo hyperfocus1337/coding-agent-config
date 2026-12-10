@@ -1,0 +1,18 @@
+#!/bin/bash
+#
+# Makes the Herdr app read keys.json again. Herdr loads keys.json when its
+# modification time changes, and it drops a `<mod>.<command>` key whose mod
+# folder does not exist at that moment, with no error. chezmoi apply writes
+# keys.json before mods/, so the keys of a new or renamed mod are lost until
+# the next load. chezmoi runs this script again when the mod folders change:
+# mods: {{ range glob (joinPath .chezmoi.sourceDir "dot_config/herdr-app/mods/*/mod.json") }}{{ base (dir .) }} {{ end }}
+# shortcut: `chezmoi apply <path>` skips scripts, run `touch ~/.config/herdr-app/keys.json` after it.
+set -eu
+
+keys="$HOME/.config/herdr-app/keys.json"
+if [ ! -f "$keys" ]; then
+	echo "herdr-keys: no $keys, skipped" >&2
+	exit 0
+fi
+touch "$keys"
+echo "herdr-keys: Herdr reads keys.json again"
