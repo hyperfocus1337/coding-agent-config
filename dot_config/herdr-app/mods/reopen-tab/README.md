@@ -39,7 +39,7 @@ Limits:
 
 - Pi writes its process title over its `argv`, so its flags are lost, and no file maps a pi process to its session. `pi --continue` takes the newest session of the folder, which is another session when two pi ran there.
 - A `cas` agent runs in the coding-agent-sandbox container, so the Mac sees only `just ...` and no session. `exec.sh` in the sandbox puts the resume command in the terminal label `coding-agent-sandbox.resume`, and the mod records it with the tab (docs/guides/agent-resume.md in that repository). The mod runs only a label that starts with `cas resume `.
-  - Claude gets the label after its first message. Codex, Pi and Oh My Pi get it only for a resumed session, because `exec.sh` cannot read their session ID.
+  - Claude, Codex and Pi get the label with their session ID after the first message. Oh My Pi gets it only for a resumed session, because `exec.sh` cannot read its session ID.
   - Without the label, a typed `cas` comes back with its `just ...` command on the prompt. A key-started one (⌘Y, ⌘J, ⌘U) runs `cas <agent> .` again at once. Both start a new session.
   - A stopped container keeps the label. When you then use the tab for another command, ⌘⇧T still runs the label.
 - Only this computer is probed. On another machine, Claude reopens with `--continue`, and the reopened tab needs fish there.
