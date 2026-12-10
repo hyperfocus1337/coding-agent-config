@@ -4,7 +4,7 @@ A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. T
 
 ## Why it exists
 
-The shipped `tabs` mod shows the live terminal title only for an agent, so each Doom tab showed `emacsclient` and you could not tell the tabs apart. Copy Tab Name gives Herdr the ⌘⇧C key that copied the tab title in cmux, where a Karabiner rule ran `cmux-copy-title` until 2026-12-10 (see `dot_config/private_cmux/README.md`).
+The shipped `tabs` mod shows the live terminal title only for an agent, so each Doom tab showed `emacsclient` and you could not tell the tabs apart. Copy Tab Name gives Herdr the ⌘⇧C key that copied the tab title in cmux.
 
 ## What a tab shows
 
@@ -26,7 +26,7 @@ The palette entry Copy Tab Name (`compact-tabs.copy-name`) copies the label of t
 
 ## Keep it in step with Doom
 
-The `EMACS` pattern in `main.js` and the `sub` pattern in `dot_config/private_cmux/bin/executable_cmux-copy-title` match the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the others.
+The `EMACS` pattern in `label.js` and the `EMACS` pattern of `jump-attention/main.js` match the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the others.
 
 ## Check and upgrade
 

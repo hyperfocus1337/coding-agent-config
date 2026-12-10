@@ -14,7 +14,7 @@ The layout puts `compact-spaces`, `compact-agents` and `compact-tabs` in place o
 
 ## Keys
 
-The file starts from the Herdr defaults and copies the cmux shortcuts from [../private_cmux/README.md](../private_cmux/README.md). Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with `defaults/keys.macos.json` of the new release in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json) and add them by hand.
+The file starts from the Herdr defaults and the shortcuts that this config had in cmux. Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with `defaults/keys.macos.json` of the new release in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json) and add them by hand.
 
 | Keys                          | Action                                                                |
 | ----------------------------- | --------------------------------------------------------------------- |
