@@ -61,6 +61,7 @@
     "cmd-shift-t": "reopen-tab.reopen",
     "cmd-i": "jump-attention.next",
     "cmd-shift-i": "jump-attention.prev",
+    "cmd-alt-e": "jump-attention.emacs",
     "shift-right": "tab.next",
     "shift-left": "tab.prev",
     "shift-down": "space.next",

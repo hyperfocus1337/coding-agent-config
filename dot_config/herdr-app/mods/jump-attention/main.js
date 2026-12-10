@@ -1,11 +1,14 @@
 // Jump to Unread, as cmux jumpToUnread: the next command (key in keys.json) focuses the agent that
 // needs you and changed most recently. Again cycles to the next one, by recency; prev cycles the
-// other way and starts at the agent that has waited longest. A kept, frameless
+// other way and starts at the agent that has waited longest. The emacs command focuses the first
+// Doom Emacs pane of the shown space, as cmux-jump did under cmux. A kept, frameless
 // window copy (props.listener) takes the command; a copy opened with mod.open only starts that
 // window and closes itself.
 import { View, div } from "gpui-kit";
 import {
   agents,
+  panes,
+  spaces,
   focused,
   run,
   props,
@@ -38,6 +41,19 @@ function currentAgent(list, f) {
   return list.find((a) => a.pane === f?.pane)?.address ?? null;
 }
 
+// Doom's frame title (config.org, Frame title) ends in "Doom Emacs", with " [<daemon>]" after it
+// for a named daemon. compact-tabs/label.js reads the same title.
+const EMACS = /Doom Emacs(?: \[[^\]]+\])?$/u;
+
+// The first pane of the shown space whose title is a Doom frame, in tab order, or undefined.
+function emacsPane(spaceList, paneList) {
+  const space = spaceList.find((s) => s.active);
+  const order = new Map(space?.tabs.map((t) => [t.id, t.index]) ?? []);
+  return paneList
+    .filter((p) => order.has(p.tab) && EMACS.test(p.title))
+    .sort((a, b) => order.get(a.tab) - order.get(b.tab))[0]?.pane;
+}
+
 // Self-check of the pick rules, run by herdr-app check.
 function selfCheck() {
   const ok = (cond, what) => {
@@ -60,6 +76,19 @@ function selfCheck() {
   ok(currentAgent(panes, { pane: "p1", agent: "b" }) === "b", "focused pane holds the agent");
   ok(currentAgent(panes, { pane: "p2", agent: "b" }) === null, "focused pane holds no agent");
   ok(currentAgent(panes, null) === null, "nothing focused");
+  const space = (active, ...tabs) => ({ active, tabs: tabs.map(([id, index]) => ({ id, index })) });
+  const shown = [space(false, ["o", 1]), space(true, ["t1", 1], ["t2", 2])];
+  const pane = (p, tab, title) => ({ pane: p, tab, title });
+  const emacs = [
+    pane("other", "o", "a – Doom Emacs"),
+    pane("p2", "t2", "b.md – Doom Emacs [test]"),
+    pane("p1", "t1", "fish"),
+    pane("p3", "t1", "c – Doom Emacs"),
+  ];
+  ok(emacsPane(shown, emacs) === "p3", "emacs: first Doom pane by tab, in the shown space");
+  ok(emacsPane(shown, emacs.slice(0, 3)) === "p2", "emacs: a daemon name after the title");
+  ok(emacsPane(shown, [pane("p1", "t1", "Doom Emacs notes")]) === undefined, "emacs: title end");
+  ok(emacsPane([], emacs) === undefined, "emacs: no shown space");
 }
 
 export default class JumpAttention extends View {
@@ -87,6 +116,9 @@ export default class JumpAttention extends View {
           const list = agents();
           const terminal = pick(list, currentAgent(list, focused()), step);
           if (terminal) run("agent.focus", { terminal });
+        } else if (command === "emacs") {
+          const pane = emacsPane(spaces(), panes());
+          if (pane) run("pane.focus", { pane });
         }
         cx.notify();
       }

@@ -112,7 +112,7 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 ### ⌥⌘ plus a letter
 
-Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock) and ⌥⌘H (`app.hide_others`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: `space.select:N`) and ⌥⌘\` (here: `focus-last.tab`).
+Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`) and ⌥⌘H (`app.hide_others`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: `space.select:N`) and ⌥⌘\` (here: `focus-last.tab`).
 
 ### ⌃⌘ plus a letter
 
@@ -141,11 +141,11 @@ Do not take these keys for an action:
 
 Each pair below is free on both keys, so it needs no deleted line and loses no function.
 
-| Pattern                 | Letters                     |
-| ----------------------- | --------------------------- |
-| ⌘ and ⌘⇧, same letter   | R, Z                        |
-| ⌥⌘ and ⌥⇧⌘, same letter | every letter except D, H, Q |
-| ⌥⌘ and ⌃⌘, same letter  | every letter except D, H, Q |
+| Pattern                 | Letters                        |
+| ----------------------- | ------------------------------ |
+| ⌘ and ⌘⇧, same letter   | R, Z                           |
+| ⌥⌘ and ⌥⇧⌘, same letter | every letter except D, E, H, Q |
+| ⌥⌘ and ⌃⌘, same letter  | every letter except D, E, H, Q |
 
 Unlike cmux, Herdr has free ⌘ and ⌘⇧ pairs. They keep the ⇧ convention of Claude and Pi with two modifiers.
 

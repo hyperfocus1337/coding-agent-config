@@ -11,6 +11,11 @@
       "title": "Jump to Agent That Has Waited Longest",
       "command": "jump-attention.prev",
       "words": "unread blocked done agent notification previous oldest"
+    },
+    {
+      "title": "Jump to Emacs",
+      "command": "jump-attention.emacs",
+      "words": "doom emacs editor frame tab"
     }
   ]
 }
