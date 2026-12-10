@@ -11,6 +11,7 @@ assert.equal(cleanTitle("  \n"), undefined);
 
 const handlers = new Map<string, Function>();
 let name: string | undefined;
+const titles: string[] = [];
 let reply: { stopReason: string; text: string } = { stopReason: "stop", text: "Fix the login bug" };
 let requests = 0;
 let signal: AbortSignal | undefined;
@@ -25,6 +26,8 @@ let branch: unknown[] = [message("user", "the login fails"), message("assistant"
 let sessionId = "a";
 const ctx = {
   mode: "tui",
+  cwd: "/workspaces/example",
+  ui: { setTitle: (value: string) => titles.push(value) },
   model: {},
   isIdle: () => true,
   sessionManager: { getBranch: () => branch, getSessionId: () => sessionId },
@@ -43,7 +46,10 @@ const ctx = {
 sessionName({
   on: (event: string, handler: Function) => handlers.set(event, handler),
   getSessionName: () => name,
-  setSessionName: (value: string) => (name = value),
+  setSessionName: (value: string) => {
+    name = value;
+    handlers.get("session_info_changed")!({ name }, ctx);
+  },
 } as any);
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const settle = async () => {
@@ -122,7 +128,39 @@ reply = { stopReason: "stop", text: "New session" };
 await settle();
 assert.equal(name, "New session", "A new session gets new attempts");
 
-// Pi must keep putting the session name in the terminal title, or Herdr shows no name.
+// Titles contain only the session name, with the folder as the unnamed fallback.
+name = "Example session";
+handlers.get("session_info_changed")!({ name }, ctx);
+assert.equal(titles.at(-1), name);
+name = "Manual name";
+handlers.get("session_info_changed")!({ name }, ctx);
+assert.equal(titles.at(-1), name);
+name = undefined;
+handlers.get("session_info_changed")!({ name }, ctx);
+assert.equal(titles.at(-1), "example");
+name = "Resumed session";
+handlers.get("session_start")!({}, ctx);
+await new Promise((resolve) => setTimeout(resolve, 10));
+assert.equal(titles.at(-1), name, "Startup restores a plain title");
+handlers.get("agent_start")!({}, ctx);
+assert.equal(titles.at(-1), name);
+for (const mode of ["print", "json", "rpc"]) {
+  ctx.mode = mode;
+  const count = titles.length;
+  handlers.get("session_start")!({}, ctx);
+  handlers.get("session_info_changed")!({ name }, ctx);
+  handlers.get("agent_start")!({}, ctx);
+  await settle();
+  assert.equal(titles.length, count, "Non-TUI modes do not write terminal titles");
+}
+ctx.mode = "tui";
+const count = titles.length;
+handlers.get("session_start")!({}, ctx);
+handlers.get("session_shutdown")!({}, ctx);
+await new Promise((resolve) => setTimeout(resolve, 10));
+assert.equal(titles.length, count, "Shutdown cancels the deferred title update");
+
+// Pi still updates its default title before the extension handles a rename.
 const pkg = process.env.PI_PACKAGE;
 if (pkg) {
   const source = readFileSync(join(pkg, "dist/modes/interactive/interactive-mode.js"), "utf8");

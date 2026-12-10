@@ -1,7 +1,8 @@
-/** Name an unnamed session after its first settled turn, once. Pi puts the name in the terminal
- * title, so Herdr and other terminals show it as the tab name. A name from /name always wins.
+/** Name an unnamed session after its first settled turn, once. Use only the session name in the
+ * terminal title, so Herdr has more room for it. A name from /name always wins.
  * Not carried over from the cmux bridge: renaming as the conversation moves on.
  */
+import { basename } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 // A provider that keeps failing costs one request per turn without this limit.
@@ -28,7 +29,12 @@ export function cleanTitle(text: string): string | undefined {
 export default function sessionName(pi: ExtensionAPI) {
   let request: AbortController | undefined;
   let attempts = 0;
+  let titleTimer: ReturnType<typeof setTimeout> | undefined;
+  const setTitle = (ctx: ExtensionContext) => {
+    if (ctx.mode === "tui") ctx.ui.setTitle(pi.getSessionName() || basename(ctx.cwd));
+  };
   const cancel = () => {
+    clearTimeout(titleTimer);
     request?.abort();
     request = undefined;
   };
@@ -98,12 +104,17 @@ export default function sessionName(pi: ExtensionAPI) {
   };
 
   // Pi waits for agent_settled handlers and defers the next prompt until they return.
+  pi.on("session_info_changed", (_event, ctx) => setTitle(ctx));
+  pi.on("agent_start", (_event, ctx) => setTitle(ctx));
   pi.on("agent_settled", (_event, ctx) => {
+    setTitle(ctx);
     void name(ctx);
   });
-  pi.on("session_start", () => {
+  pi.on("session_start", (_event, ctx) => {
     cancel();
     attempts = 0;
+    // Defer past Pi's built-in title update during startup and session replacement.
+    if (ctx.mode === "tui") titleTimer = setTimeout(() => setTitle(ctx), 0);
   });
   pi.on("session_shutdown", cancel);
 }
