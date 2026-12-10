@@ -1,0 +1,17 @@
+#!/bin/bash
+#
+# Installs the MCP servers and skills that apm.yml declares, with scripts/extensions/apm/install.sh,
+# the script that `just apm` runs. chezmoi runs it again when apm.yml changes:
+# {{ include "apm.yml" | sha256sum }}
+set -eu
+
+if ! command -v apm >/dev/null; then
+  echo "apm: no apm, skipped" >&2
+  exit 0
+fi
+echo "apm: apm.yml changed, installing the APM deps"
+# The install takes minutes. A failure warns and exits 0, so that it does not stop the other scripts
+# and does not run again on each apply. chezmoi then records the hash: run `just apm` after a fix.
+if ! {{ joinPath .chezmoi.sourceDir "scripts/extensions/apm/install.sh" | quote }}; then
+  echo "apm: the install failed, see the errors above. Fix the cause, then run \`just apm\`" >&2
+fi

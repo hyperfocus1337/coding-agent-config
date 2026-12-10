@@ -1,0 +1,16 @@
+#!/bin/bash
+#
+# Updates the pi packages that ~/.pi/agent/settings.json lists, then the model catalogs, the same as
+# `just pi-update`. The packages are not pinned. pi installs a missing package at startup, but it
+# does not update one. chezmoi runs this script again in a new month:
+# {{ now | date "2006-01" }}
+set -eu
+
+# A pi that does not start cannot update itself, such as after a broken global install.
+if ! command -v pi >/dev/null || ! pi --version >/dev/null 2>&1; then
+  echo "pi-update: no working pi, skipped" >&2
+  exit 0
+fi
+echo "pi-update: new month, updating the pi packages and model catalogs"
+pi update --extensions
+pi update --models
