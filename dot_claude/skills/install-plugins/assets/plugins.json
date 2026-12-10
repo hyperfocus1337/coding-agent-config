@@ -193,7 +193,7 @@
       "url": "https://directus.com/docs/guides/ai/agent-skills",
       "scope": "project",
       "status": "project-candidate",
-      "why": "bundles the hosted Directus docs MCP server at https://directus.com/docs/mcp and 12 Directus skills, about 1,300 resident tokens. Each skill description tells the agent to load it first, before it explores code. A single plugin MCP server or skill cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. The docs server searches the Directus documentation only. For access to a Directus instance, take the directus row in install-mcp too. Same skills as the directus/agent-skills/skills/<name> APM row in install-skills, which brings no MCP server but also reaches other harnesses. Do not install both.",
+      "why": "bundles the hosted Directus docs MCP server at https://directus.com/docs/mcp and 12 Directus skills, about 1,300 resident tokens. Each skill description tells the agent to load it first, before it explores code. A single plugin MCP server or skill cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. The docs server searches the Directus documentation only. For access to a Directus instance, take the directus row in install-mcp too. Do not also take the directus-docs row in install-mcp, which is the same docs server. Same skills as the directus/agent-skills/skills/<name> APM row in install-skills, which brings no MCP server but also reaches other harnesses. Do not install both.",
       "use_when": "repo that works with Directus and needs the Directus docs MCP server"
     }
   ]

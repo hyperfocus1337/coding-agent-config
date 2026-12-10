@@ -50,6 +50,19 @@
         "headers": { "Authorization": "Bearer ${DIRECTUS_TOKEN}" }
       }
     },
+    "directus-docs": {
+      "summary": "Directus hosted docs server: search and read the Directus documentation and selected Directus GitHub source.",
+      "docs": "https://directus.com/docs/mcp-help",
+      "secrets": [],
+      "prompts": [],
+      "notes": "Needs no authentication. Reads public documentation only, with no access to a Directus instance: for that, take the directus row too. The URL must keep the /docs prefix. Claude Code can take the directus@directus-agent-skills plugin from install-plugins instead, which bundles this server and the 12 Directus skills. Do not install both.",
+      "dep": {
+        "name": "directus-docs",
+        "registry": false,
+        "transport": "http",
+        "url": "https://directus.com/docs/mcp"
+      }
+    },
     "claude-design": {
       "summary": "Anthropic hosted design MCP backing Claude's design/artifact styling.",
       "docs": "https://api.anthropic.com/v1/design/mcp",

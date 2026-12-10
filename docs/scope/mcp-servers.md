@@ -26,6 +26,12 @@ Interact with a Directus instance: collections, fields, items, files, flows, and
 
 The 12 Directus skills install separately through the `directus/agent-skills/skills/<name>` APM row in `install-skills`. Claude Code can take the `directus@directus-agent-skills` plugin through `install-plugins` instead, which bundles the same skills and the Directus docs MCP server, not this instance server. Do not install both the APM row and the plugin.
 
+### directus-docs (http)
+
+The hosted Directus docs server: it searches and reads the Directus documentation and selected Directus GitHub source. Endpoint: `https://directus.com/docs/mcp`. It needs no authentication and has no access to a Directus instance, so take the `directus` row too for that. The URL must keep the `/docs` prefix. Docs: [directus.com/docs/mcp-help](https://directus.com/docs/mcp-help).
+
+Claude Code can take the `directus@directus-agent-skills` plugin through `install-plugins` instead, which bundles this server and the 12 Directus skills. Do not install both.
+
 ### claude-design (http)
 
 Anthropic's hosted design MCP, backing Claude's design and artifact styling tooling. Authenticates through your existing Claude Code credentials, so no extra secret is needed. Endpoint: `https://api.anthropic.com/v1/design/mcp`.
