@@ -41,6 +41,32 @@ const SESSION_FLAGS = {
   "--fork-session": 0,
 };
 
+// Claude's flags whose value can have a space, so a last word after one is no task.
+const TEXT_FLAGS = new Set([
+  "--append-system-prompt",
+  "--system-prompt",
+  "--settings",
+  "--agents",
+  "--mcp-config",
+]);
+
+// A Claude argv without the task it started with, which is its last word. A reopened tab resumes
+// the session, and the task would run in it a second time.
+// shortcut: a task is told from a flag value by its space; a task of one word runs again. Read the
+// task from Herdr if tab.new ever records it.
+function withoutTask(argv) {
+  const last = argv.at(-1) ?? "";
+  const task = argv.length > 1 && /\s/.test(last) && !TEXT_FLAGS.has(argv.at(-2));
+  return task ? argv.slice(0, -1) : argv;
+}
+
+// The fish command that gets back into the session of a Claude that ran as argv.
+function claudeResume(argv, session) {
+  const resume = session ? ["--resume", session] : ["--continue"];
+  const words = ["command", ...withoutFlags(withoutTask(argv), SESSION_FLAGS), ...resume];
+  return ["fish", "-C", words.map(fishQuote).join(" ")];
+}
+
 function withoutFlags(argv, flags) {
   const out = [];
   for (let i = 0; i < argv.length; i++) {
@@ -51,7 +77,20 @@ function withoutFlags(argv, flags) {
   return out;
 }
 
-// The {pid, comm} lines of `ps -o pid=,comm=`, comm without its folder.
+// Prints the session file of the Claude with pid $1 on another machine, or nothing.
+const REMOTE_SESSION = 'cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/sessions/$1.json" 2>/dev/null';
+
+// The key of a process group in the probe cache: process group IDs repeat between machines.
+function groupKey(machine, pgid) {
+  return (machine ?? "") + ":" + pgid;
+}
+
+// The machine of a terminal address (vps/t7), or null for this computer (t7).
+function machineOf(address) {
+  return address.includes("/") ? address.split("/")[0] : null;
+}
+
+// The {pid, comm} lines of `ps -o pid=,comm=` or `pgrep -l`, comm without its folder.
 function parseGroup(stdout) {
   return stdout
     .split("\n")
@@ -78,20 +117,17 @@ function reopenArgv(run) {
   if (!run) return undefined;
   if (run.resume) return ["fish", "-C", run.resume];
   // A program started with the tab (a keys.json argv) starts again the same way, at once. A
-  // Claude started as fish -C 'claude ...' resumes its session.
+  // Claude resumes its session, without the task it started with.
   if (run.launched) {
     const [sh, flag, cmd] = run.argv;
+    if (sh === "claude") return claudeResume(run.argv, run.session);
     const claude = sh === "fish" && flag === "-C" && /^claude(\s|$)/.test(cmd ?? "");
     return claude && run.session ? ["fish", "-C", `${cmd} --resume ${run.session}`] : run.argv;
   }
   const { argv, agent, session } = run;
   // fish -C, as keys.json starts agents: the tab stays open in fish when the program ends.
   // shortcut: fish must be on the space's machine; use the machine's shell if a remote has none.
-  if (agent === "claude") {
-    const resume = session ? ["--resume", session] : ["--continue"];
-    const words = ["command", ...withoutFlags(argv, SESSION_FLAGS), ...resume];
-    return ["fish", "-C", words.map(fishQuote).join(" ")];
-  }
+  if (agent === "claude") return claudeResume(argv, session);
   if (agent === "pi") return ["fish", "-C", "pi --continue"];
   return ["fish", "-C", "commandline -r -- " + fishQuote(argv.map(fishQuote).join(" "))];
 }
@@ -158,6 +194,25 @@ function selfCheck() {
     "claude without a session ID",
   );
   ok(same(reopenArgv({ argv: ["pi", ""], agent: "pi" })[2], "pi --continue"), "pi continues");
+  ok(
+    same(
+      reopenArgv({ argv: ["claude", "--model", "haiku", "fix the test"], agent: "claude" })[2],
+      "command claude --model haiku --continue",
+    ),
+    "claude does not get its task again",
+  );
+  ok(
+    same(withoutTask(["claude", "--append-system-prompt", "be short"]).length, 3) &&
+      same(withoutTask(["claude", "--model", "haiku"]).length, 3),
+    "a flag value is no task",
+  );
+  ok(
+    same(
+      reopenArgv({ argv: ["claude", "fix the test"], launched: true, session: "s" })[2],
+      "command claude --resume s",
+    ),
+    "a claude started with the tab resumes",
+  );
   const key = ["fish", "-C", "claude --permission-mode auto"];
   ok(
     same(reopenArgv({ argv: key, launched: true, session: "s" })[2], key[2] + " --resume s"),
@@ -173,6 +228,17 @@ function selfCheck() {
   // running() with a fixed probe: {comms, session} of the process group.
   const runs = (term, group) =>
     ReopenTab.prototype.running.call({ probe: () => group }, term, null);
+  ok(
+    same(
+      ReopenTab.prototype.running.call(
+        { probe: (pgid, machine) => ({ session: machine + pgid }) },
+        { pid: 1, program: { key: "claude" }, foreground: { pid: 7, argv: ["claude"] } },
+        "vps",
+      ),
+      { argv: ["claude"], agent: "claude", session: "vps7" },
+    ),
+    "a claude on a machine is probed there",
+  );
   const shell = { pid: 1, program: { shell: "fish" } };
   const fg = (argv, pid = 2) => ({ ...shell, foreground: { pid, argv } });
   ok(runs({ ...shell, foreground: null }) === undefined, "a finished terminal is not known");
@@ -268,8 +334,8 @@ export default class ReopenTab extends View {
     this.closed = [...this.closed, ...closedTabs(this.open, now, ready)].slice(-KEEP);
     this.open = now;
     // A process group that is no foreground any more is not probed again.
-    const fgs = new Set(ts.map((x) => x.foreground?.pid));
-    for (const pgid of this.groups.keys()) if (!fgs.has(pgid)) this.groups.delete(pgid);
+    const fgs = new Set(ts.map((x) => groupKey(machineOf(x.address), x.foreground?.pid)));
+    for (const key of this.groups.keys()) if (!fgs.has(key)) this.groups.delete(key);
   }
 
   // What runs in a terminal now (see reopenArgv), null for a shell with nothing in it, or
@@ -291,7 +357,7 @@ export default class ReopenTab extends View {
     if (!started && agent !== "claude") {
       return fg.pid === term.pid && term.program?.shell ? null : { argv: fg.argv, agent };
     }
-    const group = machine == null ? this.probe(fg.pid) : undefined;
+    const group = this.probe(fg.pid, machine);
     if (!started) return { argv: fg.argv, agent, session: group?.session };
     // Only shells left: the started program ended, and its fish -C shell waits for input.
     if (group?.comms?.every((c) => SHELLS.has(c))) return null;
@@ -300,22 +366,31 @@ export default class ReopenTab extends View {
 
   // The processes of a process group, and the session of a Claude among them, read at most every
   // PROBE_MS. ~/.claude/sessions/<pid>.json goes when Claude exits, so it is read while it runs.
-  // shortcut: only this computer is probed; a Claude on another machine reopens with --continue.
-  probe(pgid) {
-    const known = this.groups.get(pgid);
+  // A group on another machine is read there: with pgrep, as -g of the Linux ps is no process
+  // group, and with the Claude folder of that machine.
+  probe(pgid, machine) {
+    const key = groupKey(machine, pgid);
+    const known = this.groups.get(key);
     if (known && Date.now() - known.at < PROBE_MS) return known;
-    this.groups.set(pgid, { ...known, at: Date.now() });
+    this.groups.set(key, { ...known, at: Date.now() });
     (async () => {
-      const ps = await exec("ps", ["-o", "pid=,comm=", "-g", String(pgid)]);
+      const ps =
+        machine == null
+          ? await exec("ps", ["-o", "pid=,comm=", "-g", String(pgid)])
+          : await exec("pgrep", ["-l", "-g", String(pgid)], { on: machine });
       const procs = parseGroup(ps.stdout);
       // An unreadable session file keeps the last session, but only while a Claude runs.
       const claudes = procs.filter((x) => x.comm === "claude");
       let session = claudes.length ? known?.session : undefined;
       for (const p of claudes) {
-        const text = await readTextFile(`${home()}/.claude/sessions/${p.pid}.json`);
+        const text =
+          machine == null
+            ? await readTextFile(`${home()}/.claude/sessions/${p.pid}.json`)
+            : (await exec("sh", ["-c", REMOTE_SESSION, "sh", String(p.pid)], { on: machine }))
+                .stdout;
         session = (text && JSON.parse(text).sessionId) || session;
       }
-      this.groups.set(pgid, { comms: procs.map((x) => x.comm), session, at: Date.now() });
+      this.groups.set(key, { comms: procs.map((x) => x.comm), session, at: Date.now() });
     })().catch(() => {});
     return known;
   }
