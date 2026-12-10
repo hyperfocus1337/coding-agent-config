@@ -1,0 +1,17 @@
+#!/bin/bash
+#
+# Prints the tool pins in templates/web/mise.toml that differ from the host mise config, with the
+# command that updates them. The update needs Docker and a push, so this script only reminds.
+# chezmoi runs it again when the host pins or the cloud pins change:
+# {{ $host := joinPath .chezmoi.homeDir ".config/mise/config.toml" }}{{ if stat $host }}{{ include $host | sha256sum }}{{ end }}
+# {{ include "templates/web/mise.toml" | sha256sum }}
+set -eu
+
+# The host pins are on the Mac only. The devcontainer shares this source and stays silent.
+[ "${CHEZMOI_OS:-}" = darwin ] || exit 0
+if ! command -v yq >/dev/null; then
+  echo "cloud-pins: no yq, skipped" >&2
+  exit 0
+fi
+# A failure only warns, so that it does not stop the scripts after this one.
+"$CHEZMOI_SOURCE_DIR/scripts/cloud/bump.sh" --check || echo "cloud-pins: the check failed, see the errors above" >&2

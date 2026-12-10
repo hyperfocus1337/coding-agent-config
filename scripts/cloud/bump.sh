@@ -3,7 +3,11 @@
 # mise config in the chezmoi source also pins (mise-bump bumps it each month), and
 # chezmoi from `chezmoi --version`. Then lock and run check.sh. Review, commit,
 # and push the change yourself. Needs docker.
+# With --check it only prints the pins that differ from the host, and changes nothing.
 set -euo pipefail
+
+check=0
+[[ "${1:-}" == --check ]] && check=1
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
@@ -12,7 +16,9 @@ WEB="$REPO/templates/web"
 # --- Host versions ---
 # Each tool in mise.toml that the host config also pins, with chezmoi from
 # `chezmoi --version`. A tool the host does not pin keeps its cloud pin.
-host_config="$(chezmoi source-path)/dot_config/mise/config.toml"
+# The deployed copy, not `chezmoi source-path`: chezmoi runs --check inside an apply, where a
+# second chezmoi that reads the source state waits for the state lock and fails.
+host_config="$HOME/.config/mise/config.toml"
 changed=0
 while read -r key; do
   if [[ "$key" == chezmoi ]]; then
@@ -27,6 +33,11 @@ while read -r key; do
   }
   old="$(yq -p toml -oy ".tools[\"$key\"]" "$WEB/mise.toml")"
   [[ "$old" == "$new" ]] && continue
+  if [[ "$check" == 1 ]]; then
+    echo "cloud-pins: $key is $old in the cloud and $new on the host"
+    changed=1
+    continue
+  fi
 
   # --- Write ---
   # sed keeps the comments that a TOML rewrite would drop. Its pattern matches the
@@ -41,6 +52,11 @@ while read -r key; do
 done < <(yq -p toml -oy '.tools | keys | .[]' "$WEB/mise.toml")
 if [[ "$changed" == 0 ]]; then
   echo "cloud-tools-bump: the cloud pins match the host"
+  exit 0
+fi
+
+if [[ "$check" == 1 ]]; then
+  echo "cloud-pins: update the cloud pins: cd $REPO && just cloud-tools-bump"
   exit 0
 fi
 
