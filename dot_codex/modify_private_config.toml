@@ -29,11 +29,11 @@ memories = true
 
 # ── Context7 API key ──────────────────────────────────────────────────────────
 # Codex reads a bearer_token_env_var from its own environment, which has no key,
-# so the key from the repo's .envrc goes into the file, as apm does for Claude.
+# so the key from the repo's .env goes into the file, as apm does for Claude.
 # Without a key, a key from an earlier apply stays.
-envrc = Path(os.environ["CHEZMOI_SOURCE_DIR"], ".envrc")
-text = envrc.read_text() if envrc.exists() else ""
-key = match[1] if (match := re.search(r"^export CONTEXT7_API_KEY=[\"']?([^\"'\s]+)", text, re.M)) else None
+dotenv = Path(os.environ["CHEZMOI_SOURCE_DIR"], ".env")
+text = dotenv.read_text() if dotenv.exists() else ""
+key = match[1] if (match := re.search(r"^(?:export )?CONTEXT7_API_KEY=[\"']?([^\"'\s]+)", text, re.M)) else None
 
 # ── Standalone chat folder ────────────────────────────────────────────────────
 # The ChatGPT desktop app gives each Codex chat outside a project a work folder,

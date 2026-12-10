@@ -20,11 +20,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 # APM prompts for API keys when they're absent from the env. direnv normally
-# loads .envrc, but a fresh checkout (no `direnv allow`) leaves it unset. Source
-# .envrc directly so this works with or without direnv.
-if [ -z "${CONTEXT7_API_KEY:-}" ] && [ -f "$REPO_ROOT/.envrc" ]; then
+# loads .env through .envrc, but a fresh checkout (no `direnv allow`) leaves it
+# unset. Source .env directly so this works with or without direnv.
+if [ -z "${CONTEXT7_API_KEY:-}" ] && [ -f "$REPO_ROOT/.env" ]; then
+  set -a
   # shellcheck disable=SC1091
-  . "$REPO_ROOT/.envrc"
+  . "$REPO_ROOT/.env"
+  set +a
 fi
 
 # apm checks every ref against the GitHub API, which allows 60 requests an hour without a token.

@@ -3,7 +3,6 @@ dist/skills/
 apm_modules/
 /assets
 .env
-.envrc
 __pycache__/
 .ruff_cache/
 .claude/worktrees/

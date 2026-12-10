@@ -13,7 +13,7 @@ command -v uv >/dev/null 2>&1 || {
 
 in=$(mktemp)
 out=$(mktemp)
-src=$(mktemp -d) # stands in for the chezmoi source dir that holds .envrc
+src=$(mktemp -d) # stands in for the chezmoi source dir that holds .env
 trap 'rm -rf "$in" "$out" "$src"' EXIT
 fail=0
 
@@ -78,7 +78,7 @@ run </dev/null >"$out"
 check "empty stdin gives repo keys only" '! rg -q "tui|projects" "$out" && rg -qx "\[mcp_servers.context7\]" "$out"'
 check "new config has live web search at root" 'python3 -c '\''import sys, tomllib; assert tomllib.load(open(sys.argv[1], "rb"))["web_search"] == "live"'\'' "$out"'
 
-# Context7 API key: none keeps the current key, else .envrc wins. A stdio env key moves to
+# Context7 API key: none keeps the current key, else .env wins. A stdio env key moves to
 # the header.
 printf '[mcp_servers.context7]\ncommand = "npx"\n\n[mcp_servers.context7.env]\nCONTEXT7_API_KEY = "old-key"\n' >"$in"
 run <"$in" >"$out"
@@ -86,9 +86,9 @@ check "stdio key moves to header" 'python3 -c '\''import sys, tomllib; c = tomll
 cp "$out" "$in"
 run <"$in" >"$out"
 check "no key keeps current header" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer old-key"'\'' "$out"'
-printf 'export CONTEXT7_API_KEY="envrc-key"\n' >"$src/.envrc"
+printf 'CONTEXT7_API_KEY="dotenv-key"\n' >"$src/.env"
 run <"$in" >"$out"
-check "key from .envrc" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer envrc-key"'\'' "$out"'
+check "key from .env" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer dotenv-key"'\'' "$out"'
 
 # PreToolUse: this repo's groups 0 and 1 turn on, a later group and another
 # event stay off, and the trusted_hash stays.
