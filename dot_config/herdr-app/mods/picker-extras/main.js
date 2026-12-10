@@ -7,7 +7,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, shared, setShared } from "herdr";
+import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, shared, setShared, layoutOptions } from "herdr";
 import { label, leadOf, programOf } from "./label.js";
 
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
@@ -151,7 +151,11 @@ export default class Picker extends View {
     let y = 0;
     rows.forEach((r) => { tops.push(y); y += H[r.kind] ?? 32; });
     const total = y;
-    const height = Math.min(320, this.listHeight ?? 320);
+    // The Picker height choice of the layout: the most the list takes. "full" stops at the popup,
+    // which mod.json keeps at 0.8 of the window height.
+    const opt = layoutOptions().picker_height;
+    const cap = opt === "full" ? Infinity : Number(opt) || 320;
+    const height = Math.min(cap, this.listHeight ?? cap);
     const fixed = total > height;
     const maxScroll = Math.max(0, total - height);
     this.scroll = Math.max(0, Math.min(this.scroll, maxScroll));
@@ -273,7 +277,7 @@ export default class Picker extends View {
             this.listHeight = size.height / settings().zoom;
             cx.notify();
           })
-          .h(Math.min(320, total))
+          .h(Math.min(cap, total))
           .min_h(0)
           .mb(6)
           .when(fixed, (el) =>

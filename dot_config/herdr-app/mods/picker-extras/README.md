@@ -10,6 +10,10 @@ A tab with no agent status shows its program icon from the tab bar, in place of 
 
 The palette entry "Go to space or tab…" (⌘⇧P) still opens the shipped picker, because Herdr writes the palette in `frame/` again at each start.
 
+## List height
+
+The shipped picker scrolls its list past 320 px. This clone reads the Picker height choice of the layout, `picker_height` in `../../layouts/compact.json`: 320, 480, 640 or Full. Full lets the list grow until the popup reaches 0.8 of the window height, the `overlay.height` of `mod.json`. A layout without that option keeps 320 px.
+
 ## Check and upgrade
 
 ```sh

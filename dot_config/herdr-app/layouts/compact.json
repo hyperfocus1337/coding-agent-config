@@ -16,6 +16,18 @@
       "label": "Agent spinners",
       "description": "A spinner for a working agent in the agents list, the tab bar and a folded folder. Off, a dot in the working colour, as for a done agent.",
       "default": true
+    },
+    "picker_height": {
+      "kind": "choice",
+      "label": "Picker height",
+      "description": "The most height the Go to… list (⌘P) takes before it scrolls. Full stops at 80% of the window height.",
+      "default": "320",
+      "choices": [
+        { "value": "320", "label": "320" },
+        { "value": "480", "label": "480" },
+        { "value": "640", "label": "640" },
+        { "value": "full", "label": "Full" }
+      ]
     }
   },
   "type": "row",
