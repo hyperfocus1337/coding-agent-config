@@ -1,7 +1,9 @@
 #!/bin/bash
 #
-# Prints the tool pins in templates/web/mise.toml that differ from the host mise config, with the
-# command that updates them. The update needs Docker and a push, so this script only reminds.
+# Sets the tool pins in templates/web/mise.toml to the host versions when they differ, with
+# scripts/cloud/bump.sh, which also locks them and tests them in Docker. You commit and push the
+# change: cloud sessions read the pins from main. Without Docker, or with changes of your own in
+# templates/web, it only prints the pins that differ.
 # chezmoi runs it again when the host pins or the cloud pins change:
 # {{ $host := joinPath .chezmoi.homeDir ".config/mise/config.toml" }}{{ if stat $host }}{{ include $host | sha256sum }}{{ end }}
 # {{ include "templates/web/mise.toml" | sha256sum }}
@@ -13,5 +15,31 @@ if ! command -v yq >/dev/null; then
   echo "cloud-pins: no yq, skipped" >&2
   exit 0
 fi
+src="$CHEZMOI_SOURCE_DIR"
+bump="$src/scripts/cloud/bump.sh"
 # A failure only warns, so that it does not stop the scripts after this one.
-"$CHEZMOI_SOURCE_DIR/scripts/cloud/bump.sh" --check || echo "cloud-pins: the check failed, see the errors above" >&2
+if ! pins="$("$bump" --check)"; then
+  echo "cloud-pins: the check failed, see the errors above" >&2
+  exit 0
+fi
+echo "$pins"
+case "$pins" in *"match the host"*) exit 0 ;; esac
+
+if [ -n "$(git -C "$src" status --porcelain -- templates/web)" ]; then
+  echo "cloud-pins: templates/web has changes that are not committed, so the pins stay" >&2
+  exit 0
+fi
+if ! docker info >/dev/null 2>&1; then
+  echo "cloud-pins: Docker does not run, so the pins stay" >&2
+  exit 0
+fi
+echo "cloud-pins: updating the cloud pins, this takes some minutes"
+if "$bump"; then
+  echo "cloud-pins: done. Commit and push templates/web to give the pins to the cloud sessions"
+else
+  # A bump that stops halfway leaves new pins without a lock, and the next run would see pins
+  # that match. templates/web was clean before, so put it back.
+  git -C "$src" checkout -q -- templates/web
+  git -C "$src" clean -fdq -- templates/web
+  echo "cloud-pins: the update failed and templates/web is as before. Fix the cause, then run \`just cloud-tools-bump\`" >&2
+fi
