@@ -78,10 +78,11 @@
       },
       "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
       "scope": "user",
-      "status": "user-keep",
+      "status": "superseded",
       "requires": ["typescript-language-server"],
-      "why": "same reasoning as pyright-lsp, for the other language in the image. The binary comes from Dockerfile.node in coding-agent-sandbox.",
-      "use_when": "always; the server starts only where there is TypeScript or JavaScript"
+      "why": "typescript-language-server needs tsserver.js, which TypeScript 7 does not ship, so the server starts only in a project with its own typescript 6 or older.",
+      "use_when": "always; the server starts only where there is TypeScript or JavaScript",
+      "superseded_by": "the typescript6-lsp mod in dot_claude/mods, which gives typescript-language-server a TypeScript 6 fallback and is on in enabledPlugins"
     },
     {
       "id": "cloudflare@cloudflare",

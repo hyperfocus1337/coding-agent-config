@@ -1,0 +1,9 @@
+{
+  "name": "claude-typescript-lsp",
+  "private": true,
+  "description": "The language server that the typescript6-lsp mod starts, with the TypeScript 6 it falls back to.",
+  "dependencies": {
+    "typescript": "6.0.3",
+    "typescript-language-server": "6.1.0"
+  }
+}

@@ -16,6 +16,11 @@
       "name": "prompt-snippets",
       "source": "./prompt-snippets",
       "description": "Toggle single-purpose prompt rules that are prepended or appended to your next message."
+    },
+    {
+      "name": "typescript6-lsp",
+      "source": "./typescript6-lsp",
+      "description": "TypeScript language server with a TypeScript 6 fallback, for code navigation and diagnostics in TypeScript and JavaScript files."
     }
   ]
 }

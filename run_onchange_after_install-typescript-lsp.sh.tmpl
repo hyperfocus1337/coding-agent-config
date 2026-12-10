@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# Install the language server that the typescript6-lsp mod starts. chezmoi runs this script
+# again when the lockfile changes.
+# pnpm-lock.yaml: {{ include "dot_claude/lsp/typescript/pnpm-lock.yaml" | sha256sum }}
+
+if ! command -v pnpm &>/dev/null; then
+  echo "WARN: 'pnpm' not found; the typescript6-lsp language server is not installed." >&2
+  exit 0
+fi
+
+cd "$HOME/.claude/lsp/typescript"
+pnpm install --frozen-lockfile --prod

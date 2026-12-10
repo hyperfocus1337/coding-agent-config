@@ -1,8 +1,8 @@
 # mods
 
-Mods are Claude Code plugins that change Claude's own interface or behaviour: a pane, a band above the prompt, a slash command, a hook on tool calls. Each one is a directory with `.claude-plugin/plugin.json` and a hooks module under `hooks/`.
+Mods are Claude Code plugins that change Claude's own interface or behaviour: a pane, a band above the prompt, a slash command, a hook on tool calls. Each one is a directory with `.claude-plugin/plugin.json` and a hooks module under `hooks/`. `typescript6-lsp` is the exception: it is a plugin with only a language server.
 
-This directory is a local marketplace named `local-mods`. `modify_private_settings.json.tmpl` registers it in `extraKnownMarketplaces` as a `directory` source at `~/.claude/mods`. It does not list the mods in `enabledPlugins`, because Claude Code installs each plugin listed there automatically. Install a mod by hand when you want it.
+This directory is a local marketplace named `local-mods`. `modify_private_settings.json.tmpl` registers it in `extraKnownMarketplaces` as a `directory` source at `~/.claude/mods`. It does not list the mods in `enabledPlugins`, because Claude Code installs each plugin listed there automatically. Install a mod by hand when you want it. `typescript6-lsp` is listed there, because it replaces an official plugin that was always on.
 
 `claude plugin install` also keeps a copy per version under `~/.claude/plugins/cache/local-mods/`. `claude plugin list` reports that a mod is read from `~/.claude/mods`, but a session kept the old code after an edit, a `/reload-plugins` and a restart. Bump the version for each edit, so the copy is refreshed too.
 
@@ -10,6 +10,7 @@ This directory is a local marketplace named `local-mods`. `modify_private_settin
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [`replay-theater`](replay-theater/)   | Step through the file edits Claude made in the last turn, one diff at a time.                                                                                                                 | [claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater) |
 | [`prompt-snippets`](prompt-snippets/) | Toggle single-purpose prompt rules that are added before or after your next message. Open the menu with `ctrl+\`. Its keys come from [`modify_keybindings.json`](../modify_keybindings.json). | [claude-marketplace](https://github.com/jordyvanvorselen/claude-marketplace/tree/main/plugins/prompt-snippets)           |
+| [`typescript6-lsp`](typescript6-lsp/) | Start `typescript-language-server` with a TypeScript 6 fallback, for the `LSP` tool and diagnostics after edits. Replaces the official `typescript-lsp` plugin.                               | this repo                                                                                                                |
 
 ## Add a mod
 

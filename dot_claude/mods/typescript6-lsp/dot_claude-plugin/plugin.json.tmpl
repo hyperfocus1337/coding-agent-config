@@ -1,0 +1,30 @@
+{{- $lsp := joinPath .chezmoi.homeDir ".claude/lsp/typescript/node_modules" -}}
+{
+  "name": "typescript6-lsp",
+  "version": "0.1.0",
+  "description": "TypeScript language server with a TypeScript 6 fallback, for code navigation and diagnostics in TypeScript and JavaScript files.",
+  "author": {
+    "name": "hyperfocus1337"
+  },
+  "lspServers": {
+    "typescript": {
+      "command": {{ joinPath $lsp ".bin/typescript-language-server" | toJson }},
+      "args": ["--stdio"],
+      "initializationOptions": {
+        "tsserver": {
+          "fallbackPath": {{ joinPath $lsp "typescript/lib/tsserver.js" | toJson }}
+        }
+      },
+      "extensionToLanguage": {
+        ".ts": "typescript",
+        ".tsx": "typescriptreact",
+        ".js": "javascript",
+        ".jsx": "javascriptreact",
+        ".mts": "typescript",
+        ".cts": "typescript",
+        ".mjs": "javascript",
+        ".cjs": "javascript"
+      }
+    }
+  }
+}
