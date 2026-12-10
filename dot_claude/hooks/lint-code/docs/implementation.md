@@ -2,7 +2,7 @@
 
 ## Files and boundaries
 
-`core.ts` selects files, routes each file to a linter by its extension, runs the linter, and collects coverage notices. `io.ts` supplies file reads and process execution. `command.ts`, `pi.ts`, and `omp.ts` handle agent boundaries. `repository.ts` is the noninteractive full-repository entry point. The core has no Node imports.
+`core.ts` selects files, routes each file to a linter by its extension or shebang, runs the linter, and collects coverage notices. `io.ts` supplies file reads and process execution. `command.ts`, `pi.ts`, and `omp.ts` handle agent boundaries. `repository.ts` is the noninteractive full-repository entry point. The core has no Node imports.
 
 Each module in `linters/` holds one linter: its `CLAUDE_LINT_DISABLE` key, its extensions, how it builds its command and finds its configuration, and the output that means it could not check the file. `linters/yaml.ts` holds both yamllint and ansible-lint, because each YAML file goes to exactly one of them. `linters/find-config.ts` holds the configuration search that the YAML and Terraform modules share. The modules import only types from `core.ts`, so the imports have no cycle at run time.
 
@@ -14,7 +14,7 @@ The configuration files deploy under `~/.claude/hooks/lint-code/config/`, with c
 
 Git returns NUL-separated paths, preserving spaces, newlines, and non-ASCII names. The changed-file check combines the diff against HEAD with untracked files. Before HEAD exists, it uses tracked and untracked files, so staged initial files are included. The explicit full check uses tracked and untracked files regardless of HEAD.
 
-A set removes duplicate paths. Each selected file must have a supported extension and be a regular file. Stop hooks exclude temporary directories, including macOS `/private/tmp` and `$TMPDIR`; the explicit full check permits them. Selection failures produce coverage notices in stop hooks and fail the explicit command.
+A set removes duplicate paths. Each selected file must be a regular file with a supported extension or shebang. Stop hooks exclude temporary directories, including macOS `/private/tmp` and `$TMPDIR`; the explicit full check permits them. Selection failures produce coverage notices in stop hooks and fail the explicit command.
 
 The diff includes pre-existing uncommitted work. A `shortcut:` comment names that limit and the upgrade to transcript-based tracking.
 

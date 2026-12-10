@@ -18,8 +18,10 @@ export function nodeIo(cwd: string): Io {
         const [program = "", ...args] = argv;
         const child = spawn(program, args, {
           cwd: options?.cwd ?? cwd,
-          stdio: ["ignore", "pipe", "pipe"],
+          stdio: ["pipe", "pipe", "pipe"],
         });
+        // A linter that exits before it reads everything must not crash the hook.
+        child.stdin.on("error", () => {}).end(options?.stdin);
         let stdout = "";
         let stderr = "";
         let timedOut = false;

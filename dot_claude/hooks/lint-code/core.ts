@@ -20,7 +20,7 @@ export interface Io {
    */
   run(
     argv: string[],
-    options?: { cwd?: string },
+    options?: { cwd?: string; stdin?: string },
   ): Promise<{ exitCode: number; output: string } | undefined>;
 }
 
@@ -59,22 +59,47 @@ export interface Linter {
    * skips a command whose program the repository turns off. toggle-hook PARTS holds the keys.
    */
   tools: string[];
-  /** The command and the folder to run it in, else the repository root; undefined skips. */
+  /** The first line of a script that the linter takes when the file name has no extension. */
+  shebang?: RegExp;
+  /**
+   * The command and the folder to run it in, else the repository root; undefined skips. With
+   * stdin the command reads that text and not the file, and rewrite puts the file name back in
+   * the output.
+   */
   command(
     file: string,
     io: Io,
     settings: Settings,
-  ): Promise<{ argv: string[]; cwd?: string } | undefined>;
+  ): Promise<
+    | { argv: string[]; cwd?: string; stdin?: string; rewrite?: (output: string) => string }
+    | undefined
+  >;
   /** Output that tells the linter could not check the file, not a lint finding. */
   unavailable?: RegExp;
 }
 
 export const LINTERS: Linter[] = [ruff, oxlint, shellcheck, yaml, tflint, markdown];
 
-const linterOf = (file: string) => {
-  const extension = /\.([^./]+)$/.exec(file)?.[1];
-  return LINTERS.find(({ extensions }) => extension && extensions.includes(extension));
+/**
+ * The linter by extension. A file without an extension, and a .tmpl template, goes by its
+ * shebang: only a linter with a shebang takes a template, so no linter reads a YAML template.
+ */
+const linterOf = async (file: string, io: Io) => {
+  const name = file.slice(file.lastIndexOf("/") + 1);
+  const template = name.endsWith(".tmpl");
+  const extension = /\.([^.]+)$/.exec(template ? name.slice(0, -5) : name)?.[1];
+  const found = LINTERS.find(
+    ({ extensions, shebang }) =>
+      extension && extensions.includes(extension) && (!template || shebang),
+  );
+  if (found || (extension && !template)) return found;
+  const first = shebangOf(await io.read(file).catch(() => ""));
+  return LINTERS.find(({ shebang }) => shebang?.test(first));
 };
+
+/** The first line that is not a template action, so a shebang below {{ if }} counts. */
+export const shebangOf = (text: string) =>
+  text.split("\n", 3).find((line) => !line.startsWith("{{")) ?? "";
 
 /**
  * check for the agent adapters: the lint errors, and the coverage notices with an exception as
@@ -108,7 +133,7 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
   if (top.exitCode !== 0)
     return settings.all ? "Lint check failed: not in a Git repository.\n" : undefined;
   const root = top.output.replace(/\n$/, "");
-  const run: Io["run"] = (argv, options) => io.run(argv, { cwd: options?.cwd ?? root });
+  const run: Io["run"] = (argv, options) => io.run(argv, { ...options, cwd: options?.cwd ?? root });
   // A value that is not a boolean makes git exit 128 and keeps the hook or tool on.
   const repoKeyOff = async (key: string) =>
     (
@@ -166,7 +191,6 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
   const tmpdir = settings.tmpdir?.replace(/^\/private/, "").replace(/\/$/, "");
   const files: string[] = [];
   for (const name of changed) {
-    if (!linterOf(name)) continue;
     const file = `${root}/${name}`;
     const plain = file.replace(/^\/private/, "");
     if (
@@ -174,7 +198,8 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
       (/^\/(var\/)?tmp\//.test(plain) || (tmpdir && plain.startsWith(`${tmpdir}/`)))
     )
       continue;
-    if ((await io.stat(file))?.isFile) files.push(file);
+    // stat comes first: linterOf reads a file that has no extension.
+    if ((await io.stat(file))?.isFile && (await linterOf(file, io))) files.push(file);
   }
   return files;
 }
@@ -201,12 +226,12 @@ export async function lint(
     notices.add(message);
   };
   for (const file of files) {
-    const linter = linterOf(file);
+    const linter = await linterOf(file, io);
     if (!linter || off.includes("all") || off.includes(linter.key)) continue;
     const found = await linter.command(file, io, settings);
     if (!found || settings.toolsOff?.has(found.argv[0] ?? "")) continue;
     const program = found.argv[0];
-    const ran = await io.run(found.argv, { cwd: found.cwd });
+    const ran = await io.run(found.argv, { cwd: found.cwd, stdin: found.stdin });
     if (
       !ran ||
       ran.exitCode < 0 ||
@@ -218,7 +243,7 @@ export async function lint(
       );
       continue;
     }
-    output += ran.output;
+    output += found.rewrite?.(ran.output) ?? ran.output;
     if (ran.exitCode !== 0) failed = true;
   }
   return failed ? output : undefined;

@@ -96,6 +96,38 @@ for (const output of [
     undefined,
   );
 }
+// A file without an extension goes by its shebang. A .tmpl goes to shellcheck only, with its
+// actions replaced, and only in a chezmoi source.
+const scripts = stub(["/r/.chezmoiignore"], {
+  "/r/bin/tool": "#!/usr/bin/env bash\necho\n",
+  "/r/bin/fishy": "#!/usr/bin/env fish\n",
+  "/r/run_a.sh.tmpl":
+    '{{ if eq .chezmoi.os "linux" -}}\n#!/bin/bash\nx={{ .a |\n quote }}\n{{ end }}\n',
+  "/r/executable_b.tmpl": "#!/bin/sh\n",
+  "/r/c.yaml.tmpl": "a: {{ .b }}\n",
+});
+await lint(
+  ["/r/bin/tool", "/r/bin/fishy", "/r/run_a.sh.tmpl", "/r/executable_b.tmpl", "/r/c.yaml.tmpl"],
+  scripts.io,
+  { ...settings, root: "/r" },
+);
+assert.deepEqual(scripts.ran, [
+  ["shellcheck", "-S", "warning", "/r/bin/tool"],
+  ["shellcheck", "-S", "warning", "-s", "bash", "-"],
+  ["shellcheck", "-S", "warning", "-s", "sh", "-"],
+]);
+assert.equal(scripts.inputs[1], ":\n#!/bin/bash\nx=__TMPL__\n\n:\n");
+const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
+await lint(["/o/run_a.sh.tmpl"], elsewhere.io, { ...settings, root: "/o" });
+assert.deepEqual(elsewhere.ran, []);
+assert.equal(
+  await lint(
+    ["/r/run_a.sh.tmpl"],
+    { ...scripts.io, run: async () => ({ exitCode: 1, output: "In - line 3:\n" }) },
+    { ...settings, root: "/r" },
+  ),
+  "In /r/run_a.sh.tmpl line 3:\n",
+);
 // Repo keys: ansible-lint off gives Ansible YAML the yamllint checks; both off skip it.
 const noAnsible = stub();
 await lint(["/r/roles/a.yaml", "a.py"], noAnsible.io, {
@@ -248,6 +280,11 @@ try {
   ]);
   assert.equal(unicode?.output, "é");
   assert.equal(await nodeIo(tmp).run([`${tmp}/missing-linter`]), undefined);
+  const piped = await nodeIo(tmp).run(
+    [process.execPath, "-e", "process.stdin.pipe(process.stdout)"],
+    { stdin: "from stdin" },
+  );
+  assert.equal(piped?.output, "from stdin");
   assert.equal(command().status, 0); // No changes.
   assert.deepEqual(starts(), []);
   const full = spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {

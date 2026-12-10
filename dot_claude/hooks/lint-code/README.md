@@ -16,10 +16,12 @@ The hook finds the Git repository root and checks supported regular files from t
 | ------------------------------------------------------------ | ---------------------------------------------------- |
 | `.py`                                                        | `ruff check --quiet --no-cache`                      |
 | `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts` | `oxlint --deny-warnings`                             |
-| `.sh`, `.bash`                                               | `shellcheck -S warning`                              |
+| `.sh`, `.bash`, or a shell shebang                           | `shellcheck -S warning`                              |
 | `.yml`, `.yaml`                                              | `yamllint --strict` or `ansible-lint -q`             |
 | `.tf`                                                        | `tflint --filter=<file> --format=compact --no-color` |
 | `.md`, `.markdown`                                           | `rumdl check --enable <17 rules>`                    |
+
+A file without an extension goes to shellcheck when its first line is a `sh`, `bash`, `dash`, or `ksh` shebang. In a chezmoi source, shellcheck also takes a `.tmpl` file that has the `.sh.tmpl` or `.bash.tmpl` ending or a shell shebang. shellcheck cannot parse template actions, so the hook replaces each `{{ … }}` with a placeholder word on the same line, and shellcheck reads that text. It does not report a missing quote around an action. Templates in other languages, and `.tmpl` files outside a chezmoi source, are not checked.
 
 `.tfvars` and prose are not checked. [`lint-prose`](../lint-prose/README.md) remains separate.
 
