@@ -13,7 +13,7 @@ import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, set
 import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
-import { overlayInit, overlayView, foldered, dropInto, newFolderButton, dropZone } from "./folder-ui.js";
+import { overlayInit, overlayView, foldered, dropInto, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, startTabRequests, selfCheck as tabsCheck } from "./tabs.js";
 import { tabOverlayInit, tabOverlayView, tabBar } from "./tabs-ui.js";
 
@@ -389,6 +389,8 @@ export default class Spaces extends View {
       return layout === "loading" || (!layout && this.machines.some(k => k.name === m && k.state === "connected"))
         || spaces().some(s => (s.machine ?? null) === m && !this.shown.has(s.id));
     };
+    // With machine headers, each header has its own folder icon instead of the Spaces header.
+    this.headers = remote.length > 0;
     const loadingRow = m => h_flex().id(`machine-loading-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).items_center().when(collapsed, el => el.justify_center()).text_size(12).text_color(t.dim).child(collapsed ? "…" : "Loading…");
     if (!remote.length) {
       if (loading(null) && !rows.length) return [loadingRow(null)];
@@ -407,6 +409,8 @@ export default class Spaces extends View {
       const folded = this.folded.has(m);
       const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
+      // The + and the folder icon take back their padding with negative margins, and the folder icon
+      // and the dot get 3 px more: the icons are about 10 px apart.
       const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
         .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
         .cursor_pointer().hover(s => s.bg(t.hover))
@@ -431,9 +435,10 @@ export default class Spaces extends View {
               .tooltip(repair?.error || "This machine was rebuilt or replaced. Click to connect to the new one.")
               .on_click((_e, cx) => { cx.stop_propagation(); this.reconnect(machine, cx); })
               .child(repair?.busy ? "Connecting…" : "Connect"))))
-          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).mx(-4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => { cx.stop_propagation(); newSpaceIn(m, null); }).child("+")))
-          .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
+          .when(connected, el => el.child(machineFolderButton(m, t)))
+          .child(div().size(6).rounded(3).flex_none().when(connected, el => el.ml(3)).bg(connected ? t.ansi2 : t.dim))
           .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
       const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
         .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
@@ -594,8 +599,9 @@ export default class Spaces extends View {
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         .when(!collapsed, el => el.relative().child("Spaces").children(tabBar(this, t)))
-        .child(h_flex().gap(2).when(!collapsed, (el) => el.child(newFolderButton(this, t))).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
-          .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))))
+        .child(h_flex().gap(2).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))
+          .when(!collapsed && !this.headers, (el) => el.child(newFolderButton(this, t)))))
       .on_mouse_up("left", () => { this.overTab = null; })
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.

@@ -117,6 +117,25 @@ export const newFolderButton = (v, t) =>
     .on_click(() => newFolder(null))
     .child(svg("mods/workspace-chrome/folder-plus.svg").size(14));
 
+// The folder icon on a machine header: a new folder of that machine (null: this computer).
+export const machineFolderButton = (machine, t) =>
+  div()
+    .id(`folder-new-${machine ?? "local"}`)
+    .flex_none()
+    .px(4)
+    // The padding is the hover area only; with ml(-1) the icon sits 10 px right of the +.
+    .ml(-1)
+    .mr(-4)
+    .py(2)
+    .rounded(4)
+    .hover((s) => s.bg(t.hover).text_color(t.foreground))
+    .tooltip(machine ? `New folder on ${machine}` : "New folder")
+    .on_click((_e, cx) => {
+      cx.stop_propagation();
+      newFolder(machine);
+    })
+    .child(svg("mods/workspace-chrome/folder-plus.svg").size(12));
+
 // Space id dropped into folder, or out of its folder with null.
 export function dropInto(v, id, folder) {
   const s = spaces().find((x) => x.id === id);

@@ -26,7 +26,7 @@ New (untracked) files do not count. A row with no changes shows nothing after th
 
 | To                                  | Do this                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------- |
-| make a folder                       | click the folder icon next to the + in the Spaces header                        |
+| make a folder                       | click the folder icon right of the + in the Spaces header or a machine header   |
 | put a space in a folder             | drag the space onto the folder                                                  |
 | put a space at a place and a folder | drag the space onto a space: it goes to that place and into that space's folder |
 | take a space out of its folder      | drag it onto the dashed zone under the list, or onto empty list space           |
