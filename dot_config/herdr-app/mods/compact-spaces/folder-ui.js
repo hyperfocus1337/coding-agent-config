@@ -3,7 +3,16 @@
 // (MIT, see README.md).
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, openOverlay, closeOverlay, props, pickFolder, home } from "herdr";
+import {
+  spaces,
+  panes,
+  openOverlay,
+  closeOverlay,
+  props,
+  pickFolder,
+  home,
+  layoutOptions,
+} from "herdr";
 import {
   folders,
   folderOf,
@@ -164,6 +173,7 @@ export function foldered(v, rows, machine, t, collapsed, draw) {
 
 function folderHead(v, f, n, machine, inside, t, collapsed) {
   const status = URGENT.find((s) => inside.some((r) => r.w.status === s));
+  const spinners = layoutOptions().agent_spinners !== false;
   const tile = h_flex()
     .size(18)
     .flex_none()
@@ -258,7 +268,8 @@ function folderHead(v, f, n, machine, inside, t, collapsed) {
       .child(tile)
       .child(div().flex_1().min_w(0).truncate().font_medium().child(f.name))
       // Folded, it still shows when something in it works or needs you.
-      .when(f.folded && status === "working", (el) =>
+      // The Agent spinners switch of the layout; off, working gets a dot as the other states do.
+      .when(f.folded && status === "working" && spinners, (el) =>
         el.child(
           svg("mods/workspace-chrome/spinner.svg")
             .size(11)
@@ -267,7 +278,7 @@ function folderHead(v, f, n, machine, inside, t, collapsed) {
             .spin(900),
         ),
       )
-      .when(f.folded && Boolean(status) && status !== "working", (el) =>
+      .when(f.folded && Boolean(status) && (status !== "working" || !spinners), (el) =>
         el.child(
           div()
             .flex_none()

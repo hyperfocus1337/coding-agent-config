@@ -10,6 +10,12 @@
       "label": "Sidebar tabs",
       "description": "Tabs such as Personal and Work above the spaces and agents lists. Each tab shows its own spaces and their agents.",
       "default": true
+    },
+    "agent_spinners": {
+      "kind": "switch",
+      "label": "Agent spinners",
+      "description": "A spinner for a working agent in the agents list, the tab bar and a folded folder. Off, a dot in the working colour, as for a done agent.",
+      "default": true
     }
   },
   "type": "row",

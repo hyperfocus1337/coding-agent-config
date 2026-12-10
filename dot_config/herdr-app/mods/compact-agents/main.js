@@ -21,6 +21,7 @@ import {
   nextCommand,
   checking,
   notify,
+  layoutOptions,
 } from "herdr";
 // Copies of the compact-spaces files, made by chezmoi from the .tmpl files.
 import { showing } from "./tabs.js";
@@ -332,6 +333,9 @@ export default class Agents extends View {
   // compact: a ! for blocked where a header already says "Needs you".
   status(t, a, compact = false) {
     const color = t[a.status] ?? t.dim;
+    // The Agent spinners switch of the layout; off, a working agent gets a dot as done does.
+    if (a.status === "working" && layoutOptions().agent_spinners === false)
+      return div().size(7).mx(3).flex_none().rounded(4).bg(t.working);
     if (a.status === "working")
       return svg("mods/workspace-chrome/spinner.svg")
         .size(12)

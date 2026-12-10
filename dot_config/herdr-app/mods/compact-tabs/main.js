@@ -12,6 +12,7 @@ import {
   checking,
   nextCommand,
   notify,
+  layoutOptions,
 } from "herdr";
 import { label, leadOf, programOf, selfCheck } from "./label.js";
 
@@ -113,6 +114,7 @@ export default class Tabs extends View {
 
   render() {
     const t = theme();
+    const spinners = layoutOptions().agent_spinners !== false;
     const space = spaces().find((p) => p.active);
     const shown = space?.tabs ?? [];
     const active = shown.findIndex((tab) => tab.active);
@@ -202,7 +204,8 @@ export default class Tabs extends View {
               .truncate()
               .child(c.zoomed ? `${name} Z` : name),
           )
-          .when(c.status === "working", (el) =>
+          // The Agent spinners switch of the layout; off, a working tab gets a dot as done does.
+          .when(c.status === "working" && spinners, (el) =>
             el.child(
               svg("mods/workspace-chrome/spinner.svg")
                 .size(12)
@@ -211,8 +214,9 @@ export default class Tabs extends View {
                 .spin(900),
             ),
           )
-          .when(c.status === "blocked" || c.status === "done", (el) =>
-            el.child(div().size(6).rounded(3).bg(t[c.status])),
+          .when(
+            c.status === "blocked" || c.status === "done" || (c.status === "working" && !spinners),
+            (el) => el.child(div().size(6).rounded(3).bg(t[c.status])),
           )
           .when(c.active, (el) =>
             el.child(
