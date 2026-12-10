@@ -24,8 +24,8 @@
     "hash": "2f87fdc668b67fcd58fa19d43bef574782da99b0b64f4984d69d3b098576ef48"
   },
   "install-skills": {
-    "version": "0.1.12",
-    "hash": "15696f524704ddca9e08849f6dc0ddc2c61a1f5e829e50280716f170d0a70a70"
+    "version": "0.1.13",
+    "hash": "6040c495d721ff44f5d17feb70f2864674bfd30703422d72cf0fb3968309fd0f"
   },
   "technical-writing": {
     "version": "0.1.3",
@@ -40,8 +40,8 @@
     "hash": "1b6fff7bf780f8c1d77d919216e2bd29d98884a7c79d203baba7c441b61663bb"
   },
   "context-payload": {
-    "version": "0.1.2",
-    "hash": "95c7c06923e734fdce5a469ad132747609bc77f95fb938f61d32a4c8e3f283f5"
+    "version": "0.1.3",
+    "hash": "1bdbcfe3a83e1881665ab5ecb07b9c8b63ab27f16a81b9d869d0e743ae6a9976"
   },
   "prose-cleanup": {
     "version": "0.1.4",
