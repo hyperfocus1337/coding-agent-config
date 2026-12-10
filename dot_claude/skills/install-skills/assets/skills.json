@@ -202,6 +202,28 @@
       "status": "project-candidate",
       "why": "about 450 resident tokens for the 4 Mobbin skills, which call the tools of the hosted Mobbin MCP server at https://api.mobbin.com/mcp and do nothing without it: take the mobbin row in install-mcp too. Needs a Mobbin Pro, Team, or Enterprise plan. The repo root is an Agent Plugins package that apm 0.38 installs natively only for the copilot target, so the bare ref fails for claude and codex and each skill is one install of its subpath ref. The skills refer to each other by name, so install all 4. Outside the plugin their names are not namespaced, so best-practices, search, and plain-writing can collide with a project skill of the same name. This route reaches harnesses other than Claude Code, through .agents/skills/ for the codex target. For Claude Code only, the mobbin@mobbin row in install-plugins bundles the server and the same skills. Do not install both.",
       "use_when": "repo with a UI that needs real app screens, flows, or website sections as design references, for an agent other than Claude Code"
+    },
+    {
+      "id": "directus/agent-skills/skills/<name>",
+      "channel": "apm",
+      "skills": [
+        "directus",
+        "directus-access-control",
+        "directus-content",
+        "directus-content-modeling",
+        "directus-environment-sync",
+        "directus-extensions",
+        "directus-flows",
+        "directus-insights",
+        "directus-sdk",
+        "directus-self-hosting",
+        "directus-upgrade",
+        "directus-visual-editing"
+      ],
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "about 1,300 resident tokens for the 12 Directus skills, and each description tells the agent to load it first, before it explores code, so they belong only where a repo works with Directus. The bare ref deploys a native Claude plugin to .agents/plugins/ and no skill reaches the skills directory, so each skill is one install of its subpath ref. The skills refer to each other by name to split the work, so install all 12. They work without an MCP server. For access to a Directus instance, take the directus row in install-mcp too. For Claude Code only, the directus@directus-agent-skills row in install-plugins bundles the same skills and the Directus docs MCP server. Do not install both.",
+      "use_when": "repo that calls, models, extends, hosts, or upgrades a Directus instance"
     }
   ]
 }

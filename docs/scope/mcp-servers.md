@@ -24,6 +24,8 @@ Google Stitch hosted tooling. Requires a valid `X-Goog-Api-Key` header sourced f
 
 Interact with a Directus instance: collections, fields, items, files, flows, and schema. The instance `/mcp` endpoint URL is prompted for at install time. Needs `DIRECTUS_TOKEN`, a generated bearer token. Docs: [directus.io/docs/guides/ai/mcp](https://directus.io/docs/guides/ai/mcp).
 
+The 12 Directus skills install separately through the `directus/agent-skills/skills/<name>` APM row in `install-skills`. Claude Code can take the `directus@directus-agent-skills` plugin through `install-plugins` instead, which bundles the same skills and the Directus docs MCP server, not this instance server. Do not install both the APM row and the plugin.
+
 ### claude-design (http)
 
 Anthropic's hosted design MCP, backing Claude's design and artifact styling tooling. Authenticates through your existing Claude Code credentials, so no extra secret is needed. Endpoint: `https://api.anthropic.com/v1/design/mcp`.

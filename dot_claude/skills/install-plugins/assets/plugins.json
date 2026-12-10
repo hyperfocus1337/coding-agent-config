@@ -184,6 +184,17 @@
       "status": "project-candidate",
       "why": "bundles the hosted Mobbin MCP server at https://api.mobbin.com/mcp, which signs in through OAuth, and 4 skills (best-practices, plain-writing, redesign-screen, search), about 450 resident tokens. Needs a Mobbin Pro, Team, or Enterprise plan. A single plugin MCP server cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. Mobbin recommends the claude.ai Mobbin connector instead, but that connector loads in every session signed in with that Claude account, and not with an API key, `claude setup-token`, Bedrock, or Vertex. For other agents, take the mobbin row in install-mcp for the server and the mobbin/skills/skills/<name> APM row in install-skills for the skills. Do not combine the plugin with those rows or with the connector.",
       "use_when": "repo with a UI that needs real app screens, flows, or website sections as design references"
+    },
+    {
+      "id": "directus@directus-agent-skills",
+      "marketplace": {
+        "source": "directus/agent-skills"
+      },
+      "url": "https://directus.com/docs/guides/ai/agent-skills",
+      "scope": "project",
+      "status": "project-candidate",
+      "why": "bundles the hosted Directus docs MCP server at https://directus.com/docs/mcp and 12 Directus skills, about 1,300 resident tokens. Each skill description tells the agent to load it first, before it explores code. A single plugin MCP server or skill cannot be disabled on its own, so scope is the only lever. See docs/mcp/disabling-servers.md. The docs server searches the Directus documentation only. For access to a Directus instance, take the directus row in install-mcp too. Same skills as the directus/agent-skills/skills/<name> APM row in install-skills, which brings no MCP server but also reaches other harnesses. Do not install both.",
+      "use_when": "repo that works with Directus and needs the Directus docs MCP server"
     }
   ]
 }
