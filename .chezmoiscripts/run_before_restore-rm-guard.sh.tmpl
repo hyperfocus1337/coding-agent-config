@@ -1,0 +1,18 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+#
+# Writes the rm guard again when it is missing, before chezmoi compares it with its state.
+# ~/.local/bin is not on a devcontainer volume, so a container recreate deletes the guard, but the
+# chezmoi state in the ~/.config volume still records the write. chezmoi then sees a changed target
+# and stops at an overwrite prompt, which fails without a TTY. A copy of the source matches the
+# target state, so chezmoi goes on without a prompt. chezmoi runs this script on every apply,
+# on Linux only, because .chezmoiignore leaves the guard out on macOS.
+set -eu
+
+target="$HOME/.local/bin/rm"
+[ -e "$target" ] && exit 0
+mkdir -p "$HOME/.local/bin"
+cp {{ joinPath .chezmoi.sourceDir "dot_local/bin/executable_rm" | quote }} "$target"
+chmod 755 "$target"
+echo "restore-rm-guard: wrote the missing $target" >&2
+{{ end -}}
