@@ -19,6 +19,7 @@ import "./org-tables.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { register } from "../hooks/register.ts";
 import ompExtension from "../omp.ts";
@@ -464,11 +465,24 @@ const inBlock = (file: string, extra: object = {}) =>
       return result;
     },
   );
+/**
+ * A formatter that is a mise shim finds its tools and its trust state under $HOME, so it fails
+ * with the fixture HOME. These keep mise on the folders of the real home.
+ */
+const realMise = Object.fromEntries(
+  (
+    [
+      ["MISE_DATA_DIR", ".local/share/mise"],
+      ["MISE_STATE_DIR", ".local/state/mise"],
+      ["MISE_CONFIG_DIR", ".config/mise"],
+    ] as const
+  ).map(([name, dir]) => [name, process.env[name] ?? path.join(os.homedir(), dir)]),
+);
 /** The PostToolUse REPL command hook at the end of a block. */
 const blockEnd = (extra: object = {}) =>
   hookRun(
     { cwd: repo, hook_event_name: "PostToolUse", tool_name: "REPL", session_id: "s1", ...extra },
-    { HOME: home },
+    { HOME: home, ...realMise },
   );
 const turnEnd = (agentId?: string) =>
   modHooks.get("turn.complete")?.(stub$, { agentId }, async () => ({ text: "" }));

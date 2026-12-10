@@ -5,6 +5,8 @@
 # `pi` on PATH is a symlink into the package on some installs and a shim next to
 # it on others, so the binary is resolved with node (macOS readlink has no -f
 # before 12.3) and its directory is walked up, then the global roots are tried.
+# A mise npm install has the shim in node_modules/.bin, with the package as a
+# link in the same node_modules, so the walk also looks there.
 # Set PI_PACKAGE to skip the search.
 set -euo pipefail
 
@@ -40,6 +42,10 @@ directory="$(dirname "${PI_BINARY}")"
 while [[ ${directory} != "/" ]]; do
   if [[ -f ${directory}/dist/index.d.ts ]]; then
     printf '%s\n' "${directory}"
+    exit 0
+  fi
+  if [[ -f ${directory}/@earendil-works/pi-coding-agent/dist/index.d.ts ]]; then
+    (cd "${directory}/@earendil-works/pi-coding-agent" && pwd -P)
     exit 0
   fi
   directory="$(dirname "${directory}")"
