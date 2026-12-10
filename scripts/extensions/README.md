@@ -42,7 +42,7 @@ Skills installed by a vendor CLI rather than a plugin or APM, because they ship 
 
 ## MCP Servers (User-Scoped)
 
-MCP servers are declared in `apm.yml` and deployed globally at user scope via `apm install -g`, available across all Claude sessions. The one user-scoped server, `context7`, is not in `apm.yml`: [`run_onchange_after_context7-mcp`](../../.chezmoiscripts/run_onchange_after_context7-mcp.sh.tmpl) registers it, because it needs a `headersHelper` and APM cannot write one. Project-scoped servers (tessl, stitch, directus, claude-design, orbit, paper, mobbin) are installed per-project with the `install-mcp` skill rather than deployed user-wide; see [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md).
+MCP servers are declared in `apm.yml` and deployed globally at user scope via `apm install -g`, available across all Claude sessions. The one user-scoped server, `context7`, is not in `apm.yml`: [`run_onchange_after_10-context7-mcp`](../../.chezmoiscripts/run_onchange_after_10-context7-mcp.sh.tmpl) registers it, because it needs a `headersHelper` and APM cannot write one. Project-scoped servers (tessl, stitch, directus, claude-design, orbit, paper, mobbin) are installed per-project with the `install-mcp` skill rather than deployed user-wide; see [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md).
 
 ### `context7`
 
