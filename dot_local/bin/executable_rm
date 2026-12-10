@@ -1,0 +1,57 @@
+#!/bin/sh
+# rm guard: refuses a recursive delete of a directory that must not go in one command, then
+# runs the real rm. It also sees the deletions inside scripts, traps and Makefiles, which dcg
+# cannot see. RM_GUARD=off skips the guard for one command. See README.md.
+# shortcut: guards only an rm found through PATH, not /bin/rm, find -delete or a library
+# call, upgrade to a read-only mount or a sandbox when one of those deletes a repository.
+real=/usr/bin/rm
+[ -x "$real" ] || real=/bin/rm
+[ "${RM_GUARD:-}" = off ] && exec "$real" "$@"
+
+# rm reads options up to --, also after an operand. GNU rm accepts a prefix of --recursive.
+long=--recursive
+recursive=false
+for arg in "$@"; do
+  case $arg in
+    --) break ;;
+    --r*) case $long in "$arg"*) recursive=true ;; esac ;;
+    --*) ;;
+    -*[rR]*) recursive=true ;;
+  esac
+done
+[ "$recursive" = true ] || exec "$real" "$@"
+
+refuse() {
+  echo "rm guard: refused, $1 is $2. Nothing was deleted." >&2
+  echo "rm guard: if you want to delete it, run the command with RM_GUARD=off." >&2
+  exit 1
+}
+
+home=$(CDPATH='' cd -- "$HOME" 2>/dev/null && pwd -P)
+tmp=$(CDPATH='' cd -- "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)
+operands=false
+for arg in "$@"; do
+  if [ "$operands" = false ]; then
+    case $arg in
+      --)
+        operands=true
+        continue
+        ;;
+      -?*) continue ;;
+    esac
+  fi
+  # rm deletes a symlink, not the directory it points to.
+  if [ ! -d "$arg" ] || [ -L "$arg" ]; then continue; fi
+  dir=$(CDPATH='' cd -- "$arg" 2>/dev/null && pwd -P) || continue
+  case $dir in
+    /workspaces/*/*) ;;
+    / | "$home" | /tmp | /var/tmp | "$tmp" | /workspaces | /workspaces/*)
+      refuse "$dir" "a protected directory"
+      ;;
+  esac
+  if mountpoint -q -- "$dir" 2>/dev/null; then refuse "$dir" "a mount point"; fi
+  # Tests make and delete git repositories in the temporary directory.
+  case $dir in /tmp/* | /var/tmp/* | "$tmp"/*) continue ;; esac
+  if [ -e "$dir/.git" ]; then refuse "$dir" "the root of a git repository"; fi
+done
+exec "$real" "$@"

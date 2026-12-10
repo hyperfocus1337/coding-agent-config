@@ -59,6 +59,7 @@ Run `just` with no arguments to list every recipe.
 ├── Justfile          # Install, sync, lint, and package recipes
 ├── dot_claude/       # Portable Claude Code config (commands, skills, hooks, rules, CLAUDE.md)
 ├── dot_config/       # ~/.config entries (currently the ccstatusline settings)
+├── dot_local/        # ~/.local/bin commands (the rm guard, Linux only)
 ├── dot_pi/           # pi settings, the AGENTS.md symlink to CLAUDE.md, and the extensions that load ~/.claude
 ├── scripts/          # Install/bootstrap scripts (extensions/, apm/)
 ├── templates/        # Copyable config: mcp/ (project MCP) and web/ (cloud bootstrap pack)

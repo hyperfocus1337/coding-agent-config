@@ -36,6 +36,8 @@ README.md
 .config/vale/docs/**
 .config/git/hooks/**/README.md
 .config/dcg/README.md
+.local/bin/README.md
+.local/bin/test/**
 .config/git/hooks/**/test/**
 .config/git/hooks/**/docs/**
 .omp/agent/README.md
@@ -55,6 +57,11 @@ PLAN.md
 # Claude Code writes these beside each mod it loads. check.sh reads the types.
 .claude/hooks/*/tsconfig.json
 .claude/hooks/*/.claude-plugin/types
+
+# The rm guard is for agent shells. On macOS, ~/.local/bin is also on the PATH of the user.
+{{ if ne .chezmoi.os `linux` }}
+.local/bin/rm
+{{ end }}
 
 # Cloud sessions (templates/web/bootstrap.sh) run without the statusline.
 {{ if eq (env `CLAUDE_CODE_REMOTE`) `true` }}
