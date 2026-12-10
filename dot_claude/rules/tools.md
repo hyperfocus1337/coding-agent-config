@@ -17,6 +17,7 @@ Which tool to use for search, code edits, documentation, and package work.
 **Documentation rules:**
 
 - Do not read a PDF or other binary document directly. Convert it with the `markitdown` skill, then read the Markdown.
+- Do not run `markdownlint-cli2` or `rumdl` with their default rules on Markdown. The `lint-code` hook already checks each edited Markdown file, and the default rules report layout and style, such as MD013 line length, that oxfmt and the writing rules control.
 - The scratchpad directory is the one the harness names for the session. If it names none, use `/tmp/agent-scratch`, and create it with `mkdir -p` before the first write. Other sessions share that directory, so name each file after its source. Use the scratchpad only for files that you alone read: the system deletes temporary files, so a file the user keeps goes next to its source.
 
 **Package and CLI rules:**
