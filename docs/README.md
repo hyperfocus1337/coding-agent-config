@@ -122,12 +122,11 @@ The `research/context/` folder answers what a session carries before it does any
 
 ### Prompt interface
 
-The `research/interface/` folder covers the prompt line and the terminal around it. [`prompt-autocompletion.md`](research/interface/prompt-autocompletion.md) records how the `@` file picker and the `/` command picker list, rank, and accept entries, why Tab on a folder inserts `@folder/ ` with a trailing space, and which query shapes and settings give shell-style directory descent instead. [`cmux-notifications.md`](research/interface/cmux-notifications.md) explains why Claude Code needs no `cmux notify` hook of its own: the cmux Claude wrapper injects the whole hook set when `claude` starts inside a cmux terminal, so following the published hook guide only produces duplicate notifications, and no hook fires at all in sessions started outside cmux.
+The `research/interface/` folder covers the prompt line and the terminal around it. [`prompt-autocompletion.md`](research/interface/prompt-autocompletion.md) records how the `@` file picker and the `/` command picker list, rank, and accept entries, why Tab on a folder inserts `@folder/ ` with a trailing space, and which query shapes and settings give shell-style directory descent instead.
 
-| File                                                                      | Description                                                                 |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [`prompt-autocompletion.md`](research/interface/prompt-autocompletion.md) | How the `@` and `/` pickers list, rank, and accept entries                  |
-| [`cmux-notifications.md`](research/interface/cmux-notifications.md)       | Why the Claude Code notification hook is automatic (do not hand-install it) |
+| File                                                                      | Description                                                |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`prompt-autocompletion.md`](research/interface/prompt-autocompletion.md) | How the `@` and `/` pickers list, rank, and accept entries |
 
 ### Install channels
 

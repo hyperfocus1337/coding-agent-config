@@ -21,10 +21,8 @@ Caveats:
     the printed directory; delete it when done.
   * The new session copies the --settings flag of the `claude` session that
     runs the script, so it measures the same mode: the minimal layer under
-    `claude`, the full config under `claude-full`, the merged file under cmux.
-    Other flags, such as cmux's --mcp-config, are not copied, and the cmux
-    wrapper adds none: the cmux-cua tools are absent. Outside a
-    session, it loads ~/.claude/settings-minimal.json, like the `claude` shell
+    `claude`, the full config under `claude-full`. Other flags are not
+    copied. Outside a session, it loads ~/.claude/settings-minimal.json, like the `claude` shell
     function. Claude Code keeps only the last --settings flag, so one after --
     replaces the copied flag: `{}` measures the full config.
 
@@ -168,10 +166,6 @@ def parent_settings() -> list[str]:
 
 def capture(out: Path, claude_args: list[str], timeout: int) -> None:
     env = {k: v for k, v in os.environ.items() if k not in PARENT_SESSION_VARS} | {
-        # Under cmux, `claude` on PATH is a wrapper that deep-merges every
-        # --settings into one file, so a later `{}` did not replace the copied
-        # flag. This opt-out makes it pass argv through unchanged.
-        "CMUX_CLAUDE_HOOKS_DISABLED": "1",
         "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
         "OTEL_LOGS_EXPORTER": "none",
         "OTEL_METRICS_EXPORTER": "none",

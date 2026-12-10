@@ -4,9 +4,9 @@
 
 Pi 1.5.2 has no built-in whole-prompt movement action. This extension wraps the existing editor instance instead of replacing it. It only runs in terminal UI mode and needs no Pi settings or keybindings file.
 
-## cmux setup
+## Terminal setup
 
-cmux reads terminal bindings from the host's Ghostty configuration. The existing host dotfiles at `/workspaces/projects/chezmoi/dot_config/ghostty/config` already map `Cmd+Up/Down` to `Ctrl+Alt+Shift+Up/Down` for Emacs. This extension also accepts those sequences, so keep those bindings unchanged.
+The existing host dotfiles at `/workspaces/projects/chezmoi/dot_config/ghostty/config` already map `Cmd+Up/Down` to `Ctrl+Alt+Shift+Up/Down` for Emacs. This extension also accepts those sequences, so keep those bindings unchanged.
 
 For a terminal without those existing mappings, if the keys scroll the terminal or do nothing, add these lines to `~/.config/ghostty/config` on the macOS host:
 
@@ -15,13 +15,13 @@ keybind = super+up=text:\x1b[1;9A
 keybind = super+down=text:\x1b[1;9B
 ```
 
-These bindings send the Super-modified arrow sequences that the extension handles. They apply to all terminal applications, not only Pi. Reload the terminal configuration or open a new cmux terminal surface. If a cmux shortcut owns either key, clear or reassign it in **Settings > Keyboard Shortcuts** first.
+These bindings send the Super-modified arrow sequences that the extension handles. They apply to all terminal applications, not only Pi. Reload the terminal configuration or open a new terminal tab. If a terminal shortcut owns either key, clear or reassign it first.
 
-References: [cmux Ghostty bindings](https://github.com/manaflow-ai/cmux/blob/main/docs/ghostty-keybindings.md), [Ghostty keybinding actions](https://ghostty.org/docs/config/keybind/reference).
+References: [Ghostty keybinding actions](https://ghostty.org/docs/config/keybind/reference).
 
 ## Diagnose terminal input
 
-Run `/prompt-jump-debug`, then press `Cmd+Up`. The command shows the raw sequence Pi receives and whether it recognizes prompt-start or prompt-end movement. Repeat for `Cmd+Down`. If the diagnostic does not close, press Escape: the terminal or cmux may have consumed the original key before Pi received it. If the command is missing after `/reload`, the running Pi session has not loaded this extension.
+Run `/prompt-jump-debug`, then press `Cmd+Up`. The command shows the raw sequence Pi receives and whether it recognizes prompt-start or prompt-end movement. Repeat for `Cmd+Down`. If the diagnostic does not close, press Escape: the terminal may have consumed the original key before Pi received it. If the command is missing after `/reload`, the running Pi session has not loaded this extension.
 
 The diagnostic captures only the next input in its temporary screen. It does not edit the prompt or change Ghostty or Emacs bindings.
 
@@ -36,4 +36,4 @@ After `just chezmoi`, run `/reload` in Pi:
 3. Press `Cmd+Down` and type another character. It must appear after the last line.
 4. Repeat with a prompt longer than the visible editor area.
 
-This manual check verifies cmux forwarding, which the container tests cannot check.
+This manual check verifies the key forwarding of the host terminal, which the container tests cannot check.

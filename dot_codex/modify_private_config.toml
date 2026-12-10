@@ -4,9 +4,8 @@
 # dependencies = ["tomlkit"]
 # ///
 # chezmoi modify script for ~/.codex/config.toml: chezmoi sends the current file
-# on stdin and writes stdout back. The keys in OURS win; keys Codex and cmux
-# write stay. tomlkit edits in place, so comments, order, and the cmux markers
-# stay. private_ keeps the file at 0600, because it holds the Context7 API key.
+# on stdin and writes stdout back. The keys in OURS win; keys Codex writes
+# stay. tomlkit edits in place, so comments and order stay. private_ keeps the file at 0600, because it holds the Context7 API key.
 import os
 import re
 import sys
@@ -65,8 +64,8 @@ merge(doc, OURS)
 
 # ── PreToolUse hooks stay on ──────────────────────────────────────────────────
 # Codex keys the state of a hook by its position: <file>:pre_tool_use:<group>:
-# <handler>. modify_hooks.json puts this repo's 2 PreToolUse groups before the
-# cmux groups, so groups 0 and 1 are ours. A false `enabled` goes; the
+# <handler>. modify_hooks.json writes this repo's 2 PreToolUse groups, so
+# groups 0 and 1 are ours. A false `enabled` goes; the
 # trusted_hash stays, so a changed hook still asks for trust in Codex.
 ours_pre = re.compile(
     re.escape(f"{os.environ['HOME']}/.codex/hooks.json") + r":pre_tool_use:[01]:\d+"

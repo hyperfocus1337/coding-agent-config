@@ -25,8 +25,8 @@ check() { # name, command that must succeed
   fi
 }
 
-# A current file as Codex and cmux write it on the host: a /model change, a
-# literal string, cmux marker comments, and hooks.state tables split by [tui].
+# A current file as Codex writes it on the host: a /model change, a literal
+# string, marker comments of another tool, and hooks.state tables split by [tui].
 cat >"$in" <<'EOF'
 model = "drift-model"
 model_reasoning_effort = "low"
@@ -41,9 +41,9 @@ args = ["old"]
 SERVICES = '{"browser":"x"}'
 
 [features]
-# cmux-codex-hooks-feature-1 begin
+# acme-hooks-feature-1 begin
 hooks = true
-# cmux-codex-hooks-feature-1 end
+# acme-hooks-feature-1 end
 js_repl = false
 
 [desktop]
@@ -57,10 +57,10 @@ trusted_hash = "sha256:abc"
 [tui]
 screen_reader_detection_done = true
 
-# cmux-codex-hook-trust-1 begin
+# acme-hook-trust-1 begin
 [hooks.state."/a:stop:1:0"]
 trusted_hash = "sha256:def"
-# cmux-codex-hook-trust-1 end
+# acme-hook-trust-1 end
 EOF
 run <"$in" >"$out"
 check "keeps current model" 'rg -qx "model = \"drift-model\"" "$out" && rg -qx "model_reasoning_effort = \"high\"" "$out"'
@@ -69,7 +69,7 @@ check "adds key at end of table" 'rg -A1 -x "js_repl = false" "$out" | rg -qx "m
 check "live web search stays at root" 'python3 -c '\''import sys, tomllib; assert tomllib.load(open(sys.argv[1], "rb"))["web_search"] == "live"'\'' "$out"'
 check "chat folder in XDG data dir" 'rg -A2 -x "\[desktop\]" "$out" | rg -qxF "projectlessWorkspaceRoot = \"$HOME/.local/share/codex/chats\"" && rg -qx "followUpQueueMode = \"queue\"" "$out"'
 check "changes only repo keys" '[ "$(diff "$in" "$out" | rg -c "^[<>]")" = 8 ]'
-check "keeps cmux markers" 'rg -qx "# cmux-codex-hook-trust-1 end" "$out" && rg -qx "# cmux-codex-hooks-feature-1 end" "$out"'
+check "keeps marker comments" 'rg -qx "# acme-hook-trust-1 end" "$out" && rg -qx "# acme-hooks-feature-1 end" "$out"'
 check "keeps literal string" 'rg -qxF "SERVICES = '"'"'{\"browser\":\"x\"}'"'"'" "$out"'
 check "keeps table order" '[ "$(rg -n -x "\[tui\]" "$out" | cut -d: -f1)" -lt "$(rg -n -F "[hooks.state.\"/a:stop:1:0\"]" "$out" | cut -d: -f1)" ]'
 check "second apply changes nothing" 'run <"$out" | diff -q "$out" -'
@@ -90,7 +90,7 @@ printf 'export CONTEXT7_API_KEY="envrc-key"\n' >"$src/.envrc"
 run <"$in" >"$out"
 check "key from .envrc" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer envrc-key"'\'' "$out"'
 
-# PreToolUse: this repo's groups 0 and 1 turn on, a cmux group and another
+# PreToolUse: this repo's groups 0 and 1 turn on, a later group and another
 # event stay off, and the trusted_hash stays.
 hooks="$HOME/.codex/hooks.json"
 cat >"$in" <<EOF
@@ -109,7 +109,7 @@ enabled = false
 EOF
 run <"$in" >"$out"
 check "turns on repo PreToolUse hooks" '[ "$(rg -c "enabled = false" "$out")" = 2 ] && rg -A2 -F "pre_tool_use:0:0\"]" "$out" | rg -qx "trusted_hash = \"sha256:a\""'
-check "keeps cmux PreToolUse off" 'rg -A1 -F "pre_tool_use:2:0\"]" "$out" | rg -qx "enabled = false"'
+check "keeps later PreToolUse group off" 'rg -A1 -F "pre_tool_use:2:0\"]" "$out" | rg -qx "enabled = false"'
 check "keeps other events off" 'rg -A1 -F "post_tool_use:0:0\"]" "$out" | rg -qx "enabled = false"'
 
 exit "$fail"

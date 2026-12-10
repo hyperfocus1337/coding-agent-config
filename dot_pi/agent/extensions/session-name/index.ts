@@ -1,6 +1,6 @@
 /** Name an unnamed session after its first settled turn, once. Use only the session name in the
  * terminal title, so Herdr has more room for it. A name from /name always wins.
- * Not carried over from the cmux bridge: renaming as the conversation moves on.
+ * The name does not change when the topic of the session changes.
  */
 import { basename } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";

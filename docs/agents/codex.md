@@ -47,11 +47,9 @@ Codex sends Claude's hook payload with Claude's tool name `Bash`, so the scripts
 
 Codex has no `PostToolUseFailure` event, and does not need one for Bash: a command that exits non-zero is a successful tool result, so `PostToolUse` fires and the file hooks run (Codex 0.163.0 source, `tools/registry.rs`). A failed `apply_patch` gets no `PostToolUse`.
 
-### cmux handlers
+### Other handlers
 
-`dot_codex/modify_hooks.json` is a chezmoi modify script, not a plain file. `cmux hooks codex install` adds its own handlers to `~/.codex/hooks.json`. Each one runs a script in `~/.cmux/hooks/` whose name holds a content hash, and the hash changes when a cmux release changes the script. The repository does not track these handlers.
-
-On each apply, the script writes the entries above and keeps every group from the current file whose handlers all run a `~/.cmux/hooks/cmux-codex-hook-*` script. It keeps them only where `~/.cmux/hooks` exists, so the devcontainer gets no cmux handlers. cmux finds its own handlers by an absolute path, so do not change these paths to `$HOME`.
+`dot_codex/modify_hooks.json` is a chezmoi modify script. On each apply, it replaces `~/.codex/hooks.json` with the entries above, so a handler that another tool added to the file goes.
 
 ### `apply_patch`
 
@@ -82,19 +80,15 @@ In the devcontainer, Codex's default `workspace-write` sandbox cannot write file
 
 `dot_codex/modify_private_config.toml` is a chezmoi modify script for `~/.codex/config.toml`. It sets `model`, `model_reasoning_effort`, `web_search = "live"`, `features.memories`, and the Context7 MCP server in `mcp_servers.context7`.
 
-Codex and cmux write to the same file: a trust prompt adds a `projects` entry, hook trust adds a `hooks.state` entry, the TUI adds `tui` keys, and cmux adds hook trust entries between `# cmux-… begin` and `# cmux-… end` marker comments. The script merges the repository keys over the current file: a repository key wins, and a key the repository leaves out stays. Tables merge key by key, and a repository array replaces the current one. To keep a `/model` change, add it to the script; the next apply resets it otherwise.
+Codex also writes to the file: a trust prompt adds a `projects` entry, hook trust adds a `hooks.state` entry, and the TUI adds `tui` keys. The script merges the repository keys over the current file: a repository key wins, and a key the repository leaves out stays. Tables merge key by key, and a repository array replaces the current one. To keep a `/model` change, add it to the script; the next apply resets it otherwise.
 
 ### Launch overrides
 
 Launch with `codex`, without `--search`. Live web search is a top-level setting in the file, not a launch override. Put persistent `-c` overrides in the same file and `--enable NAME` or `--disable NAME` values in `[features]` as `NAME = true` or `NAME = false`. These launch flags prevent use of the shared background server and make Codex use embedded mode instead. See the [official configuration documentation](https://learn.chatgpt.com/docs/config-file/config-basic).
 
-### cmux startup warning
-
-Inside cmux, its wrapper adds `--disable computer_use` and can add `-c` overrides, so the “Running without the shared background server” warning is expected. Codex still works in embedded mode; no documented setting hides this warning. `CMUX_CODEX_HOOKS_DISABLED=1` stops the injection but disables cmux integration for that launch.
-
 ### Merge implementation
 
-The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), run through `uv run --script`, so it needs `uv` on `PATH` on the host and in the devcontainer. tomlkit edits the file in place: comments, the cmux markers, key and table order, and string quoting stay, and a value already equal to the repository value is not rewritten. A parser that serializes the whole file again, such as `yq`, drops the cmux end marker and moves `[tui]` behind the cmux tables. The `private_` attribute keeps the file at mode 0600, as Codex writes it. If the script fails, `chezmoi apply` stops and does not change the file.
+The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), run through `uv run --script`, so it needs `uv` on `PATH` on the host and in the devcontainer. tomlkit edits the file in place: comments, key and table order, and string quoting stay, and a value already equal to the repository value is not rewritten. A parser that serializes the whole file again, such as `yq`, can drop comments and move tables. The `private_` attribute keeps the file at mode 0600, as Codex writes it. If the script fails, `chezmoi apply` stops and does not change the file.
 
 ### Context7 API key
 

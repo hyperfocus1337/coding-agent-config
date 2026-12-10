@@ -1,15 +1,8 @@
 #!/bin/sh
 # chezmoi modify script for ~/.codex/hooks.json: chezmoi sends the current file
-# on stdin and writes stdout back. This repo owns the hooks in $ours.
-# `cmux hooks codex install` owns the cmux handlers: their script names carry a
-# content hash that changes with cmux releases, so they are kept from the
-# current file, not tracked here. They are kept only where ~/.cmux/hooks
-# exists, so the devcontainer gets none.
+# on stdin and writes stdout back. This repo owns every hook in the file, so the
+# hooks in $ours replace the current file, and hooks that another tool added go.
 set -eu
-
-# ── cmux handlers ─────────────────────────────────────────────────────────────
-keep_cmux=false
-[ -d "$HOME/.cmux/hooks" ] && keep_cmux=true
 
 # ── Hooks this repo owns ──────────────────────────────────────────────────────
 ours=$(cat <<'EOF'
@@ -121,16 +114,6 @@ ours=$(cat <<'EOF'
 EOF
 )
 
-# ── Merge over the current file ───────────────────────────────────────────────
-# Empty stdin (no ~/.codex/hooks.json yet) reads as {}. A group is cmux's when
-# every handler in it runs a script from ~/.cmux/hooks.
-jq -n --argjson ours "$ours" --argjson keep_cmux "$keep_cmux" '
-  def cmux_group:
-    .hooks | length > 0 and all((.command // "") | test("/\\.cmux/hooks/cmux-codex-hook-"));
-  ((try input catch {}) // {} | .hooks // {}) as $current
-  | if $keep_cmux then
-      reduce ($current | to_entries[]) as $event ($ours;
-        ($event.value | map(select(cmux_group))) as $groups
-        | if $groups == [] then . else .hooks[$event.key] += $groups end)
-    else $ours end
-'
+# ── Replace the current file ──────────────────────────────────────────────────
+cat >/dev/null
+jq -n --argjson ours "$ours" '$ours'

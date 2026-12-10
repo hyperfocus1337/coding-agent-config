@@ -1,6 +1,6 @@
 ---
 name: install-skills
-description: Install an agent skill for any AI harness at project, local, or user scope through APM, a repo-local copy, or a vendor CLI, so a skill costs context only where it is used. Use for "install skill", "add skill to this project", "project-scoped skill", "install a skill for codex or cursor", "move a skill off global", "install the neon or cmux skills here". Entry point is the install-agent-resources skill.
+description: Install an agent skill for any AI harness at project, local, or user scope through APM, a repo-local copy, or a vendor CLI, so a skill costs context only where it is used. Use for "install skill", "add skill to this project", "project-scoped skill", "install a skill for codex or cursor", "move a skill off global", "install the neon or figma skills here". Entry point is the install-agent-resources skill.
 disable-model-invocation: true
 ---
 

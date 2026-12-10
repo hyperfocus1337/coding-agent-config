@@ -33,8 +33,8 @@ yq -i '.targets = ((.targets // []) + ["codex"] | unique)' apm.yml
 For a row whose `id` carries `<name>`, run one install per entry of `skills`, with `<name>` replaced:
 
 ```bash
-for name in cmux cmux-workspace cmux-settings; do
-  apm install "manaflow-ai/cmux/skills/$name" --target <harnesses> --no-policy
+for name in figma-use figma-design-to-code figma-code-connect; do
+  apm install "figma/mcp-server-guide/skills/$name" --target <harnesses> --no-policy
 done
 ```
 
