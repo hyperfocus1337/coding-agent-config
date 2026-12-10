@@ -19,13 +19,31 @@ WEB="$REPO/templates/web"
 # The deployed copy, not `chezmoi source-path`: chezmoi runs --check inside an apply, where a
 # second chezmoi that reads the source state waits for the state lock and fails.
 host_config="$HOME/.config/mise/config.toml"
+host_keys="$(yq -p toml -oy '.tools | keys | .[]' "$host_config")"
+# The tool name without its backend and owner: aqua:oxc-project/oxc/oxlint and npm:oxlint are
+# both oxlint. The host installs some tools from another backend than the cloud.
+short() {
+  local name="${1##*:}"
+  echo "${name##*/}"
+}
 changed=0
 while read -r key; do
   if [[ "$key" == chezmoi ]]; then
     new="$(chezmoi --version | sed -n 's/^chezmoi version v\([^,]*\),.*/\1/p')"
   else
-    [[ "$(yq -p toml -oy ".tools | has(\"$key\")" "$host_config")" == true ]] || continue
-    new="$(yq -p toml -oy ".tools[\"$key\"] | (.version // .)" "$host_config")"
+    # The host key with the same name. The same key wins over the same short name.
+    host_key="$(grep -Fx -- "$key" <<<"$host_keys" || true)"
+    if [[ -z "$host_key" ]]; then
+      host_key="$(while read -r candidate; do
+        if [[ "$(short "$candidate")" == "$(short "$key")" ]]; then echo "$candidate"; fi
+      done <<<"$host_keys")"
+    fi
+    [[ -n "$host_key" ]] || continue
+    if [[ "$host_key" == *$'\n'* ]]; then
+      echo "cloud-tools-bump: the host pins $key more than once: ${host_key//$'\n'/ }" >&2
+      exit 1
+    fi
+    new="$(yq -p toml -oy ".tools[\"$host_key\"] | (.version // .)" "$host_config")"
   fi
   [[ "$new" =~ ^[0-9]+(\.[0-9]+)*$ ]] || {
     echo "cloud-tools-bump: no host version for $key: '$new'" >&2
