@@ -129,7 +129,8 @@ export default class Picker extends View {
   }
 
   glyph(t, st, program) {
-    if (st === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
+    // The Agent spinners switch of the layout; off, a working tab gets a dot as done does.
+    if (st === "working" && layoutOptions().agent_spinners !== false) return svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
     // A tab with no status shows its program icon, as the tab bar does.
     if (!st && program?.icon) return (program.tint ? svg(program.icon).text_color(program.hue ?? t.muted) : image(program.icon)).size(12).flex_none();
     return div().w(12).flex_none().text_color(t[st] ?? t.dim).child(st === "idle" ? "○" : st ? "●" : "·");

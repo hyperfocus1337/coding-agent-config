@@ -14,7 +14,7 @@
     "agent_spinners": {
       "kind": "switch",
       "label": "Agent spinners",
-      "description": "A spinner for a working agent in the agents list, the tab bar and a folded folder. Off, a dot in the working colour, as for a done agent.",
+      "description": "A spinner for a working agent in the agents list, the tab bar, a folded folder and the Go to… list (⌘P). Off, a dot in the working colour, as for a done agent.",
       "default": true
     },
     "picker_height": {

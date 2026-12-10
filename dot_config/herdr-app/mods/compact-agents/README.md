@@ -16,7 +16,7 @@ While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-t
 
 ## Agent spinners
 
-A working agent shows a spinner. To show a dot in the working colour instead, the same size as the dot of a done agent, turn off Agent spinners in Settings > Look, in the card of the `compact` layout (the `agent_spinners` option of `../../layouts/compact.json`). The switch also replaces the spinners of [compact-tabs](../compact-tabs/README.md) and of a folded folder in [compact-spaces](../compact-spaces/README.md).
+A working agent shows a spinner. To show a dot in the working colour instead, the same size as the dot of a done agent, turn off Agent spinners in Settings > Look, in the card of the `compact` layout (the `agent_spinners` option of `../../layouts/compact.json`). The switch also replaces the spinners of [compact-tabs](../compact-tabs/README.md), of a folded folder in [compact-spaces](../compact-spaces/README.md), and of the Go to… list in [picker-extras](../picker-extras/README.md).
 
 ## Wrap long titles
 
