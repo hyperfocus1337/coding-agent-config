@@ -1,0 +1,14 @@
+#!/bin/sh
+# Prints the Context7 Authorization header as a JSON object. Claude Code runs it as the
+# headersHelper of the context7 MCP server, and Codex as its http_headers_helper, at each connect.
+# The key stays in the .env of the chezmoi source, so no agent config, config backup, or
+# environment variable holds it. Without a key it prints {}, and the request goes without a key.
+set -eu
+
+env_file={{ joinPath .chezmoi.sourceDir ".env" | quote }}
+key=$(sed -n "s/^\(export \)\{0,1\}CONTEXT7_API_KEY=[\"']\{0,1\}\([^\"' ]*\).*/\2/p" "$env_file" 2>/dev/null | head -n 1)
+if [ -n "$key" ]; then
+  printf '{"Authorization": "Bearer %s"}\n' "$key"
+else
+  printf '{}\n'
+fi

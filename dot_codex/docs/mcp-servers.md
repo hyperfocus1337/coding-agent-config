@@ -31,6 +31,6 @@ Codex connects from this Mac, so a server on `localhost` or behind a VPN works. 
 | One repository only      | `.codex/config.toml` in that repository                                                       |
 | A test, or only this Mac | The app. Nothing to commit.                                                                   |
 
-Do not put a token in `OURS` or in a committed `.codex/config.toml`. Use OAuth, `bearer_token_env_var`, or a key that the script reads from `.envrc`, as it does for `CONTEXT7_API_KEY`. Codex keeps OAuth tokens outside `config.toml`: `mcp_oauth_credentials_store = "auto"`, the default, uses the macOS keychain. A server that `OURS` names gets the `OURS` values again at each apply, so change it in the script, not in the app.
+Do not put a token in `OURS` or in a committed `.codex/config.toml`. Use OAuth, `bearer_token_env_var`, or an `http_headers_helper` command that reads the key at connect time, as `context7` does with `~/.config/context7/headers`. Codex keeps OAuth tokens outside `config.toml`: `mcp_oauth_credentials_store = "auto"`, the default, uses the macOS keychain. A server that `OURS` names gets the `OURS` values again at each apply, so change it in the script, not in the app.
 
 Source: [Connect Codex to an MCP server](https://learn.chatgpt.com/docs/extend/mcp).

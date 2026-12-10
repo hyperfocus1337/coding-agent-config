@@ -100,9 +100,7 @@ The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), r
 
 ### Context7 API key
 
-The script also writes the key into `[mcp_servers.context7.http_headers]` as `Authorization = "Bearer <key>"`. Codex reads a `bearer_token_env_var` from its own environment, which does not have the key, so the key must be in the file, as `apm` writes it for Claude. The script takes the key from the `CONTEXT7_API_KEY=` line in `.env` at the repository root, which chezmoi gives as `CHEZMOI_SOURCE_DIR`. Without a key, the script keeps the key from an earlier apply.
-
-`.env` is in `.gitignore` and `.chezmoiignore`, so the key reaches only `~/.codex/config.toml`, at mode 0600. `chezmoi diff` prints the key when it changes.
+The script sets `http_headers_helper` in `[mcp_servers.context7]` to `~/.config/context7/headers`. Codex runs that helper at each connect, and the helper prints the `Authorization: Bearer` header with the key from the `CONTEXT7_API_KEY=` line in `.env` at the repository root. So `~/.codex/config.toml` holds no key, and neither does its backup or `chezmoi diff`. The script removes an `http_headers` table with a literal key from an earlier version. Claude Code uses the same helper as a `headersHelper`.
 
 The script removes the `command`, `args`, and `env` keys of the earlier local `npx` server, and moves a key from `env` to the header.
 

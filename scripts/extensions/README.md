@@ -42,10 +42,12 @@ Skills installed by a vendor CLI rather than a plugin or APM, because they ship 
 
 ## MCP Servers (User-Scoped)
 
-MCP servers are declared in `apm.yml` and deployed globally at user scope via `apm install -g`, available across all Claude sessions. The one user-scoped server, `context7`, reads a `CONTEXT7_API_KEY` from the environment at install time (`apm.yml` interpolates it via `${CONTEXT7_API_KEY}`). Project-scoped servers (tessl, stitch, directus, claude-design, orbit, paper, mobbin) are installed per-project with the `install-mcp` skill rather than deployed user-wide; see [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md).
+MCP servers are declared in `apm.yml` and deployed globally at user scope via `apm install -g`, available across all Claude sessions. The one user-scoped server, `context7`, is not in `apm.yml`: [`run_onchange_after_context7-mcp`](../../.chezmoiscripts/run_onchange_after_context7-mcp.sh.tmpl) registers it, because it needs a `headersHelper` and APM cannot write one. Project-scoped servers (tessl, stitch, directus, claude-design, orbit, paper, mobbin) are installed per-project with the `install-mcp` skill rather than deployed user-wide; see [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md).
 
 ### `context7`
 
 Docs: [github.com/upstash/context7](https://github.com/upstash/context7?tab=readme-ov-file#installation)
 
-Gives Claude on-demand access to current library documentation for any framework or package. Use for code generation, API lookups, and setup instructions where accurate, version-specific documentation is critical. This APM-managed server is the only context7 channel: the context7 plugin bundled a second copy of the same server and was removed. It is the remote server `https://mcp.context7.com/mcp`, and the key goes in an `Authorization: Bearer` header. A local `npx` server downloaded about 87 MB on a cold start, and a start that the 30 s connect timeout stopped could leave a broken copy in the npx cache.
+Gives Claude on-demand access to current library documentation for any framework or package. Use for code generation, API lookups, and setup instructions where accurate, version-specific documentation is critical. This APM-managed server is the only context7 channel: the context7 plugin bundled a second copy of the same server and was removed. It is the remote server `https://mcp.context7.com/mcp`, and the key goes in an `Authorization: Bearer` header.
+
+The helper `~/.config/context7/headers` prints that header at each connect, with the key from the `.env` of the repository. So no config file or environment variable holds the key. A local `npx` server downloaded about 87 MB on a cold start, and a start that the 30 s connect timeout stopped could leave a broken copy in the npx cache.

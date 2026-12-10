@@ -13,11 +13,10 @@ command -v uv >/dev/null 2>&1 || {
 
 in=$(mktemp)
 out=$(mktemp)
-src=$(mktemp -d) # stands in for the chezmoi source dir that holds .env
-trap 'rm -rf "$in" "$out" "$src"' EXIT
+trap 'rm -f "$in" "$out"' EXIT
 fail=0
 
-run() { env -u XDG_DATA_HOME CHEZMOI_SOURCE_DIR="$src" uv run --quiet --script "$SCRIPT"; }
+run() { env -u XDG_DATA_HOME uv run --quiet --script "$SCRIPT"; }
 check() { # name, command that must succeed
   if eval "$2" >/dev/null; then echo "ok   $1"; else
     echo "FAIL $1"
@@ -64,11 +63,11 @@ trusted_hash = "sha256:def"
 EOF
 run <"$in" >"$out"
 check "keeps current model" 'rg -qx "model = \"drift-model\"" "$out" && rg -qx "model_reasoning_effort = \"high\"" "$out"'
-check "url replaces stdio keys" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c == {"url": "https://mcp.context7.com/mcp"}'\'' "$out"'
+check "url and helper replace stdio keys" 'python3 -c '\''import os, sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c == {"url": "https://mcp.context7.com/mcp", "http_headers_helper": os.environ["HOME"] + "/.config/context7/headers"}'\'' "$out"'
 check "adds key at end of table" 'rg -A1 -x "js_repl = false" "$out" | rg -qx "memories = true"'
 check "live web search stays at root" 'python3 -c '\''import sys, tomllib; assert tomllib.load(open(sys.argv[1], "rb"))["web_search"] == "live"'\'' "$out"'
 check "chat folder in XDG data dir" 'rg -A2 -x "\[desktop\]" "$out" | rg -qxF "projectlessWorkspaceRoot = \"$HOME/.local/share/codex/chats\"" && rg -qx "followUpQueueMode = \"queue\"" "$out"'
-check "changes only repo keys" '[ "$(diff "$in" "$out" | rg -c "^[<>]")" = 8 ]'
+check "changes only repo keys" '[ "$(diff "$in" "$out" | rg -c "^[<>]")" = 9 ]'
 check "keeps marker comments" 'rg -qx "# acme-hook-trust-1 end" "$out" && rg -qx "# acme-hooks-feature-1 end" "$out"'
 check "keeps literal string" 'rg -qxF "SERVICES = '"'"'{\"browser\":\"x\"}'"'"'" "$out"'
 check "keeps table order" '[ "$(rg -n -x "\[tui\]" "$out" | cut -d: -f1)" -lt "$(rg -n -F "[hooks.state.\"/a:stop:1:0\"]" "$out" | cut -d: -f1)" ]'
@@ -78,17 +77,11 @@ run </dev/null >"$out"
 check "empty stdin gives repo keys only" '! rg -q "tui|projects" "$out" && rg -qx "\[mcp_servers.context7\]" "$out"'
 check "new config has live web search at root" 'python3 -c '\''import sys, tomllib; assert tomllib.load(open(sys.argv[1], "rb"))["web_search"] == "live"'\'' "$out"'
 
-# Context7 API key: none keeps the current key, else .env wins. A stdio env key moves to
-# the header.
-printf '[mcp_servers.context7]\ncommand = "npx"\n\n[mcp_servers.context7.env]\nCONTEXT7_API_KEY = "old-key"\n' >"$in"
+# Context7: the stdio keys and a literal key in http_headers go, and the helper reads the key.
+printf '[mcp_servers.context7]\ncommand = "npx"\nhttp_headers = { Authorization = "Bearer old-key" }\n\n[mcp_servers.context7.env]\nCONTEXT7_API_KEY = "old-key"\n' >"$in"
 run <"$in" >"$out"
-check "stdio key moves to header" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c == {"url": "https://mcp.context7.com/mcp", "http_headers": {"Authorization": "Bearer old-key"}}'\'' "$out"'
-cp "$out" "$in"
-run <"$in" >"$out"
-check "no key keeps current header" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer old-key"'\'' "$out"'
-printf 'CONTEXT7_API_KEY="dotenv-key"\n' >"$src/.env"
-run <"$in" >"$out"
-check "key from .env" 'python3 -c '\''import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c["http_headers"]["Authorization"] == "Bearer dotenv-key"'\'' "$out"'
+check "old key goes, helper comes" 'python3 -c '\''import os, sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb"))["mcp_servers"]["context7"]; assert c == {"url": "https://mcp.context7.com/mcp", "http_headers_helper": os.environ["HOME"] + "/.config/context7/headers"}'\'' "$out"'
+check "no key in the file" '! rg -q "old-key" "$out"'
 
 # PreToolUse: this repo's groups 0 and 1 turn on, a later group and another
 # event stay off, and the trusted_hash stays.

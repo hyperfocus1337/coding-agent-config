@@ -5,13 +5,12 @@
 # ///
 # chezmoi modify script for ~/.codex/config.toml: chezmoi sends the current file
 # on stdin and writes stdout back. The keys in OURS win; keys Codex writes
-# stay. tomlkit edits in place, so comments and order stay. private_ keeps the file at 0600, because it holds the Context7 API key.
+# stay. tomlkit edits in place, so comments and order stay. private_ keeps the file at 0600, as Codex writes it.
 import os
 import re
 import sys
 import tomllib
 import tomlkit
-from pathlib import Path
 
 # ── Settings this repo owns ───────────────────────────────────────────────────
 OURS = tomllib.loads("""
@@ -27,13 +26,10 @@ memories = true
 
 """)
 
-# ── Context7 API key ──────────────────────────────────────────────────────────
-# Codex reads a bearer_token_env_var from its own environment, which has no key,
-# so the key from the repo's .env goes into the file, as apm does for Claude.
-# Without a key, a key from an earlier apply stays.
-dotenv = Path(os.environ["CHEZMOI_SOURCE_DIR"], ".env")
-text = dotenv.read_text() if dotenv.exists() else ""
-key = match[1] if (match := re.search(r"^(?:export )?CONTEXT7_API_KEY=[\"']?([^\"'\s]+)", text, re.M)) else None
+# ── Context7 headers ──────────────────────────────────────────────────────────
+# Codex runs the helper at each connect, and the helper reads the key from the
+# repo's .env, so this file holds no key. chezmoi deploys the helper.
+OURS["mcp_servers"]["context7"]["http_headers_helper"] = f"{os.environ['HOME']}/.config/context7/headers"
 
 # ── Standalone chat folder ────────────────────────────────────────────────────
 # The ChatGPT desktop app gives each Codex chat outside a project a work folder,
@@ -52,14 +48,10 @@ def merge(current, ours):
 # Empty stdin (no ~/.codex/config.toml yet) parses to an empty document.
 doc = tomlkit.parse(sys.stdin.read())
 
-# Context7 was a local npx server: its stdio keys go, and its key moves to the header.
+# Context7 was a local npx server, then had its key in http_headers: those keys go.
 context7 = doc.get("mcp_servers", {}).get("context7", {})
-old_key = context7.pop("env", {}).get("CONTEXT7_API_KEY")
-key = key or old_key
-context7.pop("command", None)
-context7.pop("args", None)
-if key:
-    OURS["mcp_servers"]["context7"]["http_headers"] = {"Authorization": f"Bearer {key}"}
+for stale in ("command", "args", "env", "http_headers"):
+    context7.pop(stale, None)
 merge(doc, OURS)
 
 # ── PreToolUse hooks stay on ──────────────────────────────────────────────────
