@@ -8,24 +8,24 @@
 # are not here: the pipx backend needs a mise-managed Python in locked mode, so bootstrap.sh
 # installs them with uv.
 [tools]
-chezmoi = "2.73.3"
-"github:Dicklesworthstone/destructive_command_guard" = "0.15.3"
+chezmoi = "2.74.2"
+"github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
 
 # format-code
 "aqua:astral-sh/ruff" = "0.17.6"
 "aqua:mvdan/sh" = "3.14.1"
-"npm:oxfmt" = "0.78.0"
+"npm:oxfmt" = "0.82.0"
 
 # lint-code
 "aqua:koalaman/shellcheck" = "0.11.0"
-"aqua:oxc-project/oxc/oxlint" = "1.95.0"
-"aqua:rvben/rumdl" = "0.3.4"
+"aqua:oxc-project/oxc/oxlint" = "1.97.0"
+"aqua:rvben/rumdl" = "0.4.1"
 "aqua:terraform-linters/tflint" = "0.66.0"
 
 # lint-prose
 "aqua:vale-cli/vale" = "3.29.0"
 
 # type-check-code and the pyright LSP from apm.yml
-"github:facebook/pyrefly" = "1.5.0"
+"github:facebook/pyrefly" = "1.5.3"
 "npm:pyright" = "1.1.414"
 "npm:typescript" = "7.0.2"
