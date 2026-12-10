@@ -6,7 +6,7 @@ It replaces `typescript-lsp@claude-plugins-official`. `typescript-language-serve
 
 ## How it works
 
-- [`../../lsp/typescript/package.json`](../../lsp/typescript/package.json) pins `typescript-language-server` and `typescript` 6. chezmoi runs `pnpm install` in `~/.claude/lsp/typescript` when the lockfile changes, see [`run_onchange_after_install-typescript-lsp.sh.tmpl`](../../../run_onchange_after_install-typescript-lsp.sh.tmpl).
+- [`../../lsp/typescript/package.json`](../../lsp/typescript/package.json) pins `typescript-language-server` and `typescript` 6. chezmoi runs `pnpm install` in `~/.claude/lsp/typescript` when the lockfile changes, see [`run_onchange_after_install-typescript-lsp.sh.tmpl`](../../../.chezmoiscripts/run_onchange_after_install-typescript-lsp.sh.tmpl).
 - `plugin.json` is a chezmoi template, because `command` and `tsserver.fallbackPath` must be absolute paths, and the home directory differs between the host and the devcontainer.
 - `tsserver.fallbackPath` applies only when the project has no usable `typescript`: a project with `typescript` 6 or older keeps its own version. A project with TypeScript 7, or with none, gets the pinned TypeScript 6.
 
