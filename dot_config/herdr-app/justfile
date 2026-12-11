@@ -24,3 +24,18 @@ herdr-sandbox-add:
 [group('herdr')]
 herdr-sandbox-rm:
     hc machine rm {{ sandbox_machine }}
+
+# A Docker sandbox (sbx) as a Herdr machine. The sandbox must exist (`sbx ls`,
+# `sbx --cloud ls`); sbx reaches it by name, so the machine gets the same name.
+# A cloud sandbox is marked --temp, because it expires (1 hour by default).
+# See docs/guides/docker-sandboxes.md in coding-agent-sandbox.
+
+# Add an sbx sandbox to the Herdr machines: just herdr-sbx-add example [--cloud]
+[group('herdr')]
+herdr-sbx-add name cloud="":
+    hc machine add --via 'sbx {{ if cloud == "--cloud" { "--cloud " } else if cloud == "" { "" } else { error("the second argument is --cloud or nothing") } }}exec -i {{ name }} sh -c' --name {{ name }} {{ if cloud == "" { "" } else { "--temp " } }}--install
+
+# Remove it from the Herdr machines; the sandbox and its terminals keep running
+[group('herdr')]
+herdr-sbx-rm name:
+    hc machine rm {{ name }}
