@@ -1,0 +1,26 @@
+# Recipes for Herdr state that lives outside this repository.
+#
+# Imported by the top-level justfile, so `just --list` shows these alongside the
+# rest. Not deployed by chezmoi (see .chezmoiignore).
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Herdr
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# The devcontainer as a Herdr machine (Settings, Machines). The list is state of
+# herdr-core, not a file in this repository, so these recipes change it with hc.
+# See docs/container-terminals.md.
+
+# The container that docker exec reaches, and its name in the Machines list
+sandbox_container := "coding-agent-sandbox-devcontainer"
+sandbox_machine := "sandbox"
+
+# Add the devcontainer to the Herdr machines; the container must be running
+[group('herdr')]
+herdr-sandbox-add:
+    hc machine add --via 'docker exec -i -u user {{ sandbox_container }} sh -c' --name {{ sandbox_machine }} --install
+
+# Remove it from the Herdr machines; its terminals keep running in the container
+[group('herdr')]
+herdr-sandbox-rm:
+    hc machine rm {{ sandbox_machine }}

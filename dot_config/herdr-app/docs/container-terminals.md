@@ -11,6 +11,8 @@ What a program in the coding-agent-sandbox devcontainer can do with Herdr, and w
 
 The Herdr app adds the container as a machine with `hc machine add --via 'docker exec -i -u user <container> sh -c' --install`. This installs `hc` in the container (`~/.local/bin/herdr-core`, with `hc` as a link) and starts a second core there. coding-agent-sandbox sets `~/.config/herdr-core/config.toml` in the container, so new terminals of that core start fish.
 
+In the chezmoi source directory, with the recipes of `dot_config/herdr-app/justfile`, `just herdr-sandbox-rm` removes the machine from the list and `just herdr-sandbox-add` adds it again. The terminals of the container core stay alive between the two.
+
 ## What a program in the container can do
 
 A program in the container, such as an agent that `cas` started, talks to the core of the container:
