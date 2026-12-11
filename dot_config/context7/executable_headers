@@ -3,12 +3,15 @@
 # headersHelper of the context7 MCP server, and Codex as its http_headers_helper, at each connect.
 # The key stays in the .env of the chezmoi source, so no agent config, config backup, or
 # environment variable holds it. The env symlink next to this script points to that .env: chezmoi
-# writes it from symlink_env.tmpl, so this script has no template action. Without a key it prints
-# {}, and the request goes without a key.
+# writes it from symlink_env.tmpl, so this script has no template action. A cloud session clones
+# the source without .env, which git ignores, so the script then takes CONTEXT7_API_KEY from the
+# environment, where the platform's environment settings put it. Without a key it prints {}, and
+# the request goes without a key.
 set -eu
 
 env_file="$(dirname "$0")/env"
 key=$(sed -n "s/^\(export \)\{0,1\}CONTEXT7_API_KEY=[\"']\{0,1\}\([^\"' ]*\).*/\2/p" "$env_file" 2>/dev/null | head -n 1)
+if [ -z "$key" ]; then key="${CONTEXT7_API_KEY:-}"; fi
 if [ -n "$key" ]; then
   printf '{"Authorization": "Bearer %s"}\n' "$key"
 else
