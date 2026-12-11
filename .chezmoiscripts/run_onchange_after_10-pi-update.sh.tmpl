@@ -6,6 +6,8 @@
 # {{ now | date "2006-01" }}
 set -eu
 
+# Cloud sessions (templates/web/bootstrap.sh) do not use pi, also when the image has one.
+[ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
 # A pi that does not start cannot update itself, such as after a broken global install.
 if ! command -v pi >/dev/null || ! pi --version >/dev/null 2>&1; then
   echo "pi-update: no working pi, skipped" >&2
