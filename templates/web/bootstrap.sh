@@ -41,6 +41,8 @@ if ! command -v mise &>/dev/null; then
   echo "==> Installing mise $MISE_VERSION"
   # The mise npm package gets its binary from the npm registry, which the cloud
   # proxy allows. The mise.run installer needs mise.jdx.dev, which it does not.
+  # npm, not pnpm: the preinstall script of the package runs `npm install` itself to
+  # get the binary, and pnpm 10 skips that script unless --allow-build=mise is set.
   npm install -g --prefix "$HOME/.local" --silent "mise@$MISE_VERSION"
 fi
 
@@ -77,6 +79,8 @@ fi
 # not on the cloud allowlist.
 # The npm: tools install from the npm registry with the aube package manager that is
 # built into mise. It reads the .mise/locks files that mise lock writes, and pnpm cannot.
+# The pipx: tools (yamllint, ansible-lint) install from PyPI with the uv that mise.toml pins:
+# the uv of the cloud image is too old for the uv.lock files in .mise/locks.
 echo "==> Installing CLI tools with mise"
 WEB_DIR="$REPO_DIR/templates/web"
 export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
@@ -94,16 +98,6 @@ for dir in $(mise -C "$WEB_DIR" bin-paths); do
   for bin in "$dir"/*; do
     if [ -f "$bin" ] && [ -x "$bin" ]; then ln -sf "$bin" "$LOCAL_BIN/"; fi
   done
-done
-
-# --- Python linters for the lint-code hook ---
-# Not in mise.toml: the pipx backend needs a mise-managed Python in locked mode.
-# uv installs from PyPI, which the cloud proxy allows, into ~/.local/bin. No guard: uv
-# replaces another version of the tool and takes 10 ms when the pin is already there.
-uv_missing=""
-for spec in yamllint==1.38.0 ansible-lint==26.11.1; do
-  echo "==> Installing $spec"
-  uv tool install "$spec" || uv_missing+=" ${spec%%==*}"
 done
 
 # Claude Code runs CLAUDE_ENV_FILE before each Bash command, so the binaries in
@@ -140,7 +134,7 @@ fi
 # --- Report missing hook tools ---
 # The hook reports success even when a tool install failed. SessionStart stdout goes into the
 # agent's context, so this line tells the agent which hooks cannot work.
-missing="$(mise -C "$WEB_DIR" ls --missing | awk '{printf " %s", $1}')$uv_missing"
+missing="$(mise -C "$WEB_DIR" ls --missing | awk '{printf " %s", $1}')"
 if [ -n "$missing" ]; then echo "WARN: hook tools missing:$missing"; fi
 
 echo "==> Bootstrap complete"

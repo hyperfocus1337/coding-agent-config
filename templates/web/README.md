@@ -54,9 +54,8 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
 
 - **mise install**, which installs the CLI tools in [`mise.toml`](mise.toml) from the URLs and checksums in [`mise.lock`](mise.lock):
   - chezmoi and dcg, which the config needs. The script stops when either one is missing.
-  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, and tflint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues, and the last line before "Bootstrap complete" names each missing tool. The `npm:` tools install with aube, the package manager built into mise.
+  - The tools that the agent hooks run: ruff, shfmt, and oxfmt for `format-code`; shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`; Vale for `lint-prose`; pyrefly and tsc for `type-check-code`; and pyright for the LSP. A failed install warns and continues, and the last line before "Bootstrap complete" names each missing tool. The `npm:` tools install with aube, the package manager built into mise.
   - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
-- **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
 - **the cloud APM manifest**, as a part of `chezmoi apply`: the skill bundles of the root [`apm.yml`](../../apm.yml) plus the pyright LSP of the [`apm.yml`](apm.yml) in this folder, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). The chezmoi script `run_onchange_after_90-apm` runs [`scripts/extensions/apm/install.sh`](../../scripts/extensions/apm/install.sh), which builds the manifest at `~/.apm/apm.yml`; see [One global manifest holds the skills and the LSP](#one-global-manifest-holds-the-skills-and-the-lsp). The context7 MCP server is not in it: `chezmoi apply` registers that one, see [MCP servers and secrets](#mcp-servers-and-secrets).
   - The pyright LSP registers only if `pyright-langserver` is on `$PATH`. The mise step puts it in `~/.local/bin` before `chezmoi apply`. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the PATH that Claude Code started with.
@@ -133,11 +132,12 @@ The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/r
 
 The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install. The `npm:` tools are the exception: `mise.lock` pins them by version, the files in `.mise/locks/` pin their dependencies with integrity hashes, and aube fetches them from the npm registry, which the proxy allows. Do not set `MISE_NPM_PACKAGE_MANAGER=pnpm`: mise refuses an aube lock under pnpm, and the three `npm:` tools are then not installed.
 
+The `pipx:` tools, yamllint and ansible-lint, work in the same way with uv: `.mise/locks/` holds a `uv.lock` for each, and uv fetches the packages from PyPI. mise needs uv 0.12.10 or later to write and to read those locks. The cloud image has an older uv, so `mise.toml` pins uv too, and mise installs it before the two linters. The symlink step then puts that uv in `~/.local/bin`, in place of the uv of the image. `mise lock` needs the same uv version on the machine that locks.
+
 To change the pins:
 
 - chezmoi and every tool that the host mise config also pins (dcg, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
 - For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
-- For yamllint and ansible-lint, edit the versions in `bootstrap.sh`.
 
 ### `apm install -g` reads a global manifest, not the project one
 
