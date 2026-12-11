@@ -13,6 +13,10 @@
 chezmoi = "2.74.2"
 "github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
 
+# runtimes: node runs the agent hooks, and pnpm installs the Node packages (npm is blocked)
+node = "26.15.0"
+"npm:pnpm" = "12.28.0"
+
 # format-code
 "aqua:astral-sh/ruff" = "0.17.6"
 "aqua:mvdan/sh" = "3.14.1"
