@@ -16,6 +16,11 @@ for platform in linux/amd64 linux/arm64; do
     --rm node:22-bookworm bash -euo pipefail -c '
       npm install -g --prefix "$HOME/.local" --silent "mise@$1"
       export PATH="$HOME/.local/bin:$PATH" MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
+      # mise needs `python` on PATH for the pypi: tools, and this image has only python3.
+      command -v python >/dev/null || ln -s "$(command -v python3)" "$HOME/.local/bin/python"
       mise -C /web install
-      mise -C /web ls --current' _ "$version"
+      mise -C /web ls --current
+      # The pypi: tools install into a venv of the image Python, so start each one.
+      mise -C /web exec -- yamllint --version
+      mise -C /web exec -- ansible-lint --version' _ "$version"
 done
