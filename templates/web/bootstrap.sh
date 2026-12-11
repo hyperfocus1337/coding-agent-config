@@ -94,8 +94,9 @@ fi
 # not on the cloud allowlist.
 # The npm: tools install from the npm registry with the aube package manager that is
 # built into mise. It reads the .mise/locks files that mise lock writes, and pnpm cannot.
-# The pypi: tools (yamllint, ansible-lint) install from PyPI with the uv that mise.toml pins:
-# the uv of the cloud image is too old for the uv.lock files in .mise/locks.
+# The pypi: tools (yamllint, ansible-lint, httpie, csvkit) install from PyPI with the uv that
+# mise.toml pins: the uv of the cloud image is too old for the uv.lock files in .mise/locks.
+# The conda: tool (moreutils) installs from conda.anaconda.org, which the cloud allowlist has.
 # mise installs a pypi: tool only when `python` is on PATH or mise manages a Python. The cloud
 # image has `python`. An image with only `python3`, such as node:22-bookworm in
 # scripts/cloud/check.sh, gets a link.

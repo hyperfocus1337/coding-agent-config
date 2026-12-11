@@ -2,6 +2,50 @@
 
 lockfile_version = 5
 
+[conda-packages.linux-arm64."_openmp_mutex-4.5-20_gnu@c0a10c7ebd82c33a94bf80669094e8e6"]
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda"
+checksum = "sha256:a2527b1d81792a0ccd2c05850960df119c2b6d8f5fdec97f2db7d25dc23b1068"
+
+[conda-packages.linux-arm64."libgcc-16.2.0-h205dda4_7@c0a10c7ebd82c33a94bf80669094e8e6"]
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-16.2.0-h205dda4_7.conda"
+checksum = "sha256:eae7a3449d5a3b5351c5427137c076cc3fc826645c7bfc42dc10772b783826f1"
+
+[conda-packages.linux-arm64."libgomp-16.2.0-h8acb6b2_7@c0a10c7ebd82c33a94bf80669094e8e6"]
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/libgomp-16.2.0-h8acb6b2_7.conda"
+checksum = "sha256:4406fd67c5beeb99b9372f9bf07aa3e40ca141e337eceebac3ff64aa72799494"
+
+[conda-packages.linux-arm64."libxcrypt-4.4.38-h80f16a2_0@c0a10c7ebd82c33a94bf80669094e8e6"]
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/libxcrypt-4.4.38-h80f16a2_0.conda"
+checksum = "sha256:d3514900e2121972e435f7803763c1843dad6709e48aa02a2b47c4d481f83be7"
+
+[conda-packages.linux-arm64."perl-5.44.0-1_h5bc82ec_perl5@c0a10c7ebd82c33a94bf80669094e8e6"]
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/perl-5.44.0-1_h5bc82ec_perl5.conda"
+checksum = "sha256:7cf91a128068608c731df55e9c452cccb179b84df086ebc95f70797092c55d73"
+
+[conda-packages.linux-x64."_openmp_mutex-4.5-20_gnu@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda"
+checksum = "sha256:1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9"
+
+[conda-packages.linux-x64."libgcc-16.2.0-ha9f2e26_7@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda"
+checksum = "sha256:e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea"
+
+[conda-packages.linux-x64."libgomp-16.2.0-he0feb66_7@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda"
+checksum = "sha256:92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758"
+
+[conda-packages.linux-x64."libxcrypt-4.4.38-h280c20c_0@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/libxcrypt-4.4.38-h280c20c_0.conda"
+checksum = "sha256:f7e9292dd219a6435bbb1223da9586c3e70d66d169c5a92f08db3f2127df04e9"
+
+[conda-packages.linux-x64."perl-5.44.0-1_h7cc23a3_perl5@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/perl-5.44.0-1_h7cc23a3_perl5.conda"
+checksum = "sha256:43afad1c27c24ccc40d98461ab7e1648ccac876421a8783167861ae19c4edc83"
+
+[conda-packages.macos-arm64."perl-5.44.0-1_hb001647_perl5@c1b73878875fcef502c3d18f6926f84c"]
+url = "https://conda.anaconda.org/conda-forge/osx-arm64/perl-5.44.0-1_hb001647_perl5.conda"
+checksum = "sha256:d68a8d9a8f329e46920d7750b495f613e093fa40736d00a227b727f5898804bb"
+
 [[tools."aqua:astral-sh/ruff"]]
 version = "0.17.6"
 backend = "aqua:astral-sh/ruff"
@@ -64,6 +108,29 @@ url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_am
 [tools."aqua:hashicorp/terraform"."platforms.macos-arm64"]
 checksum = "sha256:1ec818694f4905a016f34daf131ea6e8a058d1c8fb031eca3b63a19d1f22d184"
 url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_darwin_arm64.zip"
+
+[[tools."aqua:johnkerl/miller"]]
+version = "6.24.0"
+backend = "aqua:johnkerl/miller"
+specifiers = ["6.24.0"]
+
+[tools."aqua:johnkerl/miller"."platforms.linux-arm64"]
+checksum = "sha256:dcceb5ed42e2f19b06886de4122636abe321f28ab01334e6d45675fee0def7f4"
+checksum_source = "mise-versions"
+url = "https://github.com/johnkerl/miller/releases/download/v6.24.0/miller-6.24.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/johnkerl/miller/releases/assets/839120666"
+
+[tools."aqua:johnkerl/miller"."platforms.linux-x64"]
+checksum = "sha256:2077af0043ad9e65e9037a86d137779c6b48ee4e199810c7d58ddcf2068cb0d9"
+checksum_source = "mise-versions"
+url = "https://github.com/johnkerl/miller/releases/download/v6.24.0/miller-6.24.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/johnkerl/miller/releases/assets/839120891"
+
+[tools."aqua:johnkerl/miller"."platforms.macos-arm64"]
+checksum = "sha256:a7dcddfecd6bcc63524586794342f76c70f16988dab94c5d8ae50aafb5791a72"
+checksum_source = "mise-versions"
+url = "https://github.com/johnkerl/miller/releases/download/v6.24.0/miller-6.24.0-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/johnkerl/miller/releases/assets/839120667"
 
 [[tools."aqua:koalaman/shellcheck"]]
 version = "0.11.0"
@@ -157,6 +224,29 @@ url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-aarc
 url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474622"
 provenance = "github-attestations"
 
+[[tools."aqua:sharkdp/fd"]]
+version = "10.5.2"
+backend = "aqua:sharkdp/fd"
+specifiers = ["10.5.2"]
+
+[tools."aqua:sharkdp/fd"."platforms.linux-arm64"]
+checksum = "sha256:4b144f38bd7352cd4c95020b58e8e575476e60edcdf1dc5e0733e3d01efba6dd"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719978299"
+provenance = "github-attestations"
+
+[tools."aqua:sharkdp/fd"."platforms.linux-x64"]
+checksum = "sha256:985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719976301"
+provenance = "github-attestations"
+
+[tools."aqua:sharkdp/fd"."platforms.macos-arm64"]
+checksum = "sha256:81bf98a16d3d7230e4a9123fcede243d71ea31a577113476ed43f1cdf4773162"
+url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719971048"
+provenance = "github-attestations"
+
 [[tools."aqua:terraform-linters/tflint"]]
 version = "0.66.0"
 backend = "aqua:terraform-linters/tflint"
@@ -225,6 +315,41 @@ checksum = "sha256:fa14debabd557a9bb88a35c2950be6f5a8adf12e1c8cc26a9e0ee62fe0bde
 url = "https://github.com/twpayne/chezmoi/releases/download/v2.74.2/chezmoi_2.74.2_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/780829970"
 provenance = "cosign"
+
+[[tools."conda:moreutils"]]
+version = "0.70"
+backend = "conda:moreutils"
+specifiers = ["0.70"]
+
+[tools."conda:moreutils".options]
+channel = "conda-forge"
+
+[tools."conda:moreutils"."platforms.linux-arm64"]
+checksum = "sha256:9661e95e41dcb8ba9e14db65ecc2ec3890ca652abe413a0be263b96c1f402ab5"
+url = "https://conda.anaconda.org/conda-forge/linux-aarch64/moreutils-0.70-he30d5cf_0.conda"
+conda_deps = [
+    "libgcc-16.2.0-h205dda4_7@c0a10c7ebd82c33a94bf80669094e8e6",
+    "perl-5.44.0-1_h5bc82ec_perl5@c0a10c7ebd82c33a94bf80669094e8e6",
+    "libxcrypt-4.4.38-h80f16a2_0@c0a10c7ebd82c33a94bf80669094e8e6",
+    "_openmp_mutex-4.5-20_gnu@c0a10c7ebd82c33a94bf80669094e8e6",
+    "libgomp-16.2.0-h8acb6b2_7@c0a10c7ebd82c33a94bf80669094e8e6",
+]
+
+[tools."conda:moreutils"."platforms.linux-x64"]
+checksum = "sha256:db47adb2cf717be886f3d15781460dd4696db5b24d6dc0da3f089fa7cd69331a"
+url = "https://conda.anaconda.org/conda-forge/linux-64/moreutils-0.70-hb03c661_0.conda"
+conda_deps = [
+    "libgcc-16.2.0-ha9f2e26_7@5ccb58a007fe5626d5765256a0c18b6f",
+    "perl-5.44.0-1_h7cc23a3_perl5@5ccb58a007fe5626d5765256a0c18b6f",
+    "libxcrypt-4.4.38-h280c20c_0@5ccb58a007fe5626d5765256a0c18b6f",
+    "_openmp_mutex-4.5-20_gnu@5ccb58a007fe5626d5765256a0c18b6f",
+    "libgomp-16.2.0-he0feb66_7@5ccb58a007fe5626d5765256a0c18b6f",
+]
+
+[tools."conda:moreutils"."platforms.macos-arm64"]
+checksum = "sha256:ec5d7af39786f7f59af2949b76d65f3ed88c3c0eb7637491fce457aa11d2c6a4"
+url = "https://conda.anaconda.org/conda-forge/osx-arm64/moreutils-0.70-h88b7d96_0.conda"
+conda_deps = ["perl-5.44.0-1_hb001647_perl5@c1b73878875fcef502c3d18f6926f84c"]
 
 [[tools."github:Dicklesworthstone/destructive_command_guard"]]
 version = "0.18.1"
@@ -318,6 +443,18 @@ version = "26.11.1"
 backend = "pypi:ansible-lint"
 specifiers = ["26.11.1"]
 uv = { path = ".mise/locks/pypi-ansible-lint/26.11.1", digest = "sha256:4434bcf81346e0b3395aa52969e171e1e0202839d7bec0fd5d70c44a6bdcdcef" }
+
+[[tools."pypi:csvkit"]]
+version = "2.2.0"
+backend = "pypi:csvkit"
+specifiers = ["2.2.0"]
+uv = { path = ".mise/locks/pypi-csvkit/2.2.0", digest = "sha256:841f1dd0db10a3da8d80541f1ab61dea20cb38025f8f582485113050bf71c95e" }
+
+[[tools."pypi:httpie"]]
+version = "3.2.4"
+backend = "pypi:httpie"
+specifiers = ["3.2.4"]
+uv = { path = ".mise/locks/pypi-httpie/3.2.4", digest = "sha256:8857cac3a9aeb2784fb0e0cbee4dd8efcc988655c8386da89d43865ff4848c0b" }
 
 [[tools."pypi:yamllint"]]
 version = "1.38.0"
