@@ -9,7 +9,9 @@
 # {{ include "templates/web/mise.toml" | sha256sum }}
 set -eu
 
-# The host pins are on the Mac only. The devcontainer shares this source and stays silent.
+# The host pins are on the Mac only. The devcontainer shares this source and stays silent, and
+# a cloud session (templates/web/bootstrap.sh) only reads the pins.
+[ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
 [ "${CHEZMOI_OS:-}" = darwin ] || exit 0
 if ! command -v yq >/dev/null; then
   echo "cloud-pins: no yq, skipped" >&2
