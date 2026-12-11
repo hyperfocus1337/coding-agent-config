@@ -18,7 +18,7 @@ sandbox_machine := "sandbox"
 # Add the devcontainer to the Herdr machines; the container must be running
 [group('herdr')]
 herdr-sandbox-add:
-    hc machine add --via 'docker exec -i -u user {{ sandbox_container }} sh -c' --name {{ sandbox_machine }} --install
+    hc machine add --via 'docker exec -i -u agent {{ sandbox_container }} sh -c' --name {{ sandbox_machine }} --install
 
 # Remove it from the Herdr machines; its terminals keep running in the container
 [group('herdr')]
