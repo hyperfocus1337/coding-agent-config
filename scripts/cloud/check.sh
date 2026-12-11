@@ -21,5 +21,12 @@ for platform in linux/amd64 linux/arm64; do
       mise -C /web ls --current
       # The pypi: tools install into a venv of the image Python, so start each one.
       mise -C /web exec -- yamllint --version
-      mise -C /web exec -- ansible-lint --version'
+      mise -C /web exec -- ansible-lint --version
+      mise -C /web exec -- http --version
+      mise -C /web exec -- csvlook --version
+      # The conda: tool brings its own libraries and perl, so start a C program and a perl script.
+      echo sponge-ok | mise -C /web exec -- sponge
+      echo ts-ok | mise -C /web exec -- ts
+      mise -C /web exec -- fd --version
+      mise -C /web exec -- mlr --version'
 done
