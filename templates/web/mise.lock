@@ -19,6 +19,23 @@ url = "https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-x86_64-un
 url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/768307340"
 provenance = "github-attestations"
 
+[[tools."aqua:astral-sh/uv"]]
+version = "0.13.13"
+backend = "aqua:astral-sh/uv"
+specifiers = ["0.13.13"]
+
+[tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
+checksum = "sha256:0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743801"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/uv"."platforms.linux-x64"]
+checksum = "sha256:f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
+provenance = "github-attestations"
+
 [[tools."aqua:koalaman/shellcheck"]]
 version = "0.11.0"
 backend = "aqua:koalaman/shellcheck"
@@ -189,3 +206,15 @@ version = "7.0.2"
 aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b23564c68cdad7815c356edb1506fab1c42bfb8c54234134fd9650ec17" }
 backend = "npm:typescript"
 specifiers = ["7.0.2"]
+
+[[tools."pipx:ansible-lint"]]
+version = "26.11.1"
+backend = "pipx:ansible-lint"
+specifiers = ["26.11.1"]
+uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1", digest = "sha256:853d6f1ece38d6f67ed7e7008e6e0e65325d3fca53c9002c4fd16dcca23625bd" }
+
+[[tools."pipx:yamllint"]]
+version = "1.38.0"
+backend = "pipx:yamllint"
+specifiers = ["1.38.0"]
+uv = { path = ".mise/locks/pipx-yamllint/1.38.0", digest = "sha256:03e8727a779d5dab861613394c7b4b5b6fc008383d23ba3858ab2b62a63c41b7" }
