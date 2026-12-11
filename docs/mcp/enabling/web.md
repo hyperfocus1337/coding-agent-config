@@ -13,7 +13,7 @@ Add a `.mcp.json` file to your repository root. On the web, only servers committ
       "type": "http",
       "url": "https://mcp.context7.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${CONTEXT7_SECRET_KEY}"
+        "Authorization": "Bearer ${CONTEXT7_API_KEY}"
       }
     }
   }
@@ -32,7 +32,7 @@ Add a new custom environment in [Claude Code on the web](https://claude.ai/code)
 **Environment variables:**
 
 ```
-CONTEXT7_SECRET_KEY=<your-key>
+CONTEXT7_API_KEY=<your-key>
 ```
 
 > Add `GH_TOKEN=<your-pat>` only if you need the GitHub operations the built-in tools miss (creating releases, repo admin) via the `gh` CLI. Install `gh` in your setup script with `apt update && apt install -y gh`.

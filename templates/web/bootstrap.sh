@@ -116,6 +116,15 @@ fi
 echo "==> Applying config with chezmoi"
 chezmoi apply --source "$REPO_DIR" --destination "$HOME"
 
+# chezmoi runs the context7 script only when the script changes. A run from the environment's
+# setup script happens before Claude Code starts, and the entry can be gone when the hook runs
+# this file again, so register the server again when Claude Code does not have it.
+if command -v claude &>/dev/null && ! claude mcp get context7 &>/dev/null; then
+  echo "==> Registering the context7 MCP server again"
+  bash "$REPO_DIR/.chezmoiscripts/run_onchange_after_10-context7-mcp.sh.tmpl" ||
+    echo "WARN: context7 MCP server not registered." >&2
+fi
+
 # --- APM dependencies (cloud manifest) ---
 # `apm install -g` reads the GLOBAL manifest at ~/.apm/apm.yml, not ./apm.yml, and removes
 # what an earlier manifest installed there. chezmoi apply above installed the skills of the
