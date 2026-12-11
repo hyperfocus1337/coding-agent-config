@@ -122,7 +122,7 @@ There is no verify step. `bootstrap.sh` exits immediately unless `CLAUDE_CODE_RE
 - **Keys written**: the hook, the deny entries, and the keys that step 2 added or changed. Name each `attribution` value that replaced a different value in the repository.
 - **Teammates**: everyone who opens the repository with Claude Code gets the hidden attribution, and with `minimal` also the denies and the turned-off features.
 - **Removal**: a later run never removes a key. A tool removed from `settings-minimal.json` stays denied until the user deletes it from the repository's `settings.json`.
-- **Secrets**: the APM MCP servers that interpolate `${TESSL_TOKEN}` and `${CONTEXT7_API_KEY}` register regardless, but only work if those variables are set in the platform's environment settings before the session starts. An unset variable does not fail the install.
+- **Secrets**: the context7 MCP server registers regardless, but it only sends a key if `CONTEXT7_API_KEY` is set in the platform's environment settings before the session starts. An unset variable does not fail the install.
 - **Identity**: a cloud session does not get the local git identity. Give the user these lines, with the values from step 1, to paste into the platform's environment settings:
 
   ```text
