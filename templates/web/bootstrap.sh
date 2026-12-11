@@ -81,6 +81,13 @@ fi
 # built into mise. It reads the .mise/locks files that mise lock writes, and pnpm cannot.
 # The pypi: tools (yamllint, ansible-lint) install from PyPI with the uv that mise.toml pins:
 # the uv of the cloud image is too old for the uv.lock files in .mise/locks.
+# mise installs a pypi: tool only when `python` is on PATH or mise manages a Python. The cloud
+# image has `python`. An image with only `python3`, such as node:22-bookworm in
+# scripts/cloud/check.sh, gets a link.
+if ! command -v python &>/dev/null && command -v python3 &>/dev/null; then
+  mkdir -p "$LOCAL_BIN"
+  ln -s "$(command -v python3)" "$LOCAL_BIN/python"
+fi
 echo "==> Installing CLI tools with mise"
 WEB_DIR="$REPO_DIR/templates/web"
 export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false

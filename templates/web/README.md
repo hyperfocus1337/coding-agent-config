@@ -134,6 +134,8 @@ The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=tr
 
 The `pypi:` tools, yamllint and ansible-lint, work in the same way with uv: `.mise/locks/` holds a `uv.lock` for each, and uv fetches the packages from PyPI. mise needs uv 0.12.10 or later to write and to read those locks. The cloud image has an older uv, so `mise.toml` pins uv too, and mise installs it before the two linters. The symlink step then puts that uv in `~/.local/bin`, in place of the uv of the image. `mise lock` needs the same uv version on the machine that locks.
 
+mise installs a `pypi:` tool only when `python` is on `PATH` or mise manages a Python, and `python3` alone does not count. Without one, the install fails with "Python graph installs require an installed interpreter". The cloud image has `python`. For an image with only `python3`, such as the `node:22-bookworm` of `just cloud-tools-check`, the script links `python3` to `~/.local/bin/python` first. The linters run in a venv of that Python, so their dependencies depend on its version.
+
 To change the pins:
 
 - chezmoi and every tool that the host mise config also pins (dcg, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.

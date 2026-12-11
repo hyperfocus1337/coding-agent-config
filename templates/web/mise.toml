@@ -7,6 +7,8 @@
 # .mise/locks/, which pins their dependencies; commit it with mise.lock. The pypi: tools install
 # from PyPI with uv, and .mise/locks/ holds a uv.lock for each. mise needs uv 0.12.10 or later to
 # write and to read those locks, and the cloud image has an older one, so uv is pinned here too.
+# mise also needs `python` on PATH for them, and python3 alone does not count: bootstrap.sh links
+# one when the image has none.
 [tools]
 chezmoi = "2.74.2"
 "github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
