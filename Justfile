@@ -221,7 +221,7 @@ hooks-perf-view file="summary" agent="":
 cloud-tools-check:
     "{{ SCRIPTS }}/cloud/check.sh"
 
-# Set the templates/web/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock and run cloud-tools-check. Needs docker.
+# Set the templates/web/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format and run cloud-tools-check. Needs docker.
 [group('cloud')]
 cloud-tools-bump:
     "{{ SCRIPTS }}/cloud/bump.sh"

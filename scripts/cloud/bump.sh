@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Set the templates/web/mise.toml pins to the host versions: each tool that the
 # mise config in the chezmoi source also pins (mise-bump bumps it each month), and
-# chezmoi from `chezmoi --version`. Then lock and run check.sh. Review, commit,
-# and push the change yourself. Needs docker.
+# chezmoi from `chezmoi --version`. Then lock in the newest lockfile format and
+# run check.sh. Review, commit, and push the change yourself. Needs docker.
 # With --check it only prints the pins that differ from the host, and changes nothing.
 set -euo pipefail
 
@@ -79,7 +79,9 @@ if [[ "$check" == 1 ]]; then
 fi
 
 # --- Lock and check ---
-(cd "$WEB" && mise lock --platform linux-x64,linux-arm64)
+# --upgrade: without it, mise keeps the lockfile format that the file already has. The cloud
+# installs the latest mise, which reads the format of the host mise.
+(cd "$WEB" && mise lock --upgrade --platform linux-x64,linux-arm64)
 "$HERE/check.sh"
 echo "cloud-tools-bump: check passed. Review, commit, and push:"
 git -C "$REPO" status --short -- "$WEB"
