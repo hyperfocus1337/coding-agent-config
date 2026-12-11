@@ -16,6 +16,7 @@ chezmoi = "2.74.2"
 # format-code
 "aqua:astral-sh/ruff" = "0.17.6"
 "aqua:mvdan/sh" = "3.14.1"
+"aqua:hashicorp/terraform" = "1.17.3"
 "npm:oxfmt" = "0.82.0"
 
 # lint-code
