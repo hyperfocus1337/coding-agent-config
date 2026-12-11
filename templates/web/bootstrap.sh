@@ -26,7 +26,6 @@ fi
 REPO_URL="https://github.com/hyperfocus1337/coding-agent-config.git"
 REPO_DIR="$HOME/coding-agent-config"
 LOCAL_BIN="$HOME/.local/bin"
-MISE_VERSION="2026.10.18"
 
 # The prereq installers below drop binaries into ~/.local/bin. Put it on PATH for
 # the rest of this run so they resolve.
@@ -38,12 +37,14 @@ export PATH="$LOCAL_BIN:$PATH"
 # guard lets a restarted session skip work already done.
 
 if ! command -v mise &>/dev/null; then
-  echo "==> Installing mise $MISE_VERSION"
+  # The latest mise, as on the host and in the devcontainer. It reads the lockfile format that the
+  # host mise writes.
+  echo "==> Installing mise"
   # The mise npm package gets its binary from the npm registry, which the cloud
   # proxy allows. The mise.run installer needs mise.jdx.dev, which it does not.
   # npm, not pnpm: the preinstall script of the package runs `npm install` itself to
   # get the binary, and pnpm 10 skips that script unless --allow-build=mise is set.
-  npm install -g --prefix "$HOME/.local" --silent "mise@$MISE_VERSION"
+  npm install -g --prefix "$HOME/.local" --silent mise@latest
 fi
 
 if ! command -v apm &>/dev/null; then
