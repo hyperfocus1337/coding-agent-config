@@ -32,11 +32,12 @@ The Herdr defaults are `defaults/keys.macos.json` of Herdr 0.1.18 in [herdrdev/h
 
 This config also takes keys from the program in the terminal. The Herdr defaults leave these keys to the program:
 
-| Keys        | Action here                                         | What the program loses                                                   |
-| ----------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| ⇧← ⇧→ ⇧↑ ⇧↓ | `tab.prev`, `tab.next`, the space above or below    | Shift+arrow, for example shift-select in Emacs                           |
-| ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only | C-S-up and C-S-down                                                      |
-| ⌥\`         | `focus-last.back`                                   | the dead key for a grave accent (à) on the US layout, checked in the app |
+| Keys        | Action here                                         | What the program loses                                                                                                                                             |
+| ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ⇧← ⇧→ ⇧↑ ⇧↓ | `tab.prev`, `tab.next`, the space above or below    | Shift+arrow, for example shift-select in Emacs                                                                                                                     |
+| ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only | C-S-up and C-S-down                                                                                                                                                |
+| ⌥\`         | `focus-last.back`                                   | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
+| ⌘\`         | `focus-last.tab`, also on ⌥⌘\`                      | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
 
 ## Free keys for new actions
 
