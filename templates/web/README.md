@@ -132,7 +132,7 @@ The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/r
 
 The script installs mise from npm, then runs `mise install` with `MISE_LOCKED=true` against [`mise.toml`](mise.toml). Locked mode takes each download URL and sha256 checksum from [`mise.lock`](mise.lock), so mise makes no API or versions-host request. A tool with no lockfile entry for the platform fails the install. The `npm:` tools are the exception: `mise.lock` pins them by version, the files in `.mise/locks/` pin their dependencies with integrity hashes, and aube fetches them from the npm registry, which the proxy allows. Do not set `MISE_NPM_PACKAGE_MANAGER=pnpm`: mise refuses an aube lock under pnpm, and the three `npm:` tools are then not installed.
 
-The `pipx:` tools, yamllint and ansible-lint, work in the same way with uv: `.mise/locks/` holds a `uv.lock` for each, and uv fetches the packages from PyPI. mise needs uv 0.12.10 or later to write and to read those locks. The cloud image has an older uv, so `mise.toml` pins uv too, and mise installs it before the two linters. The symlink step then puts that uv in `~/.local/bin`, in place of the uv of the image. `mise lock` needs the same uv version on the machine that locks.
+The `pypi:` tools, yamllint and ansible-lint, work in the same way with uv: `.mise/locks/` holds a `uv.lock` for each, and uv fetches the packages from PyPI. mise needs uv 0.12.10 or later to write and to read those locks. The cloud image has an older uv, so `mise.toml` pins uv too, and mise installs it before the two linters. The symlink step then puts that uv in `~/.local/bin`, in place of the uv of the image. `mise lock` needs the same uv version on the machine that locks.
 
 To change the pins:
 

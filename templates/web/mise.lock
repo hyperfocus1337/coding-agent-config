@@ -207,14 +207,14 @@ aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b2356
 backend = "npm:typescript"
 specifiers = ["7.0.2"]
 
-[[tools."pipx:ansible-lint"]]
+[[tools."pypi:ansible-lint"]]
 version = "26.11.1"
-backend = "pipx:ansible-lint"
+backend = "pypi:ansible-lint"
 specifiers = ["26.11.1"]
-uv = { path = ".mise/locks/pipx-ansible-lint/26.11.1", digest = "sha256:853d6f1ece38d6f67ed7e7008e6e0e65325d3fca53c9002c4fd16dcca23625bd" }
+uv = { path = ".mise/locks/pypi-ansible-lint/26.11.1", digest = "sha256:4434bcf81346e0b3395aa52969e171e1e0202839d7bec0fd5d70c44a6bdcdcef" }
 
-[[tools."pipx:yamllint"]]
+[[tools."pypi:yamllint"]]
 version = "1.38.0"
-backend = "pipx:yamllint"
+backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/pipx-yamllint/1.38.0", digest = "sha256:03e8727a779d5dab861613394c7b4b5b6fc008383d23ba3858ab2b62a63c41b7" }
+uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:2eccea8af46ba800cff8de7e63287a041ad2c86d8e5d72fc9de317180558765e" }

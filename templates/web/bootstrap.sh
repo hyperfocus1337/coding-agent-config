@@ -79,7 +79,7 @@ fi
 # not on the cloud allowlist.
 # The npm: tools install from the npm registry with the aube package manager that is
 # built into mise. It reads the .mise/locks files that mise lock writes, and pnpm cannot.
-# The pipx: tools (yamllint, ansible-lint) install from PyPI with the uv that mise.toml pins:
+# The pypi: tools (yamllint, ansible-lint) install from PyPI with the uv that mise.toml pins:
 # the uv of the cloud image is too old for the uv.lock files in .mise/locks.
 echo "==> Installing CLI tools with mise"
 WEB_DIR="$REPO_DIR/templates/web"
