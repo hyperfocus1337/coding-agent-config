@@ -125,36 +125,16 @@ if command -v claude &>/dev/null && ! claude mcp get context7 &>/dev/null; then
     echo "WARN: context7 MCP server not registered." >&2
 fi
 
-# --- APM dependencies (cloud manifest) ---
-# `apm install -g` reads the GLOBAL manifest at ~/.apm/apm.yml, not ./apm.yml, and removes
-# what an earlier manifest installed there. chezmoi apply above installed the skills of the
-# root apm.yml, so the cloud manifest is that file plus the lsp: block of templates/web/apm.yml.
-# Installing templates/web/apm.yml alone would delete the skills.
-# --refresh is omitted (not valid with -g); --force keeps re-runs idempotent. See
-# README "Lessons learned" for the manifest-resolution details.
-if command -v apm &>/dev/null; then
-  echo "==> Installing APM dependencies (skills, LSP)"
-  mkdir -p "$HOME/.apm"
-  # The block runs from "  lsp:" to the next top-level key.
-  lsp_block="$(awk '/^  lsp:/ { f = 1 } f && /^[^ #]/ { f = 0 } f' "$WEB_DIR/apm.yml")"
-  # Put it before the first top-level key that follows dependencies: in the root manifest.
-  awk -v block="$lsp_block" '
-    /^dependencies:/ { d = 1; print; next }
-    d && /^[^ #]/ { if (block != "") print block; d = 0 }
-    { print }
-  ' "$REPO_DIR/apm.yml" >"$HOME/.apm/apm.yml"
-  if ! grep -q '^  lsp:' "$HOME/.apm/apm.yml"; then
-    echo "WARN: no lsp: block in the cloud manifest; pyright LSP not installed." >&2
-  fi
-  if apm install -g --force; then
-    # apm writes the LSP as the plugin ~/.claude/skills/apm-lsp. Claude Code
-    # scanned for plugins before this hook ran, so this session needs a reload.
-    echo "NOTE: run /reload-plugins --force to load the pyright LSP in this session."
-  else
-    echo "WARN: apm install failed; skills or LSP of the cloud manifest may be missing." >&2
-  fi
+# --- APM dependencies ---
+# No install here: chezmoi apply above ran .chezmoiscripts/run_onchange_after_90-apm, the one
+# writer of the global manifest ~/.apm/apm.yml. In a cloud session it installs the skills of the
+# root apm.yml plus the lsp: block of templates/web/apm.yml. See README "Lessons learned".
+if [ -d "$HOME/.claude/skills/apm-lsp" ]; then
+  # apm writes the LSP as that plugin. Claude Code scanned for plugins before this hook ran,
+  # so this session needs a reload.
+  echo "NOTE: run /reload-plugins --force to load the pyright LSP in this session."
 else
-  echo "WARN: 'apm' not found; skipping APM manifest (skills, LSP)." >&2
+  echo "WARN: no ~/.claude/skills/apm-lsp; the APM install did not add the pyright LSP." >&2
 fi
 
 # --- Report missing hook tools ---

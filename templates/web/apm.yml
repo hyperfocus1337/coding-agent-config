@@ -5,8 +5,8 @@ author: hyperfocus1337
 targets:
   - claude
 dependencies:
-  # bootstrap.sh adds this lsp: block to a copy of the root apm.yml and installs the result, so a
-  # cloud session keeps the skills of the root manifest. Keep lsp: the last key of dependencies.
+  # In a cloud session, scripts/extensions/apm/install.sh adds this lsp: block to a copy of the
+  # root apm.yml and installs the result, so the session keeps the skills of the root manifest.
   # No mcp: block, as in the root apm.yml: chezmoi registers context7 with a headersHelper, and
   # apm stops at a server that exists already, before it installs the LSP.
   # LSP servers. Binary must be on $PATH at install time.

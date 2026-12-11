@@ -8,7 +8,7 @@ Cloud sessions are usually ephemeral, so the hook re-runs from scratch every tim
 
 ## What is in here
 
-`bootstrap.sh` is the real installer. It is self-contained: it installs its own prerequisites (mise, apm, and the CLI tools in [`mise.toml`](mise.toml)), clones this repo, applies the config, and installs the cloud APM manifest. It is hosted in this public repo and fetched raw over https, so it always runs the latest version and lives in exactly one place.
+`bootstrap.sh` is the real installer. It is self-contained: it installs its own prerequisites (mise, apm, and the CLI tools in [`mise.toml`](mise.toml)), clones this repo, and applies the config with chezmoi, which also installs the cloud APM manifest. It is hosted in this public repo and fetched raw over https, so it always runs the latest version and lives in exactly one place.
 
 Do not move or rename `bootstrap.sh`. Its path is part of the hook URL in every repository already bootstrapped, and `raw.githubusercontent.com` does not redirect.
 
@@ -58,8 +58,8 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
   - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
 - **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
-- **the cloud APM manifest**: the skill bundles of the root [`apm.yml`](../../apm.yml) plus the pyright LSP of the [`apm.yml`](apm.yml) in this folder, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). The script builds it at `~/.apm/apm.yml`; see [One global manifest holds the skills and the LSP](#one-global-manifest-holds-the-skills-and-the-lsp). The context7 MCP server is not in it: `chezmoi apply` registers that one, see [MCP servers and secrets](#mcp-servers-and-secrets).
-  - The pyright LSP registers only if `pyright-langserver` is on `$PATH`. The mise step puts it in `~/.local/bin` before this step. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the PATH that Claude Code started with.
+- **the cloud APM manifest**, as a part of `chezmoi apply`: the skill bundles of the root [`apm.yml`](../../apm.yml) plus the pyright LSP of the [`apm.yml`](apm.yml) in this folder, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). The chezmoi script `run_onchange_after_90-apm` runs [`scripts/extensions/apm/install.sh`](../../scripts/extensions/apm/install.sh), which builds the manifest at `~/.apm/apm.yml`; see [One global manifest holds the skills and the LSP](#one-global-manifest-holds-the-skills-and-the-lsp). The context7 MCP server is not in it: `chezmoi apply` registers that one, see [MCP servers and secrets](#mcp-servers-and-secrets).
+  - The pyright LSP registers only if `pyright-langserver` is on `$PATH`. The mise step puts it in `~/.local/bin` before `chezmoi apply`. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the PATH that Claude Code started with.
   - apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`, and Claude Code scans for plugins before the hook runs. To load the LSP in the session that ran the bootstrap, run `/reload-plugins --force`.
 
 It deliberately **skips**, to keep session start fast:
@@ -125,7 +125,7 @@ The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, w
 
 ### A failed apm step must not abort the rest
 
-The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. Both apm steps now warn and continue, so the config lands even when apm cannot. The hook tool installs do the same.
+The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. The apm install and the APM step of `chezmoi apply` now warn and continue, so the config lands even when apm cannot. The hook tool installs do the same.
 
 ### CLI tools install with mise in locked mode
 
@@ -141,18 +141,20 @@ To change the pins:
 
 ### `apm install -g` reads a global manifest, not the project one
 
-`-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and abort with "No `~/.apm/apm.yml` found" even when run from inside the repo, which is why the earlier `cd "$REPO_DIR" && apm install -g` produced a complete-but-empty install. The script now copies this folder's `apm.yml` to `~/.apm/apm.yml` before installing, which is deterministic across builds and cwd. It also drops `--refresh`, which the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents as not valid with `--global`.
+`-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and abort with "No `~/.apm/apm.yml` found" even when run from inside the repo, which is why the earlier `cd "$REPO_DIR" && apm install -g` produced a complete-but-empty install. `scripts/extensions/apm/install.sh` now writes `~/.apm/apm.yml` before installing, which is deterministic across builds and cwd. It also drops `--refresh`, which the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents as not valid with `--global`.
 
 ### One global manifest holds the skills and the LSP
 
-`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. `chezmoi apply` installs the skills of the root [`apm.yml`](../../apm.yml) through the `90-apm` script. Installing the [`apm.yml`](apm.yml) of this folder after that removed all of those skills and left only the LSP. The root manifest cannot hold the `lsp:` block itself, because locally it collides with the pyright-lsp plugin. So the script copies the root manifest to `~/.apm/apm.yml`, adds the `lsp:` block of this folder's manifest with awk, and installs the result. Keep `lsp:` the last key under `dependencies:` in this folder's manifest.
+`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. `chezmoi apply` installs the skills of the root [`apm.yml`](../../apm.yml) through the `90-apm` script. Installing the [`apm.yml`](apm.yml) of this folder after that removed all of those skills and left only the LSP. The root manifest cannot hold the `lsp:` block itself, because locally it collides with the pyright-lsp plugin.
+
+So the global manifest has one writer, [`scripts/extensions/apm/install.sh`](../../scripts/extensions/apm/install.sh), which the `90-apm` script runs. It copies the root manifest to `~/.apm/apm.yml`. When `CLAUDE_CODE_REMOTE=true`, it also adds the `lsp:` block of this folder's manifest with `yq`, then installs once. `bootstrap.sh` has no APM install of its own. chezmoi runs the `90-apm` script again only when one of the two manifests changes, so a second bootstrap run in the same container skips the install.
 
 Neither manifest has an `mcp:` block. chezmoi registers context7 before the APM step, and apm stops at a server that exists already, so an `mcp:` entry for it made the whole install fail before it reached the LSP.
 
 ## Tips
 
 - **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, the script then runs the refreshed copy of itself, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
-- **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The two apm steps and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
+- **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The apm install, the APM step of `chezmoi apply`, and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
 - **Re-run from the local copy.** dcg blocks the `curl ... | bash` form of the hook command (rule `heredoc.posix:pipeline-consumer`), so re-run the bootstrap in a session with the command below.
 - **Test before relying on it.** Run `bootstrap.sh` in a clean Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true` to catch missing dependencies before a live session hits them.
 
