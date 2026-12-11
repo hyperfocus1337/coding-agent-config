@@ -1,6 +1,7 @@
 # Tools that bootstrap.sh installs in cloud sessions: chezmoi and dcg for the config, and the
 # formatters, linters, and type checkers that the agent hooks run. After you add or change a tool,
-# run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`,
+# run `mise lock --platform linux-x64,linux-arm64,macos-arm64` in this folder, run
+# `just cloud-tools-check`,
 # and commit mise.lock. The bootstrap installs with --locked, which takes URLs and checksums from
 # the lockfile, because the cloud GitHub proxy refuses the release lookups. The npm: tools install
 # from the npm registry with aube, the package manager built into mise. mise lock also writes

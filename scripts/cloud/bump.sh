@@ -81,7 +81,9 @@ fi
 # --- Lock and check ---
 # --upgrade: without it, mise keeps the lockfile format that the file already has. The cloud
 # installs the latest mise, which reads the format of the host mise.
-(cd "$WEB" && mise lock --upgrade --platform linux-x64,linux-arm64)
+# macos-arm64: mise.lock also has the host platform. A lock without it leaves the old version of
+# a bumped tool in the file as a second entry.
+(cd "$WEB" && mise lock --upgrade --platform linux-x64,linux-arm64,macos-arm64)
 "$HERE/check.sh"
 echo "cloud-tools-bump: check passed. Review, commit, and push:"
 git -C "$REPO" status --short -- "$WEB"

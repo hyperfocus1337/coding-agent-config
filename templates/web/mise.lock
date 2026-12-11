@@ -181,17 +181,6 @@ url_api = "https://api.github.com/repos/terraform-linters/tflint/releases/assets
 provenance = "github-attestations"
 
 [[tools."aqua:vale-cli/vale"]]
-version = "3.29.0"
-backend = "aqua:vale-cli/vale"
-specifiers = ["3.29.0"]
-
-[tools."aqua:vale-cli/vale"."platforms.macos-arm64"]
-checksum = "sha256:62b0eb911aa9255ad4520afa5284d0b8a27f11eea5ffe40390a1eaaca9baab73"
-checksum_source = "mise-versions"
-url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_arm64.tar.gz"
-url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/796243521"
-
-[[tools."aqua:vale-cli/vale"]]
 version = "3.30.0"
 backend = "aqua:vale-cli/vale"
 specifiers = ["3.30.0"]
@@ -207,6 +196,12 @@ checksum = "sha256:7405d6da97dc2484650a96fefad003f844ff968def2d7a816e6953f001ab4
 checksum_source = "mise-versions"
 url = "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_64-bit.tar.gz"
 url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/837117322"
+
+[tools."aqua:vale-cli/vale"."platforms.macos-arm64"]
+checksum = "sha256:c8680746aef073cbb35d84b4e56de5c0d62d03e6d8b7eb6335410c145731cfdc"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_macOS_arm64.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/837117328"
 
 [[tools.chezmoi]]
 version = "2.74.2"

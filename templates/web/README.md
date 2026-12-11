@@ -139,7 +139,7 @@ mise installs a `pypi:` tool only when `python` is on `PATH` or mise manages a P
 To change the pins:
 
 - chezmoi and every tool that the host mise config also pins (dcg, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
-- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64` in this folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
+- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64` in this folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
 
 ### `apm install -g` reads a global manifest, not the project one
 
