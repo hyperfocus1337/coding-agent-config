@@ -16,8 +16,8 @@
     "hash": "ec92931d72f5954971695b62ba188f26ed5ac5bc147116cd90ab8cfe70ac6dd4"
   },
   "install-bootstrap": {
-    "version": "0.1.5",
-    "hash": "c09bcb96127a1a2bac0131541e740ad8a5e690bde98e6352cd88c11ed2e64cc8"
+    "version": "0.1.6",
+    "hash": "f55568bf0182b3c1a2c56e820dede22ff0aa67fc1e9a2a45651fda9accef8a71"
   },
   "install-plugins": {
     "version": "0.1.14",
