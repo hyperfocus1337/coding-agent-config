@@ -4,7 +4,7 @@ Drop-in pack that brings the coding-agent-config environment into a Claude Code 
 
 Cloud sessions start from a minimal base image. None of the config in this repo is present until something installs it. This pack wires a `SessionStart` hook that runs once at the beginning of every session and installs the config before the agent starts working.
 
-Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config, the tools that the agent hooks run, and the cloud APM manifest in [`apm.yml`](apm.yml) (MCP servers and the pyright LSP, no skills). It deliberately skips the user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
+Cloud sessions are usually ephemeral, so the hook re-runs from scratch every time. This pack installs the portable config, the tools that the agent hooks run, the APM skills of the root [`apm.yml`](../../apm.yml), and the pyright LSP of the [`apm.yml`](apm.yml) in this folder. It deliberately skips the user-scope Claude plugins from the marketplace and playwright browser binaries, which would push a per-session hook past 5 minutes. See [What gets installed](#what-gets-installed) for the exact scope, and [MCP servers and secrets](#mcp-servers-and-secrets) for the env vars the MCP servers need.
 
 ## What is in here
 
@@ -58,7 +58,7 @@ Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. `bootstrap.sh`
   - Each binary gets a symlink in `~/.local/bin`, and the script writes that folder to `CLAUDE_ENV_FILE`, so the session's Bash calls find the tools after the hook exits.
 - **uv tool install** of yamllint and ansible-lint for `lint-code`, pinned in `bootstrap.sh`. They are not in `mise.toml`, because the mise pipx backend needs a mise-managed Python in locked mode.
 - **chezmoi apply**, which lays down the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`
-- **the cloud APM manifest** from [`apm.yml`](apm.yml): the MCP servers and the pyright LSP, but no skill bundles, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). MCP servers that interpolate secrets register with whatever env vars are set at session start; see [MCP servers and secrets](#mcp-servers-and-secrets).
+- **the cloud APM manifest**: the skill bundles of the root [`apm.yml`](../../apm.yml) plus the pyright LSP of the [`apm.yml`](apm.yml) in this folder, via `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)). The script builds it at `~/.apm/apm.yml`; see [One global manifest holds the skills and the LSP](#one-global-manifest-holds-the-skills-and-the-lsp). The context7 MCP server is not in it: `chezmoi apply` registers that one, see [MCP servers and secrets](#mcp-servers-and-secrets).
   - The pyright LSP registers only if `pyright-langserver` is on `$PATH`. The mise step puts it in `~/.local/bin` before this step. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the PATH that Claude Code started with.
   - apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`, and Claude Code scans for plugins before the hook runs. To load the LSP in the session that ran the bootstrap, run `/reload-plugins --force`.
 
@@ -68,7 +68,7 @@ It deliberately **skips**, to keep session start fast:
 - playwright browser binaries
 - the statusline: `settings.json` gets no `statusLine` block and `~/.config/ccstatusline` is not written, because chezmoi gates both on `CLAUDE_CODE_REMOTE`
 
-You keep every local skill, command, rule, hook, and the APM MCP/LSP servers. You lose the plugin-provided skills and the APM skill bundles from the root [`apm.yml`](../../apm.yml) in cloud sessions. For the split between the chezmoi layer and the APM layer, see the root [README.md](../../README.md).
+You keep every local skill, command, rule, hook, the APM skill bundles from the root [`apm.yml`](../../apm.yml), the context7 MCP server, and the pyright LSP. You lose the plugin-provided skills in cloud sessions. For the split between the chezmoi layer and the APM layer, see the root [README.md](../../README.md).
 
 ### Getting full parity
 
@@ -82,7 +82,7 @@ That adds the plugins, standalone skills, and playwright browsers on top of what
 
 ## MCP servers and secrets
 
-The bootstrap registers the user-scoped MCP servers from [`apm.yml`](apm.yml). The ones that interpolate secrets (`${CONTEXT7_API_KEY}`) register regardless, but only work if those env vars are set in the cloud environment before the session starts. An unset var leaves that server registered but non-functional; it does not fail the install. Set the vars in the platform's environment settings to activate them.
+`chezmoi apply` registers the one user-scoped MCP server, context7, with a `headersHelper`, `~/.config/context7/headers`. Locally the helper reads the key from the `.env` of this repo. A cloud session clones the repo without `.env`, so there the helper takes `CONTEXT7_API_KEY` from the environment. Set the variable in the platform's environment settings before the session starts. Without it the server still registers, and its requests go without a key.
 
 To also add project-scoped MCP servers, install them per-project with the `install-mcp` skill (catalog in [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md)) and set the referenced env vars in the cloud environment settings. Enabling MCP per platform is covered in [`docs/mcp/enabling/web.md`](../../docs/mcp/enabling/web.md).
 
@@ -101,7 +101,7 @@ Git reads these variables before any config file, so they also override an ident
 
 ## Lessons learned
 
-The prerequisite steps look unusual because a cloud session is not a normal shell. Four things bit us, and the fixes are why the script reads the way it does.
+The prerequisite steps look unusual because a cloud session is not a normal shell. Five things bit us, and the fixes are why the script reads the way it does.
 
 ### apm installs from PyPI, not its official installer
 
@@ -126,6 +126,12 @@ To change the pins:
 ### `apm install -g` reads a global manifest, not the project one
 
 `-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and abort with "No `~/.apm/apm.yml` found" even when run from inside the repo, which is why the earlier `cd "$REPO_DIR" && apm install -g` produced a complete-but-empty install. The script now copies this folder's `apm.yml` to `~/.apm/apm.yml` before installing, which is deterministic across builds and cwd. It also drops `--refresh`, which the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents as not valid with `--global`.
+
+### One global manifest holds the skills and the LSP
+
+`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. `chezmoi apply` installs the skills of the root [`apm.yml`](../../apm.yml) through the `90-apm` script. Installing the [`apm.yml`](apm.yml) of this folder after that removed all of those skills and left only the LSP. The root manifest cannot hold the `lsp:` block itself, because locally it collides with the pyright-lsp plugin. So the script copies the root manifest to `~/.apm/apm.yml`, adds the `lsp:` block of this folder's manifest with awk, and installs the result. Keep `lsp:` the last key under `dependencies:` in this folder's manifest.
+
+Neither manifest has an `mcp:` block. chezmoi registers context7 before the APM step, and apm stops at a server that exists already, so an `mcp:` entry for it made the whole install fail before it reached the LSP.
 
 ## Tips
 

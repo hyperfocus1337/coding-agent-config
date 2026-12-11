@@ -1,21 +1,14 @@
 name: coding-agent-config-web
 version: 0.1.0
-description: Cloud-session dependency manifest (MCP servers + LSP)
+description: Cloud-session additions to the root apm.yml (LSP)
 author: hyperfocus1337
 targets:
   - claude
 dependencies:
-  # User-scoped MCP servers. Secrets come from the environment at install time
-  # (${VAR}) so this manifest stays committable.
-  mcp:
-    - name: context7
-      registry: false
-      # Remote server: a local npx server downloads about 87 MB on a cold start, and a start
-      # stopped by the 30 s connect timeout can leave a broken copy in the npx cache.
-      transport: http
-      url: https://mcp.context7.com/mcp
-      headers:
-        Authorization: "Bearer ${CONTEXT7_API_KEY}"
+  # bootstrap.sh adds this lsp: block to a copy of the root apm.yml and installs the result, so a
+  # cloud session keeps the skills of the root manifest. Keep lsp: the last key of dependencies.
+  # No mcp: block, as in the root apm.yml: chezmoi registers context7 with a headersHelper, and
+  # apm stops at a server that exists already, before it installs the LSP.
   # LSP servers. Binary must be on $PATH at install time.
   lsp:
     - name: pyright

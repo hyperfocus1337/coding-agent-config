@@ -6,8 +6,8 @@
 #
 # It installs the portable config: the whole ~/.claude (skills, commands, rules,
 # hooks, CLAUDE.md), the formatters, linters, and type checkers that the agent
-# hooks run, plus the cloud APM manifest in this folder (MCP servers and the
-# pyright LSP, no skills). It deliberately skips the Claude plugin
+# hooks run, plus the APM skills of the root apm.yml and the pyright LSP of the
+# apm.yml in this folder. It deliberately skips the Claude plugin
 # marketplace and playwright browsers, which would turn a per-session hook into a
 # multi-minute install. The statusline is left out: chezmoi drops it when
 # CLAUDE_CODE_REMOTE=true. See README.md for the trade-off and MCP secret setup.
@@ -117,24 +117,35 @@ echo "==> Applying config with chezmoi"
 chezmoi apply --source "$REPO_DIR" --destination "$HOME"
 
 # --- APM dependencies (cloud manifest) ---
-# `apm install -g` reads the GLOBAL manifest at ~/.apm/apm.yml, not ./apm.yml,
-# so seed it from templates/web/apm.yml first (deterministic across apm builds
-# and cwd). That manifest has the MCP servers and the pyright LSP, but no skills.
+# `apm install -g` reads the GLOBAL manifest at ~/.apm/apm.yml, not ./apm.yml, and removes
+# what an earlier manifest installed there. chezmoi apply above installed the skills of the
+# root apm.yml, so the cloud manifest is that file plus the lsp: block of templates/web/apm.yml.
+# Installing templates/web/apm.yml alone would delete the skills.
 # --refresh is omitted (not valid with -g); --force keeps re-runs idempotent. See
-# README "Lessons learned" for the manifest-resolution and secrets details.
+# README "Lessons learned" for the manifest-resolution details.
 if command -v apm &>/dev/null; then
-  echo "==> Installing APM dependencies (MCP, LSP)"
+  echo "==> Installing APM dependencies (skills, LSP)"
   mkdir -p "$HOME/.apm"
-  cp "$REPO_DIR/templates/web/apm.yml" "$HOME/.apm/apm.yml"
+  # The block runs from "  lsp:" to the next top-level key.
+  lsp_block="$(awk '/^  lsp:/ { f = 1 } f && /^[^ #]/ { f = 0 } f' "$WEB_DIR/apm.yml")"
+  # Put it before the first top-level key that follows dependencies: in the root manifest.
+  awk -v block="$lsp_block" '
+    /^dependencies:/ { d = 1; print; next }
+    d && /^[^ #]/ { if (block != "") print block; d = 0 }
+    { print }
+  ' "$REPO_DIR/apm.yml" >"$HOME/.apm/apm.yml"
+  if ! grep -q '^  lsp:' "$HOME/.apm/apm.yml"; then
+    echo "WARN: no lsp: block in the cloud manifest; pyright LSP not installed." >&2
+  fi
   if apm install -g --force; then
     # apm writes the LSP as the plugin ~/.claude/skills/apm-lsp. Claude Code
     # scanned for plugins before this hook ran, so this session needs a reload.
     echo "NOTE: run /reload-plugins --force to load the pyright LSP in this session."
   else
-    echo "WARN: apm install failed; MCP/LSP from apm.yml not installed." >&2
+    echo "WARN: apm install failed; skills or LSP of the cloud manifest may be missing." >&2
   fi
 else
-  echo "WARN: 'apm' not found; skipping APM manifest (MCP, LSP)." >&2
+  echo "WARN: 'apm' not found; skipping APM manifest (skills, LSP)." >&2
 fi
 
 # --- Report missing hook tools ---
