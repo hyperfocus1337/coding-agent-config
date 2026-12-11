@@ -202,11 +202,30 @@ checksum_source = "mise-versions"
 url = "https://github.com/facebook/pyrefly/releases/download/1.5.3/pyrefly-linux-x86_64.tar.gz"
 url_api = "https://api.github.com/repos/facebook/pyrefly/releases/assets/852555658"
 
+[[tools.node]]
+version = "26.15.0"
+backend = "core:node"
+specifiers = ["26.15.0"]
+
+[tools.node."platforms.linux-arm64"]
+checksum = "sha256:7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz"
+
+[tools.node."platforms.linux-x64"]
+checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
+
 [[tools."npm:oxfmt"]]
 version = "0.82.0"
 aube = { path = ".mise/locks/npm-oxfmt/0.82.0", digest = "sha256:e6bc909c647bae25cc737d11c27fdde46a28f36a1d1cfa1739a65a851677efcf" }
 backend = "npm:oxfmt"
 specifiers = ["0.82.0"]
+
+[[tools."npm:pnpm"]]
+version = "12.28.0"
+aube = { path = ".mise/locks/npm-pnpm/12.28.0", digest = "sha256:2df3e2d796b8782a26cc8e4c38d807988f8e69c8d365b6b0ce79050d31e5844e" }
+backend = "npm:pnpm"
+specifiers = ["12.28.0"]
 
 [[tools."npm:pyright"]]
 version = "1.1.414"
@@ -231,3 +250,18 @@ version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
 uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:2eccea8af46ba800cff8de7e63287a041ad2c86d8e5d72fc9de317180558765e" }
+
+[[tools.python]]
+version = "3.15.3"
+backend = "core:python"
+specifiers = ["3.15.3"]
+
+[tools.python."platforms.linux-arm64"]
+checksum = "sha256:8f292c00405873aac5dcd34bec8ca8899a4598557f124935e50f4f34910c68e3"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.15.3+20261210-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64"]
+checksum = "sha256:b4537405b72db09a0426816df3e9b5ff8ba137de06cca0b81c58c64bbf083c27"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.15.3+20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
