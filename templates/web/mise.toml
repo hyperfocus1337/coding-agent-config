@@ -33,7 +33,7 @@ node = "26.15.0"
 "pypi:ansible-lint" = "26.11.1"
 
 # lint-prose
-"aqua:vale-cli/vale" = "3.29.0"
+"aqua:vale-cli/vale" = "3.30.0"
 
 # type-check-code and the pyright LSP from apm.yml
 "github:facebook/pyrefly" = "1.5.3"
