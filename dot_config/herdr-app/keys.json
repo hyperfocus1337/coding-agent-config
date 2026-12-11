@@ -57,7 +57,6 @@
     "cmd-alt-8": "space.select:8",
     "cmd-alt-9": "space.select:9",
     "alt-`": "focus-last.back",
-    "cmd-alt-`": "focus-last.tab",
     "cmd-`": "focus-last.tab",
     "cmd-shift-t": "reopen-tab.reopen",
     "cmd-i": "jump-attention.next",

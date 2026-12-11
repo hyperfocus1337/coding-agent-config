@@ -2,10 +2,10 @@
 
 A Herdr mod, like cmux Focus Last:
 
-| Key                 | Command           | Goes back to                                               |
-| ------------------- | ----------------- | ---------------------------------------------------------- |
-| `` ⌥` ``            | `focus-last.back` | the space you were in before this one                      |
-| `` ⌘⌥` ``, `` ⌘` `` | `focus-last.tab`  | the tab you were in before this one, also in another space |
+| Key      | Command           | Goes back to                                               |
+| -------- | ----------------- | ---------------------------------------------------------- |
+| `` ⌥` `` | `focus-last.back` | the space you were in before this one                      |
+| `` ⌘` `` | `focus-last.tab`  | the tab you were in before this one, also in another space |
 
 Two presses switch back and forth. macOS has "Move focus to next window" on `` ⌘` ``, but Herdr gets the key first. The palette lists them as Focus Last and Focus Last Tab.
 

@@ -37,7 +37,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 | ⇧← ⇧→ ⇧↑ ⇧↓ | `tab.prev`, `tab.next`, the space above or below    | Shift+arrow, for example shift-select in Emacs                                                                                                                     |
 | ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only | C-S-up and C-S-down                                                                                                                                                |
 | ⌥\`         | `focus-last.back`                                   | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
-| ⌘\`         | `focus-last.tab`, also on ⌥⌘\`                      | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
+| ⌘\`         | `focus-last.tab`                                    | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
 
 ## Free keys for new actions
 
@@ -113,7 +113,7 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 ### ⌥⌘ plus a letter
 
-Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`) and ⌥⌘H (`app.hide_others`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: `space.select:N`) and ⌥⌘\` (here: `focus-last.tab`).
+Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`) and ⌥⌘H (`app.hide_others`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`) and ⌥⌘1…9 (here: `space.select:N`).
 
 ### ⌃⌘ plus a letter
 
