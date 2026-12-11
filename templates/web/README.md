@@ -80,6 +80,22 @@ If a cloud session needs the full environment, run the complete chain manually o
 
 That adds the plugins, standalone skills, and playwright browsers on top of what the bootstrap already installed. It is the same entry point `just extensions` runs locally.
 
+## Load the LSP at session start
+
+Claude Code scans for plugins and builds its settings before the `SessionStart` hook runs. So the pyright LSP that the hook installs loads only after `/reload-plugins --force`. To load it at startup, also run the bootstrap from the setup script of the cloud environment, which runs before Claude Code starts:
+
+```bash
+#!/bin/bash
+export CLAUDE_CODE_REMOTE=true
+dir="$HOME/coding-agent-config"
+command -v claude >/dev/null || exit 0
+[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 0
+bash "$dir/templates/web/bootstrap.sh" || echo "bootstrap failed, the SessionStart hook runs it again" >&2
+exit 0
+```
+
+Set it in the environment's settings under Setup script. The script always exits 0, so a failed bootstrap does not stop the session. Keep the `SessionStart` hook: it covers an environment without the setup script, and its second run skips what is in place. The setup script cannot read the environment's variables, which is fine, because the context7 helper reads `CONTEXT7_API_KEY` at each connect, not at install time.
+
 ## MCP servers and secrets
 
 `chezmoi apply` registers the one user-scoped MCP server, context7, with a `headersHelper`, `~/.config/context7/headers`. Locally the helper reads the key from the `.env` of this repo. A cloud session clones the repo without `.env`, so there the helper takes `CONTEXT7_API_KEY` from the environment. Set the variable in the platform's environment settings before the session starts. Without it the server still registers, and its requests go without a key.
