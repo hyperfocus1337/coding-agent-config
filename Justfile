@@ -11,7 +11,7 @@ CLAUDE_HOME := env("CLAUDE_HOME", env("HOME") / ".claude")
 SKILL_CATALOG := REPO / "dot_claude/skills/install-skills/assets/skills.json"
 PLUGIN_CATALOG := REPO / "dot_claude/skills/install-plugins/assets/plugins.json"
 CONTAINER := "coding-agent-sandbox-devcontainer"
-CONTAINER_USER := "user" # devcontainer runs as non-root `user`; exec as root hits wrong $HOME + missing PATH
+CONTAINER_USER := "agent" # devcontainer runs as non-root `agent`; exec as root hits wrong $HOME + missing PATH
 CONTAINER_REPO := "/workspaces/groups/agents/coding-agent-config"
 
 # ──────────────────────────────────────────────────────────────────────────────
