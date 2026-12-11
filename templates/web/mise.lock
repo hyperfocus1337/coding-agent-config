@@ -324,23 +324,3 @@ version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
 uv = { path = ".mise/locks/pypi-yamllint/1.38.0", digest = "sha256:2eccea8af46ba800cff8de7e63287a041ad2c86d8e5d72fc9de317180558765e" }
-
-[[tools.python]]
-version = "3.15.3"
-backend = "core:python"
-specifiers = ["3.15.3"]
-
-[tools.python."platforms.linux-arm64"]
-checksum = "sha256:8f292c00405873aac5dcd34bec8ca8899a4598557f124935e50f4f34910c68e3"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.15.3+20261210-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.linux-x64"]
-checksum = "sha256:b4537405b72db09a0426816df3e9b5ff8ba137de06cca0b81c58c64bbf083c27"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/cpython-3.15.3+20261210-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[tools.python."platforms.macos-arm64"]
-checksum = "blake3:6d25ec2cf9fd558f5901175c0508bbdab3543e08d119a1d6468fec7de3c40e73"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-aarch64-apple-darwin-install_only_stripped.tar.gz"
-provenance = "github-attestations"
