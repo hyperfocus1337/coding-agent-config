@@ -1,6 +1,6 @@
 # Fish sources this file at startup. The bash and zsh version is
 # ~/.claude/cli/claude.sh. What each mode loads, and its limits:
-# dot_claude/docs/launch-modes.md in the chezmoi source.
+# dot_claude/cli/docs/modes.md in the chezmoi source.
 
 function claude --description 'Claude Code with settings-minimal.json'
     claude-rules --mode claude -- $argv
