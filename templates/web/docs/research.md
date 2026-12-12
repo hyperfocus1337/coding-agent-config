@@ -79,9 +79,9 @@ The [apm install reference](https://microsoft.github.io/apm/reference/cli/instal
 
 ### The global manifest is the whole install
 
-`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of the [`apm.yml`](../tools/apm.yml) of the `templates/web/tools` folder, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP.
+`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of a second manifest that held only an `lsp:` block, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP. That second manifest is gone, because a cloud session starts no language server, see [Claude Code](#claude-code).
 
-The root manifest cannot hold the `lsp:` block itself, because locally it collides with the pyright-lsp plugin.
+The root manifest has no `lsp:` block, because locally it collides with the pyright-lsp plugin.
 
 ### apm stops at an MCP server that exists
 
@@ -89,7 +89,7 @@ chezmoi registers context7 before the APM step, and apm stops at a server that e
 
 ### A failed install can look complete
 
-A failed APM install can leave `~/.claude/skills/apm-lsp` from an earlier install. The chezmoi script `90-apm` exits 0 after a failed install and does not run again until a manifest changes (2026-12-12).
+A failed APM install can leave the files of an earlier install. The chezmoi script `90-apm` exits 0 after a failed install and does not run again until the manifest changes (2026-12-12).
 
 ## Claude Code
 

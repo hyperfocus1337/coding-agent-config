@@ -57,7 +57,7 @@ dependencies:
   # file holds its key, and APM cannot write one: .chezmoiscripts/run_onchange_after_10-context7-mcp
   # registers it.
   # No lsp: block. apm writes it as the plugin ~/.claude/skills/apm-lsp, which collides with the
-  # pyright-lsp plugin for .py. templates/web/tools/apm.yml keeps it, because cloud sessions skip
-  # plugins.
+  # pyright-lsp plugin for .py. A cloud session gets none either: Claude Code starts no plugin
+  # language server there.
 includes: auto
 scripts: {}

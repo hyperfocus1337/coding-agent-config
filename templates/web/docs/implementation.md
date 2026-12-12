@@ -62,7 +62,7 @@ The script prints each warning as a `WARN:` line on stdout and counts it. The ex
 | The `SessionStart` hook            | Not set            | 0                           | Claude Code gives the stdout of the hook to the agent only when the hook exits 0. A nonzero status can hide the `WARN:` lines. |
 | The setup script of an environment | `1`                | 1, after the last step      | Nothing reads the output of a setup script. Only a failed status makes the session report the warning.                         |
 
-The count starts again when the script runs the copy in the clone, so a warning before that point is not counted. The only such warning is a failed apm install, and the check for the pyright LSP in step 6 reports that failure too. For the two failures behind these rules, see [Claude Code](research.md#claude-code).
+The count starts again when the script runs the copy in the clone, so a warning before that point is not counted. The only such warning is a failed install of the apm CLI, and the check for `apm` in step 6 reports that failure too. For the two failures behind these rules, see [Claude Code](research.md#claude-code).
 
 ## Prerequisites
 
@@ -123,31 +123,25 @@ chezmoi runs the context7 script only when the script changes. A run from the se
 
 ## APM
 
-The script has no APM install of its own. `chezmoi apply` runs the chezmoi script `run_onchange_after_90-apm`, which runs [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). In a cloud session, that script installs the skill bundles of the root [`apm.yml`](../../../apm.yml) plus the pyright LSP of the [`apm.yml`](../tools/apm.yml) in the `templates/web/tools` folder, with `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)).
+The script has no APM install of its own. `chezmoi apply` runs the chezmoi script `run_onchange_after_90-apm`, which runs [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). That script installs the skill bundles of the root [`apm.yml`](../../../apm.yml) with `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)).
 
-### One global manifest holds the skills and the LSP
+### One global manifest holds the skills
 
-`apm install -g` reads only the global manifest `~/.apm/apm.yml`, and removes what is not in it, see [apm](research.md#apm). So the global manifest has one writer, [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh):
+`apm install -g` reads only the global manifest `~/.apm/apm.yml`, and removes what is not in it, see [apm](research.md#apm). So the global manifest has one writer, [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). It copies the root manifest to `~/.apm/apm.yml` and installs once, without `--refresh`, which is not valid with `--global`.
 
-1. It copies the root manifest to `~/.apm/apm.yml`.
-2. When `CLAUDE_CODE_REMOTE=true`, it adds the `lsp:` block of the `templates/web/tools` manifest with `yq`. The root manifest cannot hold that block itself, because locally it collides with the pyright-lsp plugin.
-3. It installs once, without `--refresh`, which is not valid with `--global`.
+chezmoi runs the `90-apm` script again only when the manifest changes, so a second bootstrap run in the same container skips the install.
 
-chezmoi runs the `90-apm` script again only when one of the two manifests changes, so a second bootstrap run in the same container skips the install.
+The manifest has no `mcp:` block. chezmoi registers context7 before the APM step, and apm stops at a server that exists already.
 
-Neither manifest has an `mcp:` block. chezmoi registers context7 before the APM step, and apm stops at a server that exists already.
+### No language server
 
-### The pyright LSP does not start
+The manifest has no `lsp:` block, and the bootstrap installs no language server plugin. Claude Code starts no plugin language server in a cloud session, see [Claude Code](research.md#claude-code). The session has no LSP tool, and the agent uses `rg`, `ast-grep`, `pyright`, and `tsc`.
 
-Claude Code starts no plugin language server in a cloud session, see [Claude Code](research.md#claude-code). The install below still runs, so the plugin is in place if Claude Code removes the limit. Until then, the session has no LSP tool, and the agent uses `rg`, `ast-grep`, `pyright`, and `tsc`.
-
-The pyright LSP registers only if `pyright-langserver` is on `PATH`. The mise step puts it in `~/.local/bin` before `chezmoi apply`. Claude Code starts the language server from its own process, not from a Bash call, so the LSP can work only if `~/.local/bin` is on the `PATH` that Claude Code started with.
-
-apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`. Claude Code loads that plugin at startup when the setup script ran the bootstrap, and after the `SessionStart` hook otherwise. In both cases no server starts. The script prints a warning when the plugin folder does not exist.
+Until 2026-12-12, a cloud session added an `lsp:` block for pyright to the global manifest, and apm wrote it as the plugin `~/.claude/skills/apm-lsp`. Claude Code loaded that plugin and started no server, so the block is gone.
 
 ### A marker file reports a failed install
 
-A failed APM install can leave `~/.claude/skills/apm-lsp` from an earlier install, and the `90-apm` script exits 0 and does not run again until a manifest changes. So the folder alone does not prove that the last install worked. `scripts/extensions/apm/install.sh` creates `~/.apm/install-failed` before `apm install` and deletes it after an install without an error. `bootstrap.sh` warns while the file exists.
+A failed APM install can leave the skills of an earlier install, and the `90-apm` script exits 0 and does not run again until the manifest changes. So the skills alone do not prove that the last install worked. `scripts/extensions/apm/install.sh` creates `~/.apm/install-failed` before `apm install` and deletes it after an install without an error. `bootstrap.sh` warns while the file exists.
 
 ## Setup script
 

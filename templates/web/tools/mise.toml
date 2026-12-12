@@ -37,7 +37,7 @@ node = "26.15.0"
 # lint-prose
 "aqua:vale-cli/vale" = "3.30.0"
 
-# type-check-code and the pyright LSP from apm.yml
+# type-check-code. pyright is the type check that rules/tools.md names for a cloud session
 "github:facebook/pyrefly" = "1.5.3"
 "npm:pyright" = "1.1.414"
 "npm:typescript" = "7.0.2"
