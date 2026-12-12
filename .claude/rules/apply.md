@@ -2,7 +2,7 @@
 
 This repository is a chezmoi source directory. The host, the devcontainer (`coding-agent-sandbox-devcontainer`), and a cloud session each have their own home directory, and each needs its own apply.
 
-After a task that edits `dot_claude/`, `dot_config/`, or `dot_pi/` succeeds, apply the source state before you report:
+After a task that edits a `dot_*/` directory, such as `dot_claude/` or `dot_config/`, succeeds, apply the source state before you report:
 
 1. Find where you run. You are in a cloud session if `CLAUDE_CODE_REMOTE` is `true`. You are in the devcontainer if `/.dockerenv` exists or `DEVCONTAINER` is set. Otherwise you are on the host.
 2. In a cloud session, run `just chezmoi`. The session cannot reach the host or the devcontainer, so tell the user to apply there after they pull the change.
