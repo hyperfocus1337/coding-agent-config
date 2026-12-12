@@ -1,7 +1,7 @@
 // The sidebar tabs above the spaces and agents lists, the tab menu and the name dialog. The menu
 // and the dialog are copies of this mod in an overlay, as for folders. compact-agents has a chezmoi
 // copy of this file and calls tabBar without the drop targets for spaces and folders.
-import { div } from "gpui-kit";
+import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, openOverlay, closeOverlay, props } from "herdr";
 import {
@@ -196,12 +196,13 @@ function menuView(v, t) {
   const { id, overlay } = v.tabMenu;
   const list = tabs().list;
   const n = list.findIndex((x) => x.id === id);
-  const item = (key, label, action) =>
-    div()
+  // The icons and their place are those of the space menu (compact-menu).
+  const item = (key, icon, label, action) =>
+    h_flex()
       .id(key)
       .h(30)
-      .px(10)
-      .flex()
+      .px(8)
+      .gap(9)
       .items_center()
       .rounded(6)
       .cursor_pointer()
@@ -210,6 +211,7 @@ function menuView(v, t) {
         closeOverlay(overlay);
         action();
       })
+      .child(svg(`mods/workspace-chrome/${icon}.svg`).size(14).flex_none().text_color(t.muted))
       .child(label);
   return v_flex()
     .id("tab-menu")
@@ -220,16 +222,20 @@ function menuView(v, t) {
     .text_color(t.foreground)
     .text_size(12.5)
     .child(
-      item("tab-rename", "Rename tab…", () =>
+      item("tab-rename", "square-pen", "Rename tab…", () =>
         openOverlay({ mod: MOD, kind: "dialog", width: 360, props: { tabEdit: id } }),
       ),
     )
-    .child(item("tab-new", "New tab…", newTab))
-    .when(n > 0, (el) => el.child(item("tab-left", "Move left", () => moveTab(id, list[n - 1].id))))
-    .when(n >= 0 && n < list.length - 1, (el) =>
-      el.child(item("tab-right", "Move right", () => moveTab(id, list[n + 1].id))),
+    .child(item("tab-new", "plus", "New tab…", newTab))
+    .when(n > 0, (el) =>
+      el.child(item("tab-left", "chevron-left", "Move left", () => moveTab(id, list[n - 1].id))),
     )
-    .when(list.length > 1, (el) => el.child(item("tab-delete", "Delete tab", () => removeTab(id))));
+    .when(n >= 0 && n < list.length - 1, (el) =>
+      el.child(item("tab-right", "chevron-right", "Move right", () => moveTab(id, list[n + 1].id))),
+    )
+    .when(list.length > 1, (el) =>
+      el.child(item("tab-delete", "x", "Delete tab", () => removeTab(id))),
+    );
 }
 
 function saveTab(v) {

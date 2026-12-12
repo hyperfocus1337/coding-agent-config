@@ -375,12 +375,13 @@ function menuView(v, t) {
   // there.
   const targets = tabs().list.filter((x) => to?.includes(x.id));
   const line = () => div().h(1).flex_none().mx(5).my(4).bg(t.border);
-  const item = (key, label, action) =>
-    div()
+  // The icons and their place are those of the space menu (compact-menu).
+  const item = (key, icon, label, action) =>
+    h_flex()
       .id(key)
       .h(30)
-      .px(10)
-      .flex()
+      .px(8)
+      .gap(9)
       .items_center()
       .rounded(6)
       .cursor_pointer()
@@ -389,6 +390,7 @@ function menuView(v, t) {
         closeOverlay(overlay);
         action();
       })
+      .child(svg(`mods/workspace-chrome/${icon}.svg`).size(14).flex_none().text_color(t.muted))
       .child(label);
   const current = folders(machine).list.find((x) => x.id === id)?.color ?? null;
   const swatch = (color) =>
@@ -423,9 +425,9 @@ function menuView(v, t) {
         .items_center()
         .children([null, ...Object.keys(MARK)].map(swatch)),
     )
-    .child(item("folder-space", "New space here", () => newSpaceIn(machine, id)))
+    .child(item("folder-space", "plus", "New space here", () => newSpaceIn(machine, id)))
     .child(
-      item("folder-edit", "Edit folder…", () =>
+      item("folder-edit", "square-pen", "Edit folder…", () =>
         openOverlay({ mod: MOD, kind: "dialog", width: 460, props: { edit: id, machine } }),
       ),
     )
@@ -436,7 +438,7 @@ function menuView(v, t) {
           div()
             .h(22)
             .flex_none()
-            .px(10)
+            .px(8)
             .flex()
             .items_center()
             .text_size(11)
@@ -444,11 +446,13 @@ function menuView(v, t) {
             .child("Move to tab"),
         )
         .children(
-          targets.map((x) => item(`folder-tab-${x.id}`, x.name, () => moveToTab(ids, x.id))),
+          targets.map((x) =>
+            item(`folder-tab-${x.id}`, "chevron-right", x.name, () => moveToTab(ids, x.id)),
+          ),
         )
         .child(line()),
     )
-    .child(item("folder-delete", "Delete folder", () => removeFolder(machine, id)));
+    .child(item("folder-delete", "x", "Delete folder", () => removeFolder(machine, id)));
 }
 
 function saveEdit(v) {
