@@ -154,6 +154,7 @@ export function blockMessage(line: string, rule: Rule, root: string): string {
     "Allow it anyway with one of:",
     `  * add "${rule.tool}" to ${root}/.agent-allow-cli-tools (persistent, per-repo),`,
     `    and keep it out of git: ${excludeCommand(root)}`,
-    `  * set AGENT_ALLOW_CLI_TOOLS=${rule.tool} (one-off, colon-separated)`,
+    `  * the user starts the agent with AGENT_ALLOW_CLI_TOOLS=${rule.tool} (one session, colon-separated);`,
+    "    a prefix on the command has no effect",
   ].join("\n");
 }

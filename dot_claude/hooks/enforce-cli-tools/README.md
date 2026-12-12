@@ -83,7 +83,8 @@ Blocked: `npm` is not allowed here, use `pnpm` instead.
 Allow it anyway with one of:
   * add "npm" to /path/to/repo/.agent-allow-cli-tools (persistent, per-repo),
     and keep it out of git: echo '.agent-allow-*' >> "$(git -C "/path/to/repo" rev-parse --path-format=absolute --git-path info/exclude)"
-  * set AGENT_ALLOW_CLI_TOOLS=npm (one-off, colon-separated)
+  * the user starts the agent with AGENT_ALLOW_CLI_TOOLS=npm (one session, colon-separated);
+    a prefix on the command has no effect
 ```
 
 The `suggested` line swaps the first whole-word match of the banned tool for the replacement, so the model can retry in one turn. A multi-line command gets no suggestion, because the model already has it.
