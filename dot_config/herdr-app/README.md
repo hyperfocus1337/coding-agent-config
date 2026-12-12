@@ -18,25 +18,26 @@ The layout puts `compact-spaces`, `compact-agents` and `compact-tabs` in place o
 
 The file starts from the Herdr defaults and the shortcuts that this config had in cmux. Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with `defaults/keys.macos.json` of the new release in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json) and add them by hand.
 
-| Keys                          | Action                                                                |
-| ----------------------------- | --------------------------------------------------------------------- |
-| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                |
-| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`compact-spaces`)               |
-| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                    |
-| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                |
-| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`) |
-| ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`compact-spaces`)             |
-| ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`) |
-| ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)    |
-| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                         |
-| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)              |
-| ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)       |
-| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)    |
-| ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                      |
-| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)               |
-| ⌘1…9                          | `tab.select` (Herdr default)                                          |
-| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9                    |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                  |
+| Keys                          | Action                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                       |
+| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`compact-spaces`)                      |
+| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                           |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                       |
+| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)        |
+| ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`compact-spaces`)                    |
+| ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)        |
+| ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)           |
+| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                |
+| ⌘[ ⌘] ⌥⇧↑ ⌥⇧↓                 | the agent session above or below in the sidebar (`agent.prev`, `agent.next`) |
+| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                     |
+| ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)              |
+| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)           |
+| ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                             |
+| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                      |
+| ⌘1…9                          | `tab.select` (Herdr default)                                                 |
+| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9                           |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                         |
 
 The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
 

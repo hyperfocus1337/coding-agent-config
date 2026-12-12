@@ -36,6 +36,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 | ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ⇧← ⇧→ ⇧↑ ⇧↓ | `tab.prev`, `tab.next`, the space above or below                   | Shift+arrow, for example shift-select in Emacs                                                                                                                     |
 | ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only                | C-S-up and C-S-down                                                                                                                                                |
+| ⇧⌥↑ ⇧⌥↓     | `agent.prev`, `agent.next`, the same as ⌘[ ⌘]                      | M-S-<up> and M-S-<down>: the table row keys of `config.org` in markdown, and of org mode                                                                           |
 | ⌃⇧← ⌃⇧→     | move the shown sidebar tab left or right, in `layout:compact` only | C-S-left and C-S-right, for example shift-select by word in Emacs. `config.org` binds neither                                                                      |
 | ⌥\`         | `focus-last.back`                                                  | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
 | ⌘\`         | `focus-last.tab`                                                   | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
@@ -140,6 +141,7 @@ Do not take these keys for an action:
 - ⇧⌥ and a letter is a Raycast hotkey for 17 letters: A to I, K to P, W and X.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
 - ⇧⌥1…9, ⇧⌥[, ⇧⌥] and `` ⇧⌥` `` are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-! to M-(, M-{, M-} and M-~.
+- ⇧⌥↑ and ⇧⌥↓ are taken by `agent.prev` and `agent.next`. A program in a terminal no longer gets M-S-<up> and M-S-<down>.
 
 ### Pairs with no cost
 

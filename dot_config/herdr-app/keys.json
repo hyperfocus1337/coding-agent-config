@@ -12,6 +12,8 @@
     "cmd-alt-[": "space.prev",
     "cmd-]": "agent.next",
     "cmd-[": "agent.prev",
+    "alt-shift-down": "agent.next",
+    "alt-shift-up": "agent.prev",
     "cmd-shift-l": "layout.switch",
     "cmd-n": "space.new",
     "cmd-p": "mod.open:picker-extras",
