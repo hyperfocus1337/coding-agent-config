@@ -24,7 +24,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                |
 | ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`) |
 | ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`compact-spaces`)             |
-| ⌥\` ⌘\`                       | go back to the previous space or tab (`focus-last`)                   |
+| ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)    |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                         |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)              |
 | ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)       |

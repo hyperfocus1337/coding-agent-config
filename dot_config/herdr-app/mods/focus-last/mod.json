@@ -11,6 +11,11 @@
       "title": "Focus Last Tab",
       "command": "focus-last.tab",
       "words": "previous tab history"
+    },
+    {
+      "title": "Focus Last Agent",
+      "command": "focus-last.agent",
+      "words": "previous agent session history"
     }
   ]
 }
