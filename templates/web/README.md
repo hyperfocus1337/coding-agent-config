@@ -31,7 +31,7 @@ That is all the repository needs. It gets no copy of the bootstrap script, so th
 | CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin. |
 | Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                           |
 | MCP server      | context7.                                                                                                                                                                                                                                               |
-| Language server | None. The bootstrap installs the pyright LSP plugin, but Claude Code does not start it, see [Language servers do not start](#language-servers-do-not-start).                                                                                            |
+| Language server | None. Claude Code starts no language server in a cloud session, see [Language servers do not start](#language-servers-do-not-start).                                                                                                                    |
 
 The bootstrap skips these parts, because they would push a hook that runs in every session past 5 minutes:
 
@@ -78,7 +78,7 @@ Git reads these variables before any config file, so they also override an ident
 
 Claude Code starts no plugin language server in a cloud session. The session has no LSP tool, so the agent gets no diagnostics and no code navigation. The [code intelligence documentation](https://code.claude.com/docs/en/plugins/code-intelligence) states this limit.
 
-The bootstrap still installs the pyright LSP plugin, and Claude Code loads it. The setup script below does not make the server start, and `/reload-plugins --force` is not expected to. See [The pyright LSP does not start](docs/implementation.md#the-pyright-lsp-does-not-start) for the evidence.
+So the bootstrap installs no language server plugin. An earlier version installed the pyright LSP as a plugin, and Claude Code loaded it but did not start the server. See [Claude Code](docs/research.md#claude-code) for the evidence.
 
 The agent uses the command-line tools in place of the LSP, as [`rules/tools.md`](../../dot_claude/rules/tools.md) tells it: `rg` and `ast-grep` for references, `pyright` for Python types, and `tsc` for TypeScript types. The `type-check-code` hook also runs pyrefly and tsc.
 
@@ -119,7 +119,6 @@ A second run is safe: it skips what is in place.
 | [`bootstrap.sh`](bootstrap.sh)                             | The installer that the hook fetches. Do not move or rename it, see [The hook](docs/implementation.md#the-hook).                                                                |
 | [`tools/mise.toml`](tools/mise.toml)                       | The CLI tools that the script installs, with their versions.                                                                                                                   |
 | [`tools/mise.lock`](tools/mise.lock), `tools/.mise/locks/` | The download URL and checksum of each tool, and the locked dependencies of the `npm:` and `pypi:` tools. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
-| [`tools/apm.yml`](tools/apm.yml)                           | The pyright LSP, which only cloud sessions get from APM.                                                                                                                       |
 | [`docs/implementation.md`](docs/implementation.md)         | How the script works, and the reason for each step.                                                                                                                            |
 | [`docs/research.md`](docs/research.md)                     | What a cloud session allows and how each tool behaved there, with dates.                                                                                                       |
 | [`docs/testing.md`](docs/testing.md)                       | The checks that exist, and what no check covers.                                                                                                                               |

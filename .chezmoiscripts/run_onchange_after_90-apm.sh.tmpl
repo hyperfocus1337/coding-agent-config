@@ -1,10 +1,8 @@
 #!/bin/bash
 #
 # Installs the MCP servers and skills that apm.yml declares, with scripts/extensions/apm/install.sh,
-# the script that `just apm` runs. In a cloud session that script adds the lsp: block of
-# templates/web/tools/apm.yml. chezmoi runs it again when one of the two manifests changes:
+# the script that `just apm` runs. chezmoi runs it again when the manifest changes:
 # {{ include "apm.yml" | sha256sum }}
-# {{ include "templates/web/tools/apm.yml" | sha256sum }}
 set -eu
 
 if ! command -v apm >/dev/null; then

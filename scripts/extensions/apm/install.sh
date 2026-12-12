@@ -31,21 +31,6 @@ echo "==> Staging apm.yml manifest"
 mkdir -p "$HOME/.apm"
 cp "$REPO_ROOT/apm.yml" "$HOME/.apm/apm.yml"
 
-# Cloud sessions also get the lsp: block of templates/web/tools/apm.yml. `apm install -g` removes
-# what the global manifest does not list, so the block must be in this one manifest: a second
-# install with only the LSP deletes the skills. A failed merge keeps the skills and drops only the
-# LSP.
-# shortcut: the merge needs the jq-wrapper yq (kislyuk) of the cloud image, change the call if
-# the image moves to the Go yq.
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
-  if merged="$(yq -y -s '.[0] * {dependencies: {lsp: .[1].dependencies.lsp}}' \
-    "$REPO_ROOT/apm.yml" "$REPO_ROOT/templates/web/tools/apm.yml")"; then
-    printf '%s\n' "$merged" >"$HOME/.apm/apm.yml"
-  else
-    echo "WARNING: could not add the lsp: block to the cloud manifest; pyright LSP not installed." >&2
-  fi
-fi
-
 # Install latest. No committed lockfile: we always want newest upstream skills.
 # --update: re-resolve refs to latest every run (else the ~/.apm lock apm writes
 # on first run pins subsequent runs). --force: overwrite on collision (idempotent
