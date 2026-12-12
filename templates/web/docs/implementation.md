@@ -36,14 +36,14 @@ The `minimal` profile of the skill also merges the deny list and the `disable*` 
 
 ## Steps of the script
 
-| Step | What the script does                                                                                      | Section                                               |
-| ---- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| 1    | Exits unless `CLAUDE_CODE_REMOTE=true`.                                                                   | [Guard](#guard)                                       |
-| 2    | Installs mise and apm when they are missing.                                                              | [Prerequisites](#prerequisites)                       |
-| 3    | Clones this repository to `~/coding-agent-config`, or updates the clone, then runs the copy in the clone. | [Clone and second run](#clone-and-second-run)         |
-| 4    | Installs the CLI tools of [`mise.toml`](../tools/mise.toml) and links them into `~/.local/bin`.           | [CLI tools](#cli-tools)                               |
-| 5    | Runs `chezmoi apply`, which also runs the APM install, and registers context7 again when it is gone.      | [Config](#config) and [APM](#apm)                     |
-| 6    | Reports the result of the APM install and the missing tools, then sets the exit status from the warnings. | [Warnings and exit status](#warnings-and-exit-status) |
+| Step | What the script does                                                                                                                              | Section                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1    | Exits unless `CLAUDE_CODE_REMOTE=true`.                                                                                                           | [Guard](#guard)                                       |
+| 2    | Installs mise and apm when they are missing.                                                                                                      | [Prerequisites](#prerequisites)                       |
+| 3    | Clones this repository to `~/coding-agent-config`, or updates the clone, then runs the copy in the clone.                                         | [Clone and second run](#clone-and-second-run)         |
+| 4    | Installs the CLI tools of [`mise.toml`](../tools/mise.toml) and links them into `~/.local/bin`.                                                   | [CLI tools](#cli-tools)                               |
+| 5    | Turns off `block-destructive-commands`. Then runs `chezmoi apply`, which also runs the APM install, and registers context7 again when it is gone. | [Config](#config) and [APM](#apm)                     |
+| 6    | Reports the result of the APM install and the missing tools, then sets the exit status from the warnings.                                         | [Warnings and exit status](#warnings-and-exit-status) |
 
 A cloud session can restart, and the platform reuses a built container for later sessions. So each step skips work that is done: a `command -v` guard covers each prerequisite, the clone gets a fetch and a hard reset, and `mise install` and `chezmoi apply` skip what is in place. A second run is cheap and safe.
 
@@ -114,6 +114,14 @@ The script links each tool binary into `~/.local/bin`. A mise shim would not wor
 `chezmoi apply` writes the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`. Its scripts also register the context7 MCP server and run the APM install, see [APM](#apm).
 
 The statusline is left out: `settings.json` gets no `statusLine` block and `~/.config/ccstatusline` is not written, because chezmoi gates both on `CLAUDE_CODE_REMOTE`. The script also skips the user-scope Claude plugins and the playwright browsers, which [`scripts/extensions/install.sh`](../../../scripts/extensions/install.sh) installs.
+
+### The destructive command guard is off
+
+Before the apply, the script writes `agent-hook.block-destructive-commands.enabled false` to `~/.gitconfig`, or to the file that `GIT_CONFIG_GLOBAL` names. That is the global scope of [`/toggle-hook`](../../../dot_claude/hooks/toggle-hook/README.md#how-it-works). Each adapter of [`block-destructive-commands`](../../../dot_claude/hooks/block-destructive-commands/README.md#toggle) reads the key on each call, so the guard is off for Claude Code, Codex, pi, and omp. The write comes before the apply, so the guard is never installed without the key.
+
+The script writes the key at each session start. So `/toggle-hook --global block-destructive-commands` in a session turns the guard on only until the next session starts. A key in the `.git/config` of a repository wins over this key. dcg stays a required tool, because the guard fails closed: with the guard on and no dcg, the hook blocks each command.
+
+**Cost:** dcg checks no command in a cloud session. The agent can run `git reset --hard`, `git push --force`, and `rm -rf`. It can run `git commit --no-verify`, which skips the git guards `block-secret-commits` and `block-commit-attribution`. It can also write the `agent-hook.*` keys that turn off the other hooks.
 
 ### The context7 MCP server
 

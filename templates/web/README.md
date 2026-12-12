@@ -23,15 +23,15 @@ That is all the repository needs. It gets no copy of the bootstrap script, so th
 
 ## What a session gets
 
-| Part            | Content                                                                                                                                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Config          | The whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`.                                                                                                                  |
-| Hook tools      | ruff, shfmt, terraform, and oxfmt for `format-code`. shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`. Vale for `lint-prose`. pyrefly and tsc for `type-check-code`. dcg for `block-destructive-commands`.                 |
-| Runtimes        | node and pnpm.                                                                                                                                                                                                                                          |
-| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin. |
-| Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                           |
-| MCP server      | context7.                                                                                                                                                                                                                                               |
-| Language server | None. Claude Code starts no language server in a cloud session, see [Language servers do not start](#language-servers-do-not-start).                                                                                                                    |
+| Part            | Content                                                                                                                                                                                                                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Config          | The whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`.                                                                                                                                                                                                   |
+| Hook tools      | ruff, shfmt, terraform, and oxfmt for `format-code`. shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`. Vale for `lint-prose`. pyrefly and tsc for `type-check-code`. dcg for `block-destructive-commands`, which is off, see [The destructive command guard is off](#the-destructive-command-guard-is-off). |
+| Runtimes        | node and pnpm.                                                                                                                                                                                                                                                                                                                           |
+| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin.                                                                                  |
+| Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                                                                                                            |
+| MCP server      | context7.                                                                                                                                                                                                                                                                                                                                |
+| Language server | None. Claude Code starts no language server in a cloud session, see [Language servers do not start](#language-servers-do-not-start).                                                                                                                                                                                                     |
 
 The bootstrap skips these parts, because they would push a hook that runs in every session past 5 minutes:
 
@@ -50,6 +50,12 @@ If a cloud session needs the plugins, the standalone skills, and the playwright 
 ```
 
 It is the same entry point that `just extensions` runs locally.
+
+### The destructive command guard is off
+
+The bootstrap turns off the [`block-destructive-commands`](../../dot_claude/hooks/block-destructive-commands/README.md) hook in every cloud session, for Claude Code, Codex, pi, and omp. dcg then checks no command, so the agent can run `git reset --hard`, `git push --force`, `rm -rf`, and `git commit --no-verify` without a block. The other agent hooks stay on.
+
+To turn the guard on in one session, type `/toggle-hook --global block-destructive-commands`. The bootstrap turns it off again at the next session start. See [The destructive command guard is off](docs/implementation.md#the-destructive-command-guard-is-off) for how it works and what it costs.
 
 ## Set up the cloud environment
 
@@ -104,7 +110,7 @@ The bootstrap prints its progress at session start, and the agent gets these lin
 - A `WARN:` line names a part that did not install, for example `WARN: hook tools missing: ...`. The other parts still install.
 - With the setup script, a warning makes the setup fail. The session still starts: Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`.
 
-To run the bootstrap again in a session, use the local copy. dcg blocks the `curl ... | bash` form of the hook command.
+To run the bootstrap again in a session, use the local copy.
 
 ```bash
 bash ~/coding-agent-config/templates/web/bootstrap.sh

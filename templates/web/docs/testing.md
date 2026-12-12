@@ -13,7 +13,7 @@
 
 [`scripts/cloud/check.sh`](../../../scripts/cloud/check.sh), the script of `just cloud-tools-check`, has a copy of the mise steps of `bootstrap.sh`. Change both together. Run it after a change to those steps, to `mise.toml`, or to `mise.lock`, and before you push: every cloud session fetches these files from `main`.
 
-To run the bootstrap in a cloud session, use the local copy. dcg blocks the `curl ... | bash` form of the hook command (rule `heredoc.posix:pipeline-consumer`).
+To run the bootstrap in a cloud session, use the local copy. When you turned the guard on in the session, dcg blocks the `curl ... | bash` form of the hook command (rule `heredoc.posix:pipeline-consumer`).
 
 ```bash
 bash ~/coding-agent-config/templates/web/bootstrap.sh

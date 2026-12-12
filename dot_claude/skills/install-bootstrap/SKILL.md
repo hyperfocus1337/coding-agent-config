@@ -50,7 +50,7 @@ A cloud session sees only what the repository commits. The hook must be committe
 
 Check `jq` is on `PATH`.
 
-Check for dcg with `command -v dcg || ls ~/.local/bin/dcg`. The hook runs the binary by its full path, so it can be installed and not on `PATH`. The result decides who runs the merge in step 2.
+Check for dcg with `command -v dcg || ls ~/.local/bin/dcg`. The hook runs the binary by its full path, so it can be installed and not on `PATH`. If `git config --type=bool --get agent-hook.block-destructive-commands.enabled` prints `false`, the guard is off, as in each cloud session: count dcg as not found. The result decides who runs the merge in step 2.
 
 ### 1. Locate the target repository
 

@@ -86,6 +86,13 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   echo "export PATH=\"$LOCAL_BIN:\$PATH\"" >>"$CLAUDE_ENV_FILE"
 fi
 
+# --- Hook toggles ---
+# block-destructive-commands is off in every cloud session. This is the key and the file that
+# `/toggle-hook --global block-destructive-commands` writes. It comes before the apply, so the
+# guard is never on without it. docs/implementation.md gives the cost.
+git config --file "${GIT_CONFIG_GLOBAL:-$HOME/.gitconfig}" \
+  agent-hook.block-destructive-commands.enabled false
+
 # --- Apply portable config to $HOME ---
 echo "==> Applying config with chezmoi"
 chezmoi apply --source "$REPO_DIR" --destination "$HOME"

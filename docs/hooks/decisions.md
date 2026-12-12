@@ -183,6 +183,16 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 **Cost:** while this hook is off, all dcg checks are skipped, including the pack that blocks agent writes to hook toggle keys. The other guards stay active. Use `dcg allow-once <code>` for one command instead of turning off the hook.
 
+## block-destructive-commands is off in cloud sessions
+
+**Decision:** on 2026-12-12, [`templates/web/bootstrap.sh`](../../templates/web/bootstrap.sh) writes `agent-hook.block-destructive-commands.enabled false` to the global git config at each cloud session start. The hook stays on by default on the host and in the devcontainer.
+
+**Why this key:** all 4 adapters read it on each call, and `/toggle-hook --global` uses the same key and file, so the hook list and the status line show the state. The script runs only in a cloud session, so no other environment gets the key.
+
+**Cost:** dcg checks no command in a cloud session, see [The destructive command guard is off](../../templates/web/docs/implementation.md#the-destructive-command-guard-is-off).
+
+**Rejected:** no `PreToolUse` entry in `settings.json` for a cloud session. It reaches Claude Code only, and the modify script keeps a key that `$ours` drops, so a reused container would keep the hook.
+
 ## format-oxfmt is a second hook, with one switch
 
 Replaced on 2026-10-25 by [format-oxfmt replaces format-prettier](#format-oxfmt-replaces-format-prettier).
