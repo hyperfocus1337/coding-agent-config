@@ -143,6 +143,8 @@
     "cmd-shift-o": "compact-spaces.changes-prev",
     "ctrl-shift-up": "compact-spaces.up",
     "ctrl-shift-down": "compact-spaces.down",
+    "ctrl-shift-left": "compact-spaces.tab-left",
+    "ctrl-shift-right": "compact-spaces.tab-right",
     "alt-shift-1": "compact-spaces.tab-1",
     "alt-shift-2": "compact-spaces.tab-2",
     "alt-shift-3": "compact-spaces.tab-3",

@@ -4,7 +4,7 @@
 // code from herdr-space-folders (MIT, see README.md).
 import { spaces, panes, run, nextCommand } from "herdr";
 import { folders, folderOf, localId, save, adopt } from "./folders.js";
-import { selectTabAt, stepTab, toggleTab } from "./tabs.js";
+import { selectTabAt, stepTab, toggleTab, shiftTab } from "./tabs.js";
 
 // v.seen, made by foldered() at each render: every space the list draws, in its order, as
 // { id, machine, folder, tree, shown }. shown is false in a folded folder.
@@ -55,7 +55,8 @@ export function moveIndex(order, seen, id, by) {
 }
 
 // The key commands (compact-spaces.next, .prev, .changes-next, .changes-prev, .up, .down, .tab-1 to
-// .tab-9, .tab-next, .tab-prev, .tab-toggle in keys.json) and the state of follow().
+// .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in keys.json) and the state of
+// follow().
 export function startOrder(v, cx) {
   v.seen = [];
   v.known = new Set(spaces().map((s) => s.id));
@@ -92,6 +93,7 @@ export function startOrder(v, cx) {
       } else if (/^tab-[1-9]$/.test(c)) selectTabAt(Number(c.slice(4)));
       else if (c === "tab-next" || c === "tab-prev") stepTab(c === "tab-next" ? 1 : -1);
       else if (c === "tab-toggle") toggleTab();
+      else if (c === "tab-left" || c === "tab-right") shiftTab(c === "tab-left" ? -1 : 1);
       cx.notify();
     }
   });

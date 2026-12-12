@@ -119,6 +119,12 @@ export function moveTab(from, to) {
   if (next !== s) save(next);
 }
 
+// The keys tab-left and tab-right: the shown tab goes one place, round the ends.
+export function shiftTab(by) {
+  const s = tabs();
+  if (tabsOn()) moveTab(s.active, stepId(s, by));
+}
+
 // A new tab is made only when its dialog is saved.
 export function setTab(id, name) {
   const s = tabs();
@@ -213,6 +219,7 @@ export function selfCheck() {
   ok(order(moved(three, "t1", "t3", [])) === "t2 t3 t1", "a tab moved right takes that place");
   ok(order(moved(three, "t3", "t1", [])) === "t3 t1 t2", "a tab moved left takes that place");
   ok(moved(three, "t1", "t1", []) === three, "a tab moved onto itself");
+  ok(order(moved(three, "t3", stepId(three, 1), [])) === "t3 t1 t2", "the last tab moved right");
   ok(moved(three, "t1", "gone", []) === three, "a tab moved onto a deleted tab");
   const first = moved({ ...three, of: { b: "t2" } }, "t3", "t1", ["a", "b"]);
   ok(tabOf(first, "a") === "t1" && tabOf(first, "b") === "t2", "a new first tab takes no space");

@@ -15,6 +15,16 @@
       "title": "Move space down",
       "command": "compact-spaces.down",
       "words": "reorder space sidebar"
+    },
+    {
+      "title": "Move sidebar tab left",
+      "command": "compact-spaces.tab-left",
+      "words": "reorder tab sidebar"
+    },
+    {
+      "title": "Move sidebar tab right",
+      "command": "compact-spaces.tab-right",
+      "words": "reorder tab sidebar"
     }
   ]
 }

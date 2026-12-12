@@ -68,7 +68,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
 | make, rename, delete a tab | right-click a tab                                                                                                     |
 | put the tabs in order      | drag a tab onto another tab: it takes that place                                                                      |
-| move a tab one place       | right-click the tab and select Move left or Move right                                                                |
+| move a tab one place       | ⌃⇧← or ⌃⇧→ for the shown tab (both wrap), or right-click the tab and select Move left or Move right                   |
 
 **Rules.**
 
@@ -92,23 +92,24 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 
 The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
 
-| Key       | Command                                | Does                                                           |
-| --------- | -------------------------------------- | -------------------------------------------------------------- |
-| ⇧↓ ⌥⌘]    | `compact-spaces.next`                  | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑ ⌥⌘[    | `compact-spaces.prev`                  | shows the space above in the list                              |
-| ⌘O        | `compact-spaces.changes-next`          | shows the nearest space below with uncommitted changes, wraps  |
-| ⌘⇧O       | `compact-spaces.changes-prev`          | shows the nearest space above with uncommitted changes, wraps  |
-| ⌃⇧↓       | `compact-spaces.down`                  | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑       | `compact-spaces.up`                    | moves the shown space one place up in its folder, wraps        |
-| ⌥⇧1…9     | `compact-spaces.tab-N`                 | shows sidebar tab N, while the tabs are on                     |
-| ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
-| `` ⌥⇧` `` | `compact-spaces.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
+| Key       | Command                                 | Does                                                           |
+| --------- | --------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓ ⌥⌘]    | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑ ⌥⌘[    | `compact-spaces.prev`                   | shows the space above in the list                              |
+| ⌘O        | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O       | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
+| ⌃⇧↓       | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑       | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
+| ⌥⇧1…9     | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
+| `` ⌥⇧` `` | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
+| ⌃⇧← ⌃⇧→   | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `alt-shift-1` to `-9`, because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so bind `ctrl-shift-cmd-1` to `-9` instead. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-{, M-} and M-~.
+`keys.json` binds `alt-shift-1` to `-9`, because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so bind `ctrl-shift-cmd-1` to `-9` instead. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-{, M-} and M-~, nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
-A move stays in the folder. To move a space to another folder, drag it, or right-click it and select the folder under Move to folder. The palette lists the moves as Move space up and Move space down. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
+A move stays in the folder. To move a space to another folder, drag it, or right-click it and select the folder under Move to folder. The palette lists the moves as Move space up and Move space down, and the tab moves as Move sidebar tab left and Move sidebar tab right. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
 
 ## Options
 
