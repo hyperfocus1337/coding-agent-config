@@ -77,7 +77,13 @@ async function checkFiles(
     }
     if (!blocks.length) return;
     return {
-      content: [...content, { type: "text", text: `Prose lint errors:\n${blocks.join("")}` }],
+      content: [
+        ...content,
+        {
+          type: "text",
+          text: `The call ran and its files are written. Prose lint errors in the paragraphs it changed. Fix them:\n${blocks.join("")}`,
+        },
+      ],
       isError: true,
     };
   } catch {
