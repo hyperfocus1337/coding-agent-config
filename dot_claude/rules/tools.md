@@ -13,6 +13,7 @@ Which tool to use for search, code edits, documentation, and package work.
 
 - Before you rename a symbol or change a signature, run `findReferences` and fix every call site.
 - After you write or edit code, check LSP diagnostics. Fix type errors and missing imports before you move on.
+- A cloud session has no LSP tool. There, find references with `rg` or `ast-grep`, and check types with `pyright <path>` for Python and `tsc --noEmit` for TypeScript.
 
 **Documentation rules:**
 

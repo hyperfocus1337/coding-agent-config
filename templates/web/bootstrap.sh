@@ -99,9 +99,9 @@ fi
 
 # --- APM dependencies ---
 # No install here: chezmoi apply ran it. This step only reports the result.
-if [ -d "$HOME/.claude/skills/apm-lsp" ]; then
-  echo "NOTE: run /reload-plugins --force to load the pyright LSP in this session."
-else
+# No note about the LSP: Claude Code loads the plugin but starts no language server in a cloud
+# session, and a reload does not change that.
+if [ ! -d "$HOME/.claude/skills/apm-lsp" ]; then
   warn "no ~/.claude/skills/apm-lsp; the APM install did not add the pyright LSP."
 fi
 # scripts/extensions/apm/install.sh keeps this marker until an install ends without an error.

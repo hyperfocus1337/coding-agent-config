@@ -137,11 +137,13 @@ chezmoi runs the `90-apm` script again only when one of the two manifests change
 
 Neither manifest has an `mcp:` block. chezmoi registers context7 before the APM step, and apm stops at a server that exists already.
 
-### The pyright LSP loads after a reload
+### The pyright LSP does not start
 
-The pyright LSP registers only if `pyright-langserver` is on `PATH`. The mise step puts it in `~/.local/bin` before `chezmoi apply`. Claude Code starts the language server from its own process, not from a Bash call, so the LSP works only if `~/.local/bin` is on the `PATH` that Claude Code started with.
+Claude Code starts no plugin language server in a cloud session, see [Claude Code](research.md#claude-code). The install below still runs, so the plugin is in place if Claude Code removes the limit. Until then, the session has no LSP tool, and the agent uses `rg`, `ast-grep`, `pyright`, and `tsc`.
 
-apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`. Claude Code scans for plugins and builds its settings before the `SessionStart` hook runs, so the session that ran the bootstrap needs `/reload-plugins --force`. The script prints a `NOTE:` line that says so when the plugin folder exists, and a warning when it does not.
+The pyright LSP registers only if `pyright-langserver` is on `PATH`. The mise step puts it in `~/.local/bin` before `chezmoi apply`. Claude Code starts the language server from its own process, not from a Bash call, so the LSP can work only if `~/.local/bin` is on the `PATH` that Claude Code started with.
+
+apm writes the LSP as the plugin `~/.claude/skills/apm-lsp`. Claude Code loads that plugin at startup when the setup script ran the bootstrap, and after the `SessionStart` hook otherwise. In both cases no server starts. The script prints a warning when the plugin folder does not exist.
 
 ### A marker file reports a failed install
 
@@ -149,7 +151,7 @@ A failed APM install can leave `~/.claude/skills/apm-lsp` from an earlier instal
 
 ## Setup script
 
-The setup script of an environment runs before Claude Code starts, so the plugin scan finds the pyright LSP that the bootstrap installed. The [README](../README.md#load-the-lsp-at-session-start) has the script. Its details:
+The setup script of an environment runs before Claude Code starts, so Claude Code finds the user settings and the plugins that the bootstrap installed when it reads its settings and scans for plugins. The [README](../README.md#run-the-bootstrap-before-claude-code-starts) has the script. Its details:
 
 - It sets `CLAUDE_CODE_REMOTE=true`, which the guard of the bootstrap needs.
 - It exits with the status of the bootstrap. `BOOTSTRAP_STRICT=1` makes the bootstrap exit 1 when it printed a warning, see [Warnings and exit status](#warnings-and-exit-status).

@@ -31,7 +31,7 @@ That is all the repository needs. It gets no copy of the bootstrap script, so th
 | CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin. |
 | Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                           |
 | MCP server      | context7.                                                                                                                                                                                                                                               |
-| Language server | The pyright LSP. It needs one more step, see [Load the LSP at session start](#load-the-lsp-at-session-start).                                                                                                                                           |
+| Language server | None. The bootstrap installs the pyright LSP plugin, but Claude Code does not start it, see [Language servers do not start](#language-servers-do-not-start).                                                                                            |
 
 The bootstrap skips these parts, because they would push a hook that runs in every session past 5 minutes:
 
@@ -74,9 +74,17 @@ GIT_COMMITTER_EMAIL=<email>
 
 Git reads these variables before any config file, so they also override an identity that the cloud image sets. Do not put them in the repository's `.claude/settings.json`: its `env` applies to every teammate and to local sessions too. The environment settings apply to an environment, not to a repository, so a second identity needs a second environment. The `install-bootstrap` skill prints these lines with your values.
 
-### Load the LSP at session start
+### Language servers do not start
 
-Claude Code looks for plugins before the `SessionStart` hook runs. So the pyright LSP that the hook installs loads only after you run `/reload-plugins --force` in the session. To load it at startup, also run the bootstrap from the setup script of the environment, which runs before Claude Code starts:
+Claude Code starts no plugin language server in a cloud session. The session has no LSP tool, so the agent gets no diagnostics and no code navigation. The [code intelligence documentation](https://code.claude.com/docs/en/plugins/code-intelligence) states this limit.
+
+The bootstrap still installs the pyright LSP plugin, and Claude Code loads it. The setup script below does not make the server start, and `/reload-plugins --force` is not expected to. See [The pyright LSP does not start](docs/implementation.md#the-pyright-lsp-does-not-start) for the evidence.
+
+The agent uses the command-line tools in place of the LSP, as [`rules/tools.md`](../../dot_claude/rules/tools.md) tells it: `rg` and `ast-grep` for references, `pyright` for Python types, and `tsc` for TypeScript types. The `type-check-code` hook also runs pyrefly and tsc.
+
+### Run the bootstrap before Claude Code starts
+
+Claude Code reads its settings, builds the permission rules, and scans for plugins before the `SessionStart` hook runs. So in a session where only the hook ran the bootstrap, the user settings and the plugins that the hook installs are not active. To have them in place at startup, also run the bootstrap from the setup script of the environment, which runs before Claude Code starts:
 
 ```bash
 #!/bin/bash
@@ -94,7 +102,6 @@ Set it in the environment settings under Setup script. Keep the `SessionStart` h
 The bootstrap prints its progress at session start, and the agent gets these lines as context:
 
 - A `WARN:` line names a part that did not install, for example `WARN: hook tools missing: ...`. The other parts still install.
-- A `NOTE:` line asks for `/reload-plugins --force`, which loads the pyright LSP in a session that has no setup script.
 - With the setup script, a warning makes the setup fail. The session still starts: Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`.
 
 To run the bootstrap again in a session, use the local copy. dcg blocks the `curl ... | bash` form of the hook command.
