@@ -24,18 +24,20 @@ New (untracked) files do not count. A row with no changes shows nothing after th
 
 ## Folders
 
-| To                                  | Do this                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| make a folder                       | click the folder icon right of the + in the Spaces header or a machine header   |
-| put a space in a folder             | drag the space onto the folder                                                  |
-| put a space at a place and a folder | drag the space onto a space: it goes to that place and into that space's folder |
-| take a space out of its folder      | drag it onto the dashed zone under the list, or onto empty list space           |
-| put the folders in order            | drag a folder onto another folder                                               |
-| fold or unfold a folder             | click the folder                                                                |
-| make a space in a folder            | click the + of the folder, or right-click the folder and select New space here  |
-| change the colour, edit, delete     | right-click the folder                                                          |
+| To                                  | Do this                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| make a folder                       | click the folder icon right of the + in the Spaces header or a machine header                                |
+| put a space in a folder             | drag the space onto the folder, or right-click the space and select the folder under Move to folder          |
+| put a space at a place and a folder | drag the space onto a space: it goes to that place and into that space's folder                              |
+| take a space out of its folder      | drag it onto the dashed zone under the list or onto empty list space, or right-click it and select No folder |
+| put the folders in order            | drag a folder onto another folder                                                                            |
+| fold or unfold a folder             | click the folder                                                                                             |
+| make a space in a folder            | click the + of the folder, or right-click the folder and select New space here                               |
+| change the colour, edit, delete     | right-click the folder                                                                                       |
 
 A folded folder shows a status mark when an agent in it works, is blocked or is done. A worktree space stays under its checkout, in the same folder.
+
+**Move to folder.** The menu of a space lists the other folders that the list shows for its machine: with the sidebar tabs on, the folders of the shown tab. No folder shows for a space in a folder. A row does what a drag does, so the space stays where you put it, also when a rule matches another folder. The menu of a worktree has no Move to folder.
 
 **Rules.** Edit folder has three fields. Name is the folder name. "Start new spaces in" is the folder where a new space from the + of the folder starts. "Collect spaces from" holds rules, separated by commas. A space goes in the folder whose rule matches its working folder (the live folder of its first terminal):
 
@@ -84,7 +86,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 
 **Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
 
-**Menus.** The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab.
+**Menus.** The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab. The menu of a space also lists the other folders under Move to folder.
 
 ### Hotkeys from other apps
 
@@ -115,7 +117,7 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
-A move stays in the folder. To move a space to another folder, drag it. The palette lists the moves as Move Space Up and Move Space Down. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
+A move stays in the folder. To move a space to another folder, drag it, or right-click it and select the folder under Move to folder. The palette lists the moves as Move Space Up and Move Space Down. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
 
 ## Options
 

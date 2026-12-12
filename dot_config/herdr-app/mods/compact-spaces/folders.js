@@ -169,6 +169,13 @@ export function drop(s, id, path) {
   if (of[localId(s)] !== f.of[localId(s)]) save(machine, { ...f, of });
 }
 
+// The rows under Move to folder in the space menu: the folders the list shows but the space's own
+// one, then No folder (id null) for a space in a folder.
+export const moveRows = (shown, own) => [
+  ...shown.filter((f) => f.id !== own).map(({ id, name }) => ({ id, name })),
+  ...(own ? [{ id: null, name: "No folder" }] : []),
+];
+
 // A machine's home, asked once, for a start folder written with "~".
 const homes = {};
 async function expand(machine, path) {
@@ -241,4 +248,12 @@ export function selfCheck() {
     "a deleted folder holds nothing",
   );
   ok(folderOf({ id: "vm/s2", machine: "vm" }, data, null) === "a", "a remote space by its own id");
+  const names = (rows) => rows.map((x) => x.name).join(" ");
+  const shown = [
+    { id: "a", name: "A" },
+    { id: "b", name: "B" },
+  ];
+  ok(names(moveRows(shown, "a")) === "B No folder", "the other folders, then out of its own");
+  ok(names(moveRows(shown, null)) === "A B", "a space in no folder has no way out");
+  ok(moveRows(shown, "a")[1].id === null, "No folder is id null");
 }

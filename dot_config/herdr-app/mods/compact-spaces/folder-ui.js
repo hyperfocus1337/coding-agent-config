@@ -23,6 +23,7 @@ import {
   removeFolder,
   setFolder,
   newSpaceIn,
+  moveRows,
 } from "./folders.js";
 import { tabs, otherTabs, moveToTab } from "./tabs.js";
 
@@ -143,6 +144,13 @@ export function dropInto(v, id, folder) {
   if (s) drop(s, folder, v.place(s, panes()));
 }
 
+// The rows under Move to folder in the menu of space w: the other folders its machine's list
+// shows. None for a worktree, which goes with its checkout.
+export function folderRows(v, w) {
+  const row = v.seen.find((e) => e.id === w.id);
+  return !row || row.tree ? [] : moveRows(v.folderShown?.[w.machine ?? ""] ?? [], row.folder);
+}
+
 const clearDrag = (v) => {
   v.pressed = null;
   v.over = null;
@@ -177,6 +185,8 @@ export function foldered(v, rows, machine, t, collapsed, draw) {
     out.push(draw(r));
   };
   v.folderSpaces = {};
+  // The folders this list shows, for Move to folder in the space menu.
+  const shown = ((v.folderShown ??= {})[machine ?? ""] = []);
   f.list.forEach((x, n) => {
     const all = placed.filter((r) => r.folder === x.id);
     const ids = all.map((r) => r.w.id);
@@ -185,6 +195,7 @@ export function foldered(v, rows, machine, t, collapsed, draw) {
     // folder shows in every tab.
     const inside = all.filter((r) => !r.away);
     if (all.length && !inside.length) return;
+    shown.push(x);
     out.push(folderHead(v, x, n, machine, inside, ids, t, collapsed));
     for (const r of inside) add(r, x.folded);
   });

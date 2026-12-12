@@ -170,17 +170,25 @@ function tabStrip(v, t) {
   });
 }
 
-// The right-click menu of a space row: the compact-menu mod, Herdr's menu with the other tabs
-// under Move to tab. A worktree row gets no tabs, because it goes with its checkout. A popup is as
-// tall as its items; height is only the most.
-export function spaceMenu(v, w) {
+// The right-click menu of a space row: the compact-menu mod, Herdr's menu with the rows into under
+// Move to folder (folderRows of folder-ui.js) and the other tabs under Move to tab. A worktree row
+// gets no tabs, because it goes with its checkout. A popup is as tall as its items; height is only
+// the most.
+export function spaceMenu(v, w, into = []) {
   const to = v.seen.find((e) => e.id === w.id)?.tree ? [] : otherTabs();
   openOverlay({
     mod: "compact-menu",
     kind: "popup",
     width: 200,
-    height: 260 + 31 * (to.length + 1),
-    props: { tab: "space", target: { id: w.id }, moveTo: to, ids: withTrees(v.seen, w.id) },
+    // Each section adds a line and a caption (31 px) and 31 px for each row.
+    height: 260 + 31 * (to.length + 1) + (into.length ? 31 * (into.length + 1) : 0),
+    props: {
+      tab: "space",
+      target: { id: w.id },
+      moveTo: to,
+      ids: withTrees(v.seen, w.id),
+      folders: into,
+    },
   });
 }
 

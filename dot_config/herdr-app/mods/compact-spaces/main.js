@@ -13,7 +13,7 @@ import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, set
 import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
-import { overlayInit, overlayView, foldered, dropInto, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
+import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, startTabRequests, selfCheck as tabsCheck } from "./tabs.js";
 import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu } from "./tabs-ui.js";
 
@@ -321,7 +321,7 @@ export default class Spaces extends View {
   }
 
   menu(w) {
-    spaceMenu(this, w);
+    spaceMenu(this, w, folderRows(this, w));
   }
 
   orderingDue(now) {

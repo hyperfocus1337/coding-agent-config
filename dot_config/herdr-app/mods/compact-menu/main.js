@@ -1,6 +1,7 @@
 // compact-menu: a clone of the shipped menu mod. compact-spaces opens it for a space, with the
-// props moveTo: [{ id, name }], the sidebar tabs under Move to tab, and ids, the spaces that go
-// there. Each change has a "compact-menu" comment. See README.md.
+// props moveTo: [{ id, name }], the sidebar tabs under Move to tab, ids, the spaces that go
+// there, and folders: [{ id, name }], the rows under Move to folder (id null: out of its folder).
+// Each change has a "compact-menu" comment. See README.md.
 //
 // Context menus (Herdr's items). Opened as a popup with
 // props { tab: "pane" | "tab" | "space" | "global", target }.
@@ -11,6 +12,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { run, props, closeOverlay, openOverlay, theme, keys, window, terminals, spaces, panes, exec } from "herdr";
 import { moveToTab } from "./tabs.js"; // compact-menu
+import { drop } from "./folders.js"; // compact-menu
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 function place(s) {
@@ -71,6 +73,7 @@ function items(p, git) {
         ["Rename", "space.rename", { id: tg.id }],
         ...(git ? [["New worktree", "worktree", { space: tg.id, action: "new" }], ["Open worktree", "worktree", { space: tg.id, action: "open" }]] : []),
         ...(git === "linked" ? [["Remove worktree", "worktree", { space: tg.id, action: "remove" }]] : []),
+        ...(p.folders ?? []).map((x) => [x.name, "folder-move", { id: tg.id, folder: x.id }]), // compact-menu
         ...(p.moveTo ?? []).map((x) => [x.name, "tab-move", { ids: p.ids ?? [tg.id], tab: x.id }]), // compact-menu
         ["Close", "space.close", { id: tg.id }],
       ];
@@ -86,8 +89,15 @@ function items(p, git) {
   }
 }
 
+// compact-menu: space id into a folder, or out of its folder with null, as a drag does.
+function moveToFolder(id, folder) {
+  const s = spaces().find((x) => x.id === id);
+  if (s) drop(s, folder, place(s));
+}
+const CAPTION = { "folder-move": "Move to folder", "tab-move": "Move to tab" }; // compact-menu
+
 function menuIcon(command, args) {
-  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "tab-move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
+  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 
@@ -168,6 +178,7 @@ export default class Menu extends View {
     closeOverlay(props()?.overlay);
     if (it[1] === "worktree") openOverlay({ mod: "worktree", kind: "dialog", ...(it[2].action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }), props: it[2] });
     else if (it[1] === "tab-move") moveToTab(it[2].ids, it[2].tab); // compact-menu
+    else if (it[1] === "folder-move") moveToFolder(it[2].id, it[2].folder); // compact-menu
     else run(it[1], it[2]);
   }
 
@@ -194,8 +205,8 @@ export default class Menu extends View {
         list.map((it, i) =>
           v_flex()
             .when(i > 0 && (it[1].endsWith(".close") || it[1] === "app.help" || (it[1] === "app.theme" && list[i - 1][1] !== "app.theme")), el => el.child(div().mx(7).my(4).h(1).bg(t.border)))
-            // compact-menu: a line and a caption over the first tab.
-            .when(it[1] === "tab-move" && list[i - 1]?.[1] !== "tab-move", el => el.child(div().mx(7).my(4).h(1).bg(t.border)).child(div().h(22).px(8).flex().items_center().text_size(11).text_color(t.dim).child("Move to tab")))
+            // compact-menu: a line and a caption over the first folder and the first tab.
+            .when(Boolean(CAPTION[it[1]]) && list[i - 1]?.[1] !== it[1], el => el.child(div().mx(7).my(4).h(1).bg(t.border)).child(div().h(22).px(8).flex().items_center().text_size(11).text_color(t.dim).child(CAPTION[it[1]])))
             .child(h_flex()
             .id(`mi-${i}`)
             .h(31)

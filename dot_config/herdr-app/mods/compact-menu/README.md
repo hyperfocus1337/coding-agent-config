@@ -4,13 +4,17 @@ A clone of the shipped Herdr `menu` mod (Herdr 0.1.21), the right-click menu. [c
 
 ## Why it exists
 
-The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space.
+The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [folders](../compact-spaces/README.md#folders) and the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space.
 
 ## What it adds
 
-Above Close, the menu of a space shows Move to tab and one row for each sidebar tab but the shown one. A click on a row, or ↑/↓ and Enter, puts the space in that tab, with the worktrees under it. The rows do not show while the sidebar tabs are off. They also do not show for a worktree, because a worktree goes with its checkout.
+Above Close, the menu of a space shows Move to folder and Move to tab.
 
-compact-spaces gives the tabs and the spaces in the props `moveTo` and `ids`. `tabs.js` is a copy of the compact-spaces file: chezmoi writes it from `tabs.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces file only.
+Move to folder has one row for each other folder that the spaces list shows, and No folder for a space in a folder. A click on a row, or ↑/↓ and Enter, puts the space in that folder or takes it out, as a drag does. The worktrees under the space go with it.
+
+Move to tab has one row for each sidebar tab but the shown one. A click on a row, or ↑/↓ and Enter, puts the space in that tab, with the worktrees under it. The tab rows do not show while the sidebar tabs are off. No row of the two sections shows for a worktree, because a worktree goes with its checkout.
+
+compact-spaces gives the folder rows in the prop `folders` (`id` null is No folder), and the tabs and the spaces in the props `moveTo` and `ids`. `folders.js` and `tabs.js` are copies of the compact-spaces files: chezmoi writes them from `folders.js.tmpl` and `tabs.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.
 
 ## Check and upgrade
 
