@@ -14,7 +14,7 @@ import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
-import { followTab, showing, startTabRequests, selfCheck as tabsCheck } from "./tabs.js";
+import { followTab, showing, selfCheck as tabsCheck } from "./tabs.js";
 import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu } from "./tabs-ui.js";
 
 function find(node, id) {
@@ -122,7 +122,6 @@ export default class Spaces extends View {
     this.place = place;
     startOrder(this, cx);
     startFolders(this, cx);
-    startTabRequests(cx);
   }
 
   checkNew(cx) {

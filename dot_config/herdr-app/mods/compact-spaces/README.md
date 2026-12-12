@@ -82,20 +82,11 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - The Agents list shows only the agents of the shown tab.
 - A tab drag works in the Spaces header and in the Agents header. A release outside the header moves nothing.
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
-- ⌥⇧1…9 and the Raycast hotkeys go by the place of a tab. After a move, ⌥⇧1 and ⌥X show the tab that is now first.
+- ⌥⇧1…9 go by the place of a tab. After a move, ⌥⇧1 shows the tab that is now first.
 
 **Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
 
 **Menus.** The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab. The menu of a space also lists the other folders under Move to folder.
-
-### Hotkeys from other apps
-
-⌥X shows the first tab and ⌥C the second, from any app, through Raycast hotkeys:
-
-- The scripts `herdr-tab-1.sh` (Herdr Personal) and `herdr-tab-2.sh` (Herdr Work) in `~/.config/raycast/script-commands` write `1 <time>` or `2 <time>` to `sidebar-tab/request` in the app home, then bring Herdr to the front.
-- The mod watches that folder and shows the tab of a request that is less than 15 s old, also when the script started Herdr.
-
-The time in the request is in ms, so two requests in the same second, such as ⌥X and then ⌥C with ⌥ held, both count. The scripts do not send a key, because a script that Raycast starts does not get Raycast's Accessibility access, so `osascript` may not send keystrokes.
 
 ## Keys
 
