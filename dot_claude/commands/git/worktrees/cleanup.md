@@ -1,12 +1,12 @@
 ---
 allowed-tools: Bash(git branch:*), Bash(git worktree:*), Bash(git rev-parse:*)
-description: Remove git worktrees whose branch is [gone] on the remote, then delete those branches. For branch-only cleanup use /branches.
+description: Remove git worktrees whose branch is [gone] on the remote, then delete those branches. For branch-only cleanup use /git:branches:cleanup.
 disable-model-invocation: true
 ---
 
 ## Your Task
 
-Remove the worktrees of `[gone]` branches (deleted on the remote), then delete those branches. For branches without worktrees, use `/branches` instead.
+Remove the worktrees of `[gone]` branches (deleted on the remote), then delete those branches. For branches without worktrees, use `/git:branches:cleanup` instead.
 
 ## Commands to Execute
 
