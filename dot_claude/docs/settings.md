@@ -25,7 +25,7 @@ Three keys hold lists that this file does not repeat, because the list changes a
 - `enabledPlugins` and `extraKnownMarketplaces` register plugin marketplaces and switch individual plugins on or off. Manage them with `/plugin`, not by hand.
 - `statusLine` runs the status line command. See [Status line](#status-line) below.
 
-`settings-minimal.json` and `settings-vanilla.json` are the layers that the shell functions add. See [`launch-modes.md`](launch-modes.md).
+`settings-minimal.json` and `settings-vanilla.json` are the layers that the shell functions add. See [`cli/docs/modes.md`](../cli/docs/modes.md).
 
 ## The 1-hour prompt cache trade-off
 

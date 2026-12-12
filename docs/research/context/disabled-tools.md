@@ -25,14 +25,14 @@ A tool name in `permissions.deny` removes that tool from the session. Because a 
 
 ## Disabled features
 
-| Key                         | Effect                                                                                                                        |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `disableBundledSkills`      | Removes the skills and workflows that ship with Claude Code. Built-in commands such as `/init` stay typable.                  |
-| `disableWorkflows`          | Removes dynamic workflows and the bundled workflow commands.                                                                  |
-| `disableRemoteControl`      | Blocks `claude remote-control`, the `--remote-control` flag, and the in-session toggle.                                       |
-| `disableClaudeAiConnectors` | Stops the fetch and connection of claude.ai MCP connectors.                                                                   |
-| `enableArtifact: false`     | Removes the `Artifact` tool, which publishes output as a web page on claude.ai. It replaces the deprecated `disableArtifact`. |
-| `syncClaudeAiSkills: false` | Stops the download of the claude.ai account skills and moves the synced ones to `~/.claude/skills/.trash/`.                   |
+| Key                         | Effect                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `disableBundledSkills`      | Removes the skills and workflows that ship with Claude Code. Built-in commands such as `/init` stay typable.                                           |
+| `disableWorkflows`          | Removes dynamic workflows and the bundled workflow commands.                                                                                           |
+| `disableRemoteControl`      | Blocks `claude remote-control`, the `--remote-control` flag, and the in-session toggle.                                                                |
+| `disableClaudeAiConnectors` | Stops the fetch and connection of claude.ai MCP connectors. Not in a cloud session, see [`connectors.md`](../../../dot_claude/cli/docs/connectors.md). |
+| `enableArtifact: false`     | Removes the `Artifact` tool, which publishes output as a web page on claude.ai. It replaces the deprecated `disableArtifact`.                          |
+| `syncClaudeAiSkills: false` | Stops the download of the claude.ai account skills and moves the synced ones to `~/.claude/skills/.trash/`.                                            |
 
 `dot_claude/settings-minimal.json` also sets these keys to `false`, so you can turn each one on in the file. With `false`, the feature runs, the same as when the key is not set.
 

@@ -11,6 +11,7 @@ apm.yml
 README.md
 .claude/README.md
 .claude/cli/README.md
+.claude/cli/docs/**
 .claude/cli/test/**
 .claude/rules/README.md
 .claude/hooks/README.md
