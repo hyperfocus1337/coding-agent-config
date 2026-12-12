@@ -28,5 +28,7 @@ for platform in linux/amd64 linux/arm64; do
       echo sponge-ok | mise -C /tools exec -- sponge
       echo ts-ok | mise -C /tools exec -- ts
       mise -C /tools exec -- fd --version
-      mise -C /tools exec -- mlr --version'
+      mise -C /tools exec -- mlr --version
+      mise -C /tools exec -- just --version
+      mise -C /tools exec -- ast-grep --version'
 done

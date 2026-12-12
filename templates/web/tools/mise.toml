@@ -48,3 +48,8 @@ node = "26.15.0"
 "pypi:httpie" = "3.2.4"
 "pypi:csvkit" = "2.2.0"
 "conda:moreutils" = "0.70"
+
+# just runs the recipes of a repository, such as `just chezmoi` from .claude/rules/apply.md.
+# ast-grep is the CLI of the ast-grep plugin that the Claude Code settings enable
+"aqua:casey/just" = "1.59.0"
+"aqua:ast-grep/ast-grep" = "0.51.3"

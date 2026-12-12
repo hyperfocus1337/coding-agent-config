@@ -23,15 +23,15 @@ That is all the repository needs. It gets no copy of the bootstrap script, so th
 
 ## What a session gets
 
-| Part            | Content                                                                                                                                                                                                                                 |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Config          | The whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`.                                                                                                  |
-| Hook tools      | ruff, shfmt, terraform, and oxfmt for `format-code`. shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`. Vale for `lint-prose`. pyrefly and tsc for `type-check-code`. dcg for `block-destructive-commands`. |
-| Runtimes        | node and pnpm.                                                                                                                                                                                                                          |
-| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils.                                                                    |
-| Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                           |
-| MCP server      | context7.                                                                                                                                                                                                                               |
-| Language server | The pyright LSP. It needs one more step, see [Load the LSP at session start](#load-the-lsp-at-session-start).                                                                                                                           |
+| Part            | Content                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Config          | The whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`.                                                                                                                  |
+| Hook tools      | ruff, shfmt, terraform, and oxfmt for `format-code`. shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`. Vale for `lint-prose`. pyrefly and tsc for `type-check-code`. dcg for `block-destructive-commands`.                 |
+| Runtimes        | node and pnpm.                                                                                                                                                                                                                                          |
+| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin. |
+| Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                           |
+| MCP server      | context7.                                                                                                                                                                                                                                               |
+| Language server | The pyright LSP. It needs one more step, see [Load the LSP at session start](#load-the-lsp-at-session-start).                                                                                                                                           |
 
 The bootstrap skips these parts, because they would push a hook that runs in every session past 5 minutes:
 
