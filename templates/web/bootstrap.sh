@@ -160,6 +160,12 @@ if [ -d "$HOME/.claude/skills/apm-lsp" ]; then
 else
   warn "no ~/.claude/skills/apm-lsp; the APM install did not add the pyright LSP."
 fi
+# The folder of an earlier install can hide a failed one, and chezmoi runs the 90-apm script again
+# only when a manifest changes. scripts/extensions/apm/install.sh keeps this marker until an install
+# ends without an error.
+if [ -e "$HOME/.apm/install-failed" ]; then
+  warn "the last APM install failed; fix the cause, then run $REPO_DIR/scripts/extensions/apm/install.sh"
+fi
 
 # --- Report missing hook tools ---
 # The hook reports success even when a tool install failed. SessionStart stdout goes into the
