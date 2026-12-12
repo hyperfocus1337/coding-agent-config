@@ -1,0 +1,31 @@
+#!/bin/bash
+#
+# Installs Claude Code, pi and Codex when they are missing, for a new machine. It does not update
+# them: `just update-agents` in coding-agent-sandbox does, and its pi and Codex steps need the pnpm
+# installs. The devcontainer image has all three. chezmoi runs this script again in a new month,
+# so that a machine that had no curl or pnpm at the first apply gets them later:
+# {{ now | date "2006-01" }}
+set -euo pipefail
+
+# Cloud sessions (templates/web/bootstrap.sh) take their tools from templates/web/tools/mise.toml.
+[ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
+
+# Claude Code: the native installer, which writes ~/.local/bin/claude. Dockerfile.agent in
+# coding-agent-sandbox runs the same command. https://code.claude.com/docs/en/setup
+if [ ! -x "$HOME/.local/bin/claude" ]; then
+  if command -v curl >/dev/null; then
+    curl -fsSL https://claude.ai/install.sh | bash
+  else
+    echo "agent-binaries: no curl, Claude Code skipped" >&2
+  fi
+fi
+
+if ! command -v pnpm >/dev/null; then
+  echo "agent-binaries: no pnpm, pi and Codex skipped" >&2
+  exit 0
+fi
+# Not `command -v`: a codex from another installer, such as a Homebrew cask, can be on PATH.
+bin="$(pnpm bin -g)"
+# --ignore-scripts is the flag that the pi documentation gives; the package has no postinstall step.
+[ -x "$bin/pi" ] || pnpm add -g --ignore-scripts @earendil-works/pi-coding-agent
+[ -x "$bin/codex" ] || pnpm add -g @openai/codex
