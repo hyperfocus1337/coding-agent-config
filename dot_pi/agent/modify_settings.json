@@ -17,6 +17,7 @@ ours=$(
   "hideThinkingBlock": true,
   "tuiMode": "fullscreen",
   "defaultTools": ["+codemode"],
+  "selfUpdateCommand": ["pnpm", "add", "-g", "--ignore-scripts", "{packageName}"],
   "terminal": {
     "showTerminalProgress": true
   },
