@@ -402,7 +402,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     out = args.dir
     if out is None:
-        out = Path(tempfile.mkdtemp(prefix="claude-request-"))
+        # /tmp, not $TMPDIR: SKILL.md allows only `rm -rf /tmp/claude-request-*`, and on macOS
+        # $TMPDIR is under /var/folders.
+        out = Path(tempfile.mkdtemp(prefix="claude-request-", dir="/tmp"))
     # First and flushed, so a run that hangs or fails still names its directory.
     print(f"Capture: {out}", flush=True)
     if args.dir is None:
