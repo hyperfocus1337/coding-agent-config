@@ -71,9 +71,23 @@ assert.deepEqual(
     .map((t: { name: string }) => t.name),
   ["codemode"],
 );
-assert.match(result.descriptions.codemode, /read/);
-assert.match(result.descriptions.codemode, /bash/);
-assert.match(result.descriptions.codemode, /Preserve tool safety checks/);
+// Since pi 1.9.0 the tools that scripts can call are in a system prompt section, not in the
+// codemode description.
+loaded.runtime.getAllTools = () =>
+  loadout.registered.map((t) => ({
+    ...t,
+    exposure: loadout.getExposure(t.name),
+    promptGuidelines: loadout.getPromptGuidelines(),
+    sourceInfo: {},
+  }));
+loaded.runtime.getPendingNamespaces = () => [];
+const event = { systemPromptOptions: { sections: {} as Record<string, string> } };
+await extension.handlers.get("before_agent_start")[0](event, {});
+const section = event.systemPromptOptions.sections.codemode;
+assert.match(section, /### `read`/);
+assert.match(section, /### `bash`/);
+assert.match(section, /Preserve tool safety checks/);
+assert.doesNotMatch(section, /ask_user_question/, "Model-only tools must not become callable");
 assert.equal(loadout.callable, callable, "Do not change tool permissions");
 await start({}, {});
 assert.equal(active.filter((name) => name === "codemode").length, 1);

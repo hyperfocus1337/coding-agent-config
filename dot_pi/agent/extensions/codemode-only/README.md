@@ -10,4 +10,4 @@ This controls visibility, not permissions or sandboxing. Native validation, tool
 
 ## Checks
 
-Run `just pi-check` to check the types and run `test/check.ts`. The check uses installed Pi to verify opt-in behavior, one declared tool, native tool descriptions and safety guidelines, unchanged call permissions, and Fish argument forwarding. It makes no model calls.
+Run `just pi-check` to check the types and run `test/check.ts`. The check uses installed Pi to verify opt-in behavior, one declared tool, the native `codemode` system prompt section with the callable tools and their safety guidelines, unchanged call permissions, and Fish argument forwarding. It makes no model calls.
