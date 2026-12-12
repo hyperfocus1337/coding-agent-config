@@ -1,6 +1,6 @@
 # compact-agents
 
-A clone of the shipped Herdr `agents` mod (Herdr 0.1.18), made with `mod.clone`. The `agents` block of `../../layouts/compact.json` uses it.
+A clone of the shipped Herdr `agents` mod (Herdr 0.1.18), made with `mod.clone`. The `agents` and `agents-top` blocks of `../../layouts/compact.json` use it.
 
 ## Why it exists
 
@@ -17,6 +17,12 @@ While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-t
 ## Agent spinners
 
 A working agent shows a spinner. To show a dot in the working colour instead, the same size as the dot of a done agent, turn off Agent spinners in Settings > Look, in the card of the `compact` layout (the `agent_spinners` option of `../../layouts/compact.json`). The switch also replaces the spinners of [compact-tabs](../compact-tabs/README.md), of a folded folder in [compact-spaces](../compact-spaces/README.md), and of the Go to… list in [picker-extras](../picker-extras/README.md).
+
+## Agents above spaces
+
+To put the agents list above the spaces list, turn on Agents above spaces in Settings > Look, in the card of the `compact` layout (the `agents_first` option of `../../layouts/compact.json`). A layout option can show and hide a block, but it cannot move one. Thus the layout has a second block for this mod, `agents-top`, above the `spaces` block, and the switch shows that block and hides `agents`.
+
+The `agents-top` block gives the mod the prop `top`. With it, the mod draws its line below the list, not above, and makes its header as high as the Spaces header. Each block keeps its own height, and its own folded groups until the next start. Herdr starts the second copy when the switch shows it for the first time.
 
 ## Wrap long titles
 

@@ -390,6 +390,9 @@ export default class Agents extends View {
     const t = theme();
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
+    // The copy above the spaces list (Agents above spaces in the layout): the line goes below
+    // the list, and the header is as high as the Spaces header.
+    const top = props()?.top === true;
     const sort = sortOf();
     // Sidebar tabs (compact-spaces): only the agents of the spaces in the shown tab.
     const show = showing();
@@ -718,15 +721,16 @@ export default class Agents extends View {
       .size_full()
       .min_h(0)
       .bg(t.chrome)
-      .border_t(1)
+      .when(top, (el) => el.border_b(1))
+      .when(!top, (el) => el.border_t(1))
       .border_color(t.border)
       .text_size(13)
       .when(!collapsed, (el) =>
         el.child(
           h_flex()
             .px(16)
-            .h(41)
-            .pt(14)
+            .h(top ? 31 : 41)
+            .pt(top ? 4 : 14)
             .pb(5)
             .flex_none()
             .items_center()
@@ -751,7 +755,7 @@ export default class Agents extends View {
                 .tooltip(`Sort agents: ${sort.label}`)
                 .child(svg(`mods/workspace-chrome/${sort.icon}.svg`).size(14)),
             )
-            .children(tabBar(null, t, 14, 5)),
+            .children(tabBar(null, t, top ? 4 : 14, 5)),
         ),
       )
       .when(list.length === 0 && !collapsed, (el) =>

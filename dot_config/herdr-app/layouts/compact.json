@@ -28,6 +28,18 @@
         { "value": "640", "label": "640" },
         { "value": "full", "label": "Full" }
       ]
+    },
+    "agents_first": {
+      "kind": "switch",
+      "label": "Agents above spaces",
+      "description": "The agents list above the spaces list in the sidebar. Off, the spaces list is at the top.",
+      "default": false,
+      "set": {
+        "on": {
+          "agents-top": { "hidden": false },
+          "agents": { "hidden": true }
+        }
+      }
     }
   },
   "type": "row",
@@ -51,6 +63,19 @@
           "id": "sidebar-lists",
           "type": "column",
           "children": [
+            {
+              "id": "agents-top",
+              "type": "block",
+              "content": {
+                "mod": "compact-agents",
+                "props": { "top": true }
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90,
+              "hidden": true
+            },
             {
               "id": "spaces",
               "type": "block",
