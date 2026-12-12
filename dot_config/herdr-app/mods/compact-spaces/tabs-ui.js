@@ -138,7 +138,7 @@ function tabStrip(v, t) {
       })
       .when(Boolean(v), (el) =>
         el.on_mouse_up("left", (_e, cx) => {
-          if (v.pressed !== null) moveToTab([v.pressed], x.id);
+          if (v.pressed !== null) moveToTab(withTrees(v.seen, v.pressed), x.id);
           else if (v.moving) moveToTab(v.folderSpaces?.[v.moving.id] ?? [], x.id);
           v.pressed = null;
           v.over = null;
