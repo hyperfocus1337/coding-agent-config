@@ -62,7 +62,7 @@ Rules:
 - Preserve the author's original intent — improve clarity, not scope
 - Keep language concise; remove filler phrases
 - If information is genuinely missing, add a clearly marked placeholder: `<!-- TODO: add reproduction steps -->`
-- Do NOT invent specifics you cannot infer from the existing text or comments
+- Do not invent specifics you cannot infer from the existing text or comments
 
 ### Step 3 — Rewrite the title (if needed)
 

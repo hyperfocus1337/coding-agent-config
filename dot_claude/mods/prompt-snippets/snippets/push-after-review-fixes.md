@@ -5,4 +5,4 @@ placement: append
 order: 50
 ---
 
-Wait with pushing until all have been committed and done. Then push, and reply the commit hashes ONLY on each review comment.
+Wait with pushing until all fixes are committed. Then push once, and reply on each review comment with only the commit hash that fixes it.
