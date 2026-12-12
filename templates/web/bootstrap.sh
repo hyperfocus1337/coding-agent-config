@@ -23,6 +23,20 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   exit 0
 fi
 
+# --- Warnings ---
+# A warning goes to stdout, because that is the stream that a SessionStart hook puts into the
+# agent's context. The script exits 0 after a warning, because Claude Code documents that context
+# only for a hook that exits 0, and treats any other status as a hook error. With
+# BOOTSTRAP_STRICT=1, which the setup script of a cloud environment sets, a warning makes the
+# script exit 1 after its last step, so the session reports the failed setup. A warning before
+# the script runs itself again is not counted: the only one is a failed apm install, and the
+# check for the pyright LSP reports that too.
+warnings=0
+warn() {
+  echo "WARN: $*"
+  warnings=$((warnings + 1))
+}
+
 REPO_URL="https://github.com/hyperfocus1337/coding-agent-config.git"
 REPO_DIR="$HOME/coding-agent-config"
 LOCAL_BIN="$HOME/.local/bin"
@@ -53,7 +67,7 @@ if ! command -v apm &>/dev/null; then
   # installer (GitHub-scoped out in cloud sessions). Non-fatal so the config
   # still lands if it fails. See README "Lessons learned" for why.
   uv tool install apm-cli ||
-    echo "WARN: apm-cli install failed; skipping APM manifest." >&2
+    warn "apm-cli install failed; skipping APM manifest."
 fi
 
 # --- Clone or update the config repo ---
@@ -94,8 +108,16 @@ WEB_DIR="$REPO_DIR/templates/web"
 export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
 # The hook tools are optional, so a failed install warns. chezmoi and dcg are
 # required: `mise which` stops the script when either is missing.
-mise -C "$WEB_DIR" install ||
-  echo "WARN: mise install failed; some hook tools may be missing." >&2
+if ! mise -C "$WEB_DIR" install; then
+  # A container from an earlier bootstrap can hold a mise that is older than the one that wrote
+  # mise.lock. An old mise cannot read a newer lockfile format, and then no tool installs. So
+  # get the latest mise and install once more.
+  echo "==> mise install failed; updating mise, then installing again"
+  npm install -g --prefix "$HOME/.local" --silent mise@latest ||
+    warn "mise update failed."
+  mise -C "$WEB_DIR" install ||
+    warn "mise install failed; some hook tools may be missing."
+fi
 mise -C "$WEB_DIR" which chezmoi >/dev/null
 mise -C "$WEB_DIR" which dcg >/dev/null
 # Link every tool binary into ~/.local/bin, which CLAUDE_ENV_FILE puts on PATH for
@@ -124,7 +146,7 @@ chezmoi apply --source "$REPO_DIR" --destination "$HOME"
 if command -v claude &>/dev/null && ! claude mcp get context7 &>/dev/null; then
   echo "==> Registering the context7 MCP server again"
   bash "$REPO_DIR/.chezmoiscripts/run_onchange_after_10-context7-mcp.sh.tmpl" ||
-    echo "WARN: context7 MCP server not registered." >&2
+    warn "context7 MCP server not registered."
 fi
 
 # --- APM dependencies ---
@@ -136,13 +158,17 @@ if [ -d "$HOME/.claude/skills/apm-lsp" ]; then
   # so this session needs a reload.
   echo "NOTE: run /reload-plugins --force to load the pyright LSP in this session."
 else
-  echo "WARN: no ~/.claude/skills/apm-lsp; the APM install did not add the pyright LSP." >&2
+  warn "no ~/.claude/skills/apm-lsp; the APM install did not add the pyright LSP."
 fi
 
 # --- Report missing hook tools ---
 # The hook reports success even when a tool install failed. SessionStart stdout goes into the
 # agent's context, so this line tells the agent which hooks cannot work.
 missing="$(mise -C "$WEB_DIR" ls --missing | awk '{printf " %s", $1}')"
-if [ -n "$missing" ]; then echo "WARN: hook tools missing:$missing"; fi
+if [ -n "$missing" ]; then warn "hook tools missing:$missing"; fi
 
 echo "==> Bootstrap complete"
+if [ "${BOOTSTRAP_STRICT:-}" = "1" ] && [ "$warnings" -gt 0 ]; then
+  echo "ERROR: $warnings warning(s) above, and BOOTSTRAP_STRICT=1 makes each one an error." >&2
+  exit 1
+fi
