@@ -23,7 +23,7 @@ A working agent shows a spinner. To show a dot in the working colour instead, th
 To see the whole title, turn on wrapping. The title then wraps onto more lines and is not cut off. Herdr keeps the choice in the shared key `agents.wrap`, also after a restart. There are two ways to turn it on or off:
 
 - Click the clock icon at the top right of the panel, and choose Wrap long titles.
-- Run Toggle Agent Title Wrap (`compact-agents.toggle-wrap`) from the command palette. A toast shows the new state.
+- Run Toggle agent title wrap (`compact-agents.toggle-wrap`) from the command palette. A toast shows the new state.
 
 ## Check and upgrade
 

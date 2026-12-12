@@ -6,7 +6,7 @@ A Herdr mod, like Reopen Closed Tab in a browser:
 | --- | ------------------- | ---------------------------- |
 | ⌘⇧T | `reopen-tab.reopen` | the tab that you closed last |
 
-Each press opens the next older closed tab, up to 20. The palette lists the command as Reopen Closed Tab.
+Each press opens the next older closed tab, up to 20. The palette lists the command as Reopen closed tab.
 
 ## Why it exists
 

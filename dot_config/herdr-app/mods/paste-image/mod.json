@@ -1,9 +1,9 @@
 {
   "place": "none",
-  "title": "Paste Image",
+  "title": "Paste image",
   "palette": [
     {
-      "title": "Paste Image as File Path",
+      "title": "Paste image as file path",
       "command": "paste-image.paste",
       "words": "clipboard screenshot shottr container sandbox"
     }

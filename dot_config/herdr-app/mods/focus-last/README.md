@@ -8,7 +8,7 @@ A Herdr mod, like cmux Focus Last:
 | `` ⌘` ``  | `focus-last.tab`   | the tab you were in before this one, also in another space              |
 | `` ⌥⌘` `` | `focus-last.agent` | the agent session that had focus before this one, also in another space |
 
-Two presses switch back and forth. macOS has "Move focus to next window" on `` ⌘` ``, but Herdr gets the key first. The palette lists them as Focus Last, Focus Last Tab and Focus Last Agent.
+Two presses switch back and forth. macOS has "Move focus to next window" on `` ⌘` ``, but Herdr gets the key first. The palette lists them as Focus last, Focus last tab and Focus last agent.
 
 From a pane with no agent, such as Emacs or fish, `` ⌥⌘` `` goes to the agent session that you left last. An agent session that ended is skipped.
 

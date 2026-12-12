@@ -8,7 +8,7 @@ A Herdr mod, like cmux `jumpToUnread`, that also jumps to Emacs:
 | ⌘⇧I | `jump-attention.prev`  | the agent that needs you and changed longest ago   |
 | ⌥⌘E | `jump-attention.emacs` | the first Doom Emacs pane of the shown space       |
 
-The palette lists them as Jump to Agent That Needs You, Jump to Agent That Has Waited Longest and Jump to Emacs. An agent needs you when its status is `blocked` (it waits for an answer) or `done` (it finished while you were not looking). When no other agent needs you, the key does nothing.
+The palette lists them as Jump to agent that needs you, Jump to agent that has waited longest and Jump to Emacs. An agent needs you when its status is `blocked` (it waits for an answer) or `done` (it finished while you were not looking). When no other agent needs you, the key does nothing.
 
 Press ⌘I again to go to the next one, from the most recent change to the oldest, wrapping. ⌘⇧I goes the other way, so it also takes you back one step after you press ⌘I too often. A `done` agent turns `idle` when you look at it, so it leaves the list. A `blocked` agent stays in the list until you answer it.
 

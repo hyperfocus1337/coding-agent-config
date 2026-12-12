@@ -6,7 +6,7 @@ A Herdr mod that makes ⌘V paste a clipboard image as a file path, as cmux does
 | --- | ------------------- | --------------------------------------------- |
 | ⌘V  | `paste-image.paste` | the clipboard image as the path of a PNG file |
 
-The palette lists it as Paste Image as File Path. Text and copied files paste as before, through `terminal.paste`.
+The palette lists it as Paste image as file path. Text and copied files paste as before, through `terminal.paste`.
 
 ## Why it exists
 

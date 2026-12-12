@@ -1,9 +1,9 @@
 {
   "place": "none",
-  "title": "Reopen Closed Tab",
+  "title": "Reopen closed tab",
   "palette": [
     {
-      "title": "Reopen Closed Tab",
+      "title": "Reopen closed tab",
       "command": "reopen-tab.reopen",
       "words": "restore undo close tab"
     }

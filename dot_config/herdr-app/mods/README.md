@@ -13,7 +13,7 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 | [compact-agents](compact-agents/README.md) | none                                  | a clone of the shipped `agents` mod: the session title on its own line                               |
 | [compact-menu](compact-menu/README.md)     | none                                  | a clone of the shipped `menu` mod: Move to folder and Move to tab in the right-click menu of a space |
 | [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order  |
-| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                   | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name                                  |
+| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                   | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                  |
 
 ### Mods for every layout
 

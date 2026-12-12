@@ -3,7 +3,7 @@
   "title": "Agents",
   "palette": [
     {
-      "title": "Toggle Agent Title Wrap",
+      "title": "Toggle agent title wrap",
       "command": "compact-agents.toggle-wrap",
       "words": "wrap long lines titles agents truncate cut off"
     }

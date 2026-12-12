@@ -3,7 +3,7 @@
   "title": "Tabs",
   "palette": [
     {
-      "title": "Copy Tab Name",
+      "title": "Copy tab name",
       "command": "compact-tabs.copy-name",
       "words": "clipboard title label"
     }

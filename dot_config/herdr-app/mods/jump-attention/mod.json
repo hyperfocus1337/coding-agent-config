@@ -1,14 +1,14 @@
 {
   "place": "none",
-  "title": "Jump to Attention",
+  "title": "Jump to attention",
   "palette": [
     {
-      "title": "Jump to Agent That Needs You",
+      "title": "Jump to agent that needs you",
       "command": "jump-attention.next",
       "words": "unread blocked done agent notification"
     },
     {
-      "title": "Jump to Agent That Has Waited Longest",
+      "title": "Jump to agent that has waited longest",
       "command": "jump-attention.prev",
       "words": "unread blocked done agent notification previous oldest"
     },

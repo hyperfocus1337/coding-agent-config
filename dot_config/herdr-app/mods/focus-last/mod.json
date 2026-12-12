@@ -1,19 +1,19 @@
 {
   "place": "none",
-  "title": "Focus Last",
+  "title": "Focus last",
   "palette": [
     {
-      "title": "Focus Last",
+      "title": "Focus last",
       "command": "focus-last.back",
       "words": "previous space history"
     },
     {
-      "title": "Focus Last Tab",
+      "title": "Focus last tab",
       "command": "focus-last.tab",
       "words": "previous tab history"
     },
     {
-      "title": "Focus Last Agent",
+      "title": "Focus last agent",
       "command": "focus-last.agent",
       "words": "previous agent session history"
     }

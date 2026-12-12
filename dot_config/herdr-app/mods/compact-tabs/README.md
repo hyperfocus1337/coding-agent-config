@@ -4,7 +4,7 @@ A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. T
 
 ## Why it exists
 
-The shipped `tabs` mod shows the live terminal title only for an agent, so each Doom tab showed `emacsclient` and you could not tell the tabs apart. Copy Tab Name gives Herdr the ⌘⇧C key that copied the tab title in cmux.
+The shipped `tabs` mod shows the live terminal title only for an agent, so each Doom tab showed `emacsclient` and you could not tell the tabs apart. Copy tab name gives Herdr the ⌘⇧C key that copied the tab title in cmux.
 
 ## What a tab shows
 
@@ -24,7 +24,7 @@ A tab with a working agent shows a spinner. Agent spinners in Settings > Look pu
 
 ## Copy the tab name
 
-The palette entry Copy Tab Name (`compact-tabs.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.
+The palette entry Copy tab name (`compact-tabs.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.
 
 ## Keep it in step with Doom
 
