@@ -1,13 +1,16 @@
 // The sidebar tabs above the spaces and agents lists, the tab menu and the name dialog. The menu
 // and the dialog are copies of this mod in an overlay, as for folders. compact-agents has a chezmoi
-// copy of this file and calls tabBar without the drop targets.
+// copy of this file and calls tabBar without the drop targets for spaces and folders.
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, openOverlay, closeOverlay, props } from "herdr";
-import { tabs, tabsOn, tabOf, selectTab, moveToTab, setTab, removeTab } from "./tabs.js";
+import { tabs, tabsOn, tabOf, selectTab, moveToTab, moveTab, setTab, removeTab } from "./tabs.js";
 
 const MOD = "compact-spaces";
 const URGENT = ["blocked", "done"];
+// The tab that a drag moves to another place: { id, over }. over: the tab under the pointer, null
+// while the pointer is outside the header. Each list has its own copy.
+let drag = null;
 
 // In an overlay copy, set up the tab menu or the name dialog and return true.
 export function tabOverlayInit(v, cx) {
@@ -47,6 +50,20 @@ export function tabBar(v, t, top = 0, bottom = 0) {
       .justify_center()
       .text_size(11.5)
       .text_color(t.dim)
+      // A tab drag ends on a release anywhere. Outside the header, it moves nothing.
+      .on_window_mouse_move((e, cx) => {
+        const p = e.local_position;
+        const inside = p.x >= 0 && p.y >= 0 && p.x <= e.bounds.width && p.y <= e.bounds.height;
+        if (!drag || inside || drag.over === null) return;
+        drag.over = null;
+        cx.notify();
+      })
+      .on_window_mouse_up("left", (_e, cx) => {
+        if (!drag) return;
+        if (drag.over && drag.over !== drag.id) moveTab(drag.id, drag.over);
+        drag = null;
+        cx.notify();
+      })
       .children(tabStrip(v, t)),
   ];
 }
@@ -55,14 +72,21 @@ function tabStrip(v, t) {
   const s = tabs();
   const sp = spaces();
   const dragging = v && (v.pressed !== null || v.moving);
-  return s.list.map((x) => {
+  const from = drag ? s.list.findIndex((x) => x.id === drag.id) : -1;
+  const end = s.list.length - 1;
+  return s.list.map((x, n) => {
     const on = x.id === s.active;
     // A tab that does not show says when a space in it needs you.
     const alert = on
       ? null
       : URGENT.find((st) => sp.some((w) => w.status === st && tabOf(s, w.id) === x.id));
     const target = dragging && v.overTab === x.id;
+    // A tab dragged over this one: a line where it would go, as for folders.
+    const aimed = from >= 0 && from !== n && drag.over === x.id;
+    // Rename and New, then Move left, Move right and Delete where they apply.
+    const rows = 2 + [n > 0, n < end, end > 0].filter(Boolean).length;
     return h_flex()
+      .relative()
       .id(`sidebar-tab-${x.id}`)
       .h(22)
       .px(7)
@@ -74,30 +98,55 @@ function tabStrip(v, t) {
       .when(on, (el) => el.bg(t.selected).text_color(t.foreground))
       .when(!on, (el) => el.hover((st) => st.bg(t.hover).text_color(t.foreground)))
       .when(Boolean(target), (el) => el.border_1().border_color(t.accent))
+      .when(from === n && drag.over !== x.id, (el) => el.opacity(0.5))
+      .when(aimed, (el) =>
+        el.child(
+          div()
+            .absolute()
+            .top(0)
+            .bottom(0)
+            .w(2)
+            .bg(t.accent)
+            .when(from < n, (line) => line.right(0))
+            .when(from > n, (line) => line.left(0)),
+        ),
+      )
+      .on_mouse_down("left", () => {
+        drag = { id: x.id, over: x.id };
+      })
+      .on_mouse_move((_e, cx) => {
+        if (drag && drag.over !== x.id) {
+          drag.over = x.id;
+          cx.notify();
+        }
+        if (v && (v.pressed !== null || v.moving) && v.overTab !== x.id) {
+          v.overTab = x.id;
+          v.over = null;
+          cx.notify();
+        }
+      })
       .when(Boolean(v), (el) =>
-        el
-          .on_mouse_move((_e, cx) => {
-            if ((v.pressed !== null || v.moving) && v.overTab !== x.id) {
-              v.overTab = x.id;
-              v.over = null;
-              cx.notify();
-            }
-          })
-          .on_mouse_up("left", (_e, cx) => {
-            if (v.pressed !== null) moveToTab([v.pressed], x.id);
-            else if (v.moving) moveToTab(v.folderSpaces?.[v.moving.id] ?? [], x.id);
-            v.pressed = null;
-            v.over = null;
-            v.overFolder = null;
-            v.moving = null;
-            v.overMove = null;
-            v.overTab = null;
-            cx.notify();
-          }),
+        el.on_mouse_up("left", (_e, cx) => {
+          if (v.pressed !== null) moveToTab([v.pressed], x.id);
+          else if (v.moving) moveToTab(v.folderSpaces?.[v.moving.id] ?? [], x.id);
+          v.pressed = null;
+          v.over = null;
+          v.overFolder = null;
+          v.moving = null;
+          v.overMove = null;
+          v.overTab = null;
+          cx.notify();
+        }),
       )
       .on_click(() => selectTab(x.id))
       .on_mouse_down("right", () =>
-        openOverlay({ mod: MOD, kind: "popup", width: 180, height: 130, props: { tabMenu: x.id } }),
+        openOverlay({
+          mod: MOD,
+          kind: "popup",
+          width: 180,
+          height: 37 + 31 * rows,
+          props: { tabMenu: x.id },
+        }),
       )
       .child(x.name)
       .when(Boolean(alert), (el) =>
@@ -120,6 +169,8 @@ const newTab = () =>
 
 function menuView(v, t) {
   const { id, overlay } = v.tabMenu;
+  const list = tabs().list;
+  const n = list.findIndex((x) => x.id === id);
   const item = (key, label, action) =>
     div()
       .id(key)
@@ -149,9 +200,11 @@ function menuView(v, t) {
       ),
     )
     .child(item("tab-new", "New tab…", newTab))
-    .when(tabs().list.length > 1, (el) =>
-      el.child(item("tab-delete", "Delete tab", () => removeTab(id))),
-    );
+    .when(n > 0, (el) => el.child(item("tab-left", "Move left", () => moveTab(id, list[n - 1].id))))
+    .when(n >= 0 && n < list.length - 1, (el) =>
+      el.child(item("tab-right", "Move right", () => moveTab(id, list[n + 1].id))),
+    )
+    .when(list.length > 1, (el) => el.child(item("tab-delete", "Delete tab", () => removeTab(id))));
 }
 
 function saveTab(v) {

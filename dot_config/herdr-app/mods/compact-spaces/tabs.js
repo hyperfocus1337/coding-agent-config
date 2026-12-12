@@ -77,6 +77,33 @@ export function moveToTab(ids, tab) {
   save({ ...s, of: { ...s.of, ...Object.fromEntries(ids.map((id) => [id, tab])) } });
 }
 
+// Tab from to the place of tab to, as for folders. A space with no tab of its own is in the first
+// tab, so each space of ids gets the tab it is in now: a new first tab does not take those spaces.
+export function moved(s, from, to, ids) {
+  const list = [...s.list];
+  const i = list.findIndex((x) => x.id === from);
+  const j = list.findIndex((x) => x.id === to);
+  if (i < 0 || j < 0 || i === j) return s;
+  list.splice(j, 0, ...list.splice(i, 1));
+  return {
+    ...s,
+    list,
+    of: { ...s.of, ...Object.fromEntries(ids.map((id) => [id, tabOf(s, id)])) },
+  };
+}
+
+// A drag of a tab onto another one, and Move left and Move right of the tab menu.
+export function moveTab(from, to) {
+  const s = tabs();
+  const next = moved(
+    s,
+    from,
+    to,
+    spaces().map((w) => w.id),
+  );
+  if (next !== s) save(next);
+}
+
 // A new tab is made only when its dialog is saved.
 export function setTab(id, name) {
   const s = tabs();
@@ -197,6 +224,13 @@ export function selfCheck() {
   ok(toggleId({ ...three, prev: "t1" }) === "t1", "toggle goes back to the tab before");
   ok(toggleId(three) === "t1", "toggle with no tab before goes to the next");
   ok(toggleId({ ...three, prev: "gone" }) === "t1", "toggle after the tab before was deleted");
+  const order = (x) => x.list.map((y) => y.id).join(" ");
+  ok(order(moved(three, "t1", "t3", [])) === "t2 t3 t1", "a tab moved right takes that place");
+  ok(order(moved(three, "t3", "t1", [])) === "t3 t1 t2", "a tab moved left takes that place");
+  ok(moved(three, "t1", "t1", []) === three, "a tab moved onto itself");
+  ok(moved(three, "t1", "gone", []) === three, "a tab moved onto a deleted tab");
+  const first = moved({ ...three, of: { b: "t2" } }, "t3", "t1", ["a", "b"]);
+  ok(tabOf(first, "a") === "t1" && tabOf(first, "b") === "t2", "a new first tab takes no space");
   ok(request("2 1000\n", 5000, 0)?.n === 2, "a request");
   ok(request("2 1000", 20000, 0) === null, "an old request");
   ok(request("2 1000", 5000, 1000) === null, "a request already done");

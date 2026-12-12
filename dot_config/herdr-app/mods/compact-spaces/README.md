@@ -65,6 +65,8 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | put a space in a tab       | drag the space onto the tab                             |
 | put a folder in a tab      | drag the folder onto the tab: all its spaces go there   |
 | make, rename, delete a tab | right-click a tab                                       |
+| put the tabs in order      | drag a tab onto another tab: it takes that place        |
+| move a tab one place       | right-click the tab and select Move left or Move right  |
 
 **Rules.**
 
@@ -75,6 +77,9 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A tab shows the space that was last in front in it.
 - A tab that does not show has a dot when a space in it needs you or is done.
 - The Agents list shows only the agents of the shown tab.
+- A tab drag works in the Spaces header and in the Agents header. A release outside the header moves nothing.
+- A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
+- ⌥⇧1…9 and the Raycast hotkeys go by the place of a tab. After a move, ⌥⇧1 and ⌥X show the tab that is now first.
 
 **Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so a space goes into a tab by a drag only.
 
