@@ -38,7 +38,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 | ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only | C-S-up and C-S-down                                                                                                                                                |
 | ⌥\`         | `focus-last.back`                                   | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
 | ⌘\`         | `focus-last.tab`                                    | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
-| ⌥⌘\`        | `focus-last.agent`                                  | s-M-\` in Kitty mode, which `config.org` does not bind. Not yet pressed in the app.                                                                                |
+| ⌥⌘\`        | `focus-last.agent`                                  | s-M-\` in Kitty mode, which `config.org` does not bind, checked in the app on 2026-12-12                                                                           |
 
 ## Free keys for new actions
 
