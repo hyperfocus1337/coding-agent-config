@@ -3,28 +3,11 @@ description: Find and remove dead code, with tests run before and after.
 disable-model-invocation: true
 ---
 
-Safely identify and remove dead code with test verification:
+Find dead code and remove only what the tests show is safe to remove.
 
-1. Run dead code analysis tools:
-   - knip: Find unused exports, files, and dependencies
-   - ts-prune: Find unused TypeScript exports
-
-2. Generate comprehensive report in .reports/dead-code-analysis.md
-
-3. Categorize findings by severity:
-   - SAFE: Test files, unused utilities
-   - CAUTION: API routes, components
-   - DANGER: Config files, main entry points
-
-4. Propose safe deletions only
-
-5. Before each deletion:
-   - Run full test suite
-   - Verify tests pass
-   - Apply change
-   - Re-run tests
-   - Rollback if tests fail
-
-6. Show summary of cleaned items
-
-Run the tests before and after each deletion, and roll back a deletion that makes them fail.
+- Find candidates with the dead-code tool that the project already has, such as knip for TypeScript. Without one, search for the references of each export, file, and dependency.
+- Keep a config file, an entry point, an API route, and anything that is loaded by name at run time, unless you can show that nothing loads it. A tool reports these as unused when it cannot see the caller.
+- Write the candidates and the reason for each to `.reports/dead-code-analysis.md`.
+- Run the tests before the first deletion. Stop if they fail, because a failing baseline cannot show which deletion broke something.
+- Delete one candidate, then run the tests again. Roll back a deletion that makes them fail.
+- Report each deletion, each rollback, and each candidate you kept.
