@@ -76,7 +76,7 @@ The `hooks/` folder gives the design of the hooks in [`dot_claude/hooks/`](../do
 
 ## Research
 
-The `research/` folder holds investigations into the agent environment and session. These record what was true when measured and can go stale. One subfolder per subject: `hooks/` for the scoping of the hooks and their alternatives, `formatting/` for the formatters that the format hooks run, `commands/` for the git methods behind the slash commands, `context/` for what a session loads and what that costs, `interface/` for the prompt and the terminal around it, and `install/` for how a tool reaches the agent.
+The `research/` folder holds investigations into the agent environment and session. These record what was true when measured and can go stale. One subfolder per subject: `hooks/` for the scoping of the hooks and their alternatives, `formatting/` for the formatters that the format hooks run, `commands/` for the git methods behind the slash commands, `context/` for what a session loads and what that costs, `interface/` for the prompt and the terminal around it, `install/` for how a tool reaches the agent, and `harness/` for the audits of the harness against published guidance.
 
 ### Hooks
 
@@ -135,5 +135,13 @@ The `research/install/` folder holds audits of how a tool reaches the agent. [`p
 | File                                                          | Description                                    |
 | ------------------------------------------------------------- | ---------------------------------------------- |
 | [`plugin-migration.md`](research/install/plugin-migration.md) | Which Claude plugins could move to APM (audit) |
+
+### Harness audits
+
+The `research/harness/` folder records the audits of the rules, skills, commands, and hooks against published guidance. [`article-audits.md`](research/harness/article-audits.md) has one dated section for each claude.dev article that was applied, with the findings that were fixed, the findings that stay open, and the commands that run the audit again.
+
+| File                                                      | Description                                                       |
+| --------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`article-audits.md`](research/harness/article-audits.md) | The harness checked against 2 claude.dev articles: fixed and open |
 
 To bootstrap a fresh repository so a Claude Code cloud session (web, Android, CI) gets the same environment as a local machine, invoke the `install-bootstrap` skill. It writes a `SessionStart` hook that fetches the bootstrap script in [`templates/web`](../templates/web/).
