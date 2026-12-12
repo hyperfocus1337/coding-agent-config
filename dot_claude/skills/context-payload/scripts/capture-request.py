@@ -79,7 +79,9 @@ def main_entry(out: Path) -> dict | None:
         return None
     for line in index.read_text().splitlines():
         entry = json.loads(line)
-        if entry.get("query_source") == MAIN and "usage" in response_body(out, entry):
+        # An output style adds a suffix: repl_main_thread:outputStyle:custom.
+        source = (entry.get("query_source") or "").split(":")[0]
+        if source == MAIN and "usage" in response_body(out, entry):
             return entry
     return None
 
@@ -376,6 +378,9 @@ def self_check() -> None:
         assert main_entry(out) is None, "an empty response is still streaming"
         (out / "r").write_text('{"usage": {}}')
         assert main_entry(out) == entry
+        entry["query_source"] = MAIN + ":outputStyle:custom"
+        (out / "index.jsonl").write_text(json.dumps(entry))
+        assert main_entry(out) == entry, "an output style adds a suffix"
 
 
 if __name__ == "__main__":
