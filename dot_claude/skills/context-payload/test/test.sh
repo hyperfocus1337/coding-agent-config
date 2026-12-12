@@ -22,7 +22,8 @@ run() {
 
 check() { # name, expected substring in output
   if [[ "$out" != *"$2"* ]]; then
-    echo "FAIL $1: got $out, wanted $2"; fail=1; return
+    echo "FAIL $1: got $out, wanted $2"
+    fail=1; return
   fi
   echo "ok   $1"
 }
@@ -31,12 +32,10 @@ run --settings "$tmp/settings.json"
 check "file value" "['--settings', '$tmp/settings.json']"
 
 run '--settings={"model": "sonnet"}'
-if [[ "$(uname)" == Darwin ]]; then
-  # macOS has no /proc: the value is split on its space (shortcut in parent_settings).
-  check "inline JSON with a space falls back on macOS" "['--settings', '$minimal']"
-else
-  check "inline JSON after =" "['--settings', '{\"model\": \"sonnet\"}']"
-fi
+check "inline JSON after =" "['--settings', '{\"model\": \"sonnet\"}']"
+
+run --settings '{"model": "sonnet"}'
+check "inline JSON after a space" "['--settings', '{\"model\": \"sonnet\"}']"
 
 run --dangerously-skip-permissions
 check "session without --settings" "[]"

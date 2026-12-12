@@ -118,19 +118,38 @@ def mcp_servers(text: str) -> dict[str, str] | None:
     }
 
 
+def ps_argv(args: str) -> list[str]:
+    """Split `ps` args on whitespace, but keep the first inline JSON --settings value whole."""
+    flag = re.search(r"(?<=\s)--settings[= ](?=\{)", args)
+    if not flag:
+        return args.split()
+    try:
+        _, end = json.JSONDecoder().raw_decode(args, flag.end())
+    except json.JSONDecodeError:
+        return args.split()
+    argv = args[: flag.end()].split()
+    if flag.group().endswith("="):
+        argv[-1] += args[flag.end() : end]
+    else:
+        argv.append(args[flag.end() : end])
+    return argv + args[end:].split()
+
+
 def parent_settings() -> list[str]:
     """The --settings flag of the nearest `claude` ancestor process.
 
     Linux reads the exact argv from /proc. macOS has no /proc, so it splits the
-    `ps` output on whitespace. shortcut: on macOS a --settings value with a space
-    in it cannot be read back, and the minimal layer is used instead. Upgrade
-    path: read the argv through sysctl KERN_PROCARGS2.
+    `ps` output on whitespace, and keeps an inline JSON value whole. shortcut: on
+    macOS a --settings file path with a space in it cannot be read back, and the
+    minimal layer is used instead. Upgrade path: read the argv through sysctl
+    KERN_PROCARGS2.
     """
     minimal = ["--settings", str(Path.home() / ".claude" / "settings-minimal.json")]
     pid = os.getppid()
     while pid > 1:
         row = subprocess.run(
-            ["ps", "-o", "ppid=,args=", "-p", str(pid)],
+            # -ww: with a terminal on stdin, ps cuts the args at the terminal width.
+            ["ps", "-ww", "-o", "ppid=,args=", "-p", str(pid)],
             capture_output=True,
             text=True,
             check=False,
@@ -141,7 +160,7 @@ def parent_settings() -> list[str]:
         argv = (
             cmdline.read_bytes().decode().split("\0")[:-1]
             if cmdline.exists()
-            else row[1].split()
+            else ps_argv(row[1])
         )
         if Path(argv[0]).name == "claude" or "/claude/versions/" in argv[0]:
             for i, arg in enumerate(argv):
@@ -381,6 +400,19 @@ def self_check() -> None:
         entry["query_source"] = MAIN + ":outputStyle:custom"
         (out / "index.jsonl").write_text(json.dumps(entry))
         assert main_entry(out) == entry, "an output style adds a suffix"
+    assert ps_argv('claude --settings {"a": "b c"} -c') == [
+        "claude",
+        "--settings",
+        '{"a": "b c"}',
+        "-c",
+    ]
+    assert ps_argv('claude --settings={"a": 1}') == ["claude", '--settings={"a": 1}']
+    assert ps_argv("claude --settings {broken json") == [
+        "claude",
+        "--settings",
+        "{broken",
+        "json",
+    ]
 
 
 if __name__ == "__main__":
