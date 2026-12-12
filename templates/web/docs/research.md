@@ -79,7 +79,7 @@ The [apm install reference](https://microsoft.github.io/apm/reference/cli/instal
 
 ### The global manifest is the whole install
 
-`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of the [`apm.yml`](../apm.yml) of the `templates/web` folder, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP.
+`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of the [`apm.yml`](../tools/apm.yml) of the `templates/web/tools` folder, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP.
 
 The root manifest cannot hold the `lsp:` block itself, because locally it collides with the pyright-lsp plugin.
 

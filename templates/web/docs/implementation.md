@@ -41,7 +41,7 @@ The `minimal` profile of the skill also merges the deny list and the `disable*` 
 | 1    | Exits unless `CLAUDE_CODE_REMOTE=true`.                                                                   | [Guard](#guard)                                       |
 | 2    | Installs mise and apm when they are missing.                                                              | [Prerequisites](#prerequisites)                       |
 | 3    | Clones this repository to `~/coding-agent-config`, or updates the clone, then runs the copy in the clone. | [Clone and second run](#clone-and-second-run)         |
-| 4    | Installs the CLI tools of [`mise.toml`](../mise.toml) and links them into `~/.local/bin`.                 | [CLI tools](#cli-tools)                               |
+| 4    | Installs the CLI tools of [`mise.toml`](../tools/mise.toml) and links them into `~/.local/bin`.           | [CLI tools](#cli-tools)                               |
 | 5    | Runs `chezmoi apply`, which also runs the APM install, and registers context7 again when it is gone.      | [Config](#config) and [APM](#apm)                     |
 | 6    | Reports the result of the APM install and the missing tools, then sets the exit status from the warnings. | [Warnings and exit status](#warnings-and-exit-status) |
 
@@ -66,7 +66,7 @@ The count starts again when the script runs the copy in the clone, so a warning 
 
 ## Prerequisites
 
-mise installs the CLI tools in [`mise.toml`](../mise.toml), and apm installs the APM dependencies. Both installers put their binaries in `~/.local/bin`, so the script puts that folder on `PATH` for the rest of its run.
+mise installs the CLI tools in [`mise.toml`](../tools/mise.toml), and apm installs the APM dependencies. Both installers put their binaries in `~/.local/bin`, so the script puts that folder on `PATH` for the rest of its run.
 
 | Tool | Install command              | Reason                                                                                                                                                                                                                                                  |
 | ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ The script clones this repository to `~/coding-agent-config` with depth 1. When 
 
 ## CLI tools
 
-`mise install` installs the tools in [`mise.toml`](../mise.toml) from the URLs and checksums in [`mise.lock`](../mise.lock). chezmoi and dcg are required: `mise which` stops the script when either one is missing. The other tools are optional. A failed install warns, and the last line before "Bootstrap complete" names each missing tool, with the list from `mise ls --missing`.
+`mise install` installs the tools in [`mise.toml`](../tools/mise.toml) from the URLs and checksums in [`mise.lock`](../tools/mise.lock). chezmoi and dcg are required: `mise which` stops the script when either one is missing. The other tools are optional. A failed install warns, and the last line before "Bootstrap complete" names each missing tool, with the list from `mise ls --missing`.
 
 To change the version of a tool, see [Change the pins](../../../scripts/cloud/README.md#change-the-pins).
 
@@ -123,14 +123,14 @@ chezmoi runs the context7 script only when the script changes. A run from the se
 
 ## APM
 
-The script has no APM install of its own. `chezmoi apply` runs the chezmoi script `run_onchange_after_90-apm`, which runs [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). In a cloud session, that script installs the skill bundles of the root [`apm.yml`](../../../apm.yml) plus the pyright LSP of the [`apm.yml`](../apm.yml) in the `templates/web` folder, with `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)).
+The script has no APM install of its own. `chezmoi apply` runs the chezmoi script `run_onchange_after_90-apm`, which runs [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). In a cloud session, that script installs the skill bundles of the root [`apm.yml`](../../../apm.yml) plus the pyright LSP of the [`apm.yml`](../tools/apm.yml) in the `templates/web/tools` folder, with `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)).
 
 ### One global manifest holds the skills and the LSP
 
 `apm install -g` reads only the global manifest `~/.apm/apm.yml`, and removes what is not in it, see [apm](research.md#apm). So the global manifest has one writer, [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh):
 
 1. It copies the root manifest to `~/.apm/apm.yml`.
-2. When `CLAUDE_CODE_REMOTE=true`, it adds the `lsp:` block of the `templates/web` manifest with `yq`. The root manifest cannot hold that block itself, because locally it collides with the pyright-lsp plugin.
+2. When `CLAUDE_CODE_REMOTE=true`, it adds the `lsp:` block of the `templates/web/tools` manifest with `yq`. The root manifest cannot hold that block itself, because locally it collides with the pyright-lsp plugin.
 3. It installs once, without `--refresh`, which is not valid with `--global`.
 
 chezmoi runs the `90-apm` script again only when one of the two manifests changes, so a second bootstrap run in the same container skips the install.

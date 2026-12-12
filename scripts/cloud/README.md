@@ -1,6 +1,6 @@
 # cloud
 
-Scripts for the CLI tools that [`templates/web/bootstrap.sh`](../../templates/web/bootstrap.sh) installs in cloud sessions from [`mise.toml`](../../templates/web/mise.toml) and [`mise.lock`](../../templates/web/mise.lock). Both need Docker.
+Scripts for the CLI tools that [`templates/web/bootstrap.sh`](../../templates/web/bootstrap.sh) installs in cloud sessions from [`mise.toml`](../../templates/web/tools/mise.toml) and [`mise.lock`](../../templates/web/tools/mise.lock). Both need Docker.
 
 | Script                 | Recipe                   | Does                                                                                                                                                                                                                                                                                                           |
 | ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,7 +12,7 @@ See [`templates/web/docs/implementation.md`](../../templates/web/docs/implementa
 ## Change the pins
 
 - chezmoi and every tool that the host mise config also pins (dcg, rumdl, tflint, oxfmt, and typescript) follow the host versions. Run `just cloud-tools-bump`, which copies the host pins to `mise.toml`, locks, and runs `just cloud-tools-check`. Then commit `mise.toml`, `mise.lock`, and `.mise/locks/`, and push. The monthly `mise-bump` script in the chezmoi dotfiles repository reminds you when it bumps dcg.
-- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64` in the `templates/web` folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
+- For another tool, edit `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64` in the `templates/web/tools` folder, run `just cloud-tools-check`, and commit `mise.lock` and `.mise/locks/`.
 
 Every cloud session fetches these files from `main`, so push only after `check.sh` passes. `mise lock` writes a `uv.lock` for each `pypi:` tool, and needs the uv version that `mise.toml` pins on the machine that locks.
 

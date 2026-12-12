@@ -107,12 +107,12 @@ A second run is safe: it skips what is in place.
 
 ## Files
 
-| File                                               | Purpose                                                                                                                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`bootstrap.sh`](bootstrap.sh)                     | The installer that the hook fetches. Do not move or rename it, see [The hook](docs/implementation.md#the-hook).                                                                |
-| [`mise.toml`](mise.toml)                           | The CLI tools that the script installs, with their versions.                                                                                                                   |
-| [`mise.lock`](mise.lock), `.mise/locks/`           | The download URL and checksum of each tool, and the locked dependencies of the `npm:` and `pypi:` tools. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
-| [`apm.yml`](apm.yml)                               | The pyright LSP, which only cloud sessions get from APM.                                                                                                                       |
-| [`docs/implementation.md`](docs/implementation.md) | How the script works, and the reason for each step.                                                                                                                            |
-| [`docs/research.md`](docs/research.md)             | What a cloud session allows and how each tool behaved there, with dates.                                                                                                       |
-| [`docs/testing.md`](docs/testing.md)               | The checks that exist, and what no check covers.                                                                                                                               |
+| File                                                       | Purpose                                                                                                                                                                        |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`bootstrap.sh`](bootstrap.sh)                             | The installer that the hook fetches. Do not move or rename it, see [The hook](docs/implementation.md#the-hook).                                                                |
+| [`tools/mise.toml`](tools/mise.toml)                       | The CLI tools that the script installs, with their versions.                                                                                                                   |
+| [`tools/mise.lock`](tools/mise.lock), `tools/.mise/locks/` | The download URL and checksum of each tool, and the locked dependencies of the `npm:` and `pypi:` tools. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
+| [`tools/apm.yml`](tools/apm.yml)                           | The pyright LSP, which only cloud sessions get from APM.                                                                                                                       |
+| [`docs/implementation.md`](docs/implementation.md)         | How the script works, and the reason for each step.                                                                                                                            |
+| [`docs/research.md`](docs/research.md)                     | What a cloud session allows and how each tool behaved there, with dates.                                                                                                       |
+| [`docs/testing.md`](docs/testing.md)                       | The checks that exist, and what no check covers.                                                                                                                               |

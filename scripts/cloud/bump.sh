@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set the templates/web/mise.toml pins to the host versions: each tool that the
+# Set the templates/web/tools/mise.toml pins to the host versions: each tool that the
 # mise config in the chezmoi source also pins (mise-bump bumps it each month), and
 # chezmoi from `chezmoi --version`. Then lock in the newest lockfile format and
 # run check.sh. Review, commit, and push the change yourself. Needs docker.
@@ -11,7 +11,7 @@ check=0
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-WEB="$REPO/templates/web"
+TOOLS="$REPO/templates/web/tools"
 
 # --- Host versions ---
 # Each tool in mise.toml that the host config also pins, with chezmoi from
@@ -49,7 +49,7 @@ while read -r key; do
     echo "cloud-tools-bump: no host version for $key: '$new'" >&2
     exit 1
   }
-  old="$(yq -p toml -oy ".tools[\"$key\"]" "$WEB/mise.toml")"
+  old="$(yq -p toml -oy ".tools[\"$key\"]" "$TOOLS/mise.toml")"
   [[ "$old" == "$new" ]] && continue
   if [[ "$check" == 1 ]]; then
     echo "cloud-pins: $key is $old in the cloud and $new on the host"
@@ -60,14 +60,14 @@ while read -r key; do
   # --- Write ---
   # sed keeps the comments that a TOML rewrite would drop. Its pattern matches the
   # current line format only, so stop if it did not match.
-  sed -E -i '' "s#^(\"?)$key(\"?) = \".*\"\$#\1$key\2 = \"$new\"#" "$WEB/mise.toml"
-  if [[ "$(yq -p toml -oy ".tools[\"$key\"]" "$WEB/mise.toml")" != "$new" ]]; then
-    echo "cloud-tools-bump: could not write the $key pin in $WEB/mise.toml" >&2
+  sed -E -i '' "s#^(\"?)$key(\"?) = \".*\"\$#\1$key\2 = \"$new\"#" "$TOOLS/mise.toml"
+  if [[ "$(yq -p toml -oy ".tools[\"$key\"]" "$TOOLS/mise.toml")" != "$new" ]]; then
+    echo "cloud-tools-bump: could not write the $key pin in $TOOLS/mise.toml" >&2
     exit 1
   fi
   echo "cloud-tools-bump: $key $old -> $new"
   changed=1
-done < <(yq -p toml -oy '.tools | keys | .[]' "$WEB/mise.toml")
+done < <(yq -p toml -oy '.tools | keys | .[]' "$TOOLS/mise.toml")
 if [[ "$changed" == 0 ]]; then
   echo "cloud-tools-bump: the cloud pins match the host"
   exit 0
@@ -83,7 +83,7 @@ fi
 # installs the latest mise, which reads the format of the host mise.
 # macos-arm64: mise.lock also has the host platform. A lock without it leaves the old version of
 # a bumped tool in the file as a second entry.
-(cd "$WEB" && mise lock --upgrade --platform linux-x64,linux-arm64,macos-arm64)
+(cd "$TOOLS" && mise lock --upgrade --platform linux-x64,linux-arm64,macos-arm64)
 "$HERE/check.sh"
 echo "cloud-tools-bump: check passed. Review, commit, and push:"
-git -C "$REPO" status --short -- "$WEB"
+git -C "$REPO" status --short -- "$TOOLS"

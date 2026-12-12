@@ -16,7 +16,7 @@ This repository does not install dcg. mise installs it from the `github:Dicklesw
 | ------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Host         | `dot_config/mise/config.toml` in the chezmoi dotfiles repository                      | `postinstall` of the pin                              |
 | Devcontainer | `mise.toml` in the coding-agent-sandbox repository, installed by `Dockerfile.tooling` | `postinstall` of the pin                              |
-| Cloud        | [`templates/web/mise.toml`](../../../templates/web/mise.toml)                         | [`bootstrap.sh`](../../../templates/web/bootstrap.sh) |
+| Cloud        | [`templates/web/tools/mise.toml`](../../../templates/web/tools/mise.toml)             | [`bootstrap.sh`](../../../templates/web/bootstrap.sh) |
 
 The hooks run the link by its full path, not through `PATH`, so the guard also runs when the agent starts without `~/.local/bin` on `PATH`. They do not run the mise shim: in a project with an untrusted mise config, the shim exits 1 before dcg starts. `postinstall` runs only when mise installs dcg. When the link is missing, run `mise install -f github:Dicklesworthstone/destructive_command_guard`. The upstream `install.sh` is not used, because it edits each agent's config file in `$HOME`, and the next `just chezmoi` overwrites those edits.
 

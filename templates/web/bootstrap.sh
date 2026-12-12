@@ -54,29 +54,29 @@ if [ -z "${BOOTSTRAP_REEXEC:-}" ]; then
   BOOTSTRAP_REEXEC=1 exec bash "$REPO_DIR/templates/web/bootstrap.sh"
 fi
 
-# --- CLI tools from templates/web/mise.toml ---
+# --- CLI tools from templates/web/tools/mise.toml ---
 # mise installs a pypi: tool only when `python` is on PATH.
 if ! command -v python &>/dev/null && command -v python3 &>/dev/null; then
   mkdir -p "$LOCAL_BIN"
   ln -s "$(command -v python3)" "$LOCAL_BIN/python"
 fi
 echo "==> Installing CLI tools with mise"
-WEB_DIR="$REPO_DIR/templates/web"
+TOOLS_DIR="$REPO_DIR/templates/web/tools"
 # Locked mode: mise takes each URL and checksum from mise.lock and sends no lookup request.
 export MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
-if ! mise -C "$WEB_DIR" install; then
+if ! mise -C "$TOOLS_DIR" install; then
   # A reused container can hold a mise that is too old to read mise.lock.
   echo "==> mise install failed; updating mise, then installing again"
   npm install -g --prefix "$HOME/.local" --silent mise@latest ||
     warn "mise update failed."
-  mise -C "$WEB_DIR" install ||
+  mise -C "$TOOLS_DIR" install ||
     warn "mise install failed; some hook tools may be missing."
 fi
 # chezmoi and dcg are required. The other tools are optional, so their failed install only warns.
-mise -C "$WEB_DIR" which chezmoi >/dev/null
-mise -C "$WEB_DIR" which dcg >/dev/null
+mise -C "$TOOLS_DIR" which chezmoi >/dev/null
+mise -C "$TOOLS_DIR" which dcg >/dev/null
 # The session's Bash calls and the agent hooks find the tools in ~/.local/bin, not through mise.
-for dir in $(mise -C "$WEB_DIR" bin-paths); do
+for dir in $(mise -C "$TOOLS_DIR" bin-paths); do
   for bin in "$dir"/*; do
     if [ -f "$bin" ] && [ -x "$bin" ]; then ln -sf "$bin" "$LOCAL_BIN/"; fi
   done
@@ -110,7 +110,7 @@ if [ -e "$HOME/.apm/install-failed" ]; then
 fi
 
 # --- Report missing hook tools ---
-missing="$(mise -C "$WEB_DIR" ls --missing | awk '{printf " %s", $1}')"
+missing="$(mise -C "$TOOLS_DIR" ls --missing | awk '{printf " %s", $1}')"
 if [ -n "$missing" ]; then warn "hook tools missing:$missing"; fi
 
 echo "==> Bootstrap complete"

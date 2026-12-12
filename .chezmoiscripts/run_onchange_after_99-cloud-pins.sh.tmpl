@@ -1,12 +1,12 @@
 #!/bin/bash
 #
-# Sets the tool pins in templates/web/mise.toml to the host versions when they differ, with
+# Sets the tool pins in templates/web/tools/mise.toml to the host versions when they differ, with
 # scripts/cloud/bump.sh, which also locks them and tests them in Docker. You commit and push the
 # change: cloud sessions read the pins from main. Without Docker, or with changes of your own in
 # templates/web, it only prints the pins that differ.
 # chezmoi runs it again when the host pins or the cloud pins change:
 # {{ $host := joinPath .chezmoi.homeDir ".config/mise/config.toml" }}{{ if stat $host }}{{ include $host | sha256sum }}{{ end }}
-# {{ include "templates/web/mise.toml" | sha256sum }}
+# {{ include "templates/web/tools/mise.toml" | sha256sum }}
 set -eu
 
 # The host pins are on the Mac only. The devcontainer shares this source and stays silent, and
