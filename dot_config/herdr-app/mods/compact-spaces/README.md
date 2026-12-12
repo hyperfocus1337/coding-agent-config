@@ -62,7 +62,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                                                                               |
 | step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap                                                               |
 | go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
-| put a space in a tab       | drag the space onto the tab                                                                                           |
+| put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
 | put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
 | make, rename, delete a tab | right-click a tab                                                                                                     |
 | put the tabs in order      | drag a tab onto another tab: it takes that place                                                                      |
@@ -73,6 +73,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A space is in one tab. A space in no tab, and a space of a deleted tab, is in the first tab.
 - A new space goes in the tab that shows.
 - A folder shows in each tab that has a space in it. An empty folder shows in every tab.
+- A worktree shows in the tab of its checkout. A move of the checkout takes its worktrees along, and the menu of a worktree has no Move to tab.
 - When a space from another tab comes in front, for example from ⌥⌘1…9, the picker or ⌘I, its tab shows.
 - A tab shows the space that was last in front in it.
 - A tab that does not show has a dot when a space in it needs you or is done.
@@ -81,7 +82,9 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
 - ⌥⇧1…9 and the Raycast hotkeys go by the place of a tab. After a move, ⌥⇧1 and ⌥X show the tab that is now first.
 
-**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so one space goes into a tab by a drag only. The folder menu is the menu of this mod, so it lists the other tabs under Move to tab.
+**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
+
+**Menus.** The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab.
 
 ### Hotkeys from other apps
 
@@ -128,7 +131,7 @@ The shipped `↑N` (unpushed commits) and `↓N` (upstream commits not pulled) a
 | `order.js`     | the order of the list: the keys, the moves, the space after a close, the place of a new space |
 | `folder-ui.js` | the folder rows, the folder menu, the edit dialog and the drop zone                           |
 | `tabs.js`      | the sidebar tabs: their data, the tab of a space, the tab that follows the space in front     |
-| `tabs-ui.js`   | the tabs after the list title, the tab menu and the name dialog                               |
+| `tabs-ui.js`   | the tabs after the list title, the tab menu, the name dialog and the call of the space menu   |
 
 The folder menu and the edit dialog are copies of this mod in an overlay: `init` and `render` of `main.js` hand them to `folder-ui.js`.
 

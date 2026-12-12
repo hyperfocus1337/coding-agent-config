@@ -24,7 +24,7 @@ import {
   setFolder,
   newSpaceIn,
 } from "./folders.js";
-import { tabs, tabsOn, moveToTab } from "./tabs.js";
+import { tabs, otherTabs, moveToTab } from "./tabs.js";
 
 const MOD = "compact-spaces";
 // The avatar colours, as MARK in main.js.
@@ -206,8 +206,7 @@ function folderHead(v, f, n, machine, inside, ids, t, collapsed) {
     .child(svg("mods/workspace-chrome/folder.svg").size(13).text_color("#ffffff"));
   const menu = () => {
     // The tabs under Move to tab: all but the shown one; none with no space to move.
-    const s = tabs();
-    const to = tabsOn() && ids.length ? s.list.filter((x) => x.id !== s.active) : [];
+    const to = ids.length ? otherTabs() : [];
     openOverlay({
       mod: MOD,
       kind: "popup",

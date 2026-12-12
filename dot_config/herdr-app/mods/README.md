@@ -6,11 +6,12 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 ### Mods of the compact layout
 
-`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. Another layout shows the shipped mods, so these mods and their keys do nothing there.
+`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space. Another layout shows the shipped mods, so these mods and their keys do nothing there.
 
 | Mod                                        | Keys                                  | What it does                                                                                        |
 | ------------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [compact-agents](compact-agents/README.md) | none                                  | a clone of the shipped `agents` mod: the session title on its own line                              |
+| [compact-menu](compact-menu/README.md)     | none                                  | a clone of the shipped `menu` mod: Move to tab in the right-click menu of a space                   |
 | [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order |
 | [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                   | a clone of the shipped `tabs` mod: Doom buffer names, Copy Tab Name                                 |
 
@@ -27,7 +28,7 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | [picker-extras](picker-extras/README.md)   | ⌘P                 | a clone of the shipped `picker` mod: tabs show their tab bar label and icon              |
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                | opens the last closed tab again, with its folder and command                             |
 
-Herdr gives each mod only its own folder, so three chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
+Herdr gives each mod only its own folder, so four chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl` and `compact-menu/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
 ## Kept window mods
 

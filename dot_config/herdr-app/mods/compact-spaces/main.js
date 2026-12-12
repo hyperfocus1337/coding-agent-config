@@ -15,7 +15,7 @@ import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.j
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, startTabRequests, selfCheck as tabsCheck } from "./tabs.js";
-import { tabOverlayInit, tabOverlayView, tabBar } from "./tabs-ui.js";
+import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu } from "./tabs-ui.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -321,8 +321,7 @@ export default class Spaces extends View {
   }
 
   menu(w) {
-    // A popup is as tall as its items; height is only the most.
-    openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: w.id } } });
+    spaceMenu(this, w);
   }
 
   orderingDue(now) {

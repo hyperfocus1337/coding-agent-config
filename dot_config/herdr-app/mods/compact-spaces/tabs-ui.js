@@ -4,7 +4,18 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, openOverlay, closeOverlay, props } from "herdr";
-import { tabs, tabsOn, tabOf, selectTab, moveToTab, moveTab, setTab, removeTab } from "./tabs.js";
+import {
+  tabs,
+  tabsOn,
+  tabOf,
+  selectTab,
+  moveToTab,
+  moveTab,
+  setTab,
+  removeTab,
+  otherTabs,
+  withTrees,
+} from "./tabs.js";
 
 const MOD = "compact-spaces";
 const URGENT = ["blocked", "done"];
@@ -156,6 +167,20 @@ function tabStrip(v, t) {
             .child("●"),
         ),
       );
+  });
+}
+
+// The right-click menu of a space row: the compact-menu mod, Herdr's menu with the other tabs
+// under Move to tab. A worktree row gets no tabs, because it goes with its checkout. A popup is as
+// tall as its items; height is only the most.
+export function spaceMenu(v, w) {
+  const to = v.seen.find((e) => e.id === w.id)?.tree ? [] : otherTabs();
+  openOverlay({
+    mod: "compact-menu",
+    kind: "popup",
+    width: 200,
+    height: 260 + 31 * (to.length + 1),
+    props: { tab: "space", target: { id: w.id }, moveTo: to, ids: withTrees(v.seen, w.id) },
   });
 }
 

@@ -72,6 +72,22 @@ export function toggleTab() {
   if (tabsOn()) selectTab(toggleId(tabs()));
 }
 
+// The tabs under Move to tab in the folder and space menus: all but the shown one.
+export function otherTabs() {
+  const s = tabs();
+  return tabsOn() ? s.list.filter((x) => x.id !== s.active) : [];
+}
+
+// Space id and the worktree rows under it in seen (v.seen of order.js): a worktree shows in the
+// tab of its checkout, so it moves with it. A worktree row gives only itself.
+export function withTrees(seen, id) {
+  const i = seen.findIndex((e) => e.id === id);
+  const out = [id];
+  if (i < 0 || seen[i].tree) return out;
+  for (let j = i + 1; seen[j]?.tree; j++) out.push(seen[j].id);
+  return out;
+}
+
 export function moveToTab(ids, tab) {
   const s = tabs();
   save({ ...s, of: { ...s.of, ...Object.fromEntries(ids.map((id) => [id, tab])) } });
@@ -231,6 +247,13 @@ export function selfCheck() {
   ok(moved(three, "t1", "gone", []) === three, "a tab moved onto a deleted tab");
   const first = moved({ ...three, of: { b: "t2" } }, "t3", "t1", ["a", "b"]);
   ok(tabOf(first, "a") === "t1" && tabOf(first, "b") === "t2", "a new first tab takes no space");
+  const rows = [{ id: "a" }, { id: "a1", tree: true }, { id: "a2", tree: true }, { id: "b" }];
+  ok(withTrees(rows, "a").join(" ") === "a a1 a2", "a checkout takes its worktrees");
+  ok(withTrees(rows, "a1").join(" ") === "a1", "a worktree row moves alone");
+  ok(
+    withTrees(rows, "b").join(" ") === "b" && withTrees(rows, "x").join(" ") === "x",
+    "no worktree",
+  );
   ok(request("2 1000\n", 5000, 0)?.n === 2, "a request");
   ok(request("2 1000", 20000, 0) === null, "an old request");
   ok(request("2 1000", 5000, 1000) === null, "a request already done");
