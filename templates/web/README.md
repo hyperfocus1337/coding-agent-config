@@ -129,6 +129,8 @@ The script runs under `set -euo pipefail`. apm is installed before the config cl
 
 A step that warns and continues leaves the exit status at 0. From the setup script of an environment, nothing read the output, so a session started without the pyright LSP and without a message. `bootstrap.sh` now prints each warning as a `WARN:` line on stdout and counts it. With `BOOTSTRAP_STRICT=1`, which only the setup script sets, a count above 0 makes the script exit 1 after its last step, and the session reports the failed setup script.
 
+One failure needs a marker file. A failed APM install can leave `~/.claude/skills/apm-lsp` from an earlier install, and the chezmoi script `90-apm` exits 0 and does not run again until a manifest changes. So `scripts/extensions/apm/install.sh` creates `~/.apm/install-failed` before `apm install` and deletes it after a clean install, and `bootstrap.sh` warns while the file exists.
+
 The `SessionStart` hook runs without that variable and exits 0 after a warning. The [hooks reference](https://code.claude.com/docs/en/hooks) documents the stdout of a `SessionStart` hook as agent context only for a hook that exits 0, and treats any other status as a hook error, so a nonzero status there can hide the `WARN:` lines.
 
 ### An old mise cannot read a newer lockfile
