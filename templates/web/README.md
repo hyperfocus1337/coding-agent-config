@@ -85,15 +85,14 @@ Claude Code scans for plugins and builds its settings before the `SessionStart` 
 
 ```bash
 #!/bin/bash
-export CLAUDE_CODE_REMOTE=true
+export CLAUDE_CODE_REMOTE=true BOOTSTRAP_STRICT=1
 dir="$HOME/coding-agent-config"
 command -v claude >/dev/null || exit 0
-[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 0
-bash "$dir/templates/web/bootstrap.sh" || echo "bootstrap failed, the SessionStart hook runs it again" >&2
-exit 0
+[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 1
+bash "$dir/templates/web/bootstrap.sh"
 ```
 
-Set it in the environment's settings under Setup script. The script always exits 0, so a failed bootstrap does not stop the session. Keep the `SessionStart` hook: it covers an environment without the setup script, and its second run skips what is in place. The setup script cannot read the environment's variables, which is fine, because the context7 helper reads `CONTEXT7_API_KEY` at each connect, not at install time.
+Set it in the environment's settings under Setup script. The script exits with the status of the bootstrap, and `BOOTSTRAP_STRICT=1` makes the bootstrap exit 1 when it printed a warning, see [A warning fails the setup script, not the hook](#a-warning-fails-the-setup-script-not-the-hook). A session whose setup script failed still starts: Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`. Keep the `SessionStart` hook: it covers an environment without the setup script, and its second run skips what is in place. The setup script cannot read the environment's variables, which is fine, because the context7 helper reads `CONTEXT7_API_KEY` at each connect, not at install time.
 
 ## MCP servers and secrets
 
@@ -116,7 +115,7 @@ Git reads these variables before any config file, so they also override an ident
 
 ## Lessons learned
 
-The prerequisite steps look unusual because a cloud session is not a normal shell. Five things bit us, and the fixes are why the script reads the way it does.
+The prerequisite steps look unusual because a cloud session is not a normal shell. Seven things bit us, and the fixes are why the script reads the way it does.
 
 ### apm installs from PyPI, not its official installer
 
@@ -125,6 +124,16 @@ The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, w
 ### A failed apm step must not abort the rest
 
 The script runs under `set -euo pipefail`. apm is installed before the config clone and `chezmoi apply`, so when the apm install aborted, everything after it, the actually-portable config, never ran, and the failure was silent because `SessionStart` hook errors are not surfaced. The apm install and the APM step of `chezmoi apply` now warn and continue, so the config lands even when apm cannot. The hook tool installs do the same.
+
+### A warning fails the setup script, not the hook
+
+A step that warns and continues leaves the exit status at 0. From the setup script of an environment, nothing read the output, so a session started without the pyright LSP and without a message. `bootstrap.sh` now prints each warning as a `WARN:` line on stdout and counts it. With `BOOTSTRAP_STRICT=1`, which only the setup script sets, a count above 0 makes the script exit 1 after its last step, and the session reports the failed setup script.
+
+The `SessionStart` hook runs without that variable and exits 0 after a warning. The [hooks reference](https://code.claude.com/docs/en/hooks) documents the stdout of a `SessionStart` hook as agent context only for a hook that exits 0, and treats any other status as a hook error, so a nonzero status there can hide the `WARN:` lines.
+
+### An old mise cannot read a newer lockfile
+
+The platform keeps a built container and reuses it for later sessions, so a container can hold the mise of an earlier bootstrap. mise 2026.10.18 reads lockfile format 3 at most, and stopped at the format 5 `mise.lock` with "unsupported lockfile version". Each tool then failed as "not in the lockfile", and the script stopped at `mise which chezmoi`. The `command -v mise` guard does not catch this, because a mise is present. So when `mise install` fails, the script installs the latest mise and runs the install once more.
 
 ### CLI tools install with mise in locked mode
 
@@ -156,7 +165,7 @@ Neither manifest has an `mcp:` block. chezmoi registers context7 before the APM 
 ## Tips
 
 - **Idempotent by design.** Cloud sessions may restart. Every prerequisite is guarded by `command -v`, the repo is refreshed with fetch plus hard reset, the script then runs the refreshed copy of itself, and `mise install` and `chezmoi apply` skip what is already in place, so a re-run is cheap and safe.
-- **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The apm install, the APM step of `chezmoi apply`, and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)).
+- **Fail fast, except for apm and the hook tools.** The script runs under `set -euo pipefail`, so a failed prerequisite aborts before the agent proceeds without required tools. The apm install, the APM step of `chezmoi apply`, and the hook tool installs are the deliberate exceptions: they warn and continue so the portable config still lands when they fail (see [Lessons learned](#lessons-learned)). With `BOOTSTRAP_STRICT=1` the script still runs every step, then exits 1 when a step warned.
 - **Re-run from the local copy.** dcg blocks the `curl ... | bash` form of the hook command (rule `heredoc.posix:pipeline-consumer`), so re-run the bootstrap in a session with the command below.
 - **Test before relying on it.** Run `bootstrap.sh` in a clean Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true` to catch missing dependencies before a live session hits them.
 
