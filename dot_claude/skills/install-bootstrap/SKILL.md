@@ -91,6 +91,12 @@ The dcg rule `careful_company_running_windows.guardrails:agent-hook-config-tampe
 
 Give the user the command with a `!` prefix to type in the Claude Code prompt. The `!` prefix runs it as the user's command, so dcg does not check it, and its output comes back to you. In Codex, pi, or omp, the user runs it without `!` in a second terminal in the same environment. Wait for the user to run it, then read `.claude/settings.json` with the Read tool.
 
+If the file has no `SessionStart` hook after the user ran the command, the `!` command did not reach this environment. This happened in a Claude Code cloud session. Then the user turns the guard off for the session, which is the user's decision and not a way around the rule:
+
+1. The user types `/toggle-hook block-destructive-commands`. The output must end with "is off until you quit the agent".
+2. You run the command with the Bash tool, then read `.claude/settings.json`.
+3. The user types the same toggle again. The output must be "block-destructive-commands is on". Report the guard as off until you see that line.
+
 #### What the merge does
 
 [`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. A repository that an earlier run bootstrapped already has the same hook object, so it does not get a second hook, and a re-run adds only what changed in the source files. For any other value, such as `attribution.commit` or a `disable*` key, the source wins. The filter drops `$schema`, `$comment`, and each `disable*` key set to `false`, because `false` is the same as not set.
