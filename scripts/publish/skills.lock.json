@@ -40,8 +40,8 @@
     "hash": "1b6fff7bf780f8c1d77d919216e2bd29d98884a7c79d203baba7c441b61663bb"
   },
   "context-payload": {
-    "version": "0.1.3",
-    "hash": "1bdbcfe3a83e1881665ab5ecb07b9c8b63ab27f16a81b9d869d0e743ae6a9976"
+    "version": "0.1.4",
+    "hash": "447fe6ca5ee822930e6774e286f59532b15f83f3754fb869c6744dff47e00ecf"
   },
   "prose-cleanup": {
     "version": "0.1.4",
