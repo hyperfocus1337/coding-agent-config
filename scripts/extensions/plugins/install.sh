@@ -11,7 +11,7 @@ set -e
 # disable.sh applies it after this script runs.
 
 # --- Container git config ---
-# Only mutate global git config inside ephemeral build environments
+# Only rewrite git URLs inside ephemeral build environments
 # (Docker, GitHub Actions, devcontainer/Codespaces), never on a user's host.
 if [ -f /.dockerenv ] ||
   [ "${GITHUB_ACTIONS:-}" = "true" ] ||
@@ -20,14 +20,16 @@ if [ -f /.dockerenv ] ||
   [ -n "${DEVCONTAINER:-}" ] ||
   [ -f /.devcontainer.json ]; then
   # Force HTTPS for any github SSH URLs declared by plugin marketplaces.
-  # Avoids SSH key requirement inside containers. Multi-valued, so --add
-  # duplicates on re-run; gate each value on whether it's already present.
+  # Avoids SSH key requirement inside containers. Set through the environment,
+  # for this script and its children only: the devcontainer bind mounts
+  # ~/.gitconfig read-only, so `git config --global` fails there with
+  # "Device or resource busy". Entries follow any the caller already set.
+  n="${GIT_CONFIG_COUNT:-0}"
   for from in "git@github.com:" "ssh://git@github.com/" "git://github.com/"; do
-    # -x exact line, -F literal (URLs contain regex metachars like '/').
-    if ! git config --global --get-all url."https://github.com/".insteadOf 2>/dev/null | grep -qxF "$from"; then
-      git config --global --add url."https://github.com/".insteadOf "$from"
-    fi
+    export "GIT_CONFIG_KEY_$n=url.https://github.com/.insteadOf" "GIT_CONFIG_VALUE_$n=$from"
+    n=$((n + 1))
   done
+  export GIT_CONFIG_COUNT="$n"
 fi
 
 # --- Preflight ---
