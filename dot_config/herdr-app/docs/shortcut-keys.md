@@ -134,7 +134,7 @@ The Karabiner rules `bypass_mac_shift_option_bug.json` and `bypass_mac_option_bu
 Do not take these keys for an action:
 
 - ⌃ and a letter goes to the program. Shells and editors use ⌃C, ⌃D, ⌃L, ⌃R, ⌃W, ⌃A, ⌃E, ⌃U, ⌃K, ⌃Z and ⌃[ (Escape).
-- ⌥ and a letter is a Raycast hotkey for every letter except A, and so are ⌥1, ⌥2 and ⌥3 (see [`hotkeys.md`](../../raycast/hotkeys.md)). Raycast acts before Herdr. ⌥A types a character on macOS.
+- ⌥ and a letter is a Raycast hotkey for every letter except A and X, and so are ⌥1, ⌥2 and ⌥3 (see [`hotkeys.md`](../../raycast/hotkeys.md)). Raycast acts before Herdr. ⌥A and ⌥X type a character on macOS.
 - ⇧⌥ and a letter is a Raycast hotkey for 17 letters: A to I, K to P, W and X.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
 - ⇧⌥1…9, ⇧⌥[, ⇧⌥] and `` ⇧⌥` `` are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-! to M-(, M-{, M-} and M-~.
