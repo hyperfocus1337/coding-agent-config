@@ -24,6 +24,7 @@ import {
   setFolder,
   newSpaceIn,
 } from "./folders.js";
+import { tabs, tabsOn, moveToTab } from "./tabs.js";
 
 const MOD = "compact-spaces";
 // The avatar colours, as MARK in main.js.
@@ -50,9 +51,9 @@ const lastPart = (p) => {
 
 // In an overlay copy, set up the folder menu or the edit dialog and return true.
 export function overlayInit(v, cx) {
-  const { folderMenu, edit, machine = null, fresh = false, overlay } = props() ?? {};
+  const { folderMenu, edit, machine = null, fresh = false, overlay, to, ids } = props() ?? {};
   if (folderMenu) {
-    v.folderMenu = { id: folderMenu, machine, overlay };
+    v.folderMenu = { id: folderMenu, machine, overlay, to, ids };
     return true;
   }
   if (!edit) return false;
@@ -178,19 +179,21 @@ export function foldered(v, rows, machine, t, collapsed, draw) {
   v.folderSpaces = {};
   f.list.forEach((x, n) => {
     const all = placed.filter((r) => r.folder === x.id);
-    v.folderSpaces[x.id] = all.map((r) => r.w.id);
+    const ids = all.map((r) => r.w.id);
+    v.folderSpaces[x.id] = ids;
     // A row of another sidebar tab is away. A folder shows in the tabs of its spaces; an empty
     // folder shows in every tab.
     const inside = all.filter((r) => !r.away);
     if (all.length && !inside.length) return;
-    out.push(folderHead(v, x, n, machine, inside, t, collapsed));
+    out.push(folderHead(v, x, n, machine, inside, ids, t, collapsed));
     for (const r of inside) add(r, x.folded);
   });
   for (const r of placed) if (!r.folder && !r.away) add(r, false);
   return out;
 }
 
-function folderHead(v, f, n, machine, inside, t, collapsed) {
+// ids: every space of the folder, also those of another sidebar tab.
+function folderHead(v, f, n, machine, inside, ids, t, collapsed) {
   const status = URGENT.find((s) => inside.some((r) => r.w.status === s));
   const spinners = layoutOptions().agent_spinners !== false;
   const tile = h_flex()
@@ -201,14 +204,19 @@ function folderHead(v, f, n, machine, inside, t, collapsed) {
     .justify_center()
     .bg(f.color ? (MARK[f.color] ?? f.color) : t.dim)
     .child(svg("mods/workspace-chrome/folder.svg").size(13).text_color("#ffffff"));
-  const menu = () =>
+  const menu = () => {
+    // The tabs under Move to tab: all but the shown one; none with no space to move.
+    const s = tabs();
+    const to = tabsOn() && ids.length ? s.list.filter((x) => x.id !== s.active) : [];
     openOverlay({
       mod: MOD,
       kind: "popup",
       width: 210,
-      height: 160,
-      props: { folderMenu: f.id, machine },
+      // The two lines and the caption take 43 px, each tab 31 px.
+      height: to.length ? 203 + 31 * to.length : 160,
+      props: { folderMenu: f.id, machine, to: to.map((x) => x.id), ids },
     });
+  };
   if (collapsed) {
     return h_flex()
       .flex_none()
@@ -363,7 +371,11 @@ export function dropZone(v, t, collapsed) {
 }
 
 function menuView(v, t) {
-  const { id, machine, overlay } = v.folderMenu;
+  const { id, machine, overlay, to, ids } = v.folderMenu;
+  // A tab under Move to tab does what a drag of the folder onto that tab does: all its spaces go
+  // there.
+  const targets = tabs().list.filter((x) => to?.includes(x.id));
+  const line = () => div().h(1).flex_none().mx(5).my(4).bg(t.border);
   const item = (key, label, action) =>
     div()
       .id(key)
@@ -417,6 +429,25 @@ function menuView(v, t) {
       item("folder-edit", "Edit folder…", () =>
         openOverlay({ mod: MOD, kind: "dialog", width: 460, props: { edit: id, machine } }),
       ),
+    )
+    .when(targets.length > 0, (el) =>
+      el
+        .child(line())
+        .child(
+          div()
+            .h(22)
+            .flex_none()
+            .px(10)
+            .flex()
+            .items_center()
+            .text_size(11)
+            .text_color(t.dim)
+            .child("Move to tab"),
+        )
+        .children(
+          targets.map((x) => item(`folder-tab-${x.id}`, x.name, () => moveToTab(ids, x.id))),
+        )
+        .child(line()),
     )
     .child(item("folder-delete", "Delete folder", () => removeFolder(machine, id)));
 }

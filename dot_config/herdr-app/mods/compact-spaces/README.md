@@ -57,16 +57,16 @@ Another machine keeps its folders in `~/.config/herdr-compact-spaces.json` in it
 
 Tabs such as Personal and Work in the middle of the Spaces and Agents headers. Each tab shows its own spaces, their folders and the agents in them, so one Herdr window holds personal and work spaces. Turn them on or off with Sidebar tabs in Settings > Look, in the card of the `compact` layout (the `sidebar_tabs` option of `../../layouts/compact.json`). While they are off, the lists show every space.
 
-| To                         | Do this                                                 |
-| -------------------------- | ------------------------------------------------------- |
-| show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                 |
-| step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap |
-| go back to the tab before  | `` ⌥⇧` ``                                               |
-| put a space in a tab       | drag the space onto the tab                             |
-| put a folder in a tab      | drag the folder onto the tab: all its spaces go there   |
-| make, rename, delete a tab | right-click a tab                                       |
-| put the tabs in order      | drag a tab onto another tab: it takes that place        |
-| move a tab one place       | right-click the tab and select Move left or Move right  |
+| To                         | Do this                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                                                                               |
+| step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap                                                               |
+| go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
+| put a space in a tab       | drag the space onto the tab                                                                                           |
+| put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
+| make, rename, delete a tab | right-click a tab                                                                                                     |
+| put the tabs in order      | drag a tab onto another tab: it takes that place                                                                      |
+| move a tab one place       | right-click the tab and select Move left or Move right                                                                |
 
 **Rules.**
 
@@ -81,7 +81,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
 - ⌥⇧1…9 and the Raycast hotkeys go by the place of a tab. After a move, ⌥⇧1 and ⌥X show the tab that is now first.
 
-**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so a space goes into a tab by a drag only.
+**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home. The right-click menu of a space is Herdr's own menu, which a mod cannot extend, so one space goes into a tab by a drag only. The folder menu is the menu of this mod, so it lists the other tabs under Move to tab.
 
 ### Hotkeys from other apps
 
