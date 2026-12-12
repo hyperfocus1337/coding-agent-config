@@ -108,7 +108,7 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev` | shows the next or previous sidebar tab, wraps                  |
 | `` ⌥⇧` `` | `compact-spaces.tab-toggle`            | shows the sidebar tab that showed before, else the next one    |
 
-Your Karabiner rule `bypass_mac_shift_option_bug.json` turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so `keys.json` binds `ctrl-shift-cmd-1` to `-9`. Without that rule, bind `alt-shift-1` to `-9` instead. The rule does not change ⌥⇧[, ⌥⇧] and `` ⌥⇧` ``, so a program in a Herdr terminal no longer gets M-{, M-} and M-~.
+`keys.json` binds `alt-shift-1` to `-9`, because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so bind `ctrl-shift-cmd-1` to `-9` instead. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-{, M-} and M-~.
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
