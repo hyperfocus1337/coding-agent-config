@@ -31,7 +31,10 @@ export const HOOKS = [
  */
 export const PARTS = new Map([
   ["format-code", ["oxfmt", "org-tables", "terraform", "shfmt", "ruff"]],
-  ["lint-code", ["ruff", "oxlint", "shellcheck", "yamllint", "ansible-lint", "tflint", "rumdl"]],
+  [
+    "lint-code",
+    ["ruff", "oxlint", "shellcheck", "yamllint", "ansible-lint", "tflint", "rumdl", "awk"],
+  ],
   ["type-check-code", ["tsc", "pyrefly"]],
 ]);
 

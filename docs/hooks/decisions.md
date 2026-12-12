@@ -125,6 +125,12 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 **Cost:** one more tool to install, about 3 ms for each changed Markdown file plus the process start, and 1 more `git config` read at each stop.
 
+## awk checks Org tables
+
+**Decision:** on 2026-12-12, `lint-code` runs an awk program on each changed `.org` file, with the repo key `agent-hook.lint-code.awk`. It reports an empty table row and a table row without its first pipe, see [the linter page](../../dot_claude/hooks/lint-code/docs/linters/org-tables.md). **Why:** a stray insert in Emacs split the last row of a table, `org-table-align` of `format-code` aligned the damaged table, and no tool reported it. Only the author knows whether an empty row has a function, so the model gets the finding and no tool fixes it. **Rejected:** `org-lint` in a batch Emacs, which has no check for these rows and takes about 1.4 s to start.
+
+**Cost:** about 5 ms for each changed Org file, and 1 more `git config` read at each stop. An empty row that code reads is a finding each time its file changes.
+
 ## track-session-changes runs as a mod
 
 **Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md).

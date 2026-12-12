@@ -4,6 +4,7 @@
  */
 
 import { markdown } from "./linters/markdown.ts";
+import { orgTables } from "./linters/org-tables.ts";
 import { oxlint } from "./linters/oxlint.ts";
 import { ruff } from "./linters/ruff.ts";
 import { shellcheck } from "./linters/shellcheck.ts";
@@ -27,7 +28,7 @@ export interface Io {
 export interface Settings {
   /** The folder of the bundled .yamllint, .ansible-lint, and .tflint.hcl. */
   configDir: string;
-  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md) or "all", space or comma. */
+  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md org) or "all", space or comma. */
   disable?: string;
   /** TMPDIR: files under it are throwaway and not linted. */
   tmpdir?: string;
@@ -78,7 +79,7 @@ export interface Linter {
   unavailable?: RegExp;
 }
 
-export const LINTERS: Linter[] = [ruff, oxlint, shellcheck, yaml, tflint, markdown];
+export const LINTERS: Linter[] = [ruff, oxlint, shellcheck, yaml, tflint, markdown, orgTables];
 
 /**
  * The linter by extension. A file without an extension, and a .tmpl template, goes by its

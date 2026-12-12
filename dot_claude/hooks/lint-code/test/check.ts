@@ -3,6 +3,7 @@
  * a linter module with logic of its own are in test/<module>.ts, and run first through the
  * imports below.
  */
+import "./org-tables.ts";
 import "./tflint.ts";
 import "./yaml.ts";
 import assert from "node:assert/strict";
@@ -12,6 +13,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { check as checkLint, lint, report, type Io } from "../core.ts";
 import { nodeIo } from "../io.ts";
+import { PROGRAM } from "../linters/org-tables.ts";
 import extension from "../pi.ts";
 import ompExtension from "../omp.ts";
 import typeCheckExtension from "../../type-check-code/pi.ts";
@@ -45,6 +47,7 @@ const files = [
   "/m/main.tf",
   "g.tfvars",
   "h.md",
+  "i.org",
 ];
 const routed = stub();
 await lint(files, routed.io, settings);
@@ -78,8 +81,9 @@ assert.deepEqual(routed.ran, [
     "--quiet",
     "h.md",
   ],
+  ["awk", PROGRAM, "i.org"],
 ]);
-assert.equal(routed.dirs.at(-2), "/m");
+assert.equal(routed.dirs.at(-3), "/m");
 for (const output of [
   'Plugin missing. Did you run "tflint --init"?\n',
   "mise ERROR No version is set for shim: tflint\n",
