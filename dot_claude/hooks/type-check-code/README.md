@@ -61,7 +61,9 @@ The hook, or one checker, skips these cases with no output:
 - A checker that is not on `PATH`.
 - A root with no `tsconfig.json`, for `tsc`. Without one, `tsc` prints its whole help text and exits 1.
 - `pyrefly` that exits 1 with `No Python files matched`. Its config then matches no files, which is not a type error.
-- A checker or a `git` call that runs for more than 50 s.
+- A `git` call that runs for more than 50 s.
+
+A checker that runs for more than 50 s is not a silent skip. It gives the notice `Type check coverage incomplete: <key> did not finish within its time limit, so it checked nothing.`, which asks for no correction.
 
 ### The loop guard
 
@@ -91,7 +93,7 @@ Type check failed. For missing imports, first verify the project configuration, 
 
 `command.ts` uses these exit codes:
 
-- **0:** no errors, a skip, or a stop that the loop guard lets pass. The hook prints nothing.
+- **0:** no errors, a skip, or a stop that the loop guard lets pass. The hook prints nothing, or a `systemMessage` with the coverage notices.
 - **1:** a bad payload. The stop is not blocked.
 - **2:** a checker found errors. The stop is blocked.
 
@@ -119,7 +121,7 @@ To turn the hook off for good, remove its entry from the file in the "Loaded by"
 The hook fails open in every agent: a failure lets the stop pass, so a broken check never keeps the agent working.
 
 - **Bad payload:** `command.ts` exits 1, which does not block.
-- **Slow checker:** `io.ts` stops a checker after 50 s, and the hook skips that checker with no output. The other checker still reports.
+- **Slow checker:** `io.ts` stops a checker after 50 s, and the hook gives a coverage notice for that checker. The notice does not block the stop: Claude Code and Codex show it as a `systemMessage`, or after the errors of the other checker, and pi and omp add it to the context without a new turn. The other checker still reports.
 - **Slow hook:** each agent stops `command.ts` after 60 s, which does not block either.
 - **Missing checker or `node`:** the hook skips that checker, or the whole check, with no output.
 - **Error in `pi.ts` or `omp.ts`:** each adapter catches its own errors and starts no run.

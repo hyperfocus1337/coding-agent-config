@@ -15,13 +15,13 @@ export interface Io {
   /** Whether a path is a regular file. */
   isFile(path: string): Promise<boolean>;
   /**
-   * The exit code, stdout, and stderr; undefined when the program cannot
-   * start or runs past its time.
+   * The exit code, stdout, and stderr; undefined when the program cannot start. `timedOut` when
+   * the time limit stopped it, with an exit code other than 0.
    */
   run(
     argv: string[],
     cwd: string,
-  ): Promise<{ exitCode: number; stdout: string; stderr: string } | undefined>;
+  ): Promise<{ exitCode: number; stdout: string; stderr: string; timedOut?: true } | undefined>;
 }
 
 export interface Settings {
@@ -54,14 +54,22 @@ export const CHECKERS: Checker[] = [tsc, pyrefly];
 /** The name of this hook in AGENT_HOOKS_DISABLE and in git config. */
 const HOOK = "type-check-code";
 
-/** Type-checks the repository that holds `cwd`; the errors, or undefined. */
-export async function check(cwd: string, io: Io, settings: Settings): Promise<string | undefined> {
+/** What a check found: the type errors for the model, and the checkers that gave no result. */
+export interface Report {
+  errors?: string;
+  /** Coverage notices. They ask for no correction: the model cannot make a checker faster. */
+  notices: string[];
+}
+
+/** Type-checks the repository that holds `cwd`. */
+export async function check(cwd: string, io: Io, settings: Settings): Promise<Report> {
+  const notices: string[] = [];
   const sessionOff = new Set((settings.hooksOff ?? "").split(/[\s,]+/));
-  if (sessionOff.has(HOOK)) return undefined;
+  if (sessionOff.has(HOOK)) return { notices };
   // Outside a work tree there is nothing to compare, so skip. Run from the root, so each checker
   // sees the same scope as the changed-path list.
   const top = await io.run(["git", "rev-parse", "--show-toplevel"], cwd);
-  if (top?.exitCode !== 0) return undefined;
+  if (top?.exitCode !== 0) return { notices };
   const root = top.stdout.replace(/\n$/, "");
   // /toggle-hook --repo turns the hook or one checker off in the git config of the repository. A
   // value that is not a boolean keeps it on.
@@ -69,7 +77,7 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
     (
       await io.run(["git", "config", "--type=bool", "--get", `agent-hook.${HOOK}.${key}`], root)
     )?.stdout.trim() === "false";
-  if (await repoOff("enabled")) return undefined;
+  if (await repoOff("enabled")) return { notices };
   // Tracked edits against HEAD plus untracked files, without deleted files.
   // A diff with no HEAD (the first commit) fails and adds nothing.
   // shortcut: a git diff also covers work from before the session. The
@@ -93,11 +101,17 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
       if (await repoOff(checker.key)) return "";
       const argv = await checker.command(root, io);
       const ran = argv && (await io.run(argv, root));
+      if (ran?.timedOut) {
+        notices.push(
+          `Type check coverage incomplete: ${checker.key} did not finish within its time limit, so it checked nothing.`,
+        );
+        return "";
+      }
       if (!ran || ran.exitCode === 0) return "";
       const output = (ran.stdout + ran.stderr).replace(/\n+$/, "");
       if (checker.noErrors?.test(output)) return "";
       return `${output}\n${checker.advice}\n`;
     }),
   );
-  return found.join("") || undefined;
+  return { errors: found.join("") || undefined, notices };
 }

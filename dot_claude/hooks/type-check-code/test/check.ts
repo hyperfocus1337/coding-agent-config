@@ -13,6 +13,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import extension from "../pi.ts";
 import ompExtension from "../omp.ts";
+import { check as typeCheck } from "../core.ts";
 import { nodeIo } from "../io.ts";
 
 const hook = path.dirname(import.meta.dirname);
@@ -365,6 +366,34 @@ await check("io.ts: a character split across two chunks stays whole", async () =
     "setTimeout(() => process.stdout.write(Buffer.from([0xa9])), 50);";
   const ran = await nodeIo().run([process.execPath, "-e", script], tmp);
   assert.equal(ran?.stdout, "é");
+});
+await check("io.ts: a program that runs past its time is timedOut", async () => {
+  const ran = await nodeIo(100).run([process.execPath, "-e", "setTimeout(() => {}, 5000)"], tmp);
+  assert.equal(ran?.timedOut, true);
+  assert.notEqual(ran?.exitCode, 0);
+});
+
+// --- core.ts, with a stub ---
+
+await check("a checker that runs past its time gives a notice, not an error", async () => {
+  const done = { exitCode: 0, stdout: "", stderr: "" };
+  const report = await typeCheck(
+    "/repo",
+    {
+      isFile: async () => true,
+      run: async ([program, ...args]) => {
+        if (program === "tsc") return { exitCode: 1, stdout: "", stderr: "", timedOut: true };
+        if (args[0] === "rev-parse") return { ...done, stdout: "/repo\n" };
+        if (args[0] === "diff") return { ...done, stdout: "a.ts\0" };
+        return args[0] === "config" ? { ...done, exitCode: 1 } : done;
+      },
+    },
+    {},
+  );
+  assert.equal(report.errors, undefined);
+  assert.deepEqual(report.notices, [
+    "Type check coverage incomplete: tsc did not finish within its time limit, so it checked nothing.",
+  ]);
 });
 
 fs.rmSync(tmp, { recursive: true });

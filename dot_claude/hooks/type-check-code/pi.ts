@@ -14,19 +14,20 @@ export default function (pi: ExtensionAPI) {
     // Mark even a pass, so another check's correction cannot start a loop.
     checked = true;
     try {
-      const errors = await check(ctx.cwd, nodeIo(), nodeSettings());
-      if (errors === undefined) return;
+      const { errors, notices } = await check(ctx.cwd, nodeIo(), nodeSettings());
+      if (!errors && !notices.length) return;
       return {
         entries: [
           ...event.entries,
           {
             type: "custom_message" as const,
             customType: "type-check-code",
-            content: errors,
+            content: [...notices, ...(errors ? [errors] : [])].join("\n"),
             display: true,
           },
         ],
-        continue: true,
+        // Preserve another handler's continuation; notices alone never request one.
+        continue: Boolean(errors) || event.continue,
       };
     } catch {
       // Fails open: a broken check must not start a run.

@@ -21,7 +21,7 @@ interface SessionStopEvent {
 
 /** src/extensibility/shared-events.ts:492-501. */
 interface SessionStopResult {
-  continue: true;
+  continue: boolean;
   additionalContext: string;
 }
 
@@ -43,9 +43,13 @@ export default function (omp: OmpApi) {
     const reason = event.last_assistant_message?.stopReason;
     if (reason === "aborted" || reason === "error") return;
     try {
-      const errors = await check(ctx.cwd, nodeIo(), nodeSettings());
-      if (errors === undefined) return;
-      return { continue: true, additionalContext: errors };
+      const { errors, notices } = await check(ctx.cwd, nodeIo(), nodeSettings());
+      if (!errors && !notices.length) return;
+      // Notices alone start no turn.
+      return {
+        continue: Boolean(errors),
+        additionalContext: [...notices, ...(errors ? [errors] : [])].join("\n"),
+      };
     } catch {
       // Fails open: a broken check must not start a turn.
     }

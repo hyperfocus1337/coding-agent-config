@@ -13,7 +13,8 @@ import type { Io, Settings } from "./core.ts";
  */
 const TIMEOUT_MS = 50_000;
 
-export function nodeIo(): Io {
+/** `timeoutMs` is a parameter for the self-check only. */
+export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
   return {
     isFile: (path) =>
       stat(path).then(
@@ -26,7 +27,7 @@ export function nodeIo(): Io {
         const child = spawn(program, args, {
           cwd,
           stdio: ["ignore", "pipe", "pipe"],
-          timeout: TIMEOUT_MS,
+          timeout: timeoutMs,
         });
         let stdout = "";
         let stderr = "";
@@ -36,11 +37,15 @@ export function nodeIo(): Io {
         child.stderr.setEncoding("utf8");
         child.stdout.on("data", (chunk: string) => (stdout += chunk));
         child.stderr.on("data", (chunk: string) => (stderr += chunk));
-        // A program that cannot start (not installed) counts as missing, and
-        // so does one that the timeout stops: its output is cut off.
+        // A program that cannot start (not installed) counts as missing. One that the timeout
+        // stops is a failed run with `timedOut`: its output is cut off.
         child.on("error", () => resolve(undefined));
         child.on("close", (code, signal) =>
-          resolve(signal ? undefined : { exitCode: code ?? 1, stdout, stderr }),
+          resolve(
+            signal
+              ? { exitCode: 1, stdout, stderr, timedOut: true }
+              : { exitCode: code ?? 1, stdout, stderr },
+          ),
         );
       }),
   };
