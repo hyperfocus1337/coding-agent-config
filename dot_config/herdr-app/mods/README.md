@@ -6,14 +6,14 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 ### Mods of the compact layout
 
-`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space. Another layout shows the shipped mods, so these mods and their keys do nothing there.
+`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, and the layout names it as `terminal_menu`, the right-click menu of a terminal. Another layout shows the shipped mods, so these mods and their keys do nothing there.
 
-| Mod                                        | Keys                                          | What it does                                                                                         |
-| ------------------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                               |
-| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab in the right-click menu of a space |
-| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order  |
-| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                  |
+| Mod                                        | Keys                                          | What it does                                                                                              |
+| ------------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                                    |
+| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane |
+| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order       |
+| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                       |
 
 ### Mods for every layout
 

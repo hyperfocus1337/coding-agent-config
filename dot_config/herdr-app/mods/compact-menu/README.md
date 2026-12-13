@@ -1,10 +1,10 @@
 # compact-menu
 
-A clone of the shipped Herdr `menu` mod (Herdr 0.1.21), the right-click menu. [compact-spaces](../compact-spaces/README.md) opens it for a space. The menus of a tab and of a pane are still the shipped mod.
+A clone of the shipped Herdr `menu` mod (Herdr 0.1.21), the right-click menu. [compact-spaces](../compact-spaces/README.md) opens it for a space. `../../layouts/compact.json` names it as `terminal_menu`, so it is also the right-click menu of a terminal. The menu of a tab is still the shipped mod.
 
 ## Why it exists
 
-The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [folders](../compact-spaces/README.md#folders) and the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space.
+The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [folders](../compact-spaces/README.md#folders) and the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space, and the move of [pane-to-tab](../pane-to-tab/README.md) to the menu of a terminal.
 
 ## What it adds
 
@@ -13,6 +13,10 @@ Above Close, the menu of a space shows Move to folder and Move to tab.
 Move to folder has one row for each other folder that the spaces list shows, and No folder for a space in a folder. A click on a row, or ↑/↓ and Enter, puts the space in that folder or takes it out, as a drag does. The worktrees under the space go with it.
 
 Move to tab has one row for each sidebar tab but the shown one. A click on a row, or ↑/↓ and Enter, puts the space in that tab, with the worktrees under it. The tab rows do not show while the sidebar tabs are off. No row of the two sections shows for a worktree, because a worktree goes with its checkout.
+
+Under Zoom, the menu of a terminal shows Move to new tab, with the key of `pane-to-tab.move` at the right. The row shows only for a terminal pane of a tab with 2 or more panes. A click gives the clicked pane focus and runs `pane-to-tab.move`, because that mod moves the focused pane. The row needs the kept window of pane-to-tab.
+
+A layout root with `terminal_menu` replaces the whole terminal menu. A row that a later Herdr version adds to the menu of a pane shows only after the upgrade steps below. `overlay.height` in `mod.json` is 300, because a terminal menu can have 8 rows (267 px) and the default popup is at most 260 px high.
 
 compact-spaces gives the folder rows in the prop `folders` (`id` null is No folder), and the tabs and the spaces in the props `moveTo` and `ids`. `folders.js` and `tabs.js` are copies of the compact-spaces files: chezmoi writes them from `folders.js.tmpl` and `tabs.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.
 

@@ -6,7 +6,7 @@ A Herdr mod that turns a pane of a split tab into a tab:
 | --- | ------------------ | ------------------------------------ |
 | ⌥⌘T | `pane-to-tab.move` | the focused pane to a tab of its own |
 
-The palette lists the command as Move pane to new tab. The new tab comes directly after the tab of the split, and it gets focus. The terminal stays the same, so the program runs on and its scrollback goes with it. A name that you gave the pane becomes the name of the tab.
+The palette lists the command as Move pane to new tab. In the `compact` layout, the right-click menu of a terminal has the same command as Move to new tab ([compact-menu](../compact-menu/README.md)). The new tab comes directly after the tab of the split, and it gets focus. The terminal stays the same, so the program runs on and its scrollback goes with it. A name that you gave the pane becomes the name of the tab.
 
 The key does nothing when the focused pane is the only pane of its tab, or when it shows a mod and no terminal.
 

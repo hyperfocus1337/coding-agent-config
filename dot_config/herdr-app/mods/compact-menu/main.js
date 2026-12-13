@@ -1,6 +1,8 @@
 // compact-menu: a clone of the shipped menu mod. compact-spaces opens it for a space, with the
 // props moveTo: [{ id, name }], the sidebar tabs under Move to tab, ids, the spaces that go
 // there, and folders: [{ id, name }], the rows under Move to folder (id null: out of its folder).
+// The compact layout names it as its terminal_menu, so it is also the right-click menu of a
+// terminal, with Move to new tab for a pane of a split tab (the pane-to-tab mod).
 // Each change has a "compact-menu" comment. See README.md.
 //
 // Context menus (Herdr's items). Opened as a popup with
@@ -42,6 +44,9 @@ function items(p, git) {
       // A terminal shown outside a tab (a layout terminal block, a window) has
       // no pane to split, zoom or close: its pane is the block's id.
       const inTab = panes().some((pane) => pane.pane === tg.pane);
+      // compact-menu: a terminal pane of a split tab can go to a tab of its own.
+      const own = panes().find((pane) => pane.pane === tg.pane);
+      const split = Boolean(own?.terminal) && panes().filter((pane) => pane.tab === own.tab).length > 1;
       return [
         ...(inTab
           ? [
@@ -51,6 +56,7 @@ function items(p, git) {
               ["Zoom", "pane.zoom", { pane: tg.pane }],
             ]
           : []),
+        ...(split ? [["Move to new tab", "pane-to-tab.move", { pane: tg.pane }]] : []), // compact-menu
         ...(term
           ? [
               toProgram
@@ -97,7 +103,7 @@ function moveToFolder(id, folder) {
 const CAPTION = { "folder-move": "Move to folder", "tab-move": "Move to tab" }; // compact-menu
 
 function menuIcon(command, args) {
-  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
+  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" || command === "pane-to-tab.move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 
@@ -179,6 +185,8 @@ export default class Menu extends View {
     if (it[1] === "worktree") openOverlay({ mod: "worktree", kind: "dialog", ...(it[2].action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }), props: it[2] });
     else if (it[1] === "tab-move") moveToTab(it[2].ids, it[2].tab); // compact-menu
     else if (it[1] === "folder-move") moveToFolder(it[2].id, it[2].folder); // compact-menu
+    // compact-menu: the pane-to-tab mod moves the focused pane, so the clicked pane gets focus first.
+    else if (it[1] === "pane-to-tab.move") { run("pane.focus", it[2]); run(it[1]); }
     else run(it[1], it[2]);
   }
 
