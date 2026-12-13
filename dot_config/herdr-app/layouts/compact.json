@@ -47,6 +47,12 @@
       "description": "In the Go to… list (⌘P), the spaces with no agent fold into one \"earlier\" row. Off, they show after the spaces with an agent.",
       "default": true
     },
+    "picker_all_tabs": {
+      "kind": "switch",
+      "label": "Picker opens all tabs",
+      "description": "The Go to… list (⌘P) has a row for each sidebar tab, which opens and closes the spaces of that tab. On, all rows start open. Off, only the row of the shown tab starts open. ctrl+t opens or closes the other tabs until the list closes.",
+      "default": false
+    },
     "agents_first": {
       "kind": "switch",
       "label": "Agents above spaces",

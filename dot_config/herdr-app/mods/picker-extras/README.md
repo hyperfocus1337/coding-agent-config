@@ -20,24 +20,27 @@ The shipped picker scrolls its list past 320 px. This clone reads the Picker hei
 
 ## Sidebar tabs
 
-With the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) on, the list holds only the spaces of the shown sidebar tab, and a filter searches only those. A row "other tabs: N spaces" stands under them. With a filter, N counts the spaces that match.
+With the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) on, the list has one row for each sidebar tab that has a space. The row shows the name of the tab and the number of its spaces. The row of the shown tab is first, and the others follow in the order of the tabs. A row opens and closes the spaces of its tab, and a filter shows only the spaces of the open tabs.
 
-| To                               | Do this                                        |
-| -------------------------------- | ---------------------------------------------- |
-| add the spaces of the other tabs | press ctrl+t, or Enter on the row, or click it |
-| hide them again                  | do the same again                              |
+| To                               | Do this                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| open or close one tab            | click its row, or press Enter on it                                               |
+| open all tabs                    | press ctrl+t, or click "ctrl+t all tabs" beside Esc                               |
+| close all tabs but the shown one | press ctrl+t while every row is open, or click "ctrl+t shown tab only" beside Esc |
 
-The added spaces stand under the row, in the order of the tabs, each with the name of its tab, and the filter then searches all spaces. Each time the picker opens, it starts with the shown tab only.
+With a filter, the number counts the spaces that match, and a tab with no match has no row. A closed tab thus still shows how many of its spaces match.
 
-The row does not show when the other tabs have no space, when the Sidebar tabs switch is off, or in a layout without that switch. A jump to a space of another tab shows that tab in the sidebar.
+Each time the picker opens, only the row of the shown tab is open. With the Picker opens all tabs switch of the layout on (`picker_all_tabs` in `../../layouts/compact.json`), all rows start open. A layout without that option starts with the shown tab only.
 
-`tabs.js.tmpl` makes chezmoi copy `../compact-spaces/tabs.js` here, for the tab of each space. `rows.js` makes the space rows and holds their self-check, which `herdr-app check` runs.
+The rows do not show when the Sidebar tabs switch is off, or in a layout without that switch. A jump to a space of another tab shows that tab in the sidebar.
+
+`tabs.js.tmpl` makes chezmoi copy `../compact-spaces/tabs.js` here, for the tab of each space. `rows.js` makes the tab and space rows and holds their self-check, which `herdr-app check` runs.
 
 ## Quiet spaces
 
 A space is quiet when it has no agent: no terminal in it reports a status, so `spaces()` gives it no `status`. A space with only an idle agent is not quiet. The shipped picker folds the quiet spaces into one "earlier" row, which Enter or a click opens until the picker closes. A filter shows the quiet spaces that match without the row opened.
 
-The quiet spaces of the other sidebar tabs do not fold: they show with their tab under "other tabs".
+The quiet spaces of the other sidebar tabs do not fold: they show under the row of their tab.
 
 This clone reads the Fold quiet spaces switch of the layout, `picker_fold_quiet` in `../../layouts/compact.json`. Off, the list has no "earlier" row and shows the quiet spaces after the spaces with an agent. A layout without that option keeps the fold.
 

@@ -19,15 +19,15 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 No layout block names these mods. ⌘P opens picker-extras as a popup, and the other six run in a kept window (see below).
 
-| Mod                                        | Keys                          | What it does                                                                                                                        |
-| ------------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                                                              |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                                         |
-| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs                                            |
-| [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T ⌥⇧⌘T                      | moves the focused pane of a split tab to a tab of its own, or the pane of a one-pane tab into the tab beside it                     |
-| [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                                                                  |
-| [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon, and the list holds the spaces of the shown sidebar tab |
-| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                        |
+| Mod                                        | Keys                          | What it does                                                                                                                 |
+| ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                                                       |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                                  |
+| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs                                     |
+| [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T ⌥⇧⌘T                      | moves the focused pane of a split tab to a tab of its own, or the pane of a one-pane tab into the tab beside it              |
+| [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                                                           |
+| [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon, and a row for each sidebar tab holds its spaces |
+| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                 |
 
 Herdr gives each mod only its own folder, so six chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, and `picker-extras/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 

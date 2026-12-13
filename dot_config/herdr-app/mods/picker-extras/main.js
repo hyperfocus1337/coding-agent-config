@@ -4,8 +4,10 @@
 // fold into "earlier". Type to filter, ↑/↓ and Enter to go, ctrl+d to close
 // a tab, Esc to leave. Last rows: new work (a tab here, a space on this
 // computer or on each connected machine).
-// With the sidebar tabs of compact-spaces on, the list holds the spaces of the shown sidebar tab;
-// the "other tabs" row (ctrl+t) adds the rest. rows.js makes the space rows.
+// With the sidebar tabs of compact-spaces on, each sidebar tab has a row that opens and closes its
+// spaces, the shown tab first. Only the row of the shown tab starts open, or all rows with the
+// Picker opens all tabs switch of the layout; ctrl+t opens or closes the others. rows.js makes
+// the tab and space rows.
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
@@ -55,7 +57,7 @@ export default class Picker extends View {
     this.input = InputState.new({ placeholder: "Go to a tab, space or agent…" });
     this.input.on("change", (_e, cx) => {
       this.filter = this.input.value();
-      this.at = this.filter ? Math.max(0, this.rows().filter(r => r.kind !== "head").findIndex(r => r.kind === "ctx")) : 0;
+      this.at = Math.max(0, this.rows().filter(r => r.kind !== "head").findIndex(r => r.kind === "ctx"));
       cx.notify();
     });
     this.input.on("submit", (_e, cx) => this.go(this.rows().filter(r => r.kind !== "head")[this.at], cx));
@@ -64,7 +66,10 @@ export default class Picker extends View {
     this.at = null;
     this.scroll = 0;
     this.showEarlier = false;
-    this.allTabs = false;
+    // The sidebar tabs whose row is open: the shown one, or all of them with the Picker opens all
+    // tabs switch of the layout.
+    const st = tabs();
+    this.openTabs = new Set(layoutOptions().picker_all_tabs === true ? st.list.map((x) => x.id) : [st.active]);
     this.machines = [];
     this.handle = cx.focus_handle();
     cx.spawn(async (cx) => {
@@ -106,11 +111,11 @@ export default class Picker extends View {
     const out = listRows(groups, {
       tabAt: (w) => at(st && tabOf(st, w.id)),
       shownAt: at(st?.active),
-      names: st?.list.map((x) => x.name) ?? [],
+      tabs: st?.list ?? [],
+      open: this.openTabs,
       // The Fold quiet spaces switch of the layout; off, the quiet spaces show after the busy ones.
       fold: layoutOptions().picker_fold_quiet !== false,
       showEarlier: this.showEarlier,
-      allTabs: this.allTabs,
       filtered: !!f,
     });
     out.push({ kind: "new" });
@@ -121,10 +126,10 @@ export default class Picker extends View {
 
   go(r, cx) {
     if (!r) return;
-    if (r.kind === "earlier" || r.kind === "other") {
-      this.at = this.rows().filter(x => x.kind !== "head").findIndex(x => x.kind === r.kind);
+    if (r.kind === "earlier" || r.kind === "tab") {
+      this.at = this.rows().filter(x => x.kind !== "head").findIndex(x => x.kind === r.kind && x.id === r.id);
       if (r.kind === "earlier") this.showEarlier = !this.showEarlier;
-      else this.allTabs = !this.allTabs;
+      else if (!this.openTabs.delete(r.id)) this.openTabs.add(r.id);
       this.input.focus();
       cx.notify();
       return;
@@ -133,6 +138,13 @@ export default class Picker extends View {
     if (r.kind === "ctx") run("tab.select", { id: r.ctx.id });
     else if (r.kind === "new") run("tab.new");
     else if (r.kind === "space") run("space.new", { machine: r.machine ?? "" });
+  }
+
+  // ctrl+t: open the rows of all sidebar tabs; with all of them open, close those of the other tabs.
+  toggleTabs(tabRows) {
+    const st = tabs();
+    if (tabRows.some((r) => !r.open)) st.list.forEach((x) => this.openTabs.add(x.id));
+    else this.openTabs = new Set([st.active]);
   }
 
   glyph(t, st, program) {
@@ -147,14 +159,17 @@ export default class Picker extends View {
     const t = theme();
     const rows = this.rows();
     const pickable = rows.filter((r) => r.kind !== "head");
-    // Opens on where you are.
-    if (this.at === null) this.at = Math.max(0, pickable.findIndex((r) => r.kind === "ctx" && r.w.active && r.ctx.active));
+    // Opens on where you are, else on the first tab of a space, not on the row of a sidebar tab.
+    if (this.at === null) {
+      const here = pickable.findIndex((r) => r.kind === "ctx" && r.w.active && r.ctx.active);
+      this.at = Math.max(0, here >= 0 ? here : pickable.findIndex((r) => r.kind === "ctx"));
+    }
     this.at = Math.min(this.at, pickable.length - 1);
     const sel = pickable[this.at];
     // One continuous strip: each row (and the group title before it) at a fixed
     // y. Scrolling moves the strip only as far as it takes to keep the selected
     // row in view, so the arrows can't run the selection off the list.
-    const H = { head: 29, earlier: 35, other: 35, new: 36, ctx: 32, space: 32 };
+    const H = { head: 29, earlier: 35, tab: 35, new: 36, ctx: 32, space: 32 };
     const tops = [];
     let y = 0;
     rows.forEach((r) => { tops.push(y); y += H[r.kind] ?? 32; });
@@ -178,6 +193,8 @@ export default class Picker extends View {
         : el;
     const visible = (i) => !fixed || (tops[i] + (H[rows[i].kind] ?? 32) > this.scroll && tops[i] < this.scroll + height);
 
+    // The rows of the sidebar tabs, for ctrl+t and its hint beside Esc.
+    const tabRows = rows.filter((r) => r.kind === "tab");
     const row = (r) => {
       if (r.kind === "head") {
         // The Space marks choice of the layout: a colour dot, or the leading emoji, in place of the letter
@@ -198,15 +215,17 @@ export default class Picker extends View {
           .when(marks !== "none", (el) => el.child(dot
             ? h_flex().size(18).items_center().justify_center().child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(spaceColor(t, r.w)))
             : h_flex().size(18).rounded(5).bg(spaceColor(t, r.w)).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(r.w.name))))
-          .child(r.tab ? `${name} · ${r.tab}` : name);
+          .child(name);
       }
-      if (r.kind === "earlier" || r.kind === "other") {
-        const open = r.kind === "earlier" ? this.showEarlier : this.allTabs;
+      if (r.kind === "earlier" || r.kind === "tab") {
+        const open = r.kind === "earlier" ? this.showEarlier : r.open;
+        const count = `${r.count} ${r.kind === "earlier" ? "quiet " : ""}space${r.count > 1 ? "s" : ""} ${open ? "▴" : "▾"}`;
         return h_flex()
-          .id(`pk-${r.kind}`)
+          .id(r.kind === "earlier" ? "pk-earlier" : `pk-tab-${r.id}`)
           .mt(6)
           .px(10)
           .py(6)
+          .gap(6)
           .border_t(1)
           .border_color(t.border)
           .text_size(12)
@@ -215,8 +234,8 @@ export default class Picker extends View {
           .when(r === sel, (el) => el.bg(t.hover).text_color(t.foreground))
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cx) => this.go(r, cx))
-          .child(div().flex_1().child(`${r.kind === "earlier" ? "earlier" : "other tabs"}: ${r.count} ${r.kind === "earlier" ? "quiet " : ""}space${r.count > 1 ? "s" : ""} ${open ? "▴" : "▾"}`))
-          .when(r.kind === "other", (el) => el.child(div().text_size(11).child("ctrl+t")));
+          .when(r.kind === "tab", (el) => el.child(div().font_semibold().text_color(t.muted).child(r.name)))
+          .child(div().flex_1().child(r.kind === "earlier" ? `earlier: ${count}` : count));
       }
       const on = r === sel;
       if (r.kind === "new" || r.kind === "space") {
@@ -278,12 +297,12 @@ export default class Picker extends View {
             this.close();
             run("tab.close", { id: sel.ctx.id });
           }
-        } else if (k === "t" && e.modifiers.control && rows.some((r) => r.kind === "other")) this.go(rows.find((r) => r.kind === "other"), cx);
+        } else if (k === "t" && e.modifiers.control && tabRows.length) this.toggleTabs(tabRows);
         else return;
         cx.stop_propagation();
         cx.notify();
       })
-      .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child("Go to…")).child(div().id("picker-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
+      .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child("Go to…")).when(tabRows.length > 0, (el) => el.child(div().id("picker-tabs").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => { this.toggleTabs(tabRows); this.input.focus(); cx.notify(); }).child(tabRows.some((r) => !r.open) ? "ctrl+t all tabs" : "ctrl+t shown tab only"))).child(div().id("picker-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
       .child(
         h_flex().h(36).flex_none().px(10).gap(8).items_center().rounded(9).border_1().border_color(t.accent).bg(t.background)
           .child(svg("mods/workspace-chrome/search.svg").size(15).text_color(t.dim))

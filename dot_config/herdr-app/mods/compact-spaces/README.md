@@ -90,7 +90,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A tab shows the space that was last in front in it.
 - A tab that does not show has a dot when a space in it needs you or is done.
 - The Agents list shows only the agents of the shown tab.
-- The Go to… list (⌘P) shows only the spaces of the shown tab. Its "other tabs" row adds the spaces of the other tabs (see [picker-extras](../picker-extras/README.md#sidebar-tabs)).
+- The Go to… list (⌘P) has a row for each tab, which opens and closes the spaces of that tab. Only the row of the shown tab starts open, or all rows with the Picker opens all tabs switch of the layout (see [picker-extras](../picker-extras/README.md#sidebar-tabs)).
 - A tab drag works in the Spaces header and in the Agents header. A release outside the header moves nothing.
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
 - ⌥⇧1…9 go by the place of a tab. After a move, ⌥⇧1 shows the tab that is now first.
