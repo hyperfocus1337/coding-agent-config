@@ -16,6 +16,8 @@ Move to tab has one row for each sidebar tab but the shown one. A click on a row
 
 Under Zoom, the menu of a terminal shows Move to new tab, with the key of `pane-to-tab.move` at the right. The row shows only for a terminal pane of a tab with 2 or more panes. A click gives the clicked pane focus and runs `pane-to-tab.move`, because that mod moves the focused pane. The row needs the kept window of pane-to-tab.
 
+The rows of a terminal menu are made when the menu opens and do not change while it is open. In the shipped menu, a row that goes away, such as Move to new tab when the other pane of the tab exits, puts Close pane where the row under it was.
+
 A layout root with `terminal_menu` replaces the whole terminal menu. A row that a later Herdr version adds to the menu of a pane shows only after the upgrade steps below. `overlay.height` in `mod.json` is 300, because a terminal menu can have 8 rows (267 px) and the default popup is at most 260 px high.
 
 compact-spaces gives the folder rows in the prop `folders` (`id` null is No folder), and the tabs and the spaces in the props `moveTo` and `ids`. `folders.js` and `tabs.js` are copies of the compact-spaces files: chezmoi writes them from `folders.js.tmpl` and `tabs.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.

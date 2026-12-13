@@ -169,6 +169,9 @@ export default class Menu extends View {
     this.handle = cx.focus_handle();
     this.handle.focus();
     const p = props();
+    // compact-menu: the rows of a terminal are made one time. panes() is live, and a row that goes
+    // away while the menu is open puts Close pane where the row under it was.
+    this.fixed = p?.tab === "pane" ? items(p, null) : null;
     const space = p?.tab === "space" && spaces().find((s) => s.id === p.target?.id);
     const folder = space && place(space);
     if (folder)
@@ -179,7 +182,7 @@ export default class Menu extends View {
   }
 
   choose(i, _cx) { // compact-menu: the name, for the lint check
-    const it = items(props(), this.git)[i];
+    const it = (this.fixed ?? items(props(), this.git))[i]; // compact-menu
     if (!it) return;
     closeOverlay(props()?.overlay);
     if (it[1] === "worktree") openOverlay({ mod: "worktree", kind: "dialog", ...(it[2].action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }), props: it[2] });
@@ -192,7 +195,7 @@ export default class Menu extends View {
 
   render(_cx) { // compact-menu: the name, for the lint check
     const t = theme();
-    const list = items(props(), this.git);
+    const list = this.fixed ?? items(props(), this.git); // compact-menu
     return v_flex()
       .id("menu")
       .track_focus(this.handle)
