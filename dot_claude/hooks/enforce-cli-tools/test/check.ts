@@ -144,8 +144,11 @@ extension({
     if (name === "tool_call") piHandler = handler;
   },
 } as never);
-const piCall = (toolName: string, command: string) =>
-  piHandler?.({ toolName, input: { command } }, { cwd: repo });
+const piCall = (toolName: string, command: string, trusted?: boolean) =>
+  piHandler?.(
+    { toolName, input: { command } },
+    { cwd: repo, ...(trusted === undefined ? {} : { isProjectTrusted: () => trusted }) },
+  );
 await check("pi.ts: blocks npm with the message", () => {
   const result = piCall("bash", "npm i") as { block: boolean; reason: string };
   assert.equal(result.block, true);
@@ -155,6 +158,12 @@ await check("pi.ts: blocks npm with the message", () => {
 await check("pi.ts: allows yarn, and other tools", () => {
   assert.equal(piCall("bash", "yarn add x"), undefined);
   assert.equal(piCall("read", "npm i"), undefined);
+});
+await check("pi.ts: the allow file counts only in a project that pi trusts", () => {
+  assert.equal(piCall("bash", "yarn add x", true), undefined);
+  const result = piCall("bash", "yarn add x", false) as { block: boolean; reason: string };
+  assert.equal(result.block, true);
+  assert.match(result.reason, /does not trust this project/);
 });
 
 // hooks/register.ts: a stub $ over the real files, and a next that passes.

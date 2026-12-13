@@ -136,7 +136,7 @@ echo '.agent-allow-*' >> "$(git rev-parse --path-format=absolute --git-path info
 The hook reads the file from the project root of the session:
 
 - **Claude Code:** `$.session.root()`.
-- **pi and omp:** the working directory of the agent.
+- **pi and omp:** the working directory of the agent. pi reads the file only when `ctx.isProjectTrusted()` is true, so a project that pi does not trust cannot allow a tool for itself. pi trusts a folder that has no pi project resources.
 - **Codex:** `CLAUDE_PROJECT_DIR`, else the payload `cwd`, else the working directory of `command.ts`.
 
 ### Allow a tool for one session

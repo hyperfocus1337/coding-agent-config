@@ -16,13 +16,16 @@ const read = (file: string | URL) => {
   }
 };
 
-/** The rules beside this file, and the allowlist of the repo at `root`. */
-export function inputs(root: string) {
+/**
+ * The rules beside this file, and the allowlist of the repo at `root`. The
+ * allow file of a project that the agent does not trust has no effect.
+ */
+export function inputs(root: string, trusted = true) {
   return {
     // import.meta.url is the real path, also when pi loads pi.ts through a link.
     rules: parseRules(read(new URL("./rules", import.meta.url))),
     allowed: allowList(
-      read(join(root, ".agent-allow-cli-tools")),
+      trusted ? read(join(root, ".agent-allow-cli-tools")) : "",
       process.env.AGENT_ALLOW_CLI_TOOLS,
     ),
   };

@@ -36,5 +36,5 @@ These cases cover faults that would break enforcement with no error:
 Each adapter runs against a scratch repo whose `.agent-allow-cli-tools` file allows `yarn`:
 
 - **`command.ts`:** runs as a child process. For `npm i`, it exits 2 with the message and the suggestion on stderr, and nothing on stdout. For `yarn add x`, it exits 0 with no output.
-- **`pi.ts`:** runs with a stub `pi`. For `npm i`, it blocks, and the message names the allow file and gives the command that adds it to the exclude file of the repo. It passes `yarn add x`, and a call to a tool other than bash.
+- **`pi.ts`:** runs with a stub `pi`. For `npm i`, it blocks, and the message names the allow file and gives the command that adds it to the exclude file of the repo. It passes `yarn add x`, and a call to a tool other than bash. With a context that pi does not trust, it blocks `yarn add x`, and the message says that the allow file has no effect.
 - **`hooks/register.ts`:** runs with a stub `$` over the real files. It denies `npm i` and passes `yarn add x`.
