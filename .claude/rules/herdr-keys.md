@@ -12,7 +12,7 @@ Every key:
 
 - `dot_config/herdr-app/README.md`: the Keys table.
 - `dot_config/herdr-app/docs/shortcut-keys.md`: what the key costs the program in a terminal, and the lists of free and taken keys.
-- `~/Repositories/notebooks/notebook/cheatsheets/terminal/herdr.md`, in the notebook repository: one row per key, under the mod that gives it. Write the current state only, with no dates and no former keys.
+- `dot_config/herdr-app/docs/cheatsheet.md`: one row per key, under the mod that gives it. Write the current state only, with no dates and no former keys. `cheatsheets/terminal/herdr.md` in the notebook repository is a symlink to this file, so do not edit it there.
 
 A key of a mod command (`<mod>.<command>`), in addition:
 
