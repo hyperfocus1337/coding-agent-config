@@ -47,9 +47,13 @@ The heads of the Go to… list (⌘P) follow the same choice. A layout without t
 
 A folded folder shows a status mark when an agent in it works, is blocked or is done. A worktree space stays under its checkout, in the same folder.
 
-**Move to folder.** The menu of a space lists the other folders that the list shows for its machine: with the sidebar tabs on, the folders of the shown tab. No folder shows for a space in a folder. A row does what a drag does, so the space stays where you put it, also when a rule matches another folder. The menu of a worktree has no Move to folder.
+### Move to folder
 
-**Rules.** Edit folder has three fields. Name is the folder name. "Start new spaces in" is the folder where a new space from the + of the folder starts. "Collect spaces from" holds rules, separated by commas. A space goes in the folder whose rule matches its working folder (the live folder of its first terminal):
+The menu of a space lists the other folders that the list shows for its machine: with the sidebar tabs on, the folders of the shown tab. No folder shows for a space in a folder. A row does what a drag does, so the space stays where you put it, also when a rule matches another folder. The menu of a worktree has no Move to folder.
+
+### Folder rules
+
+Edit folder has three fields. Name is the folder name. "Start new spaces in" is the folder where a new space from the + of the folder starts. "Collect spaces from" holds rules, separated by commas. A space goes in the folder whose rule matches its working folder (the live folder of its first terminal):
 
 | Rule              | Matches                                                |
 | ----------------- | ------------------------------------------------------ |
@@ -59,9 +63,13 @@ A folded folder shows a status mark when an agent in it works, is blocked or is 
 
 When the rules of two folders match, the deeper rule wins: `~/code/client` beats `~/code`. A drag beats the rules. A space that you drag out of a folder stays out, also when a rule matches it.
 
-**New spaces.** A space that Herdr's new-space key (⌘N) or the palette makes goes right under the space in front, in its folder. The + in the Spaces header and on a machine header make a space in no folder, at the end.
+### New spaces
 
-**Storage.** The folders of this computer are in `compact-spaces.json` in the app home: `~/.config/herdr-app/compact-spaces.json`.
+A space that Herdr's new-space key (⌘N) or the palette makes goes right under the space in front, in its folder. The + in the Spaces header and on a machine header make a space in no folder, at the end.
+
+### Folder storage
+
+The folders of this computer are in `compact-spaces.json` in the app home: `~/.config/herdr-app/compact-spaces.json`.
 
 Another machine keeps its folders in `~/.config/herdr-compact-spaces.json` in its home, for every screen that shows its spaces. chezmoi does not manage these files. The mod reads the files again every 15 s.
 
@@ -80,7 +88,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | put the tabs in order      | drag a tab onto another tab: it takes that place                                                                      |
 | move a tab one place       | ⌃⇧← or ⌃⇧→ for the shown tab (both wrap), or right-click the tab and select Move left or Move right                   |
 
-**Rules.**
+### Tab rules
 
 - A space is in one tab. A space in no tab, and a space of a deleted tab, is in the first tab.
 - A new space goes in the tab that shows.
@@ -95,9 +103,13 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
 - ⌥⌘1…9 go by the place of a tab. After a move, ⌥⌘1 shows the tab that is now first.
 
-**Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
+### Tab storage
 
-**Menus.** The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab. The menu of a space also lists the other folders under Move to folder.
+The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
+
+### Menus
+
+The right-click menu of a space is [compact-menu](../compact-menu/README.md), a clone of Herdr's own menu, because a mod cannot add an item to that menu. The folder menu is the menu of this mod. Both list the other tabs under Move to tab. The menu of a space also lists the other folders under Move to folder.
 
 ## Keys
 
