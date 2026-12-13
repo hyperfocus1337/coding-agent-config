@@ -92,7 +92,7 @@
     "cmd-y": {
       "command": "tab.new",
       "args": {
-        "argv": ["fish", "-C", "cas claude ."]
+        "argv": ["fish", "-C", "cbx claude ."]
       }
     },
     "cmd-shift-j": {
@@ -104,7 +104,7 @@
     "cmd-j": {
       "command": "tab.new",
       "args": {
-        "argv": ["fish", "-C", "cas pi ."]
+        "argv": ["fish", "-C", "cbx pi ."]
       }
     },
     "cmd-shift-u": {
@@ -116,13 +116,13 @@
     "cmd-u": {
       "command": "tab.new",
       "args": {
-        "argv": ["fish", "-C", "cas omp ."]
+        "argv": ["fish", "-C", "cbx omp ."]
       }
     },
     "cmd-s": {
       "command": "tab.new",
       "args": {
-        "argv": ["fish", "-C", "cas cd ."]
+        "argv": ["fish", "-C", "cbx cd ."]
       }
     },
     "cmd-g": {
