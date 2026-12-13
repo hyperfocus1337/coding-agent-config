@@ -100,11 +100,11 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 | `⌥ ⌘ 1`-`9` | unbound | Show sidebar tab 1-9                                             |
 | `⇧ ⌥ ]`     | unbound | Next sidebar tab                                                 |
 | `⇧ ⌥ [`     | unbound | Previous sidebar tab                                             |
-| `` ⇧ ⌥ ` `` | unbound | Go back to the sidebar tab that showed before, else the next one |
+| `` ⌥ ⌘ ` `` | unbound | Go back to the sidebar tab that showed before, else the next one |
 | `⇧ ⌃ ←`     | unbound | Move the shown sidebar tab one place left                        |
 | `⇧ ⌃ →`     | unbound | Move the shown sidebar tab one place right                       |
 
-The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ ]`, `⇧ ⌥ [` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so a program in it does not get `M-{`, `M-}`, `M-~`, `C-S-<left>` and `C-S-<right>`.
+The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ ]`, `⇧ ⌥ [` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so a program in it does not get `M-{`, `M-}`, `C-S-<left>` and `C-S-<right>`.
 
 ### Mouse
 
@@ -255,9 +255,9 @@ The mod works like cmux "Jump to unread". Each press goes to the next agent that
 
 | Shortcut    | Default | Action                                                       |
 | ----------- | ------- | ------------------------------------------------------------ |
-| `` ⌥ ⌘ ` `` | unbound | Go back to the previous agent session, also in another space |
+| `` ⇧ ⌥ ` `` | unbound | Go back to the previous agent session, also in another space |
 
-Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended is skipped.
+Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended is skipped. Herdr consumes `` ⇧ ⌥ ` `` before the terminal, so a program in it does not get `M-~`.
 
 #### `agent-notify` mod
 

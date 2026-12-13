@@ -6,13 +6,13 @@ A Herdr mod, like cmux Focus Last:
 | --------- | ------------------ | ----------------------------------------------------------------------- |
 | `` ⌥` ``  | `focus-last.back`  | the space you were in before this one                                   |
 | `` ⌘` ``  | `focus-last.tab`   | the tab you were in before this one, in the same space                  |
-| `` ⌥⌘` `` | `focus-last.agent` | the agent session that had focus before this one, also in another space |
+| `` ⌥⇧` `` | `focus-last.agent` | the agent session that had focus before this one, also in another space |
 
 Two presses switch back and forth. macOS has "Move focus to next window" on `` ⌘` ``, but Herdr gets the key first. The palette lists them as Focus last, Focus last tab and Focus last agent.
 
 `` ⌘` `` stays in the shown space. When the history has no other tab of that space, the key does nothing. To go back to a tab of another space, press `` ⌥` `` for the space: Herdr shows the tab that was last in front there.
 
-From a pane with no agent, such as Emacs or fish, `` ⌥⌘` `` goes to the agent session that you left last. An agent session that ended is skipped.
+From a pane with no agent, such as Emacs or fish, `` ⌥⇧` `` goes to the agent session that you left last. An agent session that ended is skipped. `` ⌥⇧` `` works because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, bind `` ctrl-shift-cmd-` `` instead.
 
 ## Why it exists
 

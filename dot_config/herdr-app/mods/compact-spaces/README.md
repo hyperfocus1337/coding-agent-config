@@ -81,7 +81,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | show a tab                 | click it, or press ⌥⌘1…9 for tab 1 to 9                                                                               |
 | step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap                                                               |
-| go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
+| go back to the tab before  | `` ⌥⌘` ``                                                                                                             |
 | put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
 | put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
 | make, rename, delete a tab | right-click a tab                                                                                                     |
@@ -125,10 +125,10 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | ⌃⇧↑       | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
 | ⌥⌘1…9     | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
 | ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
-| `` ⌥⇧` `` | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
+| `` ⌥⌘` `` | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
 | ⌃⇧← ⌃⇧→   | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`. ⌥⇧[ ⌥⇧] and `` ⌥⇧` `` work because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧ and a key into ⌃⇧⌘ and that key in every app, so bind `ctrl-shift-cmd-[`, `-]` and `` -` `` instead. A program in a Herdr terminal no longer gets M-{, M-} and M-~, nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`. ⌥⇧[ and ⌥⇧] work because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧ and a key into ⌃⇧⌘ and that key in every app, so bind `ctrl-shift-cmd-[` and `-]` instead. A program in a Herdr terminal no longer gets M-{ and M-}, nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
