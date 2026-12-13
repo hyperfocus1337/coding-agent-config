@@ -1,6 +1,6 @@
 // Space folders: each machine's folder list, the rules that fill a folder, and the file that keeps
 // them. Ideas and code from herdr-space-folders (MIT, see README.md).
-import { spaces, machines, run, exec, appHome, home, shared, setShared } from "herdr";
+import { spaces, machines, run, exec, appHome, home, shared, setShared, checking } from "herdr";
 
 // shared(KEY): machine ("" is this computer) -> { list: [{ id, name, color, path, match, folded }],
 // of: { spaceId: folderId, or "" for dragged out }, at }, with the space ids that machine knows.
@@ -56,8 +56,9 @@ function known(machine, of) {
 }
 
 // Read each machine's file now and every 15 s: another screen may have changed it. A newer copy
-// here (a save on its way) wins.
+// here (a save on its way) wins. herdr-app check runs init for real: it reads no file.
 export function startFolders(v, cx) {
+  if (checking()) return;
   const load = (cx) =>
     cx.spawn(async (cx) => {
       const names = [null, ...v.machines.filter((m) => m.state === "connected").map((m) => m.name)];
