@@ -15,6 +15,8 @@
 # Writes into OUT, and prints summary.txt:
 #   summary.txt       the versions, the checks, and one line per unit
 #   changelog.md      the changelog sections after the baseline
+#   changelog-entries.txt  one line per entry of changelog.md: release,
+#                     section and text, with each link cut to its text
 #   rules.diff        baseline..newest of the guide (extensions.md and
 #                     tui.md) and of the API files
 #   changed.txt       the docs and examples that differ from the
@@ -27,6 +29,11 @@
 #                     of pi, ctx and ctx.ui
 #   unknown/UNIT.txt  the lines of api/UNIT.txt whose name is in no API
 #                     file of the newest release
+#   imports/UNIT.txt  for a hook unit: each file beside pi.ts that it
+#                     imports, with the names that it takes from the file
+#   units-changed.txt the units that differ from the commit that the
+#                     earlier review names, without their tests: every
+#                     unit when no earlier review names a commit
 #   check/extensions.txt  the output of scripts/check/pi/check.sh
 #   check/hooks.txt   the tsc errors of the hook adapters
 #
@@ -50,7 +57,7 @@ pkg=packages/coding-agent
 rules=("$pkg/docs/extensions.md" "$pkg/docs/tui.md")
 api=("$pkg/src/core/extensions/types.ts" "$pkg/src/index.ts" packages/tui/src/index.ts)
 
-mkdir -p "$out"/{guide/api,api,unknown,check}
+mkdir -p "$out"/{guide/api,api,unknown,imports,check}
 up() { git -C "$mirror" "$@"; }
 has() { up rev-parse -q --verify "$1^{commit}" >/dev/null; }
 # Gets the one commit of a release tag.
@@ -122,8 +129,29 @@ need "v$base" || {
   exit 2
 }
 
+# The commit of the units in the earlier review: its header says "at
+# commit <hash>".  Without one, every unit counts as changed.
+since=
+if [[ -n $earlier ]]; then
+  since=$(grep -oE 'at commit [0-9a-f]{7,40}' "$reviews/$earlier.md" | sed -n '1s/.* //p' || true)
+  [[ -n $since ]] && git -C "$root" cat-file -e "$since^{commit}" 2>/dev/null || since=
+fi
+# changed PATHSPEC...: a path differs from that commit, or has a new file.
+changed() {
+  [[ -n $since ]] || return 0
+  ! git -C "$root" diff --quiet "$since" -- "$@" ||
+    [[ -n $(git -C "$root" ls-files --others --exclude-standard -- "$@") ]]
+}
+
 # The changelog has the newest release first.
 awk -v b="[$base]" '/^## \[/ { on = !done; if ($2 == b) { on = 0; done = 1 } } on' "$out/guide/CHANGELOG.md" >"$out/changelog.md"
+# One line per entry: release, section and text.  The release and the
+# section stay with an entry that a search finds or a reader gets in parts.
+awk -v OFS='\t' '
+  /^## \[/ { release = $2; gsub(/[][]/, "", release); section = ""; next }
+  /^### / { section = substr($0, 5); next }
+  NF { sub(/^- /, ""); print release, section, $0 }
+' "$out/changelog.md" | sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g' >"$out/changelog-entries.txt"
 
 up diff "v$base" "v$latest" -- "${rules[@]}" "${api[@]}" >"$out/rules.diff"
 up diff --name-status "v$base" "v$latest" -- "$pkg/docs" "$pkg/examples/extensions" |
@@ -194,6 +222,17 @@ names() {
   } | sort -u
 }
 
+# imports FILE: "file: names" for each file beside FILE that it imports.
+# shortcut: reads 'import { a, type b } from "./file"' only.  Upgrade when
+# an adapter has a default or a namespace import of such a file.
+imports() {
+  {
+    rg -oUIN 'import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*"(\.[^"]+)"' -r $'\x01$2: $1' "$1" || true
+    printf '\001'
+  } | tr '\n\001' ' \n' | sed -E 's/[[:space:]]+/ /g; s/^ //; s/,? $//; /^$/d'
+}
+
+: >"$out/units-changed.txt"
 {
   echo "newest release: $latest"
   if [[ $installed == "$latest" ]]; then
@@ -202,24 +241,47 @@ names() {
     echo "installed: $installed, so check/ describes $installed, not $latest"
   fi
   echo "baseline: $base ($from)"
-  if [[ -n $earlier ]]; then echo "earlier review: $reviews/$earlier.md"; fi
+  echo "releases after the baseline: $(grep -c '^## \[' "$out/changelog.md" || true)"
+  echo "changelog entries: $(wc -l <"$out/changelog-entries.txt" | tr -d ' ')"
+  if [[ -n $earlier ]]; then
+    note=
+    git -C "$root" ls-files --error-unmatch "$reviews/$earlier.md" >/dev/null 2>&1 || note=", not committed"
+    echo "earlier review: $reviews/$earlier.md$note"
+    echo "reviewed commit: ${since:-unknown, so every unit counts as changed}"
+  fi
+  echo "commit: $(git -C "$root" rev-parse --short HEAD)"
   if [[ -n $fetch_note ]]; then echo "$fetch_note"; fi
   echo "upstream clone: $mirror"
   echo "check of the extensions: $check"
   echo "tsc of the hook adapters: $tsc"
   echo
-  printf 'unit\tsource lines\tpi names\tunknown names\n'
+  printf 'unit\tsource lines\tpi names\tunknown names\tchanged\n'
   for unit in "${units[@]}"; do
     name=${unit%%$'\t'*} path=${unit#*$'\t'}
     files=("$path")
     if [[ -d $path ]]; then files=("$path"/*.ts); fi
+
+    # What a review reads of the unit: the folder without its tests, or
+    # pi.ts and the files beside it that it imports.
+    rel=${path#"$root"/}
+    parts=("$rel" ":(exclude)$rel/test")
+    if [[ ! -d $path ]]; then
+      imports "$path" >"$out/imports/$name.txt"
+      parts=("$rel")
+      while IFS=: read -r file _; do parts+=("${rel%/*}/${file#./}"); done <"$out/imports/$name.txt"
+    fi
+    mark=-
+    if changed "${parts[@]}"; then
+      mark=yes
+      echo "$name" >>"$out/units-changed.txt"
+    fi
 
     names "${files[@]}" >"$out/api/$name.txt"
     awk 'NR == FNR { known[$0]; next } { n = $NF; sub(/.*\./, "", n); if (!(n in known)) print }' \
       "$out/api-words.txt" "$out/api/$name.txt" >"$out/unknown/$name.txt"
     unknown=$(paste -sd, "$out/unknown/$name.txt")
 
-    printf '%s\t%s\t%s\t%s\n' "$name" "$(cat "${files[@]}" | wc -l | tr -d ' ')" \
-      "$(wc -l <"$out/api/$name.txt" | tr -d ' ')" "${unknown:--}"
+    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$(cat "${files[@]}" | wc -l | tr -d ' ')" \
+      "$(wc -l <"$out/api/$name.txt" | tr -d ' ')" "${unknown:--}" "$mark"
   done
 } | tee "$out/summary.txt"

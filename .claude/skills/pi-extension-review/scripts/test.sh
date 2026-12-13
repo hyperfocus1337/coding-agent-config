@@ -4,8 +4,9 @@
 # hook adapter of guard, and stubs of check.sh, package.sh and tsc.
 # alpha uses an event and an import that 0.2.0 does not have, and a
 # member of pi that no release has.  Its helper has a dynamic import, an
-# import type and a call with a type argument.  The installed pi is
-# 0.1.0, and the first commit of the units is between the two releases.
+# import type and a call with a type argument.  The adapter of guard
+# imports core.ts.  The installed pi is 0.1.0, and the first commit of
+# the units is between the two releases.
 #
 # Usage: .claude/skills/pi-extension-review/scripts/test.sh
 set -euo pipefail
@@ -34,7 +35,7 @@ EOF
 echo 'export { Gone, type ExtensionAPI } from "./core/extensions/types.ts";' >"$p/src/index.ts"
 echo 'export { Text } from "./text.ts";' >"$u/packages/tui/src/index.ts"
 commit "$u" v0.1.0 && git -C "$u" tag v0.1.0
-printf '# Changelog\n\n## [0.2.0] - 2026-02-01\n- second\n\n## [0.1.0] - 2026-01-01\n- first\n' >"$p/CHANGELOG.md"
+printf '# Changelog\n\n## [0.2.0] - 2026-02-01\n\n### Fixed\n\n- second ([#1](https://example.com/1))\n\n## [0.1.0] - 2026-01-01\n- first\n' >"$p/CHANGELOG.md"
 echo 'rule b' >>"$p/docs/extensions.md"
 echo 'new' >"$p/examples/extensions/hello.ts"
 sed -i.bak 's/ | "gone_event"//' "$p/src/core/extensions/types.ts" && rm "$p/src/core/extensions/types.ts.bak"
@@ -76,8 +77,13 @@ EOF
 echo 'pi.onlyInTheTest();' >"$a/test/check.ts"
 cat >"$r/dot_claude/hooks/guard/pi.ts" <<'EOF'
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-export default (pi: ExtensionAPI) => pi.on("session_start", () => {});
+import {
+  verdict,
+  type Why,
+} from "./core.ts";
+export default (pi: ExtensionAPI) => pi.on("session_start", (): Why => verdict());
 EOF
+echo 'export type Why = string; export const verdict = (): Why => "";' >"$r/dot_claude/hooks/guard/core.ts"
 cat >"$r/scripts/check/pi/check.sh" <<'EOF'
 #!/usr/bin/env bash
 echo checked
@@ -108,6 +114,12 @@ o=$t/out
 "$here/facts.sh" "$o" >/dev/null
 is "baseline from the first commit" "$(grep '^baseline' "$o/summary.txt")" "baseline: 0.1.0 (the release before the first unit, 2026-01-15)"
 is "changelog after the baseline" "$(grep -c -e second -e first "$o/changelog.md")" 1
+is "entry of the changelog" "$(cat "$o/changelog-entries.txt")" "0.2.0	Fixed	second (#1)"
+is "count of the entries" "$(grep '^changelog entries' "$o/summary.txt")" "changelog entries: 1"
+is "release after the baseline" "$(grep '^releases after' "$o/summary.txt")" "releases after the baseline: 1"
+is "commit of the units" "$(grep '^commit' "$o/summary.txt")" "commit: $(git -C "$r" rev-parse --short HEAD)"
+is "imports of the hook adapter" "$(cat "$o/imports/hook-guard.txt")" "./core.ts: verdict, type Why"
+is "every unit changed without an earlier review" "$(paste -sd, "$o/units-changed.txt")" "alpha,hook-guard"
 is "new rule in the diff" "$(grep -c '^+rule b' "$o/rules.diff")" 1
 is "removed event in the diff" "$(grep -c '^-.*gone_event' "$o/rules.diff")" 1
 is "changed example" "$(grep -c '^M	examples/extensions/hello.ts$' "$o/changed.txt")" 1
@@ -128,13 +140,32 @@ mkdir -p "$r/dot_pi/agent/docs/extension-reviews"
 touch "$r/dot_pi/agent/docs/extension-reviews"/{0.1.0,0.2.0,0.2.0-2}.md
 "$here/facts.sh" "$o-3" >/dev/null
 is "baseline from the newest report" "$(grep '^baseline' "$o-3/summary.txt")" "baseline: 0.2.0 (earlier review)"
-is "newest report" "$(grep -c '0.2.0-2.md$' "$o-3/summary.txt")" 1
+is "newest report" "$(grep '^earlier review' "$o-3/summary.txt" | sed 's|.*/||')" "0.2.0-2.md, not committed"
 is "empty changelog at the newest release" "$(wc -c <"$o-3/changelog.md" | tr -d ' ')" 0
+is "no release after the baseline" "$(grep '^releases after' "$o-3/summary.txt")" "releases after the baseline: 0"
+is "report without a commit" "$(grep '^reviewed commit' "$o-3/summary.txt")" "reviewed commit: unknown, so every unit counts as changed"
+is "every unit changed without a commit" "$(paste -sd, "$o-3/units-changed.txt")" "alpha,hook-guard"
 
 "$here/facts.sh" "$o-4" 0.1.0 >/dev/null
 is "baseline from the argument" "$(grep '^baseline' "$o-4/summary.txt")" "baseline: 0.1.0 (argument)"
 
 "$here/facts.sh" "$o-5" 0.3.0 >/dev/null 2>&1 && code=0 || code=$?
 is "unknown baseline fails" "$code" 2
+
+# The report names the commit of the units.  A changed test is no change of a unit.
+echo "The units are at commit $(git -C "$r" rev-parse HEAD)." >"$r/dot_pi/agent/docs/extension-reviews/0.2.0-2.md"
+echo '// edit' >>"$a/test/check.ts"
+"$here/facts.sh" "$o-6" >/dev/null
+is "reviewed commit" "$(grep '^reviewed commit' "$o-6/summary.txt")" "reviewed commit: $(git -C "$r" rev-parse HEAD)"
+is "no unit changed" "$(wc -c <"$o-6/units-changed.txt" | tr -d ' ')" 0
+
+# An edited import of the adapter and a new file of the extension.
+echo '// edit' >>"$r/dot_claude/hooks/guard/core.ts"
+"$here/facts.sh" "$o-7" >/dev/null
+is "changed import of the adapter" "$(paste -sd, "$o-7/units-changed.txt")" "hook-guard"
+echo 'export {};' >"$a/extra.ts"
+"$here/facts.sh" "$o-8" >/dev/null
+is "new file of the extension" "$(paste -sd, "$o-8/units-changed.txt")" "alpha,hook-guard"
+is "changed column" "$(grep '^alpha	' "$o-8/summary.txt" | cut -f 5)" yes
 
 exit $fail
