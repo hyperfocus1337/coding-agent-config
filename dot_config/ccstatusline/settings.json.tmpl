@@ -2,6 +2,15 @@
   "version": 4,
   "lines": [
     [
+{{- if env `SANDBOX_VM_ID` }}
+      {
+        "id": "sbx",
+        "type": "custom-command",
+        "commandPath": "printf \"\\033[1;30;43m sbx \\033[0m\"",
+        "preserveColors": true,
+        "merge": true
+      },
+{{- end }}
       {
         "id": "1",
         "type": "current-working-dir",

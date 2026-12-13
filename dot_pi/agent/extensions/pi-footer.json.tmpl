@@ -13,6 +13,28 @@
   },
   "lines": [
     [
+{{- if env `SANDBOX_VM_ID` }}
+      {
+        "id": "sbx",
+        "type": "custom-text",
+        "options": {
+          "raw": true,
+          "text": "sbx",
+          "fg": "black",
+          "bg": "yellow",
+          "bold": true
+        }
+      },
+      {
+        "id": "sbx-separator",
+        "type": "separator",
+        "options": {
+          "separator": "powerline-right-spaced",
+          "fg": "yellow",
+          "bg": "ansi256:240"
+        }
+      },
+{{- end }}
       {
         "id": "cwd",
         "type": "cwd",

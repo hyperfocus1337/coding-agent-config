@@ -203,7 +203,9 @@ try {
   globalThis.fetch = originalFetch;
 }
 
-const config = JSON.parse(readFileSync(new URL("../../pi-footer.json", import.meta.url), "utf8"));
+// The file is JSON with the template lines of chezmoi, which start with `{{`.
+const template = readFileSync(new URL("../../pi-footer.json.tmpl", import.meta.url), "utf8");
+const config = JSON.parse(template.replace(/^\{\{.*\n/gm, ""));
 for (const key of ["codex-session", "codex-weekly"]) {
   const widget = config.lines[2].find((item) => item.id === key);
   assert.equal(widget.type, "external-status");

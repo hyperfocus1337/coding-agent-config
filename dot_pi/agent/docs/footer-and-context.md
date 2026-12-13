@@ -4,7 +4,7 @@
 
 ## Footer layout
 
-[`pi-footer`](https://github.com/wobondar/pi-footer) uses [`extensions/pi-footer.json`](../extensions/pi-footer.json) for three gray powerline rows: working directory/branch/diff totals, origin remote URL/model, and context bar with used/max tokens and percentage. Home paths use `~`. The built-in widgets do not show the remote as `owner/repo`. Use a Powerline-compatible font for the separators.
+[`pi-footer`](https://github.com/wobondar/pi-footer) uses [`extensions/pi-footer.json.tmpl`](../extensions/pi-footer.json.tmpl) for three gray powerline rows: working directory/branch/diff totals, origin remote URL/model, and context bar with used/max tokens and percentage. Home paths use `~`. The built-in widgets do not show the remote as `owner/repo`. Use a Powerline-compatible font for the separators.
 
 ## Codex quotas
 

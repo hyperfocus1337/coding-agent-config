@@ -1,6 +1,6 @@
 # Codex usage
 
-Publishes ChatGPT plan quota usage for the active `openai` or `openai-codex` provider through `ctx.ui.setStatus`: `codex-session` shows the 5-hour window and `codex-weekly` shows the 7-day window. These are account-wide plan limits, not the new OpenAI app's separate allowance. The `external-status` widgets in [`../pi-footer.json`](../pi-footer.json) display both values beside the context bar. Percentages mean quota used, not quota remaining. Both keys are hidden from the separate extension-status row to prevent duplicates.
+Publishes ChatGPT plan quota usage for the active `openai` or `openai-codex` provider through `ctx.ui.setStatus`: `codex-session` shows the 5-hour window and `codex-weekly` shows the 7-day window. These are account-wide plan limits, not the new OpenAI app's separate allowance. The `external-status` widgets in [`../pi-footer.json.tmpl`](../pi-footer.json.tmpl) display both values beside the context bar. Percentages mean quota used, not quota remaining. Both keys are hidden from the separate extension-status row to prevent duplicates.
 
 ## Setup
 

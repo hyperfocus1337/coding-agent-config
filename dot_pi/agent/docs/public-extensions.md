@@ -28,7 +28,7 @@ Use `/websearch` to open the interactive search interface. Search providers can 
 
 [`pi-footer`](https://github.com/wobondar/pi-footer) displays working directory, Git state, model, context usage, and values supplied by other extensions.
 
-Use `/footer` to edit the layout. This repository tracks the configuration in [`extensions/pi-footer.json`](../extensions/pi-footer.json), installed at `~/.pi/agent/extensions/pi-footer.json`. Save live edits back to that source file to retain them across chezmoi applies.
+Use `/footer` to edit the layout. This repository tracks the configuration in [`extensions/pi-footer.json.tmpl`](../extensions/pi-footer.json.tmpl), installed at `~/.pi/agent/extensions/pi-footer.json`. The file is a chezmoi template: in a sandbox of Docker Sandboxes, where `SANDBOX_VM_ID` is set, the first row starts with `sbx` in black on yellow. Copy live edits into the template by hand to retain them across chezmoi applies.
 
 The local `codex-usage` extension supplies the quota widgets; it is not part of the public package. See [footer and context usage](footer-and-context.md) for the configured rows, quota login requirements, and font requirements.
 
