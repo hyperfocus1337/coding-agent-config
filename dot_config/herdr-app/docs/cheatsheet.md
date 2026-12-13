@@ -157,9 +157,9 @@ A Claude tab comes back with its own session (`--resume <session>`) and without 
 
 #### `focus-last` mod
 
-| Shortcut  | Default | Action                                             |
-| --------- | ------- | -------------------------------------------------- |
-| `` ⌘ ` `` | unbound | Go back to the previous tab, also in another space |
+| Shortcut  | Default | Action                                         |
+| --------- | ------- | ---------------------------------------------- |
+| `` ⌘ ` `` | unbound | Go back to the previous tab of the shown space |
 
 macOS has "Move focus to next window" on `` ⌘ ` ``, but Herdr gets the key first.
 

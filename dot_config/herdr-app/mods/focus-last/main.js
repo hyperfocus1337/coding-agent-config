@@ -1,5 +1,5 @@
 // Focus Last, as in cmux: alt-` goes back to the space shown before this one, cmd-` to the tab
-// shown before this one (in any space), cmd-alt-` to the agent that had focus before this one. A
+// shown before this one in the same space, cmd-alt-` to the agent that had focus before this one. A
 // kept, frameless window copy (props.tracker) records what you leave; a copy opened with mod.open
 // only starts that window and closes itself.
 import { View, div } from "gpui-kit";
@@ -29,6 +29,11 @@ function pick(list, current, live) {
   return list.findLast((id) => id !== current && live.has(id));
 }
 
+// The ids of the tabs of the space with the id space; none when that space is gone.
+function tabsOf(all, space) {
+  return (all.find((s) => s.id === space)?.tabs ?? []).map((t) => t.id);
+}
+
 // The address of the agent in the focused pane, null when that pane holds no agent, undefined when
 // no pane has focus. focused().agent keeps the last agent you looked at, so it cannot tell.
 function agentAt(list, f) {
@@ -55,6 +60,13 @@ function selfCheck() {
   ok(pick(h, "c", new Set(["a", "b", "c"])) === "a", "pick skips the current id");
   ok(pick(h, "c", new Set(["b", "c"])) === "b", "pick skips a closed id");
   ok(pick(["a"], "a", new Set(["a"])) === undefined, "pick finds nothing");
+  const all = [
+    { id: "s1", tabs: [{ id: "a" }, { id: "b" }] },
+    { id: "s2", tabs: [{ id: "x" }] },
+  ];
+  ok(pick(["a", "x"], "b", new Set(tabsOf(all, "s1"))) === "a", "tab: skips another space");
+  ok(pick(["x"], "b", new Set(tabsOf(all, "s1"))) === undefined, "tab: stays in its space");
+  ok(tabsOf(all, "gone").length === 0, "tabsOf: a closed space has no tabs");
   const list = [{ address: "t1", pane: "p1" }];
   ok(agentAt(list, { pane: "p1", agent: "t9" }) === "t1", "agentAt: the pane holds the agent");
   ok(agentAt(list, { pane: "p2", agent: "t1" }) === null, "agentAt: the pane holds no agent");
@@ -122,12 +134,15 @@ export default class FocusLast extends View {
   back(kind) {
     this.track();
     const all = spaces();
+    // cmd-` stays in the shown space: only the tabs of that space count as live.
+    // shortcut: the 20 tabs of the history are of all spaces, so 20 tab switches in other spaces
+    // push out the tabs of this one; keep a list for each space if that loses a jump you need.
     const live = new Set(
       kind === "agent"
         ? agents().map((a) => a.address)
         : kind === "space"
           ? all.map((s) => s.id)
-          : all.flatMap((s) => s.tabs.map((t) => t.id)),
+          : tabsOf(all, this.current.space),
     );
     const id = pick(this.history[kind], this.current[kind], live);
     if (!id) return;
