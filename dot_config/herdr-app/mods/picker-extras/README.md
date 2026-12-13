@@ -16,9 +16,26 @@ The palette entry "Go to space or tab…" (⌘⇧P) still opens the shipped pick
 
 The shipped picker scrolls its list past 320 px. This clone reads the Picker height choice of the layout, `picker_height` in `../../layouts/compact.json`: 320, 480, 640 or Full. Full lets the list grow until the popup reaches 0.8 of the window height, the `overlay.height` of `mod.json`. A layout without that option keeps 320 px.
 
+## Sidebar tabs
+
+With the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) on, the list holds only the spaces of the shown sidebar tab, and a filter searches only those. A row "other tabs: N spaces" stands under them. With a filter, N counts the spaces that match.
+
+| To                               | Do this                                        |
+| -------------------------------- | ---------------------------------------------- |
+| add the spaces of the other tabs | press ctrl+t, or Enter on the row, or click it |
+| hide them again                  | do the same again                              |
+
+The added spaces stand under the row, in the order of the tabs, each with the name of its tab, and the filter then searches all spaces. Each time the picker opens, it starts with the shown tab only.
+
+The row does not show when the other tabs have no space, when the Sidebar tabs switch is off, or in a layout without that switch. A jump to a space of another tab shows that tab in the sidebar.
+
+`tabs.js.tmpl` makes chezmoi copy `../compact-spaces/tabs.js` here, for the tab of each space. `rows.js` makes the space rows and holds their self-check, which `herdr-app check` runs.
+
 ## Quiet spaces
 
 A space is quiet when it has no agent: no terminal in it reports a status, so `spaces()` gives it no `status`. A space with only an idle agent is not quiet. The shipped picker folds the quiet spaces into one "earlier" row, which Enter or a click opens until the picker closes. A filter shows the quiet spaces that match without the row opened.
+
+The quiet spaces of the other sidebar tabs do not fold: they show with their tab under "other tabs".
 
 This clone reads the Fold quiet spaces switch of the layout, `picker_fold_quiet` in `../../layouts/compact.json`. Off, the list has no "earlier" row and shows the quiet spaces after the spaces with an agent. A layout without that option keeps the fold.
 

@@ -4,11 +4,15 @@
 // fold into "earlier". Type to filter, ↑/↓ and Enter to go, ctrl+d to close
 // a tab, Esc to leave. Last rows: new work (a tab here, a space on this
 // computer or on each connected machine).
+// With the sidebar tabs of compact-spaces on, the list holds the spaces of the shown sidebar tab;
+// the "other tabs" row (ctrl+t) adds the rest. rows.js makes the space rows.
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, shared, setShared, layoutOptions } from "herdr";
+import { agents, spaces, terminals, run, hc, theme, settings, props, closeOverlay, shared, setShared, layoutOptions, checking } from "herdr";
 import { label, leadOf, programOf } from "./label.js";
+import { tabs, tabOf, tabsOn } from "./tabs.js";
+import { listRows, selfCheck } from "./rows.js";
 
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
@@ -46,6 +50,7 @@ function spaceAvatar(name) {
 
 export default class Picker extends View {
   init(_props, cx) {
+    if (checking()) selfCheck();
     this.filter = "";
     this.input = InputState.new({ placeholder: "Go to a tab, space or agent…" });
     this.input.on("change", (_e, cx) => {
@@ -59,6 +64,7 @@ export default class Picker extends View {
     this.at = null;
     this.scroll = 0;
     this.showEarlier = false;
+    this.allTabs = false;
     this.machines = [];
     this.handle = cx.focus_handle();
     cx.spawn(async (cx) => {
@@ -94,21 +100,19 @@ export default class Picker extends View {
         .filter((c) => !f || [w.name, c.name, ...c.mine.map((a) => a.program?.name ?? "")].join(" ").toLowerCase().includes(f));
       return { w, ctxs };
     });
-    const busy = groups.filter((p) => p.w.status && p.ctxs.length);
-    const quiet = groups.filter((p) => !p.w.status && p.ctxs.length);
-    busy.sort((a, b) => (b.w.status === "blocked") - (a.w.status === "blocked"));
-    const out = [];
-    const add = (p) => {
-      out.push({ kind: "head", w: p.w });
-      for (const c of p.ctxs) out.push({ kind: "ctx", ...c });
-    };
-    busy.forEach(add);
-    // The Fold quiet spaces switch of the layout; off, the quiet spaces show after the busy ones.
-    const fold = layoutOptions().picker_fold_quiet !== false;
-    if (quiet.length) {
-      if (fold) out.push({ kind: "earlier", count: quiet.length });
-      if (!fold || this.showEarlier || f) quiet.forEach(add);
-    }
+    // The sidebar tabs of compact-spaces; off, every space counts as in the shown tab.
+    const st = tabsOn() ? tabs() : null;
+    const at = (id) => (st ? st.list.findIndex((x) => x.id === id) : 0);
+    const out = listRows(groups, {
+      tabAt: (w) => at(st && tabOf(st, w.id)),
+      shownAt: at(st?.active),
+      names: st?.list.map((x) => x.name) ?? [],
+      // The Fold quiet spaces switch of the layout; off, the quiet spaces show after the busy ones.
+      fold: layoutOptions().picker_fold_quiet !== false,
+      showEarlier: this.showEarlier,
+      allTabs: this.allTabs,
+      filtered: !!f,
+    });
     out.push({ kind: "new" });
     out.push({ kind: "space", machine: null });
     for (const m of this.machines) out.push({ kind: "space", machine: m });
@@ -117,9 +121,10 @@ export default class Picker extends View {
 
   go(r, cx) {
     if (!r) return;
-    if (r.kind === "earlier") {
-      this.at = this.rows().filter(r => r.kind !== "head").findIndex(r => r.kind === "earlier");
-      this.showEarlier = !this.showEarlier;
+    if (r.kind === "earlier" || r.kind === "other") {
+      this.at = this.rows().filter(x => x.kind !== "head").findIndex(x => x.kind === r.kind);
+      if (r.kind === "earlier") this.showEarlier = !this.showEarlier;
+      else this.allTabs = !this.allTabs;
       this.input.focus();
       cx.notify();
       return;
@@ -149,7 +154,7 @@ export default class Picker extends View {
     // One continuous strip: each row (and the group title before it) at a fixed
     // y. Scrolling moves the strip only as far as it takes to keep the selected
     // row in view, so the arrows can't run the selection off the list.
-    const H = { head: 29, earlier: 35, new: 36, ctx: 32, space: 32 };
+    const H = { head: 29, earlier: 35, other: 35, new: 36, ctx: 32, space: 32 };
     const tops = [];
     let y = 0;
     rows.forEach((r) => { tops.push(y); y += H[r.kind] ?? 32; });
@@ -185,11 +190,12 @@ export default class Picker extends View {
           .font_semibold()
           .text_color(t.dim)
           .child(h_flex().size(18).rounded(5).bg(spaceColor(t, r.w)).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(r.w.name)))
-          .child(r.w.name);
+          .child(r.tab ? `${r.w.name} · ${r.tab}` : r.w.name);
       }
-      if (r.kind === "earlier") {
+      if (r.kind === "earlier" || r.kind === "other") {
+        const open = r.kind === "earlier" ? this.showEarlier : this.allTabs;
         return h_flex()
-          .id("pk-earlier")
+          .id(`pk-${r.kind}`)
           .mt(6)
           .px(10)
           .py(6)
@@ -201,7 +207,8 @@ export default class Picker extends View {
           .when(r === sel, (el) => el.bg(t.hover).text_color(t.foreground))
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cx) => this.go(r, cx))
-          .child(`earlier: ${r.count} quiet space${r.count > 1 ? "s" : ""} ${this.showEarlier ? "▴" : "▾"}`);
+          .child(div().flex_1().child(`${r.kind === "earlier" ? "earlier" : "other tabs"}: ${r.count} ${r.kind === "earlier" ? "quiet " : ""}space${r.count > 1 ? "s" : ""} ${open ? "▴" : "▾"}`))
+          .when(r.kind === "other", (el) => el.child(div().text_size(11).child("ctrl+t")));
       }
       const on = r === sel;
       if (r.kind === "new" || r.kind === "space") {
@@ -263,7 +270,8 @@ export default class Picker extends View {
             this.close();
             run("tab.close", { id: sel.ctx.id });
           }
-        } else return;
+        } else if (k === "t" && e.modifiers.control && rows.some((r) => r.kind === "other")) this.go(rows.find((r) => r.kind === "other"), cx);
+        else return;
         cx.stop_propagation();
         cx.notify();
       })
