@@ -37,6 +37,8 @@ README.md
 .config/vale/docs/**
 .config/git/hooks/**/README.md
 .config/dcg/README.md
+.config/README.md
+.config/ccstatusline/README.md
 .local/bin/README.md
 .local/bin/test/**
 .config/git/hooks/**/test/**

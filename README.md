@@ -105,4 +105,4 @@ just chezmoi-all    # apply to the host and the devcontainer
 └── docs/             # Guides, hook design, and research
 ```
 
-Each directory has a README that documents it: [`dot_config/vale`](dot_config/vale/README.md), [`dot_config/dcg`](dot_config/dcg/README.md), [`dot_local/bin`](dot_local/bin/README.md), [`scripts/check`](scripts/check/README.md), [`scripts/inspect`](scripts/inspect/README.md), [`scripts/cloud`](scripts/cloud/README.md), and [`scripts/publish`](scripts/publish/README.md).
+Each directory has a README that documents it: [`dot_config`](dot_config/README.md), [`dot_config/vale`](dot_config/vale/README.md), [`dot_config/dcg`](dot_config/dcg/README.md), [`dot_local/bin`](dot_local/bin/README.md), [`scripts/check`](scripts/check/README.md), [`scripts/inspect`](scripts/inspect/README.md), [`scripts/cloud`](scripts/cloud/README.md), and [`scripts/publish`](scripts/publish/README.md).

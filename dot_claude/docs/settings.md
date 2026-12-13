@@ -23,7 +23,7 @@ Three keys hold lists that this file does not repeat, because the list changes a
 
 - `hooks` maps tool lifecycle events to shell commands, with a timeout per command. See [`hooks/README.md`](../hooks/README.md).
 - `enabledPlugins` and `extraKnownMarketplaces` register plugin marketplaces and switch individual plugins on or off. Manage them with `/plugin`, not by hand.
-- `statusLine` runs the status line command. See [Status line](#status-line) below.
+- `statusLine` runs the status line command. See [`dot_config/ccstatusline`](../../dot_config/ccstatusline/README.md).
 
 `settings-minimal.json` and `settings-vanilla.json` are the layers that the shell functions add. See [`cli/docs/modes.md`](../cli/docs/modes.md).
 
@@ -34,11 +34,3 @@ Three keys hold lists that this file does not repeat, because the list changes a
 The setting wins on interactive work, where gaps between turns are often longer than 5 minutes and would otherwise expire the entry. It loses on short bursts of back-to-back turns, and in any session that keeps invalidating the front of the prompt, because each invalidation is a fresh write at the higher price.
 
 For the arithmetic, what counts as a write, and what invalidates the prompt prefix, see [`docs/research/context/prompt-cache-ttl.md`](../../docs/research/context/prompt-cache-ttl.md).
-
-## Status line
-
-The status line is rendered by [ccstatusline](https://github.com/sirmalloc/ccstatusline), invoked from the `statusLine` block in `settings.json` as `npx -y ccstatusline@latest` and refreshed every 10 seconds. Claude Code pipes session context (cwd, model, git, and so on) to it on stdin.
-
-Run `npx ccstatusline@latest` with no flags for the interactive TUI that picks widgets, colours, and ordering. Choices persist to `~/.config/ccstatusline/settings.json`, which this repo tracks in [`dot_config/ccstatusline/`](../../dot_config/ccstatusline/), and are picked up on the next refresh.
-
-The separator glyphs need a Powerline-patched font. The setup flow installs [Powerline fonts](https://github.com/powerline/fonts); set your terminal to one of them afterwards, for example `Meslo LG M for Powerline`. Requires Node on `$PATH`.
