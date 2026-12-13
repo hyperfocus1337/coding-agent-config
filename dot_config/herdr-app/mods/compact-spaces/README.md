@@ -71,7 +71,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 
 | To                         | Do this                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                                                                               |
+| show a tab                 | click it, or press ⌥⌘1…9 for tab 1 to 9                                                                               |
 | step through the tabs      | ⌥⇧] for the next tab, ⌥⇧[ for the one before; both wrap                                                               |
 | go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
 | put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
@@ -86,14 +86,14 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 - A new space goes in the tab that shows.
 - A folder shows in each tab that has a space in it. An empty folder shows in every tab.
 - A worktree shows in the tab of its checkout. A move of the checkout takes its worktrees along, and the menu of a worktree has no Move to tab.
-- When a space from another tab comes in front, for example from ⌥⌘1…9, the picker or ⌘I, its tab shows.
+- When a space from another tab comes in front, for example from the picker or ⌘I, its tab shows.
 - A tab shows the space that was last in front in it.
 - A tab that does not show has a dot when a space in it needs you or is done.
 - The Agents list shows only the agents of the shown tab.
 - The Go to… list (⌘P) has a row for each tab, which opens and closes the spaces of that tab. Only the row of the shown tab starts open, or all rows with the Picker opens all tabs switch of the layout (see [picker-extras](../picker-extras/README.md#sidebar-tabs)).
 - A tab drag works in the Spaces header and in the Agents header. A release outside the header moves nothing.
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
-- ⌥⇧1…9 go by the place of a tab. After a move, ⌥⇧1 shows the tab that is now first.
+- ⌥⌘1…9 go by the place of a tab. After a move, ⌥⌘1 shows the tab that is now first.
 
 **Storage.** The tabs are in the shared key `compact-spaces.tabs` in `shared.json` in the app home.
 
@@ -111,12 +111,12 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | ⌘⇧O       | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
 | ⌃⇧↓       | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
 | ⌃⇧↑       | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
-| ⌥⇧1…9     | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⌘1…9     | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
 | ⌥⇧] ⌥⇧[   | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
 | `` ⌥⇧` `` | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
 | ⌃⇧← ⌃⇧→   | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `alt-shift-1` to `-9`, because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧1…9 into ⌃⇧⌘1…9 in every app, so bind `ctrl-shift-cmd-1` to `-9` instead. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-{, M-} and M-~, nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`. ⌥⇧[ ⌥⇧] and `` ⌥⇧` `` work because the Karabiner rule `bypass_mac_shift_option_bug.json` is off. While that rule is on, it turns ⌥⇧ and a key into ⌃⇧⌘ and that key in every app, so bind `ctrl-shift-cmd-[`, `-]` and `` -` `` instead. A program in a Herdr terminal no longer gets M-{, M-} and M-~, nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
@@ -168,7 +168,7 @@ From herdr-space-folders, these parts are not in this mod:
 - A folder on this computer that takes in another machine, with its header and spaces. `hc machine ls` lists no other machine.
 - Folders in the rail (a sidebar narrower than 160 px) show their tile, but take no drag.
 
-`space.select` (⌥⌘1…9) and the numbers in the rail still use Herdr's order.
+`space.select` and the numbers in the rail still use Herdr's order.
 
 ## Credits and license
 

@@ -26,7 +26,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`compact-spaces`)                                                     |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                                                          |
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                                                      |
-| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)                                       |
+| ⌥⌘1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)                                       |
 | ⌥⇧] ⌥⇧[ `` ⌥⇧` ``             | next, previous, last-shown sidebar tab (`compact-spaces`)                                                   |
 | ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)                                       |
 | ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)                                          |
@@ -40,12 +40,12 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                                                            |
 | ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                                                     |
 | ⌘1…9                          | `tab.select` (Herdr default)                                                                                |
-| ⌥⌘1…9                         | `space.select`, in place of the Herdr default ⌃1…9                                                          |
+| ⌥⌘1…9                         | `space.select` in a layout other than `compact`, in place of the Herdr default ⌃1…9                         |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                                                        |
 
 The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
 
-The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ do the Herdr `space.prev` and `space.next` of the `global` section, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
+The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
 The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 

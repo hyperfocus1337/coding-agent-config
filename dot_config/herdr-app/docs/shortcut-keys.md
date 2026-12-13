@@ -20,15 +20,15 @@ The macOS menu bar runs the Herdr commands and shows the key that `keys.json` bi
 
 The Herdr defaults are `defaults/keys.macos.json` of Herdr 0.1.18 in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json).
 
-| Keys       | Herdr default                  | What it did                      | Now                                                                                         | Replacement |
-| ---------- | ------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------- | ----------- |
-| ⌘⇧[ ⌘⇧]    | `tab.prev`, `tab.next`         | Went to the previous or next tab | `terminal` sends C-M-← C-M-→ for the Doom buffer keys. No action elsewhere.                 | ⇧← ⇧→       |
-| ⌃Tab ⌃⇧Tab | `tab.next`, `tab.prev`         | Went to the next or previous tab | `terminal` sends `C-<tab>` and `C-S-<tab>`. The `global` line acts only outside a terminal. | ⇧→ ⇧←       |
-| ⌃1…9       | `space.select:N`               | Went to space N                  | Goes to the program                                                                         | ⌥⌘1…9       |
-| ⌥⌫         | `send:\u0017` (C-w)            | Deleted back to the last space   | Sends ESC DEL (M-DEL), which deletes one word, as in cmux                                   | none needed |
-| ⌥← ⌥→      | `send:\u001bb`, `send:\u001bf` | Sent M-b and M-f                 | No line. Herdr itself sends the same text as Ghostty, as a key log of 2026-11-27 showed.    | none needed |
-| ⌘P         | `mod.open:picker`              | Opened the picker                | `mod.open:picker-extras`, a clone with the tab bar labels                                   | none needed |
-| ⌘V         | `terminal.paste`               | Pasted the clipboard             | `paste-image.paste`, which pastes text as before                                            | none needed |
+| Keys       | Herdr default                  | What it did                      | Now                                                                                         | Replacement                             |
+| ---------- | ------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- |
+| ⌘⇧[ ⌘⇧]    | `tab.prev`, `tab.next`         | Went to the previous or next tab | `terminal` sends C-M-← C-M-→ for the Doom buffer keys. No action elsewhere.                 | ⇧← ⇧→                                   |
+| ⌃Tab ⌃⇧Tab | `tab.next`, `tab.prev`         | Went to the next or previous tab | `terminal` sends `C-<tab>` and `C-S-<tab>`. The `global` line acts only outside a terminal. | ⇧→ ⇧←                                   |
+| ⌃1…9       | `space.select:N`               | Went to space N                  | Goes to the program                                                                         | ⌥⌘1…9, in a layout other than `compact` |
+| ⌥⌫         | `send:\u0017` (C-w)            | Deleted back to the last space   | Sends ESC DEL (M-DEL), which deletes one word, as in cmux                                   | none needed                             |
+| ⌥← ⌥→      | `send:\u001bb`, `send:\u001bf` | Sent M-b and M-f                 | No line. Herdr itself sends the same text as Ghostty, as a key log of 2026-11-27 showed.    | none needed                             |
+| ⌘P         | `mod.open:picker`              | Opened the picker                | `mod.open:picker-extras`, a clone with the tab bar labels                                   | none needed                             |
+| ⌘V         | `terminal.paste`               | Pasted the clipboard             | `paste-image.paste`, which pastes text as before                                            | none needed                             |
 
 This config also takes keys from the program in the terminal. The Herdr defaults leave these keys to the program:
 
@@ -116,7 +116,7 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 ### ⌥⌘ plus a letter
 
-Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`), ⌥⌘H (`app.hide_others`) and ⌥⌘T (here: `pane-to-tab.move`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: `space.select:N`) and ⌥⌘\` (here: `focus-last.agent`).
+Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`), ⌥⌘H (`app.hide_others`) and ⌥⌘T (here: `pane-to-tab.move`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: the `compact-spaces` sidebar tab keys in `layout:compact`, and `space.select:N` in another layout) and ⌥⌘\` (here: `focus-last.agent`).
 
 ### ⌃⌘ plus a letter
 
@@ -138,9 +138,9 @@ Do not take these keys for an action:
 
 - ⌃ and a letter goes to the program. Shells and editors use ⌃C, ⌃D, ⌃L, ⌃R, ⌃W, ⌃A, ⌃E, ⌃U, ⌃K, ⌃Z and ⌃[ (Escape).
 - ⌥ and a letter is a Raycast hotkey for every letter except A, and so are ⌥1, ⌥2 and ⌥3 (see `cheatsheets/raycast/hotkeys.md` in the notebook repository). Raycast acts before Herdr. ⌥A types a character on macOS.
-- ⇧⌥ and a letter is a Raycast hotkey for 17 letters: A to I, K to P, W and X.
+- ⇧⌥ and a letter is a Raycast hotkey for every letter except U, V and Z, and so are ⇧⌥1 to ⇧⌥5.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
-- ⇧⌥1…9, ⇧⌥[, ⇧⌥] and `` ⇧⌥` `` are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-! to M-(, M-{, M-} and M-~.
+- ⇧⌥[, ⇧⌥] and `` ⇧⌥` `` are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-{, M-} and M-~.
 - ⇧⌥↑ and ⇧⌥↓ are taken by `agent.prev` and `agent.next`. A program in a terminal no longer gets M-S-<up> and M-S-<down>.
 
 ### Pairs with no cost
