@@ -626,7 +626,6 @@ export default class Agents extends View {
             : div()
                 .flex_1()
                 .min_w(0)
-                .max_w(200)
                 .truncate()
                 .text_color(idle ? t.muted : t.foreground)
                 .child(name),
