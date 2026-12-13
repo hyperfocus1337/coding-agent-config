@@ -14,7 +14,7 @@ Herdr has no command to reopen a closed tab, and a closed tab ends its terminals
 
 ## How it works
 
-One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it when the spaces change, and a timer renders it every 2 seconds. Each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the running command of its first pane.
+One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. Herdr renders it when the spaces change, and a timer renders it every 2 seconds while macOS shows the Herdr window. Each render records, for each tab, its space, its position, its name (only if you named it), and the live folder and the running command of its first pane.
 
 `reopen` runs `tab.new` with that folder, command and name, in the old space at the old position. If the space is closed, the tab opens in the shown space. The tab gets a new terminal: the scrollback and the program state do not come back, and a tab with a split gets only its first pane. A tab that only a machine going offline hid is not recorded as closed. The same is true for a tab whose only pane [pane-to-tab](../pane-to-tab/README.md) moved into another tab: its program still runs in that pane.
 
@@ -49,6 +49,7 @@ Limits:
 - A reopened tab on another machine needs fish there.
 - The mod takes the last word of a Claude command as its task when the word has a space. A task of one word runs again.
 - A tab closed within 2 seconds of a new command can come back with the command before it.
+- While macOS does not show the Herdr window, Herdr does not render the mod (tested with a minimized window). A command that starts in that time is recorded within 2 seconds after the window shows again, and a tab that closes in that time comes back without it.
 
 ## Memory
 

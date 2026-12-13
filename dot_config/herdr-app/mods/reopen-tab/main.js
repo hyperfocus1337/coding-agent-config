@@ -17,6 +17,7 @@ import {
   readTextFile,
   home,
   exec,
+  window,
 } from "herdr";
 
 const KEEP = 20;
@@ -301,8 +302,11 @@ export default class ReopenTab extends View {
     // Process group ID -> {comms, session, at}, from probe().
     this.groups = new Map();
     // Herdr renders this window only when spaces() changes, so a command started in a tab is
-    // seen by this timer before the tab can close.
-    cx.timer.every(TRACK_MS, (cx) => cx.notify());
+    // seen by this timer before the tab can close. No redraw while the system does not show the
+    // Herdr window. window() is null in a check.
+    cx.timer.every(TRACK_MS, (cx) => {
+      if (window()?.visible !== false) cx.notify();
+    });
     cx.spawn(async (cx) => {
       for (;;) {
         if ((await nextCommand()) === "reopen") this.reopen();
