@@ -26,8 +26,9 @@ const TRACK_MS = 2000;
 const PROBE_MS = 10000;
 const LAUNCHER = "command $argv[2..]; exec $argv[1] -li";
 const SHELLS = new Set(["fish", "zsh", "bash", "sh", "nu"]);
-// The host command that gets back into a cas agent session, which exec.sh of
-// coding-agent-sandbox keeps on the terminal while the agent runs in the container.
+// The host command that gets back into a cas or cbx agent session, which exec.sh of
+// coding-agent-sandbox keeps on the terminal while the agent runs in the container, or in the
+// sandbox of Docker Sandboxes.
 const RESUME_LABEL = "coding-agent-sandbox.resume";
 
 // Claude's flags that pick a session, and whether each takes a value. A value is dropped only
@@ -112,7 +113,7 @@ function fishQuote(s) {
 // push or an rm does not run twice. Nothing running (run is null): the default shell.
 // shortcut: pi has no session file per process, so --continue takes another session when two pi
 // ran in one folder; read pi's session the way coding-agent-sandbox exec.sh does under cmux.
-// Each run has one of three shapes: {resume} (a cas label), {argv, launched, session} (a
+// Each run has one of three shapes: {resume} (a cas or cbx label), {argv, launched, session} (a
 // keys.json argv) or {argv, agent, session} (a typed command).
 function reopenArgv(run) {
   if (!run) return undefined;
@@ -257,8 +258,14 @@ function selfCheck() {
   const cas = { ...fg(["just"]), labels: { [RESUME_LABEL]: "cas resume claude s p" } };
   ok(same(runs(cas), { resume: "cas resume claude s p" }), "a cas label");
   ok(
+    same(runs({ ...cas, labels: { [RESUME_LABEL]: "cbx resume pi s /p" } }), {
+      resume: "cbx resume pi s /p",
+    }),
+    "a cbx label",
+  );
+  ok(
     same(runs({ ...cas, labels: { [RESUME_LABEL]: "rm -rf ~" } }), { argv: ["just"] }),
-    "a label that is no cas resume command is ignored",
+    "a label that is no cas or cbx resume command is ignored",
   );
   const keyed = fg(["fish", "-lic", LAUNCHER, "fish", "fish", "-C", "doom"], 1);
   ok(runs(keyed, { comms: ["fish", "fish"] }) === null, "a key-started program that ended");
@@ -361,10 +368,11 @@ export default class ReopenTab extends View {
     const fg = term.foreground;
     if (!fg?.argv?.length) return undefined;
     // exec.sh removes the label when the agent exits, and keeps it when the container stops,
-    // so that the session comes back as it does in cmux. Only a cas resume command runs, as
-    // the one cmux approval of exec.sh covers only that prefix.
+    // so that the session comes back as it does in cmux. Only a resume command of cas runs, as
+    // the one cmux approval of exec.sh covers only that prefix, or one of cbx, which is cas for
+    // the sandbox of Docker Sandboxes.
     const resume = term.labels?.[RESUME_LABEL];
-    if (resume?.startsWith("cas resume ")) return { resume };
+    if (/^(cas|cbx) resume /.test(resume ?? "")) return { resume };
     // Herdr starts a tab.new argv as `fish -lic LAUNCHER fish <argv>`. The program it starts
     // gets no process group of its own, so this fish stays the foreground while the program runs.
     const started = fg.argv[2] === LAUNCHER ? fg.argv.slice(4) : null;
