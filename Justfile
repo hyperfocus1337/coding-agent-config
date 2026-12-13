@@ -10,9 +10,9 @@ TEMPLATES := REPO / "templates"
 CLAUDE_HOME := env("CLAUDE_HOME", env("HOME") / ".claude")
 SKILL_CATALOG := REPO / "dot_claude/skills/install-skills/assets/skills.json"
 PLUGIN_CATALOG := REPO / "dot_claude/skills/install-plugins/assets/plugins.json"
-CONTAINER := "coding-agent-sandbox-devcontainer"
-CONTAINER_USER := "agent" # devcontainer runs as non-root `agent`; exec as root hits wrong $HOME + missing PATH
-CONTAINER_REPO := "/workspaces/groups/agents/coding-agent-config"
+# The sandbox of Docker Sandboxes that coding-agent-sandbox creates. It mounts this repository
+# at its path on the Mac. SBX_NAME names another sandbox, as it does for `just sbx` there.
+SANDBOX := env("SBX_NAME", "coding-agent-sandbox")
 
 # Recipes for Herdr state, such as the machines list. Kept beside the Herdr
 # documents; imported so `just --list` shows them here too.
@@ -26,18 +26,18 @@ import 'dot_config/herdr-app/justfile'
 default:
     @just --list --unsorted
 
-# Pull, then run chezmoi and extensions locally and inside the devcontainer (full refresh).
+# Pull, then run chezmoi and extensions locally and inside the sandbox (full refresh).
 [group('sync')]
 update-all:
     @echo "==> Pulling latest from origin/main"
     git pull origin main
     @echo "==> chezmoi diff: local (what apply will change)"
     @just chezmoi-diff
-    @echo "==> chezmoi diff: devcontainer (what apply will change)"
-    @just chezmoi-diff-devcontainer
-    @echo "==> Applying chezmoi (local + devcontainer)"
+    @echo "==> chezmoi diff: sandbox (what apply will change)"
+    @just chezmoi-diff-sandbox
+    @echo "==> Applying chezmoi (local + sandbox)"
     @just chezmoi-all
-    @echo "==> Installing extensions (local + devcontainer)"
+    @echo "==> Installing extensions (local + sandbox)"
     @just extensions-all
 
 # Pull the repo, then re-run chezmoi to refresh $HOME (light, local only).
@@ -51,28 +51,33 @@ pull:
 # --- chezmoi ---
 
 # Apply this repo to $HOME with chezmoi. Repo root is the chezmoi source dir.
-# --safe=false: in the devcontainer, ~/.claude and ~/.pi are separate volumes on one
-# btrfs device. chezmoi caches one temp dir per device ID, so an atomic rename from
-# ~/.claude into ~/.pi fails with "invalid cross-device link".
+# --safe=false: in the sandbox, as in the devcontainer, ~/.claude and ~/.pi are separate
+# mounts. chezmoi caches one temp dir per device ID, so an atomic rename from ~/.claude into
+# another mount fails with "invalid cross-device link".
 # Paths limit it to those targets: `just chezmoi ~/.claude/rules`.
 [group('chezmoi')]
 chezmoi *PATHS:
     chezmoi apply --safe=false --source "{{ REPO }}" --destination "{{ env('HOME') }}" {{ PATHS }}
 
-# *-devcontainer recipes: `-i $([ -t 0 ] && echo -t)` adds -t only when stdin is a terminal.
-# Agent shells have no TTY, and `docker exec -t` fails there with "the input device is not a TTY".
-# Run `just chezmoi` inside the devcontainer.
-[group('chezmoi')]
-chezmoi-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just chezmoi
+# Each *-sandbox recipe runs its recipe in the sandbox through this one. A stopped sandbox stays
+# stopped, because `sbx exec` would start it. `-i $([ -t 0 ] && echo -t)` adds -t only when
+# stdin is a terminal: an agent shell has none.
+[private]
+_sandbox RECIPE:
+    @sbx ls --format json | jq -e --arg name "{{ SANDBOX }}" 'any(.[]; .name == $name and .status == "running")' >/dev/null || { echo "The sandbox {{ SANDBOX }} does not run. Start it with: cbx --start" >&2; exit 1; }
+    sbx exec -w "{{ REPO }}" -i $([ -t 0 ] && echo -t) "{{ SANDBOX }}" just {{ RECIPE }}
 
-# Run `just chezmoi` both locally and inside the devcontainer.
+# Run `just chezmoi` inside the sandbox.
+[group('chezmoi')]
+chezmoi-sandbox: (_sandbox "chezmoi")
+
+# Run `just chezmoi` both locally and inside the sandbox.
 [group('chezmoi')]
 chezmoi-all:
     @echo "==> chezmoi: local"
     @just chezmoi
-    @echo "==> chezmoi: devcontainer"
-    @just chezmoi-devcontainer
+    @echo "==> chezmoi: sandbox"
+    @just chezmoi-sandbox
 
 # Preview what `just chezmoi` would change without writing anything.
 # Paths limit it to those targets.
@@ -80,10 +85,9 @@ chezmoi-all:
 chezmoi-diff *PATHS:
     chezmoi diff --source "{{ REPO }}" --destination "{{ env('HOME') }}" {{ PATHS }}
 
-# Run `just chezmoi-diff` inside the devcontainer.
+# Run `just chezmoi-diff` inside the sandbox.
 [group('chezmoi')]
-chezmoi-diff-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just chezmoi-diff
+chezmoi-diff-sandbox: (_sandbox "chezmoi-diff")
 
 # Track a $HOME file in this repo: `just chezmoi-add ~/.config/foo`.
 [group('chezmoi')]
@@ -97,18 +101,17 @@ chezmoi-add +PATHS:
 apm:
     "{{ SCRIPTS }}/extensions/apm/install.sh"
 
-# Run `just apm` inside the devcontainer.
+# Run `just apm` inside the sandbox.
 [group('apm')]
-apm-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just apm
+apm-sandbox: (_sandbox "apm")
 
-# Run `just apm` both locally and inside the devcontainer.
+# Run `just apm` both locally and inside the sandbox.
 [group('apm')]
 apm-all:
     @echo "==> apm: local"
     @just apm
-    @echo "==> apm: devcontainer"
-    @just apm-devcontainer
+    @echo "==> apm: sandbox"
+    @just apm-sandbox
 
 # Preview APM changes without writing (reads repo apm.yml, user scope).
 [group('apm')]
@@ -122,18 +125,17 @@ apm-diff:
 extensions:
     "{{ SCRIPTS }}/extensions/install.sh"
 
-# Run `just extensions` inside the devcontainer.
+# Run `just extensions` inside the sandbox.
 [group('extensions')]
-extensions-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just extensions
+extensions-sandbox: (_sandbox "extensions")
 
-# Run `just extensions` both locally and inside the devcontainer.
+# Run `just extensions` both locally and inside the sandbox.
 [group('extensions')]
 extensions-all:
     @echo "==> extensions: local"
     @just extensions
-    @echo "==> extensions: devcontainer"
-    @just extensions-devcontainer
+    @echo "==> extensions: sandbox"
+    @just extensions-sandbox
 
 # Update all installed plugin marketplaces from their sources.
 [group('extensions')]
@@ -167,18 +169,17 @@ pi-update:
     pi update --extensions
     pi update --models
 
-# Run `just pi-update` inside the devcontainer.
+# Run `just pi-update` inside the sandbox.
 [group('pi')]
-pi-update-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just pi-update
+pi-update-sandbox: (_sandbox "pi-update")
 
-# Run `just pi-update` both locally and inside the devcontainer.
+# Run `just pi-update` both locally and inside the sandbox.
 [group('pi')]
 pi-update-all:
     @echo "==> pi-update: local"
     @just pi-update
-    @echo "==> pi-update: devcontainer"
-    @just pi-update-devcontainer
+    @echo "==> pi-update: sandbox"
+    @just pi-update-sandbox
 
 # --- hooks ---
 
@@ -312,16 +313,15 @@ plugin-candidates:
 stale:
     @"{{ SCRIPTS }}/inspect/stale.sh"
 
-# Run `just stale` inside the devcontainer.
+# Run `just stale` inside the sandbox.
 [group('inspect')]
-stale-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} {{ CONTAINER }} just stale
+stale-sandbox: (_sandbox "stale")
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Cleanup
 # ──────────────────────────────────────────────────────────────────────────────
 
-# `-` on clean-stale-all: its devcontainer run exits 1 on abort, and the backups are unrelated.
+# `-` on clean-stale-all: its sandbox run exits 1 on abort, and the backups are unrelated.
 # Run `just clean-stale-all`, then `just clean-backups-all`.
 [group('cleanup')]
 clean:
@@ -333,20 +333,19 @@ clean:
 clean-stale:
     @"{{ SCRIPTS }}/inspect/stale.sh" --delete
 
-# Run `just clean-stale` inside the devcontainer.
+# Run `just clean-stale` inside the sandbox.
 [group('cleanup')]
-clean-stale-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just clean-stale
+clean-stale-sandbox: (_sandbox "clean-stale")
 
 # `-` on the local run: clean-stale exits 1 on abort or when only catalog rows remain,
-# and the devcontainer has its own stale paths and its own prompt.
-# Run `just clean-stale` both locally and inside the devcontainer.
+# and the sandbox has its own stale paths and its own prompt.
+# Run `just clean-stale` both locally and inside the sandbox.
 [group('cleanup')]
 clean-stale-all:
     @echo "==> clean-stale: local"
     -@just clean-stale
-    @echo "==> clean-stale: devcontainer"
-    @just clean-stale-devcontainer
+    @echo "==> clean-stale: sandbox"
+    @just clean-stale-sandbox
 
 # Remove timestamped settings.json backups
 [group('cleanup')]
@@ -363,15 +362,14 @@ clean-backups:
     read -r -p "Proceed? [y/N] " ans
     if [[ "$ans" == "y" || "$ans" == "Y" ]]; then rm -f "${files[@]}" && echo "Removed."; else echo "Aborted."; fi
 
-# Run `just clean-backups` inside the devcontainer.
+# Run `just clean-backups` inside the sandbox.
 [group('cleanup')]
-clean-backups-devcontainer:
-    docker exec -u {{ CONTAINER_USER }} -w {{ CONTAINER_REPO }} -i $([ -t 0 ] && echo -t) {{ CONTAINER }} just clean-backups
+clean-backups-sandbox: (_sandbox "clean-backups")
 
-# Run `just clean-backups` both locally and inside the devcontainer.
+# Run `just clean-backups` both locally and inside the sandbox.
 [group('cleanup')]
 clean-backups-all:
     @echo "==> clean-backups: local"
     @just clean-backups
-    @echo "==> clean-backups: devcontainer"
-    @just clean-backups-devcontainer
+    @echo "==> clean-backups: sandbox"
+    @just clean-backups-sandbox

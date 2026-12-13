@@ -38,7 +38,7 @@ The hooks show the method. Each hook is one `core.ts` that 4 agents share throug
 | Environment                                | How the configuration gets there                                                                                                          |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | macOS host                                 | `just chezmoi`                                                                                                                            |
-| Devcontainer                               | `just chezmoi-devcontainer`. The container has its own home directory, because the paths and the OS differ from the host                  |
+| Sandbox of Docker Sandboxes                | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                      |
 | Cloud session: claude.ai/code, Android, CI | A `SessionStart` hook runs [`bootstrap.sh`](templates/web/bootstrap.sh). The `install-bootstrap` skill writes that hook into a repository |
 
 ## Get started
@@ -47,10 +47,10 @@ The hooks show the method. Each hook is one `core.ts` that 4 agents share throug
 just extensions     # first install: chezmoi apply, hook dependencies, Claude plugins, APM dependencies
 just chezmoi-diff   # preview an apply, with no write
 just chezmoi        # apply the repository to $HOME
-just update-all     # pull, then refresh the host and the devcontainer
+just update-all     # pull, then refresh the host and the sandbox
 ```
 
-The `chezmoi`, `apm`, and `extensions` recipes each have a `-devcontainer` and an `-all` variant, so you can apply the same state to the host, the container, or both. Run `just` with no arguments to list every recipe.
+The `chezmoi`, `apm`, and `extensions` recipes each have a `-sandbox` and an `-all` variant, so you can apply the same state to the host, the sandbox of the coding-agent-sandbox repository, or both. A `-sandbox` recipe needs a sandbox that runs, and does not start a stopped one. Run `just` with no arguments to list every recipe.
 
 ## How the install works
 
@@ -83,7 +83,7 @@ Edit the source in this repository, not the installed file in `$HOME`: the next 
 ```sh
 just check-changed  # lint-code, Vale, and oxfmt on the changed and untracked files
 just hooks-check    # type-check the hooks and run the test of each one
-just chezmoi-all    # apply to the host and the devcontainer
+just chezmoi-all    # apply to the host and the sandbox
 ```
 
 ## Structure
