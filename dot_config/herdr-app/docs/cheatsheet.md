@@ -73,9 +73,9 @@ The `layout:compact` section sends these keys to the mod, so they act only in th
 
 #### `focus-last` mod
 
-| Shortcut  | Default | Action                        |
-| --------- | ------- | ----------------------------- |
-| `` ⌥ ` `` | unbound | Go back to the previous space |
+| Shortcut  | Default | Action                                                 |
+| --------- | ------- | ------------------------------------------------------ |
+| `` ⌥ ` `` | unbound | Go back to the previous space of the shown sidebar tab |
 
 #### `picker-extras` mod
 

@@ -29,7 +29,7 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon, and a row for each sidebar tab holds its spaces |
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                 |
 
-Herdr gives each mod only its own folder, so six chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, and `picker-extras/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
+Herdr gives each mod only its own folder, so seven chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl` and `picker-extras/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
 ## Kept window mods
 

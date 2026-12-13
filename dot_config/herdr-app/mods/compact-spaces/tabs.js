@@ -1,6 +1,6 @@
 // Sidebar tabs: named sets of spaces, such as Personal and Work. The spaces and agents lists show
 // the spaces of the selected tab. A space is in one tab; a space in no tab is in the first one. The
-// switch sidebar_tabs of the layout turns them on. compact-agents has a chezmoi copy of this file.
+// switch sidebar_tabs of the layout turns them on. Other mods have a chezmoi copy of this file.
 import { spaces, machines, shared, setShared, layoutOptions, run } from "herdr";
 
 const KEY = "compact-spaces.tabs";
