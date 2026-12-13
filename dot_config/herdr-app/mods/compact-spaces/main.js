@@ -504,11 +504,14 @@ export default class Spaces extends View {
     const marks = layoutOptions().space_marks;
     const dot = marks === "color";
     const emoji = dot && !tree && EMOJI.exec(w.name)?.[0];
+    // In a folder, a mark stands under the folder name. With no mark, the name stands there:
+    // 35 is the x of the folder name in folderHead (8 padding + 18 tile + 9 gap).
+    const inFolder = marks === "none" ? 35 : 26;
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
       .px(8)
-      .when(Boolean(folder), (el) => el.pl(26))
+      .when(Boolean(folder), (el) => el.pl(inFolder))
       .h(rowHeight({ tree }))
       .flex_none()
       .justify_center()

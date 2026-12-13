@@ -28,7 +28,7 @@ New (untracked) files do not count. A row with no changes shows nothing after th
 | ---------------- | ---------------------------------------------------------------------------------------------------------- |
 | Letter (default) | the coloured square                                                                                        |
 | Color            | a colour dot, as in the shipped Herdr layout; a leading emoji in place of the dot, and the name without it |
-| None             | no mark; the name stands at the left edge of the row                                                       |
+| None             | no mark; the name stands at the left edge of the row, or under the folder name for a space in a folder     |
 
 The heads of the Go to… list (⌘P) follow the same choice. A layout without that option keeps the square.
 
