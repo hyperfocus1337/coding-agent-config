@@ -164,7 +164,7 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
   );
   if (output === undefined && (!settings.all || notices.length === 0)) return;
   const report = `${output ?? ""}${settings.all ? notices.join("\n") : ""}`;
-  return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : "Fix the lint errors, rerun the relevant checks, then stop. Report any remaining failures.\n"}`;
+  return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : "Fix the lint errors, run `node ~/.claude/hooks/lint-code/repository.ts --changed` to check again, then stop. Report any remaining failures.\n"}`;
 }
 
 /**

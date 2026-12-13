@@ -298,6 +298,13 @@ try {
   assert.equal(full.status, 1);
   assert.ok(full.stderr.includes("old.py")); // Clean tracked files are included.
   assert.deepEqual(starts(), ["ruff", "ruff"]);
+  const changedOnly = (dir: string) =>
+    spawnSync(process.execPath, [`${hook}/repository.ts`, "--changed", dir], {
+      encoding: "utf8",
+      env,
+    });
+  assert.equal(changedOnly(repo).status, 0); // --changed leaves out clean tracked files.
+  assert.deepEqual(starts(), ["ruff", "ruff"]);
   const baseIo = nodeIo(repo);
   const unavailable: Io = {
     ...baseIo,
@@ -322,6 +329,11 @@ try {
   const failed = command();
   assert.equal(failed.status, 2, failed.stderr);
   assert.ok(failed.stderr.includes("Lint errors:"));
+  // The correction names the command for the same files, and that command finds the same errors.
+  assert.ok(failed.stderr.includes("lint-code/repository.ts --changed"));
+  const rerun = changedOnly(repo);
+  assert.equal(rerun.status, 1);
+  assert.ok(rerun.stderr.includes("space é.py"));
   clear();
   const final = command({ stop_hook_active: true });
   assert.equal(final.status, 0);

@@ -46,9 +46,19 @@ From this source repository, `just lint-code /path/to/repository` uses the same 
 
 The exit status is 0 only when selected checks pass. Lint errors, missing tools, timeouts, missing plugins, and selection failures return a nonzero status. The session toggle and the `enabled` repo key do not disable an explicit full check. The repo keys for single tools and `CLAUDE_LINT_DISABLE` still apply, so a repository can leave out a linter that it does not use. Only supported extensions are covered, not every file or language in the repository.
 
+### Changed files only
+
+With `--changed`, the command checks the same files as the stop hook: the changed and untracked files.
+
+```sh
+node ~/.claude/hooks/lint-code/repository.ts --changed
+```
+
+The correction message of the stop hook names this command, so the model can check its fix before it stops. The command reads nothing from stdin. `command.ts` needs a payload on stdin, and a command guard can block a pipe into `node`. The session toggle and the `enabled` repo key turn this check off, as they do for the hook. A coverage notice goes to stderr and does not change the exit status.
+
 ## Correction and verification
 
-Initial lint errors instruct the model to fix errors and rerun checks. Missing tools, timeouts, and adapter exceptions instead produce coverage notices without requesting correction. Notices for the same unavailable tool and reason are deduplicated within a check.
+Initial lint errors instruct the model to fix the errors and to run `repository.ts --changed`. Missing tools, timeouts, and adapter exceptions instead produce coverage notices without requesting correction. Notices for the same unavailable tool and reason are deduplicated within a check.
 
 Pi combines lint and type-check findings at the same boundary. It verifies after all automatic processing ends. Claude Code, Codex, and omp verify when `stop_hook_active` is true. Final failures are reports only, never another automatic correction request.
 
