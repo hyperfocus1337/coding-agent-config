@@ -68,3 +68,19 @@ PLAN.md
 {{ if eq (env `CLAUDE_CODE_REMOTE`) `true` }}
 .config/ccstatusline
 {{ end }}
+
+# Herdr app: the documents, the recipes and the editor types that herdr-app check writes are
+# for the repository only.
+.config/herdr-app/README.md
+.config/herdr-app/docs
+.config/herdr-app/justfile
+.config/herdr-app/mods/README.md
+.config/herdr-app/mods/*/README.md
+.config/herdr-app/mods/*/gpui-kit.d.ts
+.config/herdr-app/mods/*/jsconfig.json
+
+# The Herdr app runs on macOS only.
+{{ if ne .chezmoi.os `darwin` }}
+.config/herdr-app
+.chezmoiscripts/10-herdr-keys.sh
+{{ end }}

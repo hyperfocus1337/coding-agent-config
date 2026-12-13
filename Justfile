@@ -14,6 +14,10 @@ CONTAINER := "coding-agent-sandbox-devcontainer"
 CONTAINER_USER := "agent" # devcontainer runs as non-root `agent`; exec as root hits wrong $HOME + missing PATH
 CONTAINER_REPO := "/workspaces/groups/agents/coding-agent-config"
 
+# Recipes for Herdr state, such as the machines list. Kept beside the Herdr
+# documents; imported so `just --list` shows them here too.
+import 'dot_config/herdr-app/justfile'
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Setup & integration
 # ──────────────────────────────────────────────────────────────────────────────

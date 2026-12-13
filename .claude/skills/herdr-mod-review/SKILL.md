@@ -85,7 +85,7 @@ Check each finding before it goes into the report. Correct or drop a finding tha
 
 ### 9. Write
 
-Write `dot_config/herdr-app/docs/mod-reviews/<newest release>.md` with the template below. When the file exists, add `-2`, `-3` and so on to the name: the script takes the baseline of the next review from the newest name. chezmoi does not manage `docs/`: the file in the repository is the only copy, so no `/chezmoi apply` follows.
+Write `dot_config/herdr-app/docs/mod-reviews/<newest release>.md` with the template below. When the file exists, add `-2`, `-3` and so on to the name: the script takes the baseline of the next review from the newest name. chezmoi does not manage `docs/`: the file in the repository is the only copy, so no apply follows.
 
 - Report to the user in a few lines: the path of the report, the number of entries of each kind, and the most important proposed edit. Do not commit.
 

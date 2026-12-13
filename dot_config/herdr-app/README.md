@@ -1,6 +1,6 @@
 # Herdr app setup
 
-chezmoi manages `keys.json`, the `layouts/compact.json` layout and the mods in `mods/` (`dot_config/herdr-app/` in the chezmoi source, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start.
+chezmoi manages `keys.json`, the `layouts/compact.json` layout and the mods in `mods/` (`dot_config/herdr-app/` in this repository, `~/.config/herdr-app/` on disk). The Herdr app writes all other files in `~/.config/herdr-app` itself, and rewrites `AGENTS.md`, `frame/` and the shipped layouts and mods on every start.
 
 Herdr reloads `keys.json` live after `chezmoi apply`. It drops the key of a mod whose folder does not exist yet, so the `herdr-keys` script in `.chezmoiscripts` touches `keys.json` after an apply that adds or renames a mod. If the file is invalid, Herdr keeps the last good keys and writes the reason to `keys.error`. Check it with `herdr-app status`.
 

@@ -7,3 +7,7 @@ __pycache__/
 .ruff_cache/
 .claude/worktrees/
 node_modules/
+
+# Herdr mods: herdr-app check writes the editor types into a checked mod folder
+dot_config/herdr-app/mods/*/gpui-kit.d.ts
+dot_config/herdr-app/mods/*/jsconfig.json
