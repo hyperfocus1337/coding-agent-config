@@ -16,6 +16,12 @@ The palette entry "Go to space or tab…" (⌘⇧P) still opens the shipped pick
 
 The shipped picker scrolls its list past 320 px. This clone reads the Picker height choice of the layout, `picker_height` in `../../layouts/compact.json`: 320, 480, 640 or Full. Full lets the list grow until the popup reaches 0.8 of the window height, the `overlay.height` of `mod.json`. A layout without that option keeps 320 px.
 
+## Quiet spaces
+
+A space is quiet when it has no agent: no terminal in it reports a status, so `spaces()` gives it no `status`. A space with only an idle agent is not quiet. The shipped picker folds the quiet spaces into one "earlier" row, which Enter or a click opens until the picker closes. A filter shows the quiet spaces that match without the row opened.
+
+This clone reads the Fold quiet spaces switch of the layout, `picker_fold_quiet` in `../../layouts/compact.json`. Off, the list has no "earlier" row and shows the quiet spaces after the spaces with an agent. A layout without that option keeps the fold.
+
 ## Check and upgrade
 
 ```sh

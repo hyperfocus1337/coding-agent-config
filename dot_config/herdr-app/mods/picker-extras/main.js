@@ -103,9 +103,11 @@ export default class Picker extends View {
       for (const c of p.ctxs) out.push({ kind: "ctx", ...c });
     };
     busy.forEach(add);
+    // The Fold quiet spaces switch of the layout; off, the quiet spaces show after the busy ones.
+    const fold = layoutOptions().picker_fold_quiet !== false;
     if (quiet.length) {
-      out.push({ kind: "earlier", count: quiet.length });
-      if (this.showEarlier || f) quiet.forEach(add);
+      if (fold) out.push({ kind: "earlier", count: quiet.length });
+      if (!fold || this.showEarlier || f) quiet.forEach(add);
     }
     out.push({ kind: "new" });
     out.push({ kind: "space", machine: null });

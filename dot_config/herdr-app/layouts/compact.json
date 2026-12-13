@@ -30,6 +30,12 @@
         { "value": "full", "label": "Full" }
       ]
     },
+    "picker_fold_quiet": {
+      "kind": "switch",
+      "label": "Fold quiet spaces",
+      "description": "In the Go to… list (⌘P), the spaces with no agent fold into one \"earlier\" row. Off, they show after the spaces with an agent.",
+      "default": true
+    },
     "agents_first": {
       "kind": "switch",
       "label": "Agents above spaces",
