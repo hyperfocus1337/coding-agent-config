@@ -1,6 +1,6 @@
 # compact-tabs
 
-A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it.
+A clone of the shipped Herdr `tabs` mod (Herdr 0.1.18), made with `mod.clone`. The `tabs` block of `../../layouts/compact.json` uses it. A right-click on a tab opens [compact-menu](../compact-menu/README.md), the clone of the shipped menu that adds Move into current tab.
 
 ## Why it exists
 

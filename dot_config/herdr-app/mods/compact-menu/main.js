@@ -2,7 +2,9 @@
 // props moveTo: [{ id, name }], the sidebar tabs under Move to tab, ids, the spaces that go
 // there, and folders: [{ id, name }], the rows under Move to folder (id null: out of its folder).
 // The compact layout names it as its terminal_menu, so it is also the right-click menu of a
-// terminal, with Move to new tab for a pane of a split tab (the pane-to-tab mod).
+// terminal, with Move to new tab for a pane of a split tab (the pane-to-tab mod). compact-tabs
+// opens it for a tab, with Move into current tab for a tab of one terminal pane. The shown tab of
+// one pane has Move into left tab, or right tab, in both menus.
 // Each change has a "compact-menu" comment. See README.md.
 //
 // Context menus (Herdr's items). Opened as a popup with
@@ -12,7 +14,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, props, closeOverlay, openOverlay, theme, keys, window, terminals, spaces, panes, exec } from "herdr";
+import { run, props, closeOverlay, openOverlay, theme, keys, window, terminals, spaces, panes, exec, setShared } from "herdr"; // compact-menu: setShared
 import { moveToTab } from "./tabs.js"; // compact-menu
 import { drop } from "./folders.js"; // compact-menu
 
@@ -28,6 +30,16 @@ async function checkout(folder, on) {
   const common = await exec("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: folder, on });
   if (top.code !== 0 || common.code !== 0) return null;
   return common.stdout.trim() === `${top.stdout.trim()}/.git` ? "main" : "linked";
+}
+
+// compact-menu: the row that puts a one-pane tab into the tab beside it, as pane-to-tab.join does:
+// the tab on its left, or the tab on its right for the first tab. Settled tabs do not count.
+function joinRow(tab, args) {
+  const inTab = panes().filter((pane) => pane.tab === tab);
+  const tabs = spaces().find((s) => s.tabs.some((t) => t.id === tab))?.tabs ?? [];
+  const at = tabs.findIndex((t) => t.id === tab);
+  const side = tabs.slice(0, at).some((t) => !t.settled) ? "left" : tabs.slice(at + 1).some((t) => !t.settled) ? "right" : null;
+  return inTab.length === 1 && inTab[0].terminal && side ? [[`Move into ${side} tab`, "pane-to-tab.join", args]] : [];
 }
 
 function items(p, git) {
@@ -57,6 +69,7 @@ function items(p, git) {
             ]
           : []),
         ...(split ? [["Move to new tab", "pane-to-tab.move", { pane: tg.pane }]] : []), // compact-menu
+        ...joinRow(own?.tab, { pane: tg.pane }), // compact-menu
         ...(term
           ? [
               toProgram
@@ -68,12 +81,20 @@ function items(p, git) {
         ...(inTab ? [["Close pane", "pane.close", { pane: tg.pane }]] : []),
       ];
     }
-    case "tab":
+    case "tab": {
+      // compact-menu: a tab of one terminal pane can go into the shown tab of its space, as a split.
+      // The shown tab can go into the tab beside it.
+      const inTab = panes().filter((pane) => pane.tab === tg.id);
+      const space = spaces().find((s) => s.id === tg.space);
+      const joins = inTab.length === 1 && Boolean(inTab[0].terminal) && Boolean(space?.active) && space.tabs.some((t) => t.active && t.id !== tg.id);
       return [
         ["Rename", "tab.rename", { id: tg.id }],
         ["New tab", "tab.new", { space: tg.space }],
+        ...(joins ? [["Move into current tab", "pane-to-tab.pull", { tab: tg.id }]] : []), // compact-menu
+        ...(space?.active && space.tabs.some((t) => t.active && t.id === tg.id) ? joinRow(tg.id, {}) : []), // compact-menu
         ["Close", "tab.close", { id: tg.id }],
       ];
+    }
     case "space":
       return [
         ["Rename", "space.rename", { id: tg.id }],
@@ -103,7 +124,7 @@ function moveToFolder(id, folder) {
 const CAPTION = { "folder-move": "Move to folder", "tab-move": "Move to tab" }; // compact-menu
 
 function menuIcon(command, args) {
-  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" || command === "pane-to-tab.move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
+  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" || command === "pane-to-tab.move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" || command === "pane-to-tab.pull" || command === "pane-to-tab.join" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 
@@ -169,9 +190,9 @@ export default class Menu extends View {
     this.handle = cx.focus_handle();
     this.handle.focus();
     const p = props();
-    // compact-menu: the rows of a terminal are made one time. panes() is live, and a row that goes
-    // away while the menu is open puts Close pane where the row under it was.
-    this.fixed = p?.tab === "pane" ? items(p, null) : null;
+    // compact-menu: the rows of a terminal and of a tab are made one time. panes() and spaces() are
+    // live, and a row that goes away while the menu is open puts Close where the row under it was.
+    this.fixed = p?.tab === "pane" || p?.tab === "tab" ? items(p, null) : null;
     const space = p?.tab === "space" && spaces().find((s) => s.id === p.target?.id);
     const folder = space && place(space);
     if (folder)
@@ -190,6 +211,9 @@ export default class Menu extends View {
     else if (it[1] === "folder-move") moveToFolder(it[2].id, it[2].folder); // compact-menu
     // compact-menu: the pane-to-tab mod moves the focused pane, so the clicked pane gets focus first.
     else if (it[1] === "pane-to-tab.move") { run("pane.focus", it[2]); run(it[1]); }
+    // compact-menu: a mod command takes no arguments, so the tab goes to pane-to-tab in shared().
+    else if (it[1] === "pane-to-tab.join") run(it[1]); // compact-menu: it moves the shown tab
+    else if (it[1] === "pane-to-tab.pull") { setShared("pane-to-tab.pull", it[2].tab); run(it[1]); }
     else run(it[1], it[2]);
   }
 

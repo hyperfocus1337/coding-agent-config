@@ -124,11 +124,11 @@ Free with no cost: every letter except ⌃⌘Q (macOS Lock Screen). Herdr binds 
 
 ### Three modifiers plus a letter
 
-| Layer | Taken                                                        | Free                 |
-| ----- | ------------------------------------------------------------ | -------------------- |
-| ⌥⇧⌘   | Q, log out without a prompt (macOS); the arrows, `pane.swap` | every other letter   |
-| ⌃⇧⌘   | nothing                                                      | every letter and 1…9 |
-| ⌃⌥⌘   | the arrows ← →, Raycast window moves                         | every letter         |
+| Layer | Taken                                                                                     | Free                 |
+| ----- | ----------------------------------------------------------------------------------------- | -------------------- |
+| ⌥⇧⌘   | Q, log out without a prompt (macOS); T, here: `pane-to-tab.join`; the arrows, `pane.swap` | every other letter   |
+| ⌃⇧⌘   | nothing                                                                                   | every letter and 1…9 |
+| ⌃⌥⌘   | the arrows ← →, Raycast window moves                                                      | every letter         |
 
 The Karabiner rules `bypass_mac_shift_option_bug.json` and `bypass_mac_option_bug.json` are off since 2026-12-11. While they are on, they act in every app: the first turns ⇧⌥ and a key into ⌃⇧⌘ and that key, and the second turns ⌥ and a key into ⌃⌥⇧ and that key. An action on ⌃⇧⌘ or ⌃⌥⇧ then also fires on ⇧⌥ or ⌥ and the same key.
 
@@ -147,11 +147,11 @@ Do not take these keys for an action:
 
 Each pair below is free on both keys, so it needs no deleted line and loses no function.
 
-| Pattern                 | Letters                        |
-| ----------------------- | ------------------------------ |
-| ⌘ and ⌘⇧, same letter   | R, Z                           |
-| ⌥⌘ and ⌥⇧⌘, same letter | every letter except D, E, H, Q |
-| ⌥⌘ and ⌃⌘, same letter  | every letter except D, E, H, Q |
+| Pattern                 | Letters                           |
+| ----------------------- | --------------------------------- |
+| ⌘ and ⌘⇧, same letter   | R, Z                              |
+| ⌥⌘ and ⌥⇧⌘, same letter | every letter except D, E, H, Q, T |
+| ⌥⌘ and ⌃⌘, same letter  | every letter except D, E, H, Q, T |
 
 Unlike cmux, Herdr has free ⌘ and ⌘⇧ pairs. They keep the ⇧ convention of Claude and Pi with two modifiers.
 

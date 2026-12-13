@@ -138,6 +138,12 @@ function closedTabs(open, now, ready) {
   return [...open].filter(([id, t]) => !now.has(id) && ready.has(t.machine)).map(([, t]) => t);
 }
 
+// The closed tabs whose terminal shows in no pane. A tab also goes when its only pane moves into
+// another tab (the pane-to-tab mod): that program runs on, so the tab did not close.
+function notMoved(closed, ps) {
+  return closed.filter((t) => !ps.some((p) => p.terminal === t.terminal));
+}
+
 // Self-check of the closed-tab rules, run by herdr-app check.
 function selfCheck() {
   const ok = (cond, what) => {
@@ -156,6 +162,9 @@ function selfCheck() {
     "skips a machine not ready",
   );
   ok(closedTabs(open, new Map(open), new Set([null, "vps"])).length === 0, "nothing closed");
+  const went = [{ terminal: "t1" }, { terminal: "t2" }];
+  const left = notMoved(went, [{ terminal: "t2" }, { terminal: null }]);
+  ok(left.length === 1 && left[0] === went[0], "a tab whose pane moved did not close");
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(
     fishQuote("it's a\\b") === "'it\\'s a\\\\b'" && fishQuote("src/a.js") === "src/a.js",
@@ -316,6 +325,7 @@ export default class ReopenTab extends View {
         const tab = term && {
           space: s.id,
           machine: s.machine,
+          terminal: p.terminal,
           index: t.index,
           name: t.named ? t.name : undefined,
           folder: p.cwd ?? undefined,
@@ -331,7 +341,8 @@ export default class ReopenTab extends View {
         .filter((m) => m.layout === "ready")
         .map((m) => m.name),
     );
-    this.closed = [...this.closed, ...closedTabs(this.open, now, ready)].slice(-KEEP);
+    const closed = [...this.closed, ...closedTabs(this.open, now, ready)];
+    this.closed = notMoved(closed, ps).slice(-KEEP);
     this.open = now;
     // A process group that is no foreground any more is not probed again.
     const fgs = new Set(ts.map((x) => groupKey(machineOf(x.address), x.foreground?.pid)));

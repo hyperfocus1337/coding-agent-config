@@ -183,9 +183,10 @@ export default class Tabs extends View {
           .on_mouse_down("right", (_e, cx) => {
             cx.stop_propagation();
             openOverlay({
-              mod: "menu",
+              // compact-menu adds Move into current tab to the rows of the shipped menu.
+              mod: "compact-menu",
               kind: "popup",
-              width: 200,
+              width: 220,
               props: { tab: "tab", target: { id: c.id, space: space.id } },
             });
           })

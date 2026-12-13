@@ -6,6 +6,11 @@
       "title": "Move pane to new tab",
       "command": "pane-to-tab.move",
       "words": "split break detach convert pane tab"
+    },
+    {
+      "title": "Move tab into the tab beside it",
+      "command": "pane-to-tab.join",
+      "words": "split join merge attach convert pane tab"
     }
   ]
 }

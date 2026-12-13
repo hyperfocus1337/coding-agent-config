@@ -6,28 +6,28 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 ### Mods of the compact layout
 
-`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, and the layout names it as `terminal_menu`, the right-click menu of a terminal. Another layout shows the shipped mods, so these mods and their keys do nothing there.
+`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, compact-tabs opens it as the menu of a tab, and the layout names it as `terminal_menu`, the right-click menu of a terminal. Another layout shows the shipped mods, so these mods and their keys do nothing there.
 
-| Mod                                        | Keys                                          | What it does                                                                                              |
-| ------------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                                    |
-| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane |
-| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order       |
-| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                       |
+| Mod                                        | Keys                                          | What it does                                                                                                                               |
+| ------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                                                                     |
+| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab for a tab |
+| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⇧1…9 ⌥⇧[ ⌥⇧] `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                        |
+| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                        |
 
 ### Mods for every layout
 
 No layout block names these mods. ⌘P opens picker-extras as a popup, and the other six run in a kept window (see below).
 
-| Mod                                        | Keys                          | What it does                                                                             |
-| ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------- |
-| [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                   |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last              |
-| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs |
-| [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T                           | moves the focused pane of a split tab to a tab of its own                                |
-| [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                       |
-| [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon              |
-| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                             |
+| Mod                                        | Keys                          | What it does                                                                                                    |
+| ------------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                                          |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                     |
+| [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs                        |
+| [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T ⌥⇧⌘T                      | moves the focused pane of a split tab to a tab of its own, or the pane of a one-pane tab into the tab beside it |
+| [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                                              |
+| [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon                                     |
+| [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                    |
 
 Herdr gives each mod only its own folder, so five chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl` and `compact-menu/folders.js.tmpl` and `tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
