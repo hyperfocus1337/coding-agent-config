@@ -8,6 +8,8 @@ The shipped picker shows `tab.name`, which is the tab number for a tab that you 
 
 A tab with no agent status shows its program icon from the tab bar, in place of a dim dot. Typing in the search field also matches the label.
 
+The head of each space shows the mark of the sidebar: a coloured square with a letter, a colour dot with Space marks set to Color in the layout (`space_marks` in `../../layouts/compact.json`), or no mark with None.
+
 A tab with a working agent shows a spinner. With Agent spinners off in the layout (`agent_spinners` in `../../layouts/compact.json`), it shows a dot in the working colour.
 
 The palette entry "Go to space or tab…" (⌘⇧P) still opens the shipped picker, because Herdr writes the palette in `frame/` again at each start.

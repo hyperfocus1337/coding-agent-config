@@ -180,6 +180,12 @@ export default class Picker extends View {
 
     const row = (r) => {
       if (r.kind === "head") {
+        // The Space marks choice of the layout: a colour dot, or the leading emoji, in place of the letter
+        // square; with "none", no mark.
+        const marks = layoutOptions().space_marks;
+        const dot = marks === "color";
+        const emoji = dot && EMOJI.exec(r.w.name)?.[0];
+        const name = emoji ? r.w.name.slice(emoji.length).trimStart() : r.w.name;
         return h_flex()
           .px(10)
           .pt(10)
@@ -189,8 +195,10 @@ export default class Picker extends View {
           .text_size(11)
           .font_semibold()
           .text_color(t.dim)
-          .child(h_flex().size(18).rounded(5).bg(spaceColor(t, r.w)).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(r.w.name)))
-          .child(r.tab ? `${r.w.name} · ${r.tab}` : r.w.name);
+          .when(marks !== "none", (el) => el.child(dot
+            ? h_flex().size(18).items_center().justify_center().child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(spaceColor(t, r.w)))
+            : h_flex().size(18).rounded(5).bg(spaceColor(t, r.w)).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(r.w.name))))
+          .child(r.tab ? `${name} · ${r.tab}` : name);
       }
       if (r.kind === "earlier" || r.kind === "other") {
         const open = r.kind === "earlier" ? this.showEarlier : this.allTabs;

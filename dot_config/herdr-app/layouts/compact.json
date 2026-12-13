@@ -12,6 +12,17 @@
       "description": "Tabs such as Personal and Work above the spaces and agents lists. Each tab shows its own spaces and their agents.",
       "default": true
     },
+    "space_marks": {
+      "kind": "choice",
+      "label": "Space marks",
+      "description": "How spaces are marked in the sidebar and in the Go to… list (⌘P): a colour dot, a coloured square with the first letter, or no mark. A leading emoji of the name is the mark with Color and Letter.",
+      "default": "letter",
+      "choices": [
+        { "value": "color", "label": "Color" },
+        { "value": "letter", "label": "Letter" },
+        { "value": "none", "label": "None" }
+      ]
+    },
     "agent_spinners": {
       "kind": "switch",
       "label": "Agent spinners",

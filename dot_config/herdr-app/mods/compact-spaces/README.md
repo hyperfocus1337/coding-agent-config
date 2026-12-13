@@ -22,6 +22,16 @@ After the space name, the row shows the repo and the branch where they are not o
 
 New (untracked) files do not count. A row with no changes shows nothing after the branch.
 
+**Space marks.** Before the name, a row shows a coloured square with the first letter of the name, or with its leading emoji. The Space marks choice of the layout (`space_marks` in `../../layouts/compact.json`) changes the mark:
+
+| Choice           | Mark                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Letter (default) | the coloured square                                                                                        |
+| Color            | a colour dot, as in the shipped Herdr layout; a leading emoji in place of the dot, and the name without it |
+| None             | no mark; the name stands at the left edge of the row                                                       |
+
+The heads of the Go to… list (⌘P) follow the same choice. A layout without that option keeps the square.
+
 ## Folders
 
 | To                                  | Do this                                                                                                      |

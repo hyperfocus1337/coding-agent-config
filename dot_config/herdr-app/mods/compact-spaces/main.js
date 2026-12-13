@@ -9,7 +9,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, layoutOptions } from "herdr";
 import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
@@ -499,6 +499,11 @@ export default class Spaces extends View {
     const colors = shared("space.colors") ?? {};
     const color = colors[w.id] ?? "ansi6";
     const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
+    // The Space marks choice of the layout: a colour dot, or the leading emoji, in place of the letter
+    // square; with "none", no mark.
+    const marks = layoutOptions().space_marks;
+    const dot = marks === "color";
+    const emoji = dot && !tree && EMOJI.exec(w.name)?.[0];
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
@@ -546,8 +551,9 @@ export default class Spaces extends View {
           .gap(9)
           .items_center()
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
-          .when(!tree, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))))
-          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(w.name))
+          .when(!tree && !dot && marks !== "none", el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))))
+          .when(!tree && dot, el => el.child(h_flex().size(18).flex_none().items_center().justify_center().child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(fill))))
+          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(emoji ? w.name.slice(emoji.length).trimStart() : w.name))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
       );
   }

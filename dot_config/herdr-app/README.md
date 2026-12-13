@@ -12,7 +12,7 @@ Herdr reloads `keys.json` live after `chezmoi apply`. It drops the key of a mod 
 
 The `terminal_menu` of the layout is `compact-menu`, so a right-click in a terminal opens that clone of the shipped menu, with Move to new tab. compact-tabs opens the same clone for a tab, with Move into current tab. [mods/compact-menu/README.md](mods/compact-menu/README.md) tells what a Herdr upgrade needs.
 
-The card of the layout in Settings > Look has five options: Sidebar tabs, Agent spinners, Picker height, Fold quiet spaces and Agents above spaces. The READMEs of [compact-spaces](mods/compact-spaces/README.md#sidebar-tabs), [compact-agents](mods/compact-agents/README.md#agents-above-spaces) and [picker-extras](mods/picker-extras/README.md) describe them. Herdr saves the selected values in `settings.json`, which chezmoi does not manage.
+The card of the layout in Settings > Look has six options: Sidebar tabs, Space marks, Agent spinners, Picker height, Fold quiet spaces and Agents above spaces. The READMEs of [compact-spaces](mods/compact-spaces/README.md), [compact-agents](mods/compact-agents/README.md#agents-above-spaces) and [picker-extras](mods/picker-extras/README.md) describe them. Herdr saves the selected values in `settings.json`, which chezmoi does not manage.
 
 The layout puts `compact-spaces`, `compact-agents` and `compact-tabs` in place of the shipped `spaces`, `agents` and `tabs` mods. When you pick another layout in Settings > Look, these three mods and the sidebar tabs go away. The theme picker changes only colours. [mods/README.md](mods/README.md) lists which mods belong to the layout and which work in every layout.
 
