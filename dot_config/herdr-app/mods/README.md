@@ -17,13 +17,14 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 ### Mods for every layout
 
-No layout block names these mods. ⌘P opens picker-extras as a popup, and the other five run in a kept window (see below).
+No layout block names these mods. ⌘P opens picker-extras as a popup, and the other six run in a kept window (see below).
 
 | Mod                                        | Keys                          | What it does                                                                             |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------- |
 | [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                   |
 | [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last              |
 | [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs |
+| [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T                           | moves the focused pane of a split tab to a tab of its own                                |
 | [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                       |
 | [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon              |
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                             |
@@ -32,7 +33,7 @@ Herdr gives each mod only its own folder, so five chezmoi templates copy code be
 
 ## Kept window mods
 
-agent-notify, focus-last, jump-attention, paste-image and reopen-tab have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all five:
+agent-notify, focus-last, jump-attention, pane-to-tab, paste-image and reopen-tab have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all six:
 
 - Run `herdr-app do mod.open --name <mod>` once after the first install. Herdr then opens the window again at each start.
 - A layout switch closes the window, so the keys do nothing in another layout. Switch back, or run `mod.open` again.

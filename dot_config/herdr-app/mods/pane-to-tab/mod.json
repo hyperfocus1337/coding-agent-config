@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Pane to tab",
+  "palette": [
+    {
+      "title": "Move pane to new tab",
+      "command": "pane-to-tab.move",
+      "words": "split break detach convert pane tab"
+    }
+  ]
+}

@@ -62,6 +62,7 @@
     "cmd-`": "focus-last.tab",
     "cmd-alt-`": "focus-last.agent",
     "cmd-shift-t": "reopen-tab.reopen",
+    "cmd-alt-t": "pane-to-tab.move",
     "cmd-i": "jump-attention.next",
     "cmd-shift-i": "jump-attention.prev",
     "cmd-alt-e": "jump-attention.emacs",
