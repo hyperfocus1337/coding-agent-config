@@ -95,6 +95,8 @@ export default class AgentNotify extends View {
     // The agents that need you at the start get no banner.
     this.before = statuses(agents());
     this.busy = false;
+    // A timer, not render: Herdr does not render a window that macOS does not show, and that is
+    // when a banner is needed.
     cx.timer.every(EVERY, (cx) => {
       if (this.busy) return;
       const list = agents();

@@ -49,6 +49,7 @@ agent-notify, focus-last, jump-attention, pane-to-tab, paste-image and reopen-ta
 Things that the Herdr docs do not show, found while writing reopen-tab:
 
 - A kept window renders only when `spaces()` changes, not when a terminal changes. To render on a timer, use `cx.timer.every(ms, (cx) => cx.notify())`, as the shipped `agents` mod does.
+- Herdr does not render a mod while macOS does not show the window, also not after `cx.notify()` (tested with a minimized window). Timers and `nextCommand()` loops keep running, and `agents()` gives the live status there. Work that must happen in that time goes in a timer, as in agent-notify.
 - `writeTextFile(path, text, expected)` writes only when the file still has the text `expected`, and `null` means that the file must not exist. To overwrite a file, read it with `readTextFile` and give that text as `expected`. A write with an old `expected` rejects.
 - Herdr runs a `tab.new` argv as `fish -lic 'command $argv[2..]; exec $argv[1] -li' fish <argv>`. The program gets no process group of its own, so the `foreground` of the terminal is that fish. `ps -o pid=,comm= -g <pgid>` shows the real program.
 - `overlay.close` does not remove a kept window. To remove the window of a mod that you delete, first replace its `main.js` with a stub whose `init` calls `closeOverlay(props().overlay)`. When the window is gone from `herdr-app status`, delete the folder. A second instance, which links to the mods, loads the stub only at its next start.
