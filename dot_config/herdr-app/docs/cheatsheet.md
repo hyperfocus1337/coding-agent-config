@@ -98,13 +98,13 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 | Shortcut    | Default | Action                                                           |
 | ----------- | ------- | ---------------------------------------------------------------- |
 | `⌥ ⌘ 1`-`9` | unbound | Show sidebar tab 1-9                                             |
-| `⇧ ⌥ ]`     | unbound | Next sidebar tab                                                 |
-| `⇧ ⌥ [`     | unbound | Previous sidebar tab                                             |
+| `⇧ ⌥ →`     | unbound | Next sidebar tab                                                 |
+| `⇧ ⌥ ←`     | unbound | Previous sidebar tab                                             |
 | `` ⌥ ⌘ ` `` | unbound | Go back to the sidebar tab that showed before, else the next one |
 | `⇧ ⌃ ←`     | unbound | Move the shown sidebar tab one place left                        |
 | `⇧ ⌃ →`     | unbound | Move the shown sidebar tab one place right                       |
 
-The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ ]`, `⇧ ⌥ [` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so a program in it does not get `M-{`, `M-}`, `C-S-<left>` and `C-S-<right>`.
+The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
 
 ### Mouse
 

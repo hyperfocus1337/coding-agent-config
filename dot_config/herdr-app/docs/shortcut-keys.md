@@ -37,6 +37,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 | ⇧← ⇧→ ⇧↑ ⇧↓ | `tab.prev`, `tab.next`, the space above or below                                   | Shift+arrow, for example shift-select in Emacs                                                                                                                     |
 | ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only                                | C-S-up and C-S-down                                                                                                                                                |
 | ⇧⌥↑ ⇧⌥↓     | `agent.prev`, `agent.next`, the same as ⌘[ ⌘]                                      | M-S-<up> and M-S-<down>: the table row keys of `config.org` in markdown, and of org mode                                                                           |
+| ⇧⌥← ⇧⌥→     | the previous or next sidebar tab (`compact-spaces`), in `layout:compact` only      | M-S-<left> and M-S-<right>: the table column keys of `config.org` in markdown, and of org mode                                                                     |
 | ⌃⇧← ⌃⇧→     | move the shown sidebar tab left or right, in `layout:compact` only                 | C-S-left and C-S-right, for example shift-select by word in Emacs. `config.org` binds neither                                                                      |
 | ⌥\`         | `focus-last.back`                                                                  | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
 | ⌘\`         | `focus-last.tab`                                                                   | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
@@ -141,8 +142,9 @@ Do not take these keys for an action:
 - ⌥ and a letter is a Raycast hotkey for every letter except A, and so are ⌥1, ⌥2 and ⌥3 (see `cheatsheets/raycast/hotkeys.md` in the notebook repository). Raycast acts before Herdr. ⌥A types a character on macOS.
 - ⇧⌥ and a letter is a Raycast hotkey for every letter except U, V and Z, and so are ⇧⌥1 to ⇧⌥5.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
-- ⇧⌥[ and ⇧⌥] are taken by the `compact-spaces` sidebar tab keys in `layout:compact`, and `` ⇧⌥` `` is taken by `focus-last.agent`. A program in a terminal no longer gets M-{, M-} and M-~.
+- `` ⇧⌥` `` is taken by `focus-last.agent`. A program in a terminal no longer gets M-~.
 - ⇧⌥↑ and ⇧⌥↓ are taken by `agent.prev` and `agent.next`. A program in a terminal no longer gets M-S-<up> and M-S-<down>.
+- ⇧⌥← and ⇧⌥→ are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-S-<left> and M-S-<right>.
 
 ### Pairs with no cost
 

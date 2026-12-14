@@ -158,8 +158,8 @@
     "cmd-alt-7": "compact-spaces.tab-7",
     "cmd-alt-8": "compact-spaces.tab-8",
     "cmd-alt-9": "compact-spaces.tab-9",
-    "alt-shift-]": "compact-spaces.tab-next",
-    "alt-shift-[": "compact-spaces.tab-prev",
+    "alt-shift-right": "compact-spaces.tab-next",
+    "alt-shift-left": "compact-spaces.tab-prev",
     "cmd-alt-`": "compact-spaces.tab-toggle",
     "cmd-shift-c": "compact-tabs.copy-name"
   },
