@@ -20,9 +20,9 @@ Without a shared source, each agent and each machine keeps its own copy of the c
 
 [`dot_claude/README.md`](dot_claude/README.md) is the index of everything that lands in `~/.claude`, the settings included.
 
-## One source, four agents
+## One source, five agents
 
-Claude Code owns the file layout. The other 3 agents load the same files, so a rule or a hook has one copy.
+Claude Code owns the file layout. The other 4 agents load the same files, so a rule or a hook has one copy.
 
 | Agent       | How it gets the configuration                                                                                                     | Read more                                                                                |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -30,8 +30,9 @@ Claude Code owns the file layout. The other 3 agents load the same files, so a r
 | pi          | A symlink to `CLAUDE.md`, and extensions that load the commands, rules, and skills                                                | [`docs/agents/pi.md`](docs/agents/pi.md), [`dot_pi/agent`](dot_pi/agent/README.md)       |
 | omp         | Its own discovery of the Claude Code files, a `RULES.md` that chezmoi generates from the rules, and the pi adapter of each hook   | [`docs/agents/omp.md`](docs/agents/omp.md), [`dot_omp`](dot_omp/private_agent/README.md) |
 | Codex       | Symlinks, an `AGENTS.md` that chezmoi generates, and one hooks file. A command loads on demand through the `claude-command` skill | [`docs/agents/codex.md`](docs/agents/codex.md), [`dot_codex`](dot_codex/README.md)       |
+| Freehand    | A symlink to the skills, a link for each command, and one `pre_bash` hook: the destructive command guard. No `AGENTS.md`          | [`private_dot_freehand`](private_dot_freehand/README.md)                                 |
 
-The hooks show the method. Each hook is one `core.ts` that 4 agents share through 3 adapters, so a fix to a formatter or a linter reaches each agent at once. [`docs/hooks`](docs/hooks/README.md) gives the design, the [rules to write a hook](docs/hooks/authoring.md), the [limits of the hook API of each agent](docs/hooks/platforms.md), and the [decisions](docs/hooks/decisions.md). [`docs/hooks/performance`](docs/hooks/performance/README.md) gives the run time of each hook, measured on tool calls replayed from real transcripts.
+The hooks show the method. Each hook is one `core.ts` that Claude Code, pi, omp, and Codex share through 3 adapters, so a fix to a formatter or a linter reaches each agent at once. Freehand runs one hook, the destructive command guard. [`docs/hooks`](docs/hooks/README.md) gives the design, the [rules to write a hook](docs/hooks/authoring.md), the [limits of the hook API of each agent](docs/hooks/platforms.md), and the [decisions](docs/hooks/decisions.md). [`docs/hooks/performance`](docs/hooks/performance/README.md) gives the run time of each hook, measured on tool calls replayed from real transcripts.
 
 ## Three places to run
 
@@ -92,12 +93,13 @@ just chezmoi-all    # apply to the host and the sandbox
 .
 ├── apm.yml           # Manifest of the third-party skills that APM installs
 ├── Justfile          # Install, sync, check, and publish recipes
-├── .chezmoiscripts/  # Scripts that chezmoi runs on apply: binaries, language server, APM
+├── .chezmoiscripts/  # Scripts that chezmoi runs on apply: binaries, language server, APM, Freehand commands
 ├── dot_claude/       # ~/.claude: rules, commands, skills, hooks, mods, output styles, launch modes
 ├── dot_pi/           # ~/.pi: settings, the AGENTS.md symlink, and the extensions
 ├── dot_omp/          # ~/.omp: config and the generated RULES.md
 ├── dot_codex/        # ~/.codex: AGENTS.md, the hooks file, and the claude-command skill
 ├── dot_agents/       # ~/.agents: the skills symlink that Codex reads
+├── private_dot_freehand/  # ~/.freehand: the pre_bash hook and the skills symlink
 ├── dot_config/       # ~/.config: git hooks, Vale styles, dcg rule packs, fish functions, statusline
 ├── dot_local/        # ~/.local/bin: the rm guard, Linux only
 ├── scripts/          # check/, inspect/, extensions/, cloud/, publish/

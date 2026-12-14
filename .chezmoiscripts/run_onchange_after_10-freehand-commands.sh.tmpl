@@ -1,0 +1,33 @@
+#!/bin/bash
+#
+# Links each Claude Code command into ~/.freehand/commands, so that it is a slash command of
+# Freehand. Freehand reads NAME.md from one flat directory, so the link of git/commit/single.md is
+# git-commit-single.md, and the command is /git-commit-single. private_dot_freehand/README.md gives
+# the limits. chezmoi runs this script again when a command is added, removed or renamed:
+# {{ glob (joinPath .chezmoi.sourceDir "dot_claude/commands/**/*.md") | join "\n" | sha256sum }}
+# shortcut: `chezmoi apply <path>` skips scripts, run `just chezmoi` after you add a command.
+set -eu
+
+src="$HOME/.claude/commands"
+dst="$HOME/.freehand/commands"
+[ -d "$src" ] || exit 0
+mkdir -p "$dst"
+# Remove the links of an earlier run, so that a command that is gone leaves no link. A file of
+# your own in this directory is not such a link, and stays.
+for link in "$dst"/*.md; do
+  case "$(readlink "$link" 2>/dev/null || true)" in ../../.claude/commands/*) rm "$link" ;; esac
+done
+linked=0
+while read -r file; do
+  name="$(printf %s "${file%.md}" | tr / -)"
+  # Freehand loads no other name, and gives no error for one.
+  if ! [[ $name =~ ^[a-z0-9][a-z0-9_-]{0,39}$ ]]; then
+    echo "freehand-commands: Freehand cannot load the name /$name, skipped $file" >&2
+  elif [ -e "$dst/$name.md" ] || [ -L "$dst/$name.md" ]; then
+    echo "freehand-commands: $dst/$name.md exists, skipped $file" >&2
+  else
+    ln -s "../../.claude/commands/$file" "$dst/$name.md"
+    linked=$((linked + 1))
+  fi
+done < <(cd "$src" && find . -name '*.md' ! -name README.md | sed 's|^\./||' | sort)
+echo "freehand-commands: $linked commands linked in $dst"
