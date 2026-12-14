@@ -20,15 +20,16 @@ The macOS menu bar runs the Herdr commands and shows the key that `keys.json` bi
 
 The Herdr defaults are `defaults/keys.macos.json` of Herdr 0.1.18 in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json).
 
-| Keys       | Herdr default                  | What it did                      | Now                                                                                         | Replacement                             |
-| ---------- | ------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------- |
-| ⌘⇧[ ⌘⇧]    | `tab.prev`, `tab.next`         | Went to the previous or next tab | `terminal` sends C-M-← C-M-→ for the Doom buffer keys. No action elsewhere.                 | ⇧← ⇧→                                   |
-| ⌃Tab ⌃⇧Tab | `tab.next`, `tab.prev`         | Went to the next or previous tab | `terminal` sends `C-<tab>` and `C-S-<tab>`. The `global` line acts only outside a terminal. | ⇧→ ⇧←                                   |
-| ⌃1…9       | `space.select:N`               | Went to space N                  | Goes to the program                                                                         | ⌥⌘1…9, in a layout other than `compact` |
-| ⌥⌫         | `send:\u0017` (C-w)            | Deleted back to the last space   | Sends ESC DEL (M-DEL), which deletes one word, as in cmux                                   | none needed                             |
-| ⌥← ⌥→      | `send:\u001bb`, `send:\u001bf` | Sent M-b and M-f                 | No line. Herdr itself sends the same text as Ghostty, as a key log of 2026-11-27 showed.    | none needed                             |
-| ⌘P         | `mod.open:picker`              | Opened the picker                | `mod.open:picker-extras`, a clone with the tab bar labels                                   | none needed                             |
-| ⌘V         | `terminal.paste`               | Pasted the clipboard             | `paste-image.paste`, which pastes text as before                                            | none needed                             |
+| Keys       | Herdr default                  | What it did                        | Now                                                                                                      | Replacement                             |
+| ---------- | ------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| ⌘⇧[ ⌘⇧]    | `tab.prev`, `tab.next`         | Went to the previous or next tab   | `terminal` sends C-M-← C-M-→ for the Doom buffer keys. No action elsewhere.                              | ⇧← ⇧→                                   |
+| ⌃Tab ⌃⇧Tab | `tab.next`, `tab.prev`         | Went to the next or previous tab   | `terminal` sends `C-<tab>` and `C-S-<tab>`. The `global` line acts only outside a terminal.              | ⇧→ ⇧←                                   |
+| ⌃1…9       | `space.select:N`               | Went to space N                    | Goes to the program                                                                                      | ⌥⌘1…9, in a layout other than `compact` |
+| ⌥⌘[ ⌥⌘]    | `space.prev`, `space.next`     | Went to the previous or next space | In `layout:compact`, the previous or next sidebar tab (`compact-spaces`). The default in another layout. | ⇧↑ ⇧↓                                   |
+| ⌥⌫         | `send:\u0017` (C-w)            | Deleted back to the last space     | Sends ESC DEL (M-DEL), which deletes one word, as in cmux                                                | none needed                             |
+| ⌥← ⌥→      | `send:\u001bb`, `send:\u001bf` | Sent M-b and M-f                   | No line. Herdr itself sends the same text as Ghostty, as a key log of 2026-11-27 showed.                 | none needed                             |
+| ⌘P         | `mod.open:picker`              | Opened the picker                  | `mod.open:picker-extras`, a clone with the tab bar labels                                                | none needed                             |
+| ⌘V         | `terminal.paste`               | Pasted the clipboard               | `paste-image.paste`, which pastes text as before                                                         | none needed                             |
 
 This config also takes keys from the program in the terminal. The Herdr defaults leave these keys to the program:
 
@@ -38,6 +39,7 @@ This config also takes keys from the program in the terminal. The Herdr defaults
 | ⌃⇧↑ ⌃⇧↓     | move the space up or down, in `layout:compact` only                                | C-S-up and C-S-down                                                                                                                                                |
 | ⇧⌥↑ ⇧⌥↓     | `agent.prev`, `agent.next`, the same as ⌘[ ⌘]                                      | M-S-<up> and M-S-<down>: the table row keys of `config.org` in markdown, and of org mode                                                                           |
 | ⇧⌥← ⇧⌥→     | the previous or next sidebar tab (`compact-spaces`), in `layout:compact` only      | M-S-<left> and M-S-<right>: the table column keys of `config.org` in markdown, and of org mode                                                                     |
+| ⇧⌥[ ⇧⌥]     | the previous or next sidebar tab (`compact-spaces`), in `layout:compact` only      | M-{ and M-}, the Emacs paragraph keys. `config.org` binds neither                                                                                                  |
 | ⌃⇧← ⌃⇧→     | move the shown sidebar tab left or right, in `layout:compact` only                 | C-S-left and C-S-right, for example shift-select by word in Emacs. `config.org` binds neither                                                                      |
 | ⌥\`         | `focus-last.back`                                                                  | the dead key for a grave accent (à) on the US layout, checked in the app                                                                                           |
 | ⌘\`         | `focus-last.tab`                                                                   | s-\` in Kitty mode, which `config.org` does not bind. macOS has "Move focus to next window" on this key, but Herdr gets it first, checked in the app on 2026-12-11 |
@@ -118,7 +120,7 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 ### ⌥⌘ plus a letter
 
-Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`), ⌥⌘H (`app.hide_others`) and ⌥⌘T (here: `pane-to-tab.move`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (the space above or below), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: the `compact-spaces` sidebar tab keys in `layout:compact`, and `space.select:N` in another layout) and ⌥⌘\` (here: `compact-spaces.tab-toggle` in `layout:compact`).
+Free with no cost: every letter except ⌥⌘D (macOS shows or hides the Dock), ⌥⌘E (here: `jump-attention.emacs`), ⌥⌘H (`app.hide_others`) and ⌥⌘T (here: `pane-to-tab.move`). Other ⌥⌘ keys that are taken: ⌥⌘[ ⌥⌘] (here: the previous or next sidebar tab of `compact-spaces` in `layout:compact`, and `space.prev`, `space.next` in another layout), ⌥⌘ and an arrow (`pane.go`), ⌥⌘1…9 (here: the `compact-spaces` sidebar tab keys in `layout:compact`, and `space.select:N` in another layout) and ⌥⌘\` (here: `compact-spaces.tab-toggle` in `layout:compact`).
 
 ### ⌃⌘ plus a letter
 
@@ -145,6 +147,7 @@ Do not take these keys for an action:
 - `` ⇧⌥` `` is taken by `focus-last.agent`. A program in a terminal no longer gets M-~.
 - ⇧⌥↑ and ⇧⌥↓ are taken by `agent.prev` and `agent.next`. A program in a terminal no longer gets M-S-<up> and M-S-<down>.
 - ⇧⌥← and ⇧⌥→ are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-S-<left> and M-S-<right>.
+- ⇧⌥[ and ⇧⌥] are taken by the `compact-spaces` sidebar tab keys in `layout:compact`. A program in a terminal no longer gets M-{ and M-}.
 
 ### Pairs with no cost
 

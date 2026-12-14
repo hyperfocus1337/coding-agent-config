@@ -80,7 +80,7 @@ Tabs such as Personal and Work in the middle of the Spaces and Agents headers. E
 | To                         | Do this                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | show a tab                 | click it, or press ⌥⌘1…9 for tab 1 to 9                                                                               |
-| step through the tabs      | ⌥⇧→ for the next tab, ⌥⇧← for the one before; both wrap                                                               |
+| step through the tabs      | ⌥⌘], ⌥⇧] or ⌥⇧→ for the next tab, ⌥⌘[, ⌥⇧[ or ⌥⇧← for the one before; all wrap                                        |
 | go back to the tab before  | `` ⌥⌘` ``                                                                                                             |
 | put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
 | put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
@@ -115,20 +115,20 @@ The right-click menu of a space is [compact-menu](../compact-menu/README.md), a 
 
 The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
 
-| Key       | Command                                 | Does                                                           |
-| --------- | --------------------------------------- | -------------------------------------------------------------- |
-| ⇧↓ ⌥⌘]    | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑ ⌥⌘[    | `compact-spaces.prev`                   | shows the space above in the list                              |
-| ⌘O        | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
-| ⌘⇧O       | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
-| ⌃⇧↓       | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑       | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
-| ⌥⌘1…9     | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
-| ⌥⇧→ ⌥⇧←   | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
-| `` ⌥⌘` `` | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
-| ⌃⇧← ⌃⇧→   | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
+| Key                     | Command                                 | Does                                                           |
+| ----------------------- | --------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓                      | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑                      | `compact-spaces.prev`                   | shows the space above in the list                              |
+| ⌘O                      | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O                     | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
+| ⌃⇧↓                     | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑                     | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
+| ⌥⌘1…9                   | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⌘] ⌥⌘[ ⌥⇧] ⌥⇧[ ⌥⇧→ ⌥⇧← | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
+| `` ⌥⌘` ``               | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
+| ⌃⇧← ⌃⇧→                 | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`. A program in a Herdr terminal no longer gets M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`, and ⌥⌘[ ⌥⌘] do not run `space.prev` and `space.next`. A program in a Herdr terminal no longer gets M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 

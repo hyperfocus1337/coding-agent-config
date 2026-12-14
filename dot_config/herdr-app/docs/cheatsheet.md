@@ -39,12 +39,12 @@ No entry in `keys.json` can rebind the escape hatch. Herdr renames the files it 
 
 ### Original
 
-| Shortcut | Action         |
-| -------- | -------------- |
-| `⌘ N`    | New space      |
-| `⇧ F2`   | Rename space   |
-| `⌥ ⌘ [`  | Previous space |
-| `⌥ ⌘ ]`  | Next space     |
+| Shortcut | Action                                       |
+| -------- | -------------------------------------------- |
+| `⌘ N`    | New space                                    |
+| `⇧ F2`   | Rename space                                 |
+| `⌥ ⌘ [`  | Previous space (not in the `compact` layout) |
+| `⌥ ⌘ ]`  | Next space (not in the `compact` layout)     |
 
 ### Modified
 
@@ -60,14 +60,14 @@ Herdr consumes `⇧ ↑ ↓` before the terminal, so org-mode `S-<up>` and `S-<d
 
 #### `compact-spaces` mod
 
-| Shortcut       | Default | Action                                  |
-| -------------- | ------- | --------------------------------------- |
-| `⇧ ↑`, `⌥ ⌘ [` | unbound | Previous space in the sidebar list      |
-| `⇧ ↓`, `⌥ ⌘ ]` | unbound | Next space in the sidebar list          |
-| `⇧ ⌃ ↑`        | unbound | Move space one place up                 |
-| `⇧ ⌃ ↓`        | unbound | Move space one place down               |
-| `⌘ O`          | unbound | Next space with uncommitted changes     |
-| `⇧ ⌘ O`        | unbound | Previous space with uncommitted changes |
+| Shortcut | Default | Action                                  |
+| -------- | ------- | --------------------------------------- |
+| `⇧ ↑`    | unbound | Previous space in the sidebar list      |
+| `⇧ ↓`    | unbound | Next space in the sidebar list          |
+| `⇧ ⌃ ↑`  | unbound | Move space one place up                 |
+| `⇧ ⌃ ↓`  | unbound | Move space one place down               |
+| `⌘ O`    | unbound | Next space with uncommitted changes     |
+| `⇧ ⌘ O`  | unbound | Previous space with uncommitted changes |
 
 The `layout:compact` section sends these keys to the mod, so they act only in the `compact` layout. They follow the order of the sidebar list, folders included, and wrap at the end. `⌘ O` and `⇧ ⌘ O` look only at the spaces of the shown sidebar tab. In another layout, `⇧ ⌃ ↑ ↓`, `⌘ O` and `⇧ ⌘ O` do nothing. Herdr consumes `⇧ ⌃ ↑ ↓` before the terminal, so org-mode `C-S-<up>` and `C-S-<down>` do not reach Emacs inside Herdr.
 
@@ -95,16 +95,16 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 
 #### `compact-spaces` mod
 
-| Shortcut    | Default | Action                                                           |
-| ----------- | ------- | ---------------------------------------------------------------- |
-| `⌥ ⌘ 1`-`9` | unbound | Show sidebar tab 1-9                                             |
-| `⇧ ⌥ →`     | unbound | Next sidebar tab                                                 |
-| `⇧ ⌥ ←`     | unbound | Previous sidebar tab                                             |
-| `` ⌥ ⌘ ` `` | unbound | Go back to the sidebar tab that showed before, else the next one |
-| `⇧ ⌃ ←`     | unbound | Move the shown sidebar tab one place left                        |
-| `⇧ ⌃ →`     | unbound | Move the shown sidebar tab one place right                       |
+| Shortcut                  | Default | Action                                                           |
+| ------------------------- | ------- | ---------------------------------------------------------------- |
+| `⌥ ⌘ 1`-`9`               | unbound | Show sidebar tab 1-9                                             |
+| `⌥ ⌘ ]`, `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
+| `⌥ ⌘ [`, `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
+| `` ⌥ ⌘ ` ``               | unbound | Go back to the sidebar tab that showed before, else the next one |
+| `⇧ ⌃ ←`                   | unbound | Move the shown sidebar tab one place left                        |
+| `⇧ ⌃ →`                   | unbound | Move the shown sidebar tab one place right                       |
 
-The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
+The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⌥ ⌘ [ ]`, `⇧ ⌥ [ ]`, `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`. Herdr consumes the sidebar tab keys before the terminal, so the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, the paragraph keys `M-{` and `M-}`, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
 
 ### Mouse
 

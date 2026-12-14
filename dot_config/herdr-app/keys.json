@@ -141,8 +141,6 @@
   "layout:compact": {
     "shift-down": "compact-spaces.next",
     "shift-up": "compact-spaces.prev",
-    "cmd-alt-]": "compact-spaces.next",
-    "cmd-alt-[": "compact-spaces.prev",
     "cmd-o": "compact-spaces.changes-next",
     "cmd-shift-o": "compact-spaces.changes-prev",
     "ctrl-shift-up": "compact-spaces.up",
@@ -160,6 +158,10 @@
     "cmd-alt-9": "compact-spaces.tab-9",
     "alt-shift-right": "compact-spaces.tab-next",
     "alt-shift-left": "compact-spaces.tab-prev",
+    "alt-shift-]": "compact-spaces.tab-next",
+    "alt-shift-[": "compact-spaces.tab-prev",
+    "cmd-alt-]": "compact-spaces.tab-next",
+    "cmd-alt-[": "compact-spaces.tab-prev",
     "cmd-alt-`": "compact-spaces.tab-toggle",
     "cmd-shift-c": "compact-tabs.copy-name"
   },

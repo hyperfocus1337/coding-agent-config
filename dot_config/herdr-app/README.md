@@ -23,11 +23,12 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | Keys                          | Action                                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                                                      |
-| ⇧↑ ⇧↓ ⌥⌘[ ⌥⌘]                 | the space above or below in the list (`compact-spaces`)                                                     |
+| ⇧↑ ⇧↓                         | the space above or below in the list (`compact-spaces`)                                                     |
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                                                          |
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                                                      |
 | ⌥⌘1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)                                       |
-| ⌥⇧→ ⌥⇧← ⌥⌘\`                  | next, previous, last-shown sidebar tab (`compact-spaces`)                                                   |
+| ⌥⌘[ ⌥⌘] ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→       | previous or next sidebar tab (`compact-spaces`)                                                             |
+| ⌥⌘\`                          | last-shown sidebar tab (`compact-spaces`)                                                                   |
 | ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)                                       |
 | ⌥\` ⌘\` ⌥⇧\`                  | go back to the previous space, tab or agent session (`focus-last`)                                          |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                                               |
@@ -45,7 +46,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 
 Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
 
-The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
+The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⇧[ ⌥⇧] and ⌥⇧← ⌥⇧→ go to the program, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
 The commands run as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 
