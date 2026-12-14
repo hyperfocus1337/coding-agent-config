@@ -28,7 +28,7 @@ herdr-sandbox-rm:
 # A Docker sandbox (sbx) as a Herdr machine. The sandbox must exist (`sbx ls`,
 # `sbx --cloud ls`); sbx reaches it by name, so the machine gets the same name.
 # A cloud sandbox is marked --temp, because it expires (1 hour by default).
-# See docs/guides/docker-sandboxes.md in coding-agent-sandbox.
+# See docs/sandboxes/connections.md in coding-agent-sandbox.
 #
 # A machine with `sbx exec` as its command starts a stopped local sandbox again 2 seconds
 # after each stop. For the sandbox of coding-agent-sandbox, use `just sbx herdr-add` there.
