@@ -171,6 +171,16 @@ macOS has "Move focus to next window" on `` ⌘ ` ``, but Herdr gets the key fir
 
 The key is in the `layout:compact` section, so it acts only in the `compact` layout. A toast shows the copied text.
 
+#### `tab-to-space` mod
+
+| To                             | Do this                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| Move a tab to another space    | In the `compact` layout, right-click the tab and select Move to space…                  |
+| Move the shown tab             | Press `⇧ ⌘ P` and run Move tab to space…                                                |
+| Select the space in the dialog | Type to filter, press `↑` or `↓`, then `↩`, or click the space. `Esc` closes the dialog |
+
+The mod has no key. The programs and their scrollback go with the tab, and the shown space stays. A click on the toast goes to the tab. A split tab arrives with its panes side by side.
+
 ---
 
 ## Panes and focus
@@ -382,15 +392,16 @@ Keys live in `~/.config/herdr-app/keys.json`, kept in chezmoi as `dot_config/her
 
 Commands with no key in the defaults or in `keys.json`. Bind them in `keys.json`, or run them from the command palette or with `herdr-app do <command>`.
 
-| Command             | Action                        |
-| ------------------- | ----------------------------- |
-| `space.close`       | Close space                   |
-| `space.move`        | Move space to an index        |
-| `tab.settle`        | Put a tab away on this screen |
-| `pane.rename`       | Rename pane                   |
-| `pane.resize`       | Move the nearest pane border  |
-| `terminal.scroll`   | Scroll the terminal history   |
-| `window.maximize`   | Maximize window, or back      |
-| `window.close`      | Close window                  |
-| `app.show_all`      | Show all apps                 |
-| `app.check_updates` | Check for updates             |
+| Command               | Action                              |
+| --------------------- | ----------------------------------- |
+| `space.close`         | Close space                         |
+| `space.move`          | Move space to an index              |
+| `tab.settle`          | Put a tab away on this screen       |
+| `tab-to-space.choose` | Move the shown tab to another space |
+| `pane.rename`         | Rename pane                         |
+| `pane.resize`         | Move the nearest pane border        |
+| `terminal.scroll`     | Scroll the terminal history         |
+| `window.maximize`     | Maximize window, or back            |
+| `window.close`        | Close window                        |
+| `app.show_all`        | Show all apps                       |
+| `app.check_updates`   | Check for updates                   |

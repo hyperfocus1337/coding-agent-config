@@ -4,7 +4,7 @@ A clone of the shipped Herdr `menu` mod (Herdr 0.1.21), the right-click menu. [c
 
 ## Why it exists
 
-The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [folders](../compact-spaces/README.md#folders) and the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space, and the two moves of [pane-to-tab](../pane-to-tab/README.md) to the menu of a terminal and the menu of a tab.
+The shipped menu has a fixed list of items, and a mod cannot add an item to it. This clone adds the [folders](../compact-spaces/README.md#folders) and the [sidebar tabs](../compact-spaces/README.md#sidebar-tabs) of compact-spaces to the menu of a space, the two moves of [pane-to-tab](../pane-to-tab/README.md) to the menu of a terminal and the menu of a tab, and the move of [tab-to-space](../tab-to-space/README.md) to the menu of a tab.
 
 ## What it adds
 
@@ -19,6 +19,8 @@ Under Zoom, the menu of a terminal shows Move to new tab, with the key of `pane-
 Above Close, the menu of a tab shows Move into current tab. The row shows only for a tab of the shown space that is not the shown tab and has one terminal pane. A click puts the pane of that tab into the shown tab, as a split on the right of the focused pane, and the clicked tab goes away. The row puts the tab in `shared("pane-to-tab.pull")` and runs `pane-to-tab.pull`, because a mod command takes no arguments. It needs the kept window of pane-to-tab.
 
 The shown tab of one terminal pane has Move into left tab in both menus: above Close in the menu of the tab, and under Zoom in the menu of its terminal, with the key of `pane-to-tab.join` at the right. The row reads Move into right tab for the first tab of the space, and it does not show for the only tab. A click runs `pane-to-tab.join`.
+
+Above Close, the menu of a tab also shows Move to space…. The row shows for a tab whose panes all hold a terminal, in a space of this computer, when this computer has another space. A click opens the dialog of [tab-to-space](../tab-to-space/README.md) for the clicked tab, and a choice there moves the tab. The key of `tab-to-space.choose` shows at the right when it has one; that key opens the dialog for the shown tab. The row needs the kept window of tab-to-space.
 
 The rows of a terminal menu and of a tab menu are made when the menu opens and do not change while it is open. A row that goes away would put Close where the row under it was: Move to new tab when the other pane of the tab exits, as in the shipped terminal menu, or Move into current tab when its tab gets a second pane.
 

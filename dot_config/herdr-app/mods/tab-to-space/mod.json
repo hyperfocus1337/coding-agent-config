@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Tab to space",
+  "palette": [
+    {
+      "title": "Move tab to space…",
+      "command": "tab-to-space.choose",
+      "words": "send transfer tab space other"
+    }
+  ]
+}

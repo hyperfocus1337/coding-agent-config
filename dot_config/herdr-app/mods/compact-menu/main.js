@@ -4,7 +4,8 @@
 // The compact layout names it as its terminal_menu, so it is also the right-click menu of a
 // terminal, with Move to new tab for a pane of a split tab (the pane-to-tab mod). compact-tabs
 // opens it for a tab, with Move into current tab for a tab of one terminal pane. The shown tab of
-// one pane has Move into left tab, or right tab, in both menus.
+// one pane has Move into left tab, or right tab, in both menus. The menu of a tab also has Move to
+// space…, which opens the dialog of the tab-to-space mod.
 // Each change has a "compact-menu" comment. See README.md.
 //
 // Context menus (Herdr's items). Opened as a popup with
@@ -87,11 +88,15 @@ function items(p, git) {
       const inTab = panes().filter((pane) => pane.tab === tg.id);
       const space = spaces().find((s) => s.id === tg.space);
       const joins = inTab.length === 1 && Boolean(inTab[0].terminal) && Boolean(space?.active) && space.tabs.some((t) => t.active && t.id !== tg.id);
+      // compact-menu: a tab of terminal panes can go to another space of this computer, as in
+      // movable and targets of the tab-to-space mod.
+      const toSpace = inTab.length > 0 && inTab.every((pane) => pane.terminal) && Boolean(space) && !space.machine && spaces().some((s) => s.id !== space.id && !s.machine);
       return [
         ["Rename", "tab.rename", { id: tg.id }],
         ["New tab", "tab.new", { space: tg.space }],
         ...(joins ? [["Move into current tab", "pane-to-tab.pull", { tab: tg.id }]] : []), // compact-menu
         ...(space?.active && space.tabs.some((t) => t.active && t.id === tg.id) ? joinRow(tg.id, {}) : []), // compact-menu
+        ...(toSpace ? [["Move to space…", "tab-to-space.choose", { tab: tg.id }]] : []), // compact-menu
         ["Close", "tab.close", { id: tg.id }],
       ];
     }
@@ -124,7 +129,7 @@ function moveToFolder(id, folder) {
 const CAPTION = { "folder-move": "Move to folder", "tab-move": "Move to tab" }; // compact-menu
 
 function menuIcon(command, args) {
-  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" || command === "pane-to-tab.move" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" || command === "pane-to-tab.pull" || command === "pane-to-tab.join" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
+  const name = command.endsWith(".close") ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "folder-move" ? (args?.folder ? "folder" : "minus") : command === "tab-move" || command === "pane-to-tab.move" || command === "tab-to-space.choose" ? "chevron-right" : command === "app.help" ? "terminal" : command === "app.theme" ? "settings" : command === "pane.split" || command === "pane-to-tab.pull" || command === "pane-to-tab.join" ? (args?.direction === "down" ? "panel-bottom" : "panel-right") : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 
@@ -214,6 +219,9 @@ export default class Menu extends View {
     // compact-menu: a mod command takes no arguments, so the tab goes to pane-to-tab in shared().
     else if (it[1] === "pane-to-tab.join") run(it[1]); // compact-menu: it moves the shown tab
     else if (it[1] === "pane-to-tab.pull") { setShared("pane-to-tab.pull", it[2].tab); run(it[1]); }
+    // compact-menu: the command opens the dialog for the shown tab, so the menu opens it for the
+    // clicked tab. 460 is WIDTH of the tab-to-space mod.
+    else if (it[1] === "tab-to-space.choose") openOverlay({ mod: "tab-to-space", kind: "dialog", width: 460, props: it[2] });
     else run(it[1], it[2]);
   }
 

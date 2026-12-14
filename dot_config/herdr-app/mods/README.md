@@ -8,16 +8,16 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 `../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, compact-tabs opens it as the menu of a tab, and the layout names it as `terminal_menu`, the right-click menu of a terminal. Another layout shows the shipped mods, so these mods and their keys do nothing there.
 
-| Mod                                        | Keys                                          | What it does                                                                                                                               |
-| ------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                                                                     |
-| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab for a tab |
-| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⌘1…9 ⌥⇧[ ⌥⇧] `` ⌥⌘` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                        |
-| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                        |
+| Mod                                        | Keys                                          | What it does                                                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [compact-agents](compact-agents/README.md) | none                                          | a clone of the shipped `agents` mod: the session title on its own line                                                                                        |
+| [compact-menu](compact-menu/README.md)     | none                                          | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab and Move to space… for a tab |
+| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥⌘1…9 ⌥⇧[ ⌥⇧] `` ⌥⌘` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                                           |
+| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                           | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                                           |
 
 ### Mods for every layout
 
-No layout block names these mods. ⌘P opens picker-extras as a popup, and the other six run in a kept window (see below).
+No layout block names these mods. ⌘P opens picker-extras as a popup, and the other seven run in a kept window (see below).
 
 | Mod                                        | Keys                          | What it does                                                                                                                 |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -28,12 +28,13 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                                                           |
 | [picker-extras](picker-extras/README.md)   | ⌘P                            | a clone of the shipped `picker` mod: tabs show their tab bar label and icon, and a row for each sidebar tab holds its spaces |
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                 |
+| [tab-to-space](tab-to-space/README.md)     | none                          | moves a tab into another space, from a dialog that lists the spaces                                                          |
 
-Herdr gives each mod only its own folder, so seven chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl` and `picker-extras/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
+Herdr gives each mod only its own folder, so eight chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl`, `picker-extras/tabs.js.tmpl` and `tab-to-space/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
 ## Kept window mods
 
-agent-notify, focus-last, jump-attention, pane-to-tab, paste-image and reopen-tab have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all six:
+agent-notify, focus-last, jump-attention, pane-to-tab, paste-image, reopen-tab and tab-to-space have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all seven:
 
 - Run `herdr-app do mod.open --name <mod>` once after the first install. Herdr then opens the window again at each start.
 - A layout switch closes the window, so the keys do nothing in another layout. Switch back, or run `mod.open` again.
