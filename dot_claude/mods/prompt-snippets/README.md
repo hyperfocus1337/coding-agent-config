@@ -9,6 +9,8 @@ mod (a hooks module), so it rewrites the text you send, as Pi does.
 
 ## Install
 
+`enabledPlugins` in [`modify_private_settings.json.tmpl`](../../modify_private_settings.json.tmpl) lists this plugin, so Claude Code installs it at the next start. To install it by hand:
+
 ```bash
 claude plugin install prompt-snippets@local-mods --scope user
 ```
