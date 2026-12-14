@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Check the hooks in dot_claude/hooks that have moved to TypeScript:
 #   1. tsc over each mod (hooks/register.ts) against the Claude Code types,
-#   2. tsc over each pi, omp, and Codex adapter (pi.ts, omp.ts, command.ts),
+#   2. tsc over each pi, omp, Codex, and Freehand adapter (pi.ts, omp.ts,
+#      command.ts, freehand.ts),
 #      the Codex wrappers in dot_codex/hooks, and the git hooks in
 #      dot_config/git/hooks against the pi types,
 #   3. tsc over each test/check.ts in dot_claude/hooks against both sets of
@@ -100,7 +101,7 @@ cat >"${WORK}/node.tsconfig.json" <<JSON
     "types": ["node"],
     "paths": { "@earendil-works/pi-coding-agent": ["${PI_PACKAGE}/dist/index.d.ts"] }
   },
-  "include": ["${HOOKS}/*/pi.ts", "${HOOKS}/*/omp.ts", "${HOOKS}/*/command.ts", "${HOOKS}/*/repository.ts", "${CODEX_HOOKS}/*.ts", "${CODEX_HOOKS}/test/*.ts", "${GIT_HOOKS}/*/main.ts", "${GIT_HOOKS}/*/test/*.ts"]
+  "include": ["${HOOKS}/*/pi.ts", "${HOOKS}/*/omp.ts", "${HOOKS}/*/command.ts", "${HOOKS}/*/freehand.ts", "${HOOKS}/*/repository.ts", "${CODEX_HOOKS}/*.ts", "${CODEX_HOOKS}/test/*.ts", "${GIT_HOOKS}/*/main.ts", "${GIT_HOOKS}/*/test/*.ts"]
 }
 JSON
 

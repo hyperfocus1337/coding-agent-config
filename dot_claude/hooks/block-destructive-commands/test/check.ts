@@ -1,6 +1,6 @@
 /**
- * Checks ../core.ts with stub dcg results, ../io.ts with stub dcg scripts, and
- * ../pi.ts with a stub pi. The last group runs the installed dcg and is
+ * Checks ../core.ts with stub dcg results, ../io.ts with stub dcg scripts,
+ * ../freehand.ts with a stub binary, and ../pi.ts with a stub pi. The last group runs the installed dcg and is
  * skipped when ~/.local/bin/dcg is missing.
  *
  * Run: node test/check.ts, from the hook directory.
@@ -290,6 +290,45 @@ const timed = spawnSync("sh", [new URL("../guard.sh", import.meta.url).pathname]
 assert.equal(timed.status, 2, "internal timeout blocks before the agent timeout");
 assert.equal(await check("ls", nodeIo(tmp, binary)), FAILURE);
 
+// Freehand: a denial is a nonzero exit, with a reason on stderr that fits in
+// the 1000 characters that Freehand gives the model.
+const freehand = (input: string, off = "", env = home) =>
+  spawnSync("node", [new URL("../freehand.ts", import.meta.url).pathname], {
+    cwd: repo,
+    env: { ...process.env, HOME: env, AGENT_HOOKS_DISABLE: off },
+    input,
+    encoding: "utf8",
+  });
+const event = JSON.stringify({ event: "pre_bash", session: "s", cwd: repo, command });
+const long = JSON.stringify({
+  hookSpecificOutput: {
+    permissionDecision: "deny",
+    permissionDecisionReason: `BLOCKED by dcg\n\nReason: reset discards work\n\n${"x".repeat(2000)}\n\nRule: core.git:reset-hard\n\napprove it with: dcg allow-once 123456`,
+    ruleId: "core.git:reset-hard",
+    packId: "core.git",
+  },
+});
+writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${long}'\n`, { mode: 0o755 });
+result = freehand(event);
+assert.equal(result.status, 2, "a denial blocks");
+assert.equal(
+  result.stderr,
+  `Blocked by dcg: reset discards work\nRule: core.git:reset-hard\nUser approval: dcg allow-once 123456\n\n${APPROVAL_HINT}\n`,
+);
+assert.ok(result.stderr.length < 1000, "the reason fits in what Freehand keeps");
+assert.equal(freehand(event, "block-destructive-commands").status, 0, "session toggle");
+for (const bad of ["not json", "null", JSON.stringify({ cwd: repo })]) {
+  result = freehand(bad);
+  assert.equal(result.status, 2, "a malformed event blocks");
+  assert.equal(result.stderr, `${FAILURE}\n`);
+}
+writeFileSync(binary, "#!/bin/sh\ncat >/dev/null\n", { mode: 0o755 });
+result = freehand(event);
+assert.equal(result.status, 0, "an allowed command runs");
+assert.equal(result.stderr, "");
+rmSync(binary);
+assert.equal(freehand(event).stderr, `${FAILURE}\n`, "missing dcg");
+
 // pi: only a bash call with a string command reaches dcg.
 type Handler = (event: unknown, ctx: unknown) => Promise<unknown>;
 let handler: Handler | undefined;
@@ -321,6 +360,17 @@ if (existsSync(DCG)) {
   assert.match(blocked.reason, /core\.git:reset-hard/);
   assert.match(blocked.reason, /dcg allow-once \d{6}\b/);
   assert.ok(blocked.reason.endsWith(APPROVAL_HINT), "pi adds the approval hint");
+  const real = freehand(
+    JSON.stringify({ cwd: tmp, command: "git reset --hard HEAD~1" }),
+    "",
+    process.env.HOME,
+  );
+  assert.equal(real.status, 2, "Freehand blocks git reset --hard");
+  assert.match(
+    real.stderr,
+    /^Blocked by dcg: .*\nRule: core\.git:reset-hard\nUser approval: dcg allow-once \d{6}\n/,
+  );
+  assert.ok(real.stderr.length < 1000);
 
   // pi dialog: the first denial goes to the agent, a retry asks, only in the
   // TUI, and only for a confirmable denial.

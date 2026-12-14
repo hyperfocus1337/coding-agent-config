@@ -1,12 +1,13 @@
 # block-destructive-commands
 
-Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) (destructive_command_guard) denies, for example `git reset --hard`, `rm -rf` outside a temporary directory, or `DROP TABLE`. dcg is a Rust binary with its own rule packs. This folder holds the pi and omp adapter and a shell wrapper for Claude Code and Codex. Each adapter checks the standard hook toggles before it runs dcg.
+Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) (destructive_command_guard) denies, for example `git reset --hard`, `rm -rf` outside a temporary directory, or `DROP TABLE`. dcg is a Rust binary with its own rule packs. This folder holds the pi and omp adapter, a shell wrapper for Claude Code and Codex, and the Freehand adapter. Each adapter checks the standard hook toggles before it runs dcg.
 
 | Agent       | Adapter                                                                                    | Loaded by                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Claude Code | [`guard.sh --ask`](guard.sh), `PreToolUse` on `Bash\|PowerShell\|Monitor`, the first entry | `hooks` in `dot_claude/modify_private_settings.json.tmpl`                                          |
 | Codex       | [`guard.sh`](guard.sh), the first `PreToolUse` handler on `Bash`                           | `dot_codex/modify_hooks.json`                                                                      |
 | pi and omp  | [`pi.ts`](pi.ts): `tool_call` on bash returns `{ block, reason }`                          | `extensions` in `dot_pi/agent/modify_settings.json` and `dot_omp/private_agent/private_config.yml` |
+| Freehand    | [`freehand.ts`](freehand.ts): `pre_bash` exits 2 with the reason on stderr                 | `hooks.pre_bash` in `private_dot_freehand/modify_config.json`                                      |
 
 ## Install
 
@@ -34,6 +35,7 @@ The hook fails closed. A missing dcg binary, execution error, invalid JSON, or a
 - **Claude Code and Codex:** [`guard.sh`](guard.sh) uses Node to run dcg with a 5 s timeout and converts nonzero exits and execution failures to blocking exit 2. It preserves successful dcg output, including JSON denials and approval codes. Node must be on `PATH`; a missing Node blocks too. The outer hook timeout is 10 s so the wrapper can report its internal timeout first.
 - **Codex limitation:** a failure to start the wrapper itself, or an outer hook timeout, can still fail open. The wrapper cannot handle a failure outside its own process.
 - **pi and omp:** [`core.ts`](core.ts) blocks on a hook JSON `permissionDecision: "deny"`, exit 1, execution failures, timeouts, and invalid responses. Exit 0 with empty output, `{}`, or an explicit allow passes.
+- **Freehand:** [`freehand.ts`](freehand.ts) uses `core.ts` as pi does, and exits 2 on a denial, on a failure, and on an event that it cannot read. Freehand blocks on each nonzero exit, on a hook that cannot start, and on its 10 s hook timeout. A missing Node blocks too.
 
 ## Fast approval
 
@@ -43,11 +45,11 @@ The agent must see the denial first, because the reason of a Claude Code `ask` g
 
 A confirmation does not register a dcg exception: `dcg allow-once list` does not show it, and dcg does not get a spare code for the same command. The agent transcript records the call.
 
-| Agent       | Prompt on the retry                                                                   | Shown when                                                       |
-| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Claude Code | `guard.sh --ask` changes `deny` to `ask`, and Claude Code shows its permission prompt | `permission_mode` is `default`, `acceptEdits`, `plan`, or `auto` |
-| pi          | `pi.ts` shows a `ctx.ui.confirm` dialog with the command and the dcg reason           | `ctx.mode` is `tui`                                              |
-| Codex, omp  | None                                                                                  | Never                                                            |
+| Agent                | Prompt on the retry                                                                   | Shown when                                                       |
+| -------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Claude Code          | `guard.sh --ask` changes `deny` to `ask`, and Claude Code shows its permission prompt | `permission_mode` is `default`, `acceptEdits`, `plan`, or `auto` |
+| pi                   | `pi.ts` shows a `ctx.ui.confirm` dialog with the command and the dcg reason           | `ctx.mode` is `tui`                                              |
+| Codex, omp, Freehand | None                                                                                  | Never                                                            |
 
 In all other cases, the hook denies each run with the dcg reason, which holds the `dcg allow-once` code, and an approval hint: show the user the command, the reason, the rule ID, and the code; the user runs the code with `!` or in a terminal; then retry the unchanged command. This hint replaces the dcg procedure that was in `rules/tools.md`, so the agent reads it only after a block.
 
@@ -66,6 +68,12 @@ omp loads the same `pi.ts`, not the extension that `dcg install --omp` writes. T
 - `dcg doctor` reports the omp extension as missing.
 - A local PTY call in omp (`pty: true`) through a cmd or PowerShell shell is checked as POSIX. The generated extension maps that shell to its own dialect.
 
+## Freehand
+
+`freehand.ts` reads the `pre_bash` event from stdin and runs `dcg hook` in the session directory, through the same `core.ts` and `io.ts` as `pi.ts`. Freehand gives the model the first 1000 characters of the reason. The full dcg reason is longer, and the `dcg allow-once` code is at its end. So `freehand.ts` sends only the `Reason:` line, the rule ID, the `dcg allow-once` command, and the approval hint.
+
+A Freehand hook can only block, so a retry shows no prompt. To approve one run, run `dcg allow-once <actual-code>` in a terminal in the same environment, then let the agent retry the unchanged command.
+
 ## Toggle
 
 Use the standard [`toggle-hook`](../toggle-hook/README.md) controls in Claude Code, pi, and omp:
@@ -80,7 +88,7 @@ The first command changes the session state. The flags change persistent reposit
 
 All adapters read `AGENT_HOOKS_DISABLE` as hook names separated by spaces or commas. They also read `agent-hook.block-destructive-commands.enabled` through `git config --type=bool --get`. A repository value wins over a global value. A session disable wins over both. An unset or invalid value keeps dcg on.
 
-Claude Code and Codex use the hook process directory for the git config read; pi and omp use the session directory. The check does not follow a `cd` or `git -C` inside the command. In Codex, set the variable before launch or change the git config in your own terminal, because Codex has no `/toggle-hook` command.
+Claude Code and Codex use the hook process directory for the git config read; pi, omp, and Freehand use the session directory. The check does not follow a `cd` or `git -C` inside the command. In Codex and Freehand, set the variable before launch or change the git config in your own terminal, because they have no `/toggle-hook` command.
 
 In a cloud session the hook is off. [`bootstrap.sh`](../../../templates/web/bootstrap.sh) writes the global key at each session start, see [The destructive command guard is off](../../../templates/web/docs/implementation.md#the-destructive-command-guard-is-off).
 
@@ -96,7 +104,7 @@ dcg reads `~/.config/dcg/config.toml` and a `.dcg.toml` in the project. This rep
 node test/check.ts
 ```
 
-from this folder, or `just hooks-check`. The check tests `core.ts` with stub dcg results, `io.ts` with stub dcg scripts, `guard.sh` with a stub binary, and `pi.ts` with a stub pi. It checks session, repository, and global toggles, repository precedence, invalid values, and shell payload preservation, blocking exit codes, missing binaries, invalid JSON, and internal timeouts. It also checks which denials are confirmable, the retry state, and in each permission mode the first denial and the `--ask` rewrite on a retry. The last group runs the installed `~/.local/bin/dcg` on `git reset --hard HEAD~1`, on `ls -la`, and through the pi dialog, and is skipped when the binary is missing.
+from this folder, or `just hooks-check`. The check tests `core.ts` with stub dcg results, `io.ts` with stub dcg scripts, `guard.sh` and `freehand.ts` with a stub binary, and `pi.ts` with a stub pi. It checks session, repository, and global toggles, repository precedence, invalid values, and shell payload preservation, blocking exit codes, missing binaries, invalid JSON, and internal timeouts. It also checks which denials are confirmable, the retry state, and in each permission mode the first denial and the `--ask` rewrite on a retry. The last group runs the installed `~/.local/bin/dcg` on `git reset --hard HEAD~1`, on `ls -la`, and through the pi dialog, and is skipped when the binary is missing.
 
 ## Files
 
@@ -106,4 +114,5 @@ from this folder, or `just hooks-check`. The check tests `core.ts` with stub dcg
 | [`io.ts`](io.ts)                 | Sends a Bash hook payload to `~/.local/bin/dcg`, with a 5 s timeout.             |
 | [`guard.sh`](guard.sh)           | Checks toggles and passes the original payload to dcg for Claude Code and Codex. |
 | [`pi.ts`](pi.ts)                 | The pi and omp extension.                                                        |
+| [`freehand.ts`](freehand.ts)     | The Freehand `pre_bash` hook, with a reason of less than 1000 characters.        |
 | [`test/check.ts`](test/check.ts) | The self-check.                                                                  |

@@ -53,6 +53,18 @@ Codex 0.162.1 runs command hooks only. [`agents/codex.md`](../agents/codex.md#ho
 | Stop              | The `Stop` payload has `stop_hook_active`.                                                                                                                                                     |
 | Session variables | A shell command sees `CODEX_THREAD_ID` (the session id) and `CODEX_CI=1`.                                                                                                                      |
 
+## Freehand
+
+Freehand 0.1.5 runs command hooks from `hooks` in `~/.freehand/config.json` only: a repository cannot add one. [`private_dot_freehand`](../../private_dot_freehand/README.md) gives the wiring.
+
+| Topic        | Fact                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Events       | `on_session_start`, `pre_bash`, `post_bash`, and `post_turn`. No event marks the start of a turn.                                                                         |
+| Payload      | One JSON object on stdin: `event`, `session`, `cwd`, and for the two bash events `command`. `post_bash` adds `exit_code` and `duration_s`.                                |
+| Block a call | Only `pre_bash` blocks: on a nonzero exit, a timeout, or a hook that cannot start. The model gets the first 1000 characters of stderr, or of stdout when stderr is empty. |
+| Timeout      | `timeout_s` of the entry: 15 s by default, at least 1 s and at most 120 s.                                                                                                |
+| Tools        | The model has one tool, bash, so a file edit is not an event of its own.                                                                                                  |
+
 ## Cost
 
 | Path                                          | Time                                                       |
