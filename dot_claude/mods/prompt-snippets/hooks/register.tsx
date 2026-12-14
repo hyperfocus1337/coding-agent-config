@@ -4,8 +4,12 @@ import type { EngineInterface, Register } from "claude-code";
 import type { Snippet } from "../types";
 import { applySnippets, parseSnippet, sortSnippets } from "./snippets";
 
-export const CLOSE_KEY = "close";
+export const TOGGLE_KEY = "toggle";
 export const PREVIEW_KEY = "preview";
+export const CLOSE_KEY = "close";
+/** The Box that keeps the keyboard-only Buttons in the tree but off the screen. */
+export const HIDDEN_KEY = "hidden";
+const HIDDEN_BUTTONS = new Set([TOGGLE_KEY, PREVIEW_KEY, CLOSE_KEY]);
 
 /**
  * A mod cannot own a key: a Button borrows an engine action, and the chords the
@@ -19,6 +23,7 @@ const snippets = atom({ plugin: "prompt-snippets", key: "snippets" } as const, [
   shape: "snippets-1",
 });
 const enabled = atom({ plugin: "prompt-snippets", key: "enabled" } as const, []);
+const draft = atom({ plugin: "prompt-snippets", key: "draft" } as const, []);
 const isMenuOpen = atom({ plugin: "prompt-snippets", key: "isMenuOpen" } as const, false);
 const focused = atom({ plugin: "prompt-snippets", key: "focused" } as const, null);
 const previewing = atom({ plugin: "prompt-snippets", key: "previewing" } as const, null);
@@ -46,7 +51,16 @@ async function refresh($: EngineInterface): Promise<Snippet[]> {
   const ids = new Set(fresh.map((s) => s.id));
   await update($, snippets, () => fresh);
   await update($, enabled, (list) => list.filter((id) => ids.has(id)));
+  await update($, draft, (list) => list.filter((id) => ids.has(id)));
   return fresh;
+}
+
+/** Draws the menu, its toggles starting from the selection that is applied now. Only atoms. */
+async function showMenu($: EngineInterface) {
+  const current = await read($, enabled);
+  await update($, draft, () => current);
+  await update($, previewing, () => null);
+  await update($, isMenuOpen, () => true);
 }
 
 async function openMenu($: EngineInterface) {
@@ -55,23 +69,37 @@ async function openMenu($: EngineInterface) {
     $.ui.toast(`No snippets found in ${$.plugin.root}/snippets`);
     return;
   }
-  await update($, previewing, () => null);
-  await update($, isMenuOpen, () => true);
+  await showMenu($);
 }
 
+/** Closes the menu and throws away the toggles made since it opened. */
 async function closeMenu($: EngineInterface) {
   await update($, isMenuOpen, () => false);
   await update($, previewing, () => null);
+  await update($, draft, () => []);
+}
+
+/** Closes the menu and keeps the toggles made since it opened. */
+async function applyAndClose($: EngineInterface) {
+  const chosen = await read($, draft);
+  await update($, enabled, () => chosen);
+  await closeMenu($);
 }
 
 async function toggleSnippet($: EngineInterface, id: string) {
   const all = await read($, snippets);
-  await update($, enabled, (list) => {
+  if (!all.some((s) => s.id === id)) return;
+  await update($, draft, (list) => {
     const set = new Set(list);
     if (set.has(id)) set.delete(id);
     else set.add(id);
     return all.filter((s) => set.has(s.id)).map((s) => s.id);
   });
+}
+
+async function toggleFocused($: EngineInterface) {
+  const id = await read($, focused);
+  if (id) await toggleSnippet($, id);
 }
 
 export const register: Register = (on) => {
@@ -99,8 +127,7 @@ export const register: Register = (on) => {
   // rows for the focus to land on. Only atoms here: the engine waits 50 ms for this hook at most.
   on("ui.key", { component: "Prompt", action: "abovePrompt:focus" }, async ($, e, next) => {
     if (!(await read($, isMenuOpen)) && (await read($, snippets)).length > 0) {
-      await update($, previewing, () => null);
-      await update($, isMenuOpen, () => true);
+      await showMenu($);
       void refresh($);
       // Give the band time to draw the rows, inside the 50 ms the engine waits.
       await $.clock.sleep(35);
@@ -109,8 +136,25 @@ export const register: Register = (on) => {
   });
 
   on("ui.focus", { component: "AbovePrompt" }, async ($, e, next) => {
+    // The ring walks onto the hidden Buttons too: wrap it around the rows instead.
+    if ((await read($, isMenuOpen)) && e.element !== undefined && HIDDEN_BUTTONS.has(e.element)) {
+      const ids = (await read($, snippets)).map((s) => s.id);
+      const from = await read($, focused);
+      const target = from === ids[ids.length - 1] ? ids[0] : ids[ids.length - 1];
+      if (target === undefined) return next(e);
+      await update($, focused, () => target);
+      return next({ ...e, element: target });
+    }
+
     await update($, focused, () => e.element ?? null);
     return next(e);
+  });
+
+  // Enter and space both press the focused Button; space toggles the row under the ring instead.
+  on("ui.key", { component: "AbovePrompt", key: "space" }, async ($, e, next) => {
+    if (!(await read($, isMenuOpen))) return next(e);
+    await toggleFocused($);
+    return {};
   });
 
   // The hint line under the prompt names the command, and the snippets the next message gets.
@@ -144,7 +188,7 @@ export const register: Register = (on) => {
 
     const { Box, Button, Text } = $.ui.resolve(e);
     const all = await read($, snippets);
-    const isOn = new Set(await read($, enabled));
+    const isOn = new Set(await read($, draft));
     const prepends = all.filter((s) => s.placement === "prepend");
     const appends = all.filter((s) => s.placement === "append");
 
@@ -155,7 +199,7 @@ export const register: Register = (on) => {
         key={snippet.id}
         plain
         {...(snippet.id === all[0]?.id ? { autoFocus: true as const } : {})}
-        onPress={() => toggleSnippet($, snippet.id)}
+        onPress={() => applyAndClose($)}
       >
         <Text color={isOn.has(snippet.id) ? "success" : undefined} dimColor={!isOn.has(snippet.id)}>
           {isOn.has(snippet.id) ? "[x]" : "[ ]"}
@@ -171,18 +215,20 @@ export const register: Register = (on) => {
           <Text color="suggestion" weight="bold">
             Prompt snippets
           </Text>
-          <Text dimColor> j/k move · enter toggle · p preview · ctrl+\ close</Text>
+          <Text dimColor> j/k move · space toggle · p preview · enter apply · ctrl+\ cancel</Text>
         </Text>
         <Text dimColor>↑ PREPEND — added before your message</Text>
         {prepends.map(row)}
         <Text dimColor>↓ APPEND — added after your message</Text>
         {appends.map(row)}
-        <Box flexDirection="row">
+        <Box key={HIDDEN_KEY} display="none">
+          <Button key={TOGGLE_KEY} hotkey="x" plain onPress={() => toggleFocused($)}>
+            toggle
+          </Button>
           <Button
             key={PREVIEW_KEY}
             hotkey="p"
             plain
-            dimColor
             onPress={async () => {
               const id = await read($, focused);
               await update($, previewing, (current) =>
@@ -192,8 +238,7 @@ export const register: Register = (on) => {
           >
             preview
           </Button>
-          <Text dimColor> · </Text>
-          <Button key={CLOSE_KEY} action={CLOSE_ACTION} plain dimColor onPress={() => closeMenu($)}>
+          <Button key={CLOSE_KEY} action={CLOSE_ACTION} plain onPress={() => closeMenu($)}>
             close
           </Button>
         </Box>

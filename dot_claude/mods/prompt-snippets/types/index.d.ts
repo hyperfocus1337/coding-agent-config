@@ -17,6 +17,8 @@ declare module "claude-code" {
       snippets: Shaped<Snippet[]>;
       /** Ids applied to the next message. Cleared after each send and at session start. */
       enabled: string[];
+      /** Ids toggled while the menu is open: Enter makes them `enabled`, ctrl+\ throws them away. */
+      draft: string[];
       /** Whether the menu is drawn in the band above the prompt. */
       isMenuOpen: boolean;
       /** The key of the band element holding the focus ring, as `ui.focus` last named it. */

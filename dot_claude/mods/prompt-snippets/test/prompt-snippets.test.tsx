@@ -83,11 +83,20 @@ async function hintLine($: Engine) {
   return text;
 }
 
-async function choose($: Engine, keys: string[]) {
+type Band = { press: (target: { key: string }) => Promise<unknown> };
+
+/** The ring moves onto the row, then x presses the hidden toggle Button. */
+async function toggle($: Engine, ui: Band, id: string) {
+  await focusBand($, id);
+  await ui.press({ key: "toggle" });
+}
+
+/** /snippets, x on each snippet, then Enter on the row under the ring. */
+async function choose($: Engine, ids: string[]) {
   await runSnippets($);
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
-  for (const key of keys) await ui.press({ key });
-  await ui.press({ key: "close" });
+  for (const id of ids) await toggle($, ui, id);
+  await ui.press({ key: ids[ids.length - 1] ?? "orchestrate.md" });
   await ui.unmount();
 }
 
@@ -108,14 +117,95 @@ test("/snippets opens the menu with only markdown snippets that have a body", as
   await ui.unmount();
 });
 
-test("the close button closes the menu, and the closed band draws nothing", async ($, on) => {
+test("Enter on a row closes the menu and applies the toggled snippets", async ($, on) => {
   engine(on);
   await start($);
-  await choose($, []);
+  await choose($, ["diagnose.md"]);
 
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
-  expect(await ui.find({ key: "orchestrate.md" })).toBeUndefined();
+  expect(await ui.find({ key: "orchestrate.md" }), "the menu is closed").toBeUndefined();
+  expect(
+    await ui.findAll({ type: "Button" }),
+    "the closed band draws nothing to focus, so the prompt gets the keys back",
+  ).toHaveLength(0);
+  await ui.unmount();
+  const sent = await $.prompt.submit(typed("Why?"));
+  expect(sent).toEqual(expect.objectContaining({ text: "Why?\n\nDo not change code." }));
+});
+
+test("ctrl+\\ in the open menu closes it without applying the toggles made since it opened", async ($, on) => {
+  engine(on);
+  await start($);
+  await choose($, ["diagnose.md"]);
+
+  await runSnippets($);
+  const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
+  await toggle($, ui, "diagnose.md");
+  await toggle($, ui, "push.md");
+  await ui.press({ key: "close" });
+  expect(await ui.find({ key: "orchestrate.md" }), "the menu is closed").toBeUndefined();
   expect(await ui.findAll({ type: "Button" })).toHaveLength(0);
+  await ui.unmount();
+
+  const sent = await $.prompt.submit(typed("Why?"));
+  expect(
+    sent,
+    "the selection applied before the menu opened is kept, the cancelled toggles are not",
+  ).toEqual(expect.objectContaining({ text: "Why?\n\nDo not change code." }));
+});
+
+test("reopening the menu after a cancel shows the applied selection, not the cancelled one", async ($, on) => {
+  engine(on);
+  await start($);
+  await runSnippets($);
+  const first = await $.ui.mount({ ...BAND, surface: "terminal" });
+  await toggle($, first, "push.md");
+  await first.press({ key: "close" });
+  await first.unmount();
+
+  await runSnippets($);
+  const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
+  expect((await ui.find({ key: "push.md" }))?.text).toMatch(/^\[ \]/);
+  await ui.unmount();
+});
+
+test("toggling keeps the menu open, so several snippets can be picked before Enter", async ($, on) => {
+  engine(on);
+  await start($);
+  await runSnippets($);
+  const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
+  await toggle($, ui, "push.md");
+  await toggle($, ui, "lean.md");
+
+  expect(await ui.find({ key: "orchestrate.md" }), "a toggle never closes the menu").toBeDefined();
+  expect((await ui.find({ key: "push.md" }))?.text).toMatch(/^\[x\]/);
+  expect((await ui.find({ key: "lean.md" }))?.text).toMatch(/^\[x\]/);
+  await ui.unmount();
+});
+
+test("the menu draws its toggle, preview and close buttons hidden", async ($, on) => {
+  engine(on);
+  await start($);
+  await runSnippets($);
+
+  const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
+  expect((await ui.find({ type: "Box", key: "hidden" }))?.props.display).toBe("none");
+  await ui.unmount();
+});
+
+test("the ring walking onto a hidden button wraps around the rows instead", async ($, on) => {
+  engine(on);
+  await start($);
+  await runSnippets($);
+  await focusBand($, "diagnose.md");
+  await focusBand($, "toggle");
+
+  const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
+  await ui.press({ key: "preview" });
+  expect(
+    (await ui.find({ type: "Text", text: /^You orchestrate\.$/ }))?.text,
+    "past the last row comes the first one",
+  ).toBe("You orchestrate.");
   await ui.unmount();
 });
 
@@ -139,7 +229,7 @@ test("toggled snippets wrap the message: prepends by order, the text, then appen
   );
 });
 
-test("pressing a row twice toggles it back off", async ($, on) => {
+test("toggling a snippet twice turns it back off", async ($, on) => {
   engine(on);
   await start($);
   await choose($, ["diagnose.md", "diagnose.md"]);

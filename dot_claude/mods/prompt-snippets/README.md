@@ -21,17 +21,19 @@ Then start a new session, or run `/reload-plugins`.
 
 Press `ctrl+\` to open the menu in the band directly above the prompt. The keyboard moves into it at once. The `ctrl+\` and j/k bindings come from [`modify_keybindings.json`](../../modify_keybindings.json); the other keys are Claude Code's defaults:
 
-| Key                                   | What it does                                                                     |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| `ctrl+\`                              | Open the menu from the prompt, or close it from the menu                         |
-| j / k (or down / up, tab / shift+tab) | Move between snippets                                                            |
-| enter                                 | Toggle the snippet under the cursor, or press the `close` button                 |
-| p                                     | Preview the snippet under the cursor (name, placement, order, file, body)        |
-| esc                                   | Hand the keyboard back to the prompt; the menu stays open, `ctrl+\` re-enters it |
+| Key                                   | What it does                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `ctrl+\`                              | Open the menu from the prompt. In the menu, close it and discard the toggles made since it opened |
+| j / k (or down / up, tab / shift+tab) | Move between snippets. The cursor wraps from the last snippet to the first                        |
+| space (or x)                          | Toggle the snippet under the cursor. The menu stays open                                          |
+| enter                                 | Apply the toggles, close the menu, and hand the keyboard back to the prompt                       |
+| p                                     | Preview the snippet under the cursor (name, placement, order, file, body)                         |
+| esc                                   | Hand the keyboard back to the prompt; the menu stays open, `ctrl+\` re-enters it                  |
 
 `/snippets` opens or closes the menu as well.
 
-- Toggles apply as you make them. Toggling a snippet off again is the undo.
+- Toggles take effect only when you press enter. `ctrl+\` and `/snippets` discard them and keep the selection from before the menu opened.
+- If you send a message while the menu is open, the menu closes and only the selection that enter confirmed is applied.
 - The hint line under the prompt ends with `· ctrl+\ snippets`. While snippets are on, it names them: `· ctrl+\ snippets: Lean · Push`.
 - When you send a message, the active snippet bodies are merged into its text:
   prepend group (sorted by `order`), then your text, then append group (sorted
@@ -43,6 +45,9 @@ Press `ctrl+\` to open the menu in the band directly above the prompt. The keybo
 
 - Upstream binds ctrl+e and draws a `ctrl+e snippets` row above the prompt, which the focus lands on. This copy binds `ctrl+\`, so ctrl+e keeps "move to end of line", and Raycast keeps the Option keys.
 - This copy draws nothing above the prompt while the menu is closed. The hint line under the prompt names the key instead. A `ui.key` hook opens the menu when `ctrl+\` is pressed at the prompt, before Claude Code moves the focus into the band.
+- Upstream 1.1.0 keeps a hidden focus target in the closed band, and removes it for 300 ms after a close so that the band releases the keyboard. This copy has neither: its closed band has no element that can take the focus.
+
+The menu keys follow upstream 1.1.0 (commit `8978338`): draft toggles that enter applies, space or x to toggle, a cursor that wraps, and hidden `toggle`, `preview` and `close` buttons.
 
 ## Snippet files
 
