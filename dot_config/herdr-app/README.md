@@ -41,13 +41,13 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                                                     |
 | ⌘1…9                          | `tab.select` (Herdr default)                                                                                |
 | ⌥⌘1…9                         | `space.select` in a layout other than `compact`, in place of the Herdr default ⌃1…9                         |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new` with the same commands as the cmux actions                                                        |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new`, in the place of the cmux actions                                                                 |
 
 Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
 
 The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
-The commands run as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
+The commands run as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 
 ## Terminal keys
 

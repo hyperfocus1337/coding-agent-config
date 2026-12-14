@@ -71,7 +71,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘G   | here: `tab.new` with `doom -w magit cd`           |                                             |
 | ⌘H   | `app.hide`                                        |                                             |
 | ⌘I   | here: `jump-attention.next`                       |                                             |
-| ⌘J   | here: `tab.new` with `cas pi .`                   |                                             |
+| ⌘J   | here: `tab.new` with `cbx pi .`                   |                                             |
 | ⌘K   |                                                   | no line, Doom reads s-k in Kitty mode       |
 | ⌘L   |                                                   |                                             |
 | ⌘M   | `window.minimize`                                 |                                             |
@@ -80,13 +80,13 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras` |                                             |
 | ⌘Q   | `app.quit`                                        |                                             |
 | ⌘R   |                                                   |                                             |
-| ⌘S   | here: `tab.new` with `cas cd .`                   |                                             |
+| ⌘S   | here: `tab.new` with `cbx cd .`                   |                                             |
 | ⌘T   | `tab.new`                                         |                                             |
-| ⌘U   | here: `tab.new` with `cas omp .`                  |                                             |
+| ⌘U   | here: `tab.new` with `cbx omp .`                  |                                             |
 | ⌘V   |                                                   | `terminal.paste`, here: `paste-image.paste` |
 | ⌘W   | `tab.close`, here: `pane.close`                   |                                             |
 | ⌘X   |                                                   | here: `send:` M-x                           |
-| ⌘Y   | here: `tab.new` with `cas claude .`               |                                             |
+| ⌘Y   | here: `tab.new` with `cbx claude .`               |                                             |
 | ⌘Z   |                                                   |                                             |
 | ⌘1…9 | `tab.select:N`                                    |                                             |
 | ⌘[   | `agent.prev`                                      |                                             |

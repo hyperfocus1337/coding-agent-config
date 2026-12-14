@@ -341,21 +341,21 @@ Herdr does not read `~/.config/ghostty/config`. The `send:` rows copy the text o
 
 ## Custom actions
 
-`tab.new` entries in the `global` section open a new tab that runs a command. They run the same commands as the cmux actions that this config had.
+`tab.new` entries in the `global` section open a new tab that runs a command. They took the place of the cmux actions that this config had.
 
-| Shortcut | Action                                                               |
-| -------- | -------------------------------------------------------------------- |
-| `⇧ ⌘ Y`  | Claude Code, `claude --permission-mode auto`                         |
-| `⌘ Y`    | Claude Code in the coding-agent-sandbox devcontainer, `cas claude .` |
-| `⇧ ⌘ J`  | pi, `pi`                                                             |
-| `⌘ J`    | pi in the devcontainer, `cas pi .`                                   |
-| `⇧ ⌘ U`  | omp, `omp`                                                           |
-| `⌘ U`    | omp in the devcontainer, `cas omp .`                                 |
-| `⌘ S`    | Shell in the devcontainer, `cas cd .`                                |
-| `⌘ G`    | Magit in Doom Emacs, `doom -w magit cd`                              |
-| `⌘ E`    | Doom Emacs, `doom`                                                   |
+| Shortcut | Action                                                         |
+| -------- | -------------------------------------------------------------- |
+| `⇧ ⌘ Y`  | Claude Code, `claude --permission-mode auto`                   |
+| `⌘ Y`    | Claude Code in the sandbox of Docker Sandboxes, `cbx claude .` |
+| `⇧ ⌘ J`  | pi, `pi`                                                       |
+| `⌘ J`    | pi in the sandbox, `cbx pi .`                                  |
+| `⇧ ⌘ U`  | omp, `omp`                                                     |
+| `⌘ U`    | omp in the sandbox, `cbx omp .`                                |
+| `⌘ S`    | Shell in the sandbox, `cbx cd .`                               |
+| `⌘ G`    | Magit in Doom Emacs, `doom -w magit cd`                        |
+| `⌘ E`    | Doom Emacs, `doom`                                             |
 
-Each command runs as `fish -C '<command>'`, because `cas`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish.
+Each command runs as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish.
 
 ---
 
