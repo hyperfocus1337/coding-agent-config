@@ -12,12 +12,12 @@
     "hash": "29c1246bbde91e549daa5872809e8192838d6f9bac50b24b986e09a10ca96e31"
   },
   "install-agent-resources": {
-    "version": "0.1.4",
-    "hash": "ec92931d72f5954971695b62ba188f26ed5ac5bc147116cd90ab8cfe70ac6dd4"
+    "version": "0.1.5",
+    "hash": "0e8d1dfb741fb1e599f4c360f7da570f1c4aed6c95b278022e4d94a546289cea"
   },
   "install-bootstrap": {
-    "version": "0.1.8",
-    "hash": "00abe6af0bc4a1a14a634c1459d3f629c909f7dcb4d0e10a5ab740fa867646e3"
+    "version": "0.1.9",
+    "hash": "fc4e2fc05f12f42e1f0563d3944c91254a2d52f502703f09e1ded445d7cac97a"
   },
   "install-plugins": {
     "version": "0.1.14",
