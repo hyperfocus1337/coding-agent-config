@@ -1,21 +1,18 @@
-# Tools that bootstrap.sh installs in cloud sessions: chezmoi and dcg for the config, and the
-# formatters, linters, and type checkers that the agent hooks run. After you add or change a tool,
-# run `mise lock --platform linux-x64,linux-arm64,macos-arm64` in this folder, run
-# `just cloud-tools-check`,
-# and commit mise.lock. The bootstrap installs with --locked, which takes URLs and checksums from
-# the lockfile, because the cloud GitHub proxy refuses the release lookups. The npm: tools install
-# from the npm registry with aube, the package manager built into mise. mise lock also writes
-# .mise/locks/, which pins their dependencies; commit it with mise.lock. The pypi: tools install
-# from PyPI with uv, and .mise/locks/ holds a uv.lock for each. mise needs uv 0.12.10 or later to
-# write and to read those locks, and the cloud image has an older one, so uv is pinned here too.
-# mise also needs `python` on PATH for them, and python3 alone does not count: bootstrap.sh links
-# one when the image has none. The conda: tool, moreutils, installs from conda-forge: mise.lock
-# holds the URL and checksum of the package and of each dependency, such as its own perl.
+# Claude Code (bootstrap.sh) and Codex Cloud (bootstrap-codex.sh) share these tools.
+# After a change, run `mise lock --platform linux-x64,linux-arm64,macos-arm64` here.
+# Run `just cloud-tools-check` from the repository root. Commit mise.toml, mise.lock, and
+# .mise/locks/ together. See ../docs/testing.md for checks on each platform.
+#
+# Both scripts use locked mode. mise reads the URLs and checksums from mise.lock to avoid
+# release lookups. For npm: tools, aube uses dependency locks in .mise/locks/ and can also
+# need Sigstore trust data. For pypi: tools, each uv.lock needs uv 0.12.10 or later.
+# Codex Cloud supplies python on PATH. The Claude Code script links python3 if necessary.
+# The conda: lock for moreutils includes its dependencies, such as perl for ts.
 [tools]
 chezmoi = "2.74.2"
 "github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
 
-# runtimes: node runs the agent hooks, and pnpm installs the Node packages (npm is blocked)
+# runtimes: Node runs the hooks. Use pnpm for project packages.
 node = "26.15.0"
 "npm:pnpm" = "12.28.0"
 

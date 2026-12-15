@@ -1,6 +1,6 @@
 # coding-agent-config
 
-One configuration for 4 coding agents: Claude Code, pi, omp, and Codex. You write a rule, a hook, a command, or a skill once, and one command installs it on the macOS host, in the devcontainer, and in a cloud session.
+Claude Code, pi, omp, Codex, and Freehand share one configuration. Write a rule, hook, command, or skill once. Install it on the macOS host, in the sandbox, or in a Claude Code or Codex Cloud environment.
 
 Without a shared source, each agent and each machine keeps its own copy of the configuration, and the copies drift. Here, each agent reads the same files in `~/.claude`, and each hook has one TypeScript core with a thin adapter for each agent.
 
@@ -15,7 +15,7 @@ Without a shared source, each agent and each machine keeps its own copy of the c
 | Mods            | 3 Claude Code plugins: a replay of the edits of the last turn, a `ctrl+\` menu of prompt snippets, and a TypeScript language server                           | [`dot_claude/mods`](dot_claude/mods/README.md)                           |
 | Output styles   | 4 styles for a whole session: `ELI5`, `Brief`, `Runbook`, and `Sourced`                                                                                       | [`dot_claude/output-styles`](dot_claude/output-styles/README.md)         |
 | Launch modes    | `claude*` shell functions that start a session with fewer tools, with a selection of the rules, or with no configuration                                      | [`dot_claude/cli`](dot_claude/cli/README.md)                             |
-| Cloud bootstrap | One `SessionStart` hook that gives a cloud session the same rules, commands, skills, hooks, and MCP servers as a local machine                                | [`templates/web`](templates/web/README.md)                               |
+| Cloud bootstrap | A Claude Code `SessionStart` hook and a Codex Cloud install script share the same tools, rules, hooks, and skills                                             | [`templates/web`](templates/web/README.md)                               |
 | Herdr app       | The keys, the compact layout, and 11 mods of the [Herdr](https://github.com/herdrdev/herdr-app) terminal app on macOS                                         | [`dot_config/herdr-app`](dot_config/herdr-app/README.md)                 |
 
 [`dot_claude/README.md`](dot_claude/README.md) is the index of everything that lands in `~/.claude`, the settings included.
@@ -34,13 +34,14 @@ Claude Code owns the file layout. The other 4 agents load the same files, so a r
 
 The hooks show the method. Each hook is one `core.ts` that Claude Code, pi, omp, and Codex share through 3 adapters, so a fix to a formatter or a linter reaches each agent at once. Freehand runs one hook, the destructive command guard. [`docs/hooks`](docs/hooks/README.md) gives the design, the [rules to write a hook](docs/hooks/authoring.md), the [limits of the hook API of each agent](docs/hooks/platforms.md), and the [decisions](docs/hooks/decisions.md). [`docs/hooks/performance`](docs/hooks/performance/README.md) gives the run time of each hook, measured on tool calls replayed from real transcripts.
 
-## Three places to run
+## Where to run
 
-| Environment                                | How the configuration gets there                                                                                                          |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS host                                 | `just chezmoi`                                                                                                                            |
-| Sandbox of Docker Sandboxes                | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                      |
-| Cloud session: claude.ai/code, Android, CI | A `SessionStart` hook runs [`bootstrap.sh`](templates/web/bootstrap.sh). The `install-bootstrap` skill writes that hook into a repository |
+| Environment                               | How the configuration gets there                                                                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS host                                | `just chezmoi`                                                                                                                                                    |
+| Sandbox of Docker Sandboxes               | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                                              |
+| Claude Code on the web, Android, or in CI | The [`install-bootstrap` skill](templates/web/README.md#claude-code) adds a `SessionStart` hook that runs [`bootstrap.sh`](templates/web/bootstrap.sh)            |
+| Codex Cloud in ChatGPT                    | The [environment install script](templates/web/README.md#codex-cloud-in-chatgpt) runs [`bootstrap-codex.sh`](templates/web/bootstrap-codex.sh) before publication |
 
 ## Get started
 
@@ -103,7 +104,7 @@ just chezmoi-all    # apply to the host and the sandbox
 ├── dot_config/       # ~/.config: git hooks, Vale styles, dcg rule packs, fish functions, statusline
 ├── dot_local/        # ~/.local/bin: the rm guard, Linux only
 ├── scripts/          # check/, inspect/, extensions/, cloud/, publish/
-├── templates/        # web/: the cloud bootstrap pack
+├── templates/        # web/: Claude Code and Codex Cloud setup
 └── docs/             # Guides, hook design, and research
 ```
 

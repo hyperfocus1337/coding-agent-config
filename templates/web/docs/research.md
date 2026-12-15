@@ -1,12 +1,34 @@
-# Research
+# Cloud bootstrap findings
 
-What a cloud session allows, and how each tool behaved there. These observations are the reasons for the steps of [`bootstrap.sh`](../bootstrap.sh). [implementation.md](implementation.md) gives how the script works.
+Use the [implementation notes](implementation.md) to trace an install step to its script. Network policy and image versions can change. Repeat the check on the target platform before you rely on an earlier result.
 
-No observation has a recorded date. Each date below is the date of the first commit that has the observation, so the failure occurred on or before that date. The cloud platform and the tools change, so do an observation again before you rely on it.
+## Codex Cloud
 
-## Network
+These observations come from the Linux x86-64 setup environment on 2026-12-15.
 
-The proxy of a cloud session decides which hosts a request can reach:
+### Image and checkout
+
+The environment supplied the checkout at `/workspace/coding-agent-config`, with Git, npm, uv, `python`, and jq on `PATH`. It also put `~/.local/bin` first on `PATH`. The [Codex script](../bootstrap-codex.sh) installs mise, yq, and the APM CLI when missing.
+
+### npm provenance and Sigstore
+
+With the package manager preset alone, mise installed 24 of 26 tools. The proxy returned HTTP 403 for a connection to `tuf-repo-cdn.sigstore.dev`. The aube backend needed `/17.root.json` from that host to verify the npm provenance of pnpm and oxfmt. The lock files pin package hashes, but the verifier also needs Sigstore trust data.
+
+For this setup, the Sigstore verifier used the trust root bundled with npm in the pinned Node release. All five package tarballs matched the lock file hashes and their signed provenance. The two tools were installed from frozen locks and registered with `mise link`.
+
+The [setup guide](../README.md#codex-cloud-in-chatgpt) includes the Sigstore host for fresh installs. The setup runs used the two registered tools. A [clean install](testing.md#codex-cloud) still needs to confirm the download through the updated network policy.
+
+### Checks on the setup machine
+
+Two runs of the launcher succeeded with all 26 tools present. The shared directory held 14 repository skills and 30 APM skills. A direct call to the installed `apply_patch` hook formatted a JavaScript file. A simulated `PreToolUse` input for `git reset --hard` got a denial from dcg. [Snapshot checks](testing.md#check-a-published-snapshot) cover activation in a new task.
+
+## Claude Code
+
+The observations below explain [`bootstrap.sh`](../bootstrap.sh). Each date is the date of the first commit that records the observation. The event occurred on or before that date.
+
+### Network
+
+The Claude Code proxy gave the following results.
 
 | Host                                  | Result                                                       | The bootstrap uses it for               | Date       |
 | ------------------------------------- | ------------------------------------------------------------ | --------------------------------------- | ---------- |
@@ -20,11 +42,11 @@ The proxy of a cloud session decides which hosts a request can reach:
 | `mise.jdx.dev`                        | Not allowed                                                  | Not used                                | 2026-10-24 |
 | The release assets of `microsoft/apm` | Refused, see [GitHub access](#github-access)                 | Not used                                | 2026-07-15 |
 
-## GitHub access
+### GitHub access
 
 A cloud session scopes GitHub access to the repositories of the session. Three installers failed on that scope.
 
-### The apm installer
+#### The apm installer
 
 The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, which downloads a release binary from the `microsoft/apm` GitHub repository. On 2026-07-15 that download failed with "GitHub access to this repository is not enabled for this session. Use `add_repo` to request access."
 
@@ -32,66 +54,66 @@ The documented way to install apm is `curl -sSL https://aka.ms/apm-unix | sh`, w
 
 apm also ships as the `apm-cli` wheel on PyPI, and the base image has `uv`. `uv tool install apm-cli` needs no GitHub access, no grant, and no interaction.
 
-### The chezmoi installer and the aqua backend of mise
+#### The chezmoi installer and the aqua backend of mise
 
 The `get.chezmoi.io` installer looks up its tag at `github.com/twpayne/chezmoi/releases/<tag>` before it downloads. The GitHub proxy only serves API requests for repositories attached to the session, so that lookup got a 403.
 
 The aqua backend of mise failed the same way on 2026-10-24. It reads release metadata from `mise-versions.jdx.dev`, which is not on the cloud allowlist, and then falls back to `api.github.com`. Only the `releases/download/` URLs go through.
 
-## Base image and containers
+### Base image and containers
 
 - **Tools in the image:** git, npm, uv, the claude CLI, and `python`.
 - **uv:** the uv of the image is older than 0.12.10 (2026-12-11).
 - **Container reuse:** the platform keeps a built container and uses it again for later sessions. So a container can hold the tools of an earlier bootstrap (2026-12-12).
 - **Restarts:** a cloud session can restart (2026-07-15).
 
-## mise
+### mise
 
-### The npm package and pnpm
+#### The npm package and pnpm
 
 The `mise` npm package gets its binary from the npm registry. Its `preinstall` script runs `npm install` itself to get the binary. pnpm 10 skips that script unless `--allow-build=mise` is set, so an install with pnpm gave no binary (2026-12-11). The `mise.run` installer needs `mise.jdx.dev`.
 
-### Lockfile format
+#### Lockfile format
 
 mise 2026.10.18 reads lockfile format 3 at most. On 2026-12-12, a reused container had that version, and it stopped at the format 5 `mise.lock` with "unsupported lockfile version". Each tool then failed as "not in the lockfile", and the script stopped at `mise which chezmoi`. A `command -v mise` guard does not catch this, because a mise is present.
 
-### The `npm:` tools need aube
+#### The `npm:` tools need aube
 
-aube is the package manager built into mise. It reads the lock files in `.mise/locks/` that `mise lock` writes, and pnpm cannot. With `MISE_NPM_PACKAGE_MANAGER=pnpm`, mise refuses an aube lock, and the `npm:` tools are then not installed (2026-11-28).
+aube is the package manager built into mise. It reads the lock files in `.mise/locks/` that `mise lock` writes. With `MISE_NPM_PACKAGE_MANAGER=pnpm`, mise refuses an aube lock, and the `npm:` tools are then not installed (2026-11-28).
 
-### The `pypi:` tools need `python` and a new uv
+#### The `pypi:` tools need `python` and a new uv
 
 mise installs a `pypi:` tool only when `python` is on `PATH` or mise manages a Python, and `python3` alone does not count. Without one, the install fails with "Python graph installs require an installed interpreter" (2026-12-11). The `node:22-bookworm` image of `just cloud-tools-check` has only `python3`.
 
 mise needs uv 0.12.10 or later to write and to read the `uv.lock` files in `.mise/locks/`. The linters run in a venv of the Python that mise found, so their dependencies depend on its version.
 
-### moreutils
+#### moreutils
 
 moreutils has no release binaries. The conda-forge package brings its own libraries and a perl for `ts`. Its `parallel` is not GNU parallel (2026-12-11).
 
-## apm
+### apm
 
-### `apm install -g` reads a global manifest, not the project one
+#### `apm install -g` reads a global manifest, not the project one
 
 `-g` installs to user scope from the global manifest at `~/.apm/apm.yml`, not from the `apm.yml` in the current directory. Some apm builds never read the project manifest under `-g` and stop with "No `~/.apm/apm.yml` found", also when they run from inside the repository. On 2026-07-15, `cd "$REPO_DIR" && apm install -g` gave an install that completed but was empty.
 
 The [apm install reference](https://microsoft.github.io/apm/reference/cli/install/) documents `--refresh` as not valid with `--global`.
 
-### The global manifest is the whole install
+#### The global manifest is the whole install
 
-`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of a second manifest that held only an `lsp:` block, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP. That second manifest is gone, because a cloud session starts no language server, see [Claude Code](#claude-code).
+`apm install -g` treats `~/.apm/apm.yml` as the whole user-scope install and removes what an earlier manifest put there. On 2026-12-11, an install of a second manifest that held only an `lsp:` block, after the install of the root [`apm.yml`](../../../apm.yml), removed all the skills of the root manifest and left only the LSP. That second manifest is gone, because a cloud session starts no language server, see [Session startup and language servers](#session-startup-and-language-servers).
 
 The root manifest has no `lsp:` block, because locally it collides with the pyright-lsp plugin.
 
-### apm stops at an MCP server that exists
+#### apm stops at an MCP server that exists
 
 chezmoi registers context7 before the APM step, and apm stops at a server that exists already. On 2026-12-11, an `mcp:` entry for context7 made the whole install fail before it reached the LSP.
 
-### A failed install can look complete
+#### A failed install can look complete
 
 A failed APM install can leave the files of an earlier install. The chezmoi script `90-apm` exits 0 after a failed install and does not run again until the manifest changes (2026-12-12).
 
-## Claude Code
+### Session startup and language servers
 
 | Observation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Date       |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |

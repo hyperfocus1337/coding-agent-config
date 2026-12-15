@@ -1,12 +1,52 @@
-# Web bootstrap pack
+# Cloud setup for Claude Code and Codex
 
-This pack brings the coding-agent-config environment into a Claude Code cloud session. A repository that you open on [claude.ai/code](https://claude.ai/code), on Android, or in CI then gets the same skills, commands, rules, hooks, and MCP servers as a local machine. It does not install the marketplace plugins.
+Both scripts install the [CLI tools](tools/mise.toml), shared hooks, rules, commands, and skills from this repository. Choose the script for the platform that starts the session.
 
-A cloud session starts from a minimal base image, with none of the config in this repository. The pack adds a `SessionStart` hook to your repository. The hook runs [`bootstrap.sh`](bootstrap.sh) at the start of every session, and the script installs the config before the agent starts work. On a local machine the script does nothing, so the hook is harmless for anyone who also opens the repository locally.
+| Setup                     | [Claude Code](#claude-code)                                                 | [Codex Cloud in ChatGPT](#codex-cloud-in-chatgpt)                        |
+| ------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Entry point               | [`bootstrap.sh`](bootstrap.sh)                                              | [`bootstrap-codex.sh`](bootstrap-codex.sh)                               |
+| When it runs              | A repository hook at session start and an optional environment setup script | The environment install script at setup or refresh                       |
+| Source                    | A separate clone of `main` in `~/coding-agent-config`                       | The checkout in `/workspace/coding-agent-config`                         |
+| Configuration             | Full cloud configuration, including Context7                                | Codex instructions, hooks, command adapter, shared skills, dcg, and Vale |
+| Destructive command guard | The script turns it off globally at session start                           | On by default. The script respects existing settings                     |
+| Failure reporting         | Warnings appear in the session. Strict setup fails on warnings              | A failed install or required check stops setup                           |
 
-This file tells you how to use the pack. The [`docs`](docs/) folder is for a person who changes the script, see [Files](#files).
+## Git identity
 
-## Install into a repository
+On either platform, set these four variables in the environment settings. Use the name and email from `git config user.name` and `git config user.email` on your machine.
+
+```text
+GIT_AUTHOR_NAME=<name>
+GIT_AUTHOR_EMAIL=<email>
+GIT_COMMITTER_NAME=<name>
+GIT_COMMITTER_EMAIL=<email>
+```
+
+Git gives these variables priority over the image's Git configuration. Keep personal values out of the repository. In Claude Code, the `install-bootstrap` skill prints the four entries with your values.
+
+## Codex Cloud in ChatGPT
+
+1. Add this repository to the environment at `/workspace/coding-agent-config`. Select a revision that contains [`bootstrap-codex.sh`](bootstrap-codex.sh).
+2. For restricted network access, select the package manager preset and allow `tuf-repo-cdn.sigstore.dev`. The aube backend in mise uses that host to verify npm package provenance. See the [network findings](docs/research.md#codex-cloud).
+3. Put this command in **Install script**. If you chose a different checkout path, change it here.
+
+```bash
+#!/bin/bash
+set -euo pipefail
+exec bash /workspace/coding-agent-config/templates/web/bootstrap-codex.sh
+```
+
+Save the settings so the setup environment can use the network policy. Run the script there and [check the installation](docs/testing.md#codex-cloud). Publish the environment, then start a new task from the published version to check the snapshot.
+
+To pick up changes from this repository, refresh the checkout, run setup again, and publish a new version.
+
+Codex reads the rules in `~/.codex/AGENTS.md` and the shared skills through `~/.agents/skills`. Use `$claude-command git:changelog week` to load a Claude command on demand. See [how Codex loads the files](../../docs/agents/codex.md) for hook trust and the command adapter.
+
+## Claude Code
+
+On [claude.ai/code](https://claude.ai/code), Android, and CI, the repository's `SessionStart` hook fetches the script at startup. The script exits unless Claude Code sets `CLAUDE_CODE_REMOTE=true`.
+
+### Install into a repository
 
 1. In the repository, ask Claude to "bootstrap this repo for the web", or invoke the `install-agent-resources` skill. That goes to the `install-bootstrap` skill, which you can also invoke by its exact name.
 2. Choose a settings profile when the skill asks. The table below gives the two profiles.
@@ -19,9 +59,22 @@ This file tells you how to use the pack. The [`docs`](docs/) folder is for a per
 
 The skill keeps every existing key in the file, and a second run does not add a second hook. The `attribution` settings hide the Claude Code attribution in commits and pull requests.
 
-That is all the repository needs. It gets no copy of the bootstrap script, so there is nothing to keep in sync: each session fetches the latest version from this repository.
+### Run the bootstrap before Claude Code starts
 
-## What a session gets
+Claude Code reads settings, builds permission rules, and scans for plugins before the hook runs. To install user settings before this scan, put the following script in the environment's **Setup script** field.
+
+```bash
+#!/bin/bash
+export CLAUDE_CODE_REMOTE=true BOOTSTRAP_STRICT=1
+dir="$HOME/coding-agent-config"
+command -v claude >/dev/null || exit 0
+[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 1
+bash "$dir/templates/web/bootstrap.sh"
+```
+
+Keep the `SessionStart` hook for repositories that also run in environments without this setup script. Both runs can reset the separate clone in `~/coding-agent-config` to `origin/main`. Keep your edits in the project checkout.
+
+### What a session gets
 
 | Part            | Content                                                                                                                                                                                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +94,7 @@ The bootstrap skips these parts, because they would push a hook that runs in eve
 
 For the split between the chezmoi layer and the APM layer, see the root [README.md](../../README.md).
 
-### Get the full environment
+#### Get the full environment
 
 If a cloud session needs the plugins, the standalone skills, and the playwright browsers too, run the complete chain once the session has started:
 
@@ -51,34 +104,17 @@ If a cloud session needs the plugins, the standalone skills, and the playwright 
 
 It is the same entry point that `just extensions` runs locally.
 
-### The destructive command guard is off
+#### The destructive command guard is off
 
-The bootstrap turns off the [`block-destructive-commands`](../../dot_claude/hooks/block-destructive-commands/README.md) hook in every cloud session, for Claude Code, Codex, pi, and omp. dcg then checks no command, so the agent can run `git reset --hard`, `git push --force`, `rm -rf`, and `git commit --no-verify` without a block. The other agent hooks stay on.
+The bootstrap turns off the [`block-destructive-commands`](../../dot_claude/hooks/block-destructive-commands/README.md) hook for all agents that read the same global Git configuration in this Claude Code environment. dcg then checks no command, so the agent can run `git reset --hard`, `git push --force`, `rm -rf`, and `git commit --no-verify` without a block. The other agent hooks stay on.
 
 To turn the guard on in one session, type `/toggle-hook --global block-destructive-commands`. The bootstrap turns it off again at the next session start. See [The destructive command guard is off](docs/implementation.md#the-destructive-command-guard-is-off) for how it works and what it costs.
-
-## Set up the cloud environment
-
-These settings go in the environment settings of the platform, not in the repository. All three are optional.
 
 ### MCP servers and secrets
 
 The context7 MCP server reads its key from the variable `CONTEXT7_API_KEY`. Set it in the environment settings before the session starts. Without it the server still registers, and its requests go without a key.
 
 To add project-scoped MCP servers, install them in the project with the `install-mcp` skill, and set the variables that they name in the environment settings. The catalog is in [`docs/scope/mcp-servers.md`](../../docs/scope/mcp-servers.md), and [`docs/mcp/enabling/web.md`](../../docs/mcp/enabling/web.md) tells how to enable MCP on each platform.
-
-### Git identity
-
-A cloud session does not get your local git identity. Set these variables in the environment settings, with the values from `git config user.name` and `git config user.email` in the repository:
-
-```text
-GIT_AUTHOR_NAME=<name>
-GIT_AUTHOR_EMAIL=<email>
-GIT_COMMITTER_NAME=<name>
-GIT_COMMITTER_EMAIL=<email>
-```
-
-Git reads these variables before any config file, so they also override an identity that the cloud image sets. Do not put them in the repository's `.claude/settings.json`: its `env` applies to every teammate and to local sessions too. The environment settings apply to an environment, not to a repository, so a second identity needs a second environment. The `install-bootstrap` skill prints these lines with your values.
 
 ### Language servers do not start
 
@@ -88,24 +124,9 @@ So the bootstrap installs no language server plugin. An earlier version installe
 
 The agent uses the command-line tools in place of the LSP, as [`rules/tools.md`](../../dot_claude/rules/tools.md) tells it: `rg` and `ast-grep` for references, `pyright` for Python types, and `tsc` for TypeScript types. The `type-check-code` hook also runs pyrefly and tsc.
 
-### Run the bootstrap before Claude Code starts
+### Check a session
 
-Claude Code reads its settings, builds the permission rules, and scans for plugins before the `SessionStart` hook runs. So in a session where only the hook ran the bootstrap, the user settings and the plugins that the hook installs are not active. To have them in place at startup, also run the bootstrap from the setup script of the environment, which runs before Claude Code starts:
-
-```bash
-#!/bin/bash
-export CLAUDE_CODE_REMOTE=true BOOTSTRAP_STRICT=1
-dir="$HOME/coding-agent-config"
-command -v claude >/dev/null || exit 0
-[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 1
-bash "$dir/templates/web/bootstrap.sh"
-```
-
-Set it in the environment settings under Setup script. Keep the `SessionStart` hook too: it covers an environment without the setup script, and its second run skips what is in place.
-
-## Check a session
-
-The bootstrap prints its progress at session start, and the agent gets these lines as context:
+Check the hook output and the setup log for failures.
 
 - A `WARN:` line names a part that did not install, for example `WARN: hook tools missing: ...`. The other parts still install.
 - With the setup script, a warning makes the setup fail. The session still starts: Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`.
@@ -116,15 +137,14 @@ To run the bootstrap again in a session, use the local copy.
 bash ~/coding-agent-config/templates/web/bootstrap.sh
 ```
 
-A second run is safe: it skips what is in place.
-
 ## Files
 
-| File                                                       | Purpose                                                                                                                                                                        |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`bootstrap.sh`](bootstrap.sh)                             | The installer that the hook fetches. Do not move or rename it, see [The hook](docs/implementation.md#the-hook).                                                                |
-| [`tools/mise.toml`](tools/mise.toml)                       | The CLI tools that the script installs, with their versions.                                                                                                                   |
-| [`tools/mise.lock`](tools/mise.lock), `tools/.mise/locks/` | The download URL and checksum of each tool, and the locked dependencies of the `npm:` and `pypi:` tools. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
-| [`docs/implementation.md`](docs/implementation.md)         | How the script works, and the reason for each step.                                                                                                                            |
-| [`docs/research.md`](docs/research.md)                     | What a cloud session allows and how each tool behaved there, with dates.                                                                                                       |
-| [`docs/testing.md`](docs/testing.md)                       | The checks that exist, and what no check covers.                                                                                                                               |
+| File                                                                             | Purpose                                                                                                               |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`bootstrap.sh`](bootstrap.sh)                                                   | Claude Code hooks fetch this exact path. See [the hook](docs/implementation.md#the-hook).                             |
+| [`bootstrap-codex.sh`](bootstrap-codex.sh)                                       | Codex Cloud runs this file from the checkout.                                                                         |
+| [`tools/mise.toml`](tools/mise.toml)                                             | Both scripts use these tool versions.                                                                                 |
+| [`tools/mise.lock`](tools/mise.lock), [`tools/.mise/locks/`](tools/.mise/locks/) | Download URLs, checksums, and dependency locks. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
+| [Implementation](docs/implementation.md)                                         | Shared dependencies and the steps for each platform.                                                                  |
+| [Research](docs/research.md)                                                     | Network and runtime observations by platform.                                                                         |
+| [Testing](docs/testing.md)                                                       | Checks for each script and the shared tools.                                                                          |

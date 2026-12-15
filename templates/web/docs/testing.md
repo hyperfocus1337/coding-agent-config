@@ -1,30 +1,93 @@
-# Testing the bootstrap
+# Test the cloud scripts
 
-[`bootstrap.sh`](../bootstrap.sh) has no test of its own. This file lists the checks that exist, and what no check covers. [implementation.md](implementation.md) gives how the script works.
+Run the shared checks from the root of this repository. Then test the [Codex Cloud](#codex-cloud) or [Claude Code](#claude-code) entry point that changed. Test both when you change the shared tools or skill manifest.
 
-## Checks
-
-| Check                                  | Covers                                                                                                                                                | Needs           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `just lint-shell` and `just fmt-check` | shellcheck and shfmt on each script in `scripts` and `templates`, which includes `bootstrap.sh`.                                                      | Nothing         |
-| `just cloud-tools-check`               | The mise steps: an install of [`mise.toml`](../tools/mise.toml) in locked mode, in amd64 and arm64 containers that block the hosts the cloud refuses. | Docker          |
-| A run in a clean container             | The whole script. Use a Debian or Ubuntu container with `CLAUDE_CODE_REMOTE=true`, to find missing dependencies before a live session does.           | Docker          |
-| A run in a cloud session               | The whole script on the real platform, as a second run that skips what is in place.                                                                   | A cloud session |
-
-[`scripts/cloud/check.sh`](../../../scripts/cloud/check.sh), the script of `just cloud-tools-check`, has a copy of the mise steps of `bootstrap.sh`. Change both together. Run it after a change to those steps, to `mise.toml`, or to `mise.lock`, and before you push: every cloud session fetches these files from `main`.
-
-To run the bootstrap in a cloud session, use the local copy. When you turned the guard on in the session, dcg blocks the `curl ... | bash` form of the hook command (rule `heredoc.posix:pipeline-consumer`).
+## Shared checks
 
 ```bash
-bash ~/coding-agent-config/templates/web/bootstrap.sh
+just lint-shell
+just fmt-check
+just check-changed
 ```
 
-To also test the exit status of the setup script, set `BOOTSTRAP_STRICT=1` for that run. The script then exits 1 when it printed a warning.
+ShellCheck and shfmt cover both scripts. `just check-changed` checks the files you edited, including prose and formatting.
 
-## What no check covers
+After a change to the mise installation steps, tool pins, or locks, run this check with Docker before you push.
 
-- **The steps outside mise.** No automated check runs the prerequisite installs, the clone and second run, `chezmoi apply`, the context7 registration, or the APM report. Only a run of the whole script covers them.
-- **The hook.** The `curl ... | bash` command of the `SessionStart` hook runs only at the start of a real cloud session.
-- **The first run in a new container.** A run in a cloud session is a second run, so it does not install the tools again.
+```bash
+just cloud-tools-check
+```
 
-When `bootstrap.sh` gets a test script, put it in `templates/web/test/`, and document its cases and how to run them in this file.
+[`scripts/cloud/check.sh`](../../../scripts/cloud/check.sh) installs the locked tools in Linux amd64 and arm64 containers. It blocks four lookup hosts to reproduce the Claude Code network restrictions. It uses the mise steps from [`bootstrap.sh`](../bootstrap.sh). Keep those steps in sync. The two platforms use the same [tool list](../tools/mise.toml), but each has its own network policy and setup steps.
+
+## Codex Cloud
+
+### Check a clean install and a second run
+
+Use a fresh setup environment with the [checkout and network settings](../README.md#codex-cloud-in-chatgpt). A machine with all the tools installed skips `mise install`. Only a clean install tests whether aube can fetch the [Sigstore trust data](research.md#npm-provenance-and-sigstore).
+
+Run the install command twice. Check the exit status after each run. Both runs must exit 0. The second run should reuse the tools and refresh the APM skills.
+
+```bash
+bash /workspace/coding-agent-config/templates/web/bootstrap-codex.sh
+```
+
+The installer checks each skill in the manifest and prints tool versions. If it stops, fix the first failure in the setup log and run the command again. An APM failure leaves `~/.apm/install-failed`.
+
+### Check the adapters
+
+Run these checks in the setup environment. They exercise command lookup, hook registration, launcher state, and the conversion of a Codex patch to file events.
+
+```bash
+set -e
+cd /workspace/coding-agent-config
+python3 dot_codex/skills/claude-command/test/read-command.py
+bash dot_codex/hooks/test/modify-hooks-json.sh
+bash dot_codex/hooks/test/agent-state.sh
+node dot_codex/hooks/test/apply-patch.ts
+```
+
+### Check a published snapshot
+
+Start a new task from the published version. Before you run any installer, check that the task restored the files and can find the tools.
+
+```bash
+set -eo pipefail
+cd /workspace/coding-agent-config
+test -s ~/.codex/AGENTS.md
+test -s ~/.agents/skills/atdd/SKILL.md
+test -s ~/.agents/skills/terraform-skill/SKILL.md
+test -s ~/.codex/skills/claude-command/SKILL.md
+jq -e '.hooks.PreToolUse and .hooks.PostToolUse' ~/.codex/hooks.json
+mise -C templates/web/tools ls --missing --json | jq -e 'length == 0'
+pnpm --version
+oxfmt --version
+```
+
+Expect both jq checks to print `true`. Check that Codex lists the shared skills and the `claude-command` adapter. Review hook trust if Codex prompts you.
+
+To test automatic formatting, ask Codex to use `apply_patch` to add `const result={a:1,b:2}` to a disposable JavaScript file in the workspace. Check that the hook adds spaces around `=` and after each colon. The formatter skips files under `/tmp`.
+
+## Claude Code
+
+### Check the hook
+
+Open a repository with the [startup hook](implementation.md#the-hook) in a new Claude Code cloud session. Check the startup output for `Bootstrap complete` and any `WARN:` lines. Only a real session exercises the download from the hook and the handoff of its output to Claude Code.
+
+### Check the setup script
+
+For a first install, use the [setup script](../README.md#run-the-bootstrap-before-claude-code-starts) in a fresh Claude Code environment. In a running Claude Code cloud session, use the local copy to test a second run. The script resets the separate clone at `~/coding-agent-config` to `origin/main`.
+
+```bash
+BOOTSTRAP_STRICT=1 bash ~/coding-agent-config/templates/web/bootstrap.sh
+```
+
+Strict mode makes a warning fail the setup after the last step. The hook normally passes warnings to the agent and exits 0. A failed setup leaves the end of the log in `~/.claude/environment-manager/setup-script-failed`. See [Warnings and exit status](implementation.md#warnings-and-exit-status).
+
+Use the local copy for repeat runs. When the guard is on, dcg can block the hook's `curl ... | bash` form. Check the APM marker and Context7 registration in the session.
+
+```bash
+set -e
+test ! -e ~/.apm/install-failed
+claude mcp get context7
+```
