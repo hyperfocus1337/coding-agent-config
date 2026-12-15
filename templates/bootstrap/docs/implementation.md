@@ -1,158 +1,96 @@
 # How the cloud scripts work
 
-The [setup guide](../README.md) gives the commands for each platform. Both scripts read the same tool versions and skill manifest. The platform determines who supplies the checkout, which files chezmoi applies, and when the installation runs.
+The [setup guide](../README.md) contains the commands to paste into each platform. See the [environment guide](environment.md) for what each session contains.
 
 ## Shared dependencies
 
-[`lib/bootstrap.sh`](../lib/bootstrap.sh) supplies the tool installer, executable links, and checks for both entry points. The [Docker check](../../../scripts/cloud/check.sh) loads this same file. Each caller runs Bash with `set -euo pipefail`.
+Both entry points and the [Docker check](../../../scripts/cloud/check.sh) source [`lib/bootstrap.sh`](../lib/bootstrap.sh) under Bash with `set -euo pipefail`. The library puts `~/.local/bin` first on `PATH`.
 
 ### Prerequisites
 
-The library puts `~/.local/bin` first on `PATH`. It checks the installed versions of mise and the APM CLI against `MISE_VERSION` and `APM_VERSION`. When a version differs or the command is missing, it uses npm for [mise](research.md#the-npm-package-and-pnpm) and uv for [apm-cli](research.md#the-apm-installer). Update the two version pins in the library. Check that the pinned mise can read the [lockfile format](research.md#lockfile-format).
-
-`install_cloud_tools` checks for missing tools before it runs `mise install`. Both agents require chezmoi and dcg. Codex and Docker use `strict` and stop on an installation failure. Claude Code uses `warn` to keep going when an optional tool fails.
-
-`verify_cloud_tools` checks the missing tool list, Node TypeScript support, dcg, pnpm, oxfmt, and yq. After APM runs, `verify_apm_skills` checks the failure marker and looks for a `SKILL.md` for each Git dependency through `~/.agents/skills`.
+The library checks installed versions against `MISE_VERSION` and `APM_VERSION`. If a command is missing or its version differs, the installer uses npm for [mise](research.md#the-npm-package-and-pnpm) and uv for [apm-cli](research.md#the-apm-installer). Update both pins in the library. Check that the selected mise version reads the [lockfile format](research.md#lockfile-format).
 
 ### CLI tools install with mise in locked mode
 
-Both scripts set `MISE_LOCKED=true` and `MISE_USE_VERSIONS_HOST=false`. For release binaries, mise reads the download URL and checksum from [`mise.lock`](../tools/mise.lock). This avoids the release lookups that the [Claude Code proxy blocks](research.md#network). A missing platform entry fails the install. See [Change the pins](../../../scripts/cloud/README.md#change-the-pins) to update the shared versions.
+`install_cloud_tools` runs `mise install` only when tools are missing. Codex and Docker use `strict` and stop on failure. Claude Code uses `warn` to continue after an optional tool fails. Both scripts require chezmoi and dcg.
 
-Three backends also need package data.
+`MISE_LOCKED=true` and `MISE_USE_VERSIONS_HOST=false` let mise read release URLs and checksums from [`mise.lock`](../tools/mise.lock) without the [release lookups blocked by Claude Code](research.md#network). A missing platform entry fails the install. Follow [Change the pins](../../../scripts/cloud/README.md#change-the-pins) when editing [`mise.toml`](../tools/mise.toml).
 
-- **`npm:` tools.** `mise.lock` pins them by version, and the files in `.mise/locks/` pin their dependencies with integrity hashes. aube, the package manager built into mise, fetches them from the npm registry. Do not set `MISE_NPM_PACKAGE_MANAGER=pnpm`: mise then does not install them.
-- **`pypi:` tools** (yamllint, ansible-lint, httpie, and csvkit). `.mise/locks/` holds a `uv.lock` for each, and uv fetches the packages from PyPI. The Claude Code image had an older uv, so `mise.toml` pins uv too, and mise installs it before the `pypi:` tools.
-- **The `conda:` tool** (moreutils). `mise.lock` holds the URL and checksum of the package and of each dependency, and mise downloads them from `conda.anaconda.org`.
-
-mise installs a `pypi:` tool only when `python` is on `PATH`. On images with only `python3`, the shared installer links it to `~/.local/bin/python`. See [mise](research.md#mise) for the limits of each backend.
+| Backend  | Dependency resolution                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm:`   | The built-in aube installer reads integrity hashes from [`.mise/locks/`](../tools/.mise/locks/). Switching to pnpm breaks these locks.   |
+| `pypi:`  | The pinned uv reads each tool's `uv.lock`. If the image only provides `python3`, the library links it to `~/.local/bin/python` for mise. |
+| `conda:` | The lockfile includes download URLs and checksums for moreutils and its dependencies on `conda.anaconda.org`.                            |
 
 ### Tools get a symlink in `~/.local/bin`
 
-Both scripts use `mise bin-paths` to link executables into `~/.local/bin`. Hooks can then find the tools from a project that has no mise configuration. The [destructive command guard](../../../dot_claude/hooks/block-destructive-commands/README.md) calls `~/.local/bin/dcg` directly.
+The library uses `mise bin-paths` to find executables. It refreshes links into the mise installation directory and preserves other files and links. Hooks can find tools even when the project has no mise configuration. The [destructive command guard](../../../dot_claude/hooks/block-destructive-commands/README.md) calls `~/.local/bin/dcg` directly.
 
-Claude Code reads the path from `CLAUDE_ENV_FILE` before each Bash call. Codex Cloud already includes the directory on `PATH`. Both scripts update links into the mise installation directory and skip other existing files and links.
+Claude Code reads the path from `CLAUDE_ENV_FILE` before each Bash call. Codex Cloud already includes the directory on `PATH`. The shared `verify_cloud_tools` check looks for missing tools and tests Node TypeScript support, dcg, pnpm, oxfmt, and yq.
 
 ### One global manifest holds the skills
 
-[`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh) copies [`apm.yml`](../../../apm.yml) to `~/.apm/apm.yml`. It runs `apm install -g --update --force` to resolve the current upstream skills. A second global manifest can remove skills from the first one. See the [APM observations](research.md#apm) and the [install reference](https://microsoft.github.io/apm/reference/cli/install/).
+[`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh) copies [`apm.yml`](../../../apm.yml) to `~/.apm/apm.yml` and runs `apm install -g --update --force`. A second global manifest can [remove skills installed by the first](research.md#the-global-manifest-is-the-whole-install). The [relative symlink](../../../dot_agents/symlink_skills) at `~/.agents/skills` points to `~/.claude/skills`.
 
-APM installs the skills in `~/.claude/skills`. The [relative symlink](../../../dot_agents/symlink_skills) at `~/.agents/skills` lets Codex discover the same files. The manifest contains skills only. The Claude Code configuration handles Context7 separately.
+The installer creates `~/.apm/install-failed` before calling APM and removes it on success. A failed install can leave old files in place. The shared `verify_apm_skills` check fails if the marker exists or a Git dependency lacks a nonempty `SKILL.md`. See [troubleshooting](testing.md#troubleshooting) for recovery.
 
 ## Codex Cloud
 
-The environment runs [`codex.sh`](../codex.sh) from its checkout during setup or refresh. The script locates the repository relative to its own path. The environment selects the revision.
+During setup or refresh, the environment runs [`codex.sh`](../codex.sh) from the selected revision. The script locates the checkout relative to its own path.
 
-1. The script calls the shared tool installer and checks the tools before it installs the APM CLI.
-2. It runs `chezmoi apply` with explicit targets and `--exclude scripts`. A conflict stops the apply. The targets include the shared rules, commands, skills and hooks, the [Codex adapter](../../../docs/agents/codex.md), and the dcg and Vale configuration.
-3. It calls the APM installer directly on each run because the apply skips chezmoi scripts. It checks the skills, generated instructions, command adapter, and hook groups.
+1. Install and verify the tools, then install the APM CLI.
+2. Run `chezmoi apply` with explicit targets and `--exclude scripts`. A conflict stops the apply. See [the Codex adapter](../../../docs/agents/codex.md) for how Codex reads the shared files.
+3. Run the APM installer directly because the apply skips chezmoi scripts. Verify the skills, generated instructions, command adapter, and hook groups.
 
-Codex uses the environment's `~/.codex/config.toml` and the existing `agent-hook.*` settings in Git. The destructive command guard defaults to on. Codex must trust a hook before it runs.
-
-Publication captures the prepared files. New tasks can restore that snapshot without running the installer again. [Test the published version](testing.md#check-a-published-snapshot) in a new task to check discovery of skills and hooks.
+Publication captures the prepared files. New tasks can [restore the snapshot](testing.md#check-a-published-snapshot) without rerunning the installer.
 
 ## Claude Code
 
-The [`claude.sh`](../claude.sh) entry point runs from a repository hook or an environment setup script.
-
 ### The hook
 
-The `install-bootstrap` skill merges its [`assets/settings.json`](../../../dot_claude/skills/install-bootstrap/assets/settings.json) into the `.claude/settings.json` of a repository. The hook in that file is:
+The [`install-bootstrap` skill](../../../dot_claude/skills/install-bootstrap/SKILL.md) merges [the startup hook and attribution settings](../../../dot_claude/skills/install-bootstrap/assets/settings.json) into the project's `.claude/settings.json`. It matches hooks by value, so rerunning the skill with the same hook preserves existing hooks without adding a duplicate.
 
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "curl -fsSL https://raw.githubusercontent.com/hyperfocus1337/coding-agent-config/main/templates/bootstrap/claude.sh | bash"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-The piped script uses only Bash and Git until it has the checkout. It then runs the copy in the clone, which can load [`lib/bootstrap.sh`](../lib/bootstrap.sh). This keeps the entry point, installer, and lock files on the same revision.
-
-The `minimal` profile of the skill also merges the deny list and the `disable*` keys of [`settings-minimal.json`](../../../dot_claude/settings-minimal.json) into the repository. Locally the `claude` shell function adds these keys with `--settings`. A cloud session has no such function, and the hook cannot add the keys itself: Claude Code builds the permission rules before `SessionStart` runs.
-
-### Steps of the script
-
-1. Check the [cloud flag](#guard) and [refresh the clone](#clone-and-second-run).
-2. Load the shared installer, link the tools, install the APM CLI, and save the path in `CLAUDE_ENV_FILE` if available.
-3. Set the [guard toggle](#the-destructive-command-guard-is-off) and apply the [configuration](#config). The apply can run [APM](#apm). Restore the Context7 registration if necessary.
-4. Check the skills and tools and report [warnings](#warnings-and-exit-status).
-
-### Guard
-
-Claude Code sets `CLAUDE_CODE_REMOTE=true` in cloud environments. The script exits immediately anywhere else, so the hook changes nothing for a person who opens a bootstrapped repository locally, where the config already exists.
-
-### Warnings and exit status
-
-Missing required tools and a failed apply stop the script. Failures in optional tool installation, the APM CLI or skills, and Context7 registration produce warnings.
-
-The script prints each warning as a `WARN:` line on stdout and counts it. The exit status after a warning depends on the caller:
-
-| Caller                             | `BOOTSTRAP_STRICT` | Exit status after a warning | Reason                                                                                                                         |
-| ---------------------------------- | ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| The `SessionStart` hook            | Not set            | 0                           | Claude Code gives the stdout of the hook to the agent only when the hook exits 0. A nonzero status can hide the `WARN:` lines. |
-| The setup script of an environment | `1`                | 1, after the last step      | Nothing reads the output of a setup script. Only a failed status makes the session report the warning.                         |
-
-The warning counter starts after the script runs the copy in the clone. See [Session startup and language servers](research.md#session-startup-and-language-servers) for the behavior of the two callers.
+The `minimal` profile also merges the deny list and `disable*` settings from [`settings-minimal.json`](../../../dot_claude/settings-minimal.json). Claude Code builds permissions before `SessionStart`, so those settings must already be in the project.
 
 ### Clone and second run
 
-The script clones this repository to `~/coding-agent-config` with depth 1. When the clone exists, it runs a fetch and a hard reset to `origin/main`. That pair gives the same result on each run and survives any divergence in the throwaway clone, where a plain pull could stall on a non-fast-forward.
+The hook pipes [`claude.sh`](../claude.sh) from the raw GitHub URL to Bash. The script exits immediately unless `CLAUDE_CODE_REMOTE=true`. On the first run it clones this repository with depth 1 into `~/coding-agent-config`. On later runs it fetches `main` and resets that clone with `git reset --hard origin/main`.
 
-`raw.githubusercontent.com` can serve a copy of `claude.sh` that is up to 5 minutes old. So the script then runs the copy in the clone, which matches the `mise.toml` and the lock files of the clone. It sets `BOOTSTRAP_REEXEC=1` for that run, and the copy skips the clone step when the variable is set.
+The [raw URL can lag behind main](research.md#network) by up to five minutes. The script runs the copy in the clone with `BOOTSTRAP_REEXEC=1` to skip a second fetch and keep the entry point, library, and locks on the same revision.
 
 ### Config
 
-`chezmoi apply` writes the whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`. Its scripts also register the context7 MCP server and run the APM install, see [APM](#apm).
+After installing tools and the APM CLI, the script saves the path in `CLAUDE_ENV_FILE` when available. It sets the guard toggle before running `chezmoi apply` with the full source tree.
 
-The statusline is left out: `settings.json` gets no `statusLine` block and `~/.config/ccstatusline` is not written, because chezmoi gates both on `CLAUDE_CODE_REMOTE`. The script also skips the user-scope Claude plugins and the playwright browsers, which [`scripts/extensions/install.sh`](../../../scripts/extensions/install.sh) installs.
+chezmoi writes `~/.claude`, `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`. With `CLAUDE_CODE_REMOTE=true`, it omits both the `statusLine` setting and `~/.config/ccstatusline`.
 
 #### The destructive command guard is off
 
-Before the apply, the script writes `agent-hook.block-destructive-commands.enabled false` to `~/.gitconfig`, or to the file that `GIT_CONFIG_GLOBAL` names. That is the global scope of [`/toggle-hook`](../../../dot_claude/hooks/toggle-hook/README.md#how-it-works). Each adapter of [`block-destructive-commands`](../../../dot_claude/hooks/block-destructive-commands/README.md#toggle) reads the key on each call, so the guard is off for Claude Code, Codex, pi, and omp. The write comes before the apply, so the guard is never installed without the key.
+The script sets `agent-hook.block-destructive-commands.enabled` to `false` in `~/.gitconfig` or the file named by `GIT_CONFIG_GLOBAL`. The [guard adapters](../../../dot_claude/hooks/block-destructive-commands/README.md#toggle) for Claude Code, Codex, pi, and omp read the key on each call. A repository setting overrides the global value.
 
-The script writes the key at each session start. So `/toggle-hook --global block-destructive-commands` in a session turns the guard on only until the next session starts. A key in the `.git/config` of a repository wins over this key. dcg stays a required tool, because the guard fails closed: with the guard on and no dcg, the hook blocks each command.
+The guard can no longer prevent a command from changing other hook settings or skipping Git hooks with `git commit --no-verify`. See [hooks and permissions](environment.md#hooks-and-permissions) to turn it back on. The guard blocks every command when enabled without dcg, so dcg remains required.
 
-With this setting, dcg skips commands from all agents in the Claude Code environment. The agent can run `git reset --hard`, `git push --force`, and `rm -rf`. It can run `git commit --no-verify`, which skips the git guards `block-secret-commits` and `block-commit-attribution`. It can also write the `agent-hook.*` keys that turn off the other hooks.
+#### The Context7 MCP server
 
-#### The context7 MCP server
+chezmoi registers Context7 before APM runs. The `headersHelper` at `~/.config/context7/headers` reads `CONTEXT7_API_KEY` at connection time. This works even when the setup script cannot read environment variables.
 
-`chezmoi apply` registers the one user-scoped MCP server, context7, with a `headersHelper`, `~/.config/context7/headers`. Locally the helper reads the key from the `.env` of this repository. A cloud session clones the repository without `.env`, so there the helper takes `CONTEXT7_API_KEY` from the environment. The helper reads the variable at each connect, not at install time.
-
-chezmoi runs the context7 script only when the script changes. A run from the setup script of an environment happens before Claude Code starts, and the entry can be gone when the hook runs the bootstrap again. So the script registers the server again when `claude mcp get context7` does not find it.
+chezmoi runs the registration script only when it changes. If the registration disappears between environment setup and session start, `claude.sh` detects it with `claude mcp get context7` and reruns the script.
 
 ### APM
 
-`chezmoi apply` runs the chezmoi script `run_onchange_after_90-apm`, which runs [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh). That script installs the skill bundles of the root [`apm.yml`](../../../apm.yml) with `apm install -g` (see the [apm install reference](https://microsoft.github.io/apm/reference/cli/install/)).
+The chezmoi script `run_onchange_after_90-apm` calls the [shared skills installer](#one-global-manifest-holds-the-skills). A second apply skips installation if the manifest has not changed, even after a failure. The bootstrap still checks skills and tools on every run.
 
-chezmoi runs the `90-apm` script again only when the manifest changes, so a second bootstrap run in the same container skips the install.
-
-chezmoi registers context7 before the APM step. An APM entry for the same server would stop the installation.
-
-#### No language server
-
-The manifest has no `lsp:` block, and the bootstrap installs no language server plugin. Claude Code starts no plugin language server in a cloud session, see [Claude Code](research.md#claude-code). The session has no LSP tool, and the agent uses `rg`, `ast-grep`, `pyright`, and `tsc`.
-
-Until 2026-12-12, a cloud session added an `lsp:` block for pyright to the global manifest, and apm wrote it as the plugin `~/.claude/skills/apm-lsp`. Claude Code loaded that plugin and started no server, so the block is gone.
-
-#### A marker file reports a failed install
-
-A failed APM install can leave the skills of an earlier install, and the `90-apm` script exits 0 and does not run again until the manifest changes. So the skills alone do not prove that the last install worked. `scripts/extensions/apm/install.sh` creates `~/.apm/install-failed` before `apm install` and deletes it after an install without an error. The shared check fails while the marker exists. Claude Code reports a warning and Codex stops setup.
+The manifest contains skills only. Registering Context7 again in APM [stopped installation](research.md#apm-stops-at-an-mcp-server-that-exists). The [language server tests](research.md#session-startup-and-language-servers) explain why the manifest has no `lsp:` block.
 
 ### Setup script
 
-The setup script of an environment runs before Claude Code starts, so Claude Code finds the user settings and the plugins that the bootstrap installed when it reads its settings and scans for plugins. The [README](../README.md#run-the-bootstrap-before-claude-code-starts) has the script. Its details:
+The optional [setup script](../README.md#run-the-bootstrap-before-claude-code-starts) runs before Claude Code reads settings and scans for plugins. It sets the cloud flag and `BOOTSTRAP_STRICT=1`, skips images without the Claude CLI, and returns the bootstrap's exit status.
 
-- It sets `CLAUDE_CODE_REMOTE=true`, which the guard of the bootstrap needs.
-- It exits with the status of the bootstrap. `BOOTSTRAP_STRICT=1` makes the bootstrap exit 1 when it printed a warning, see [Warnings and exit status](#warnings-and-exit-status).
-- A session whose setup script failed still starts. Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`.
-- It cannot read the variables of the environment. That is fine, because the context7 helper reads `CONTEXT7_API_KEY` at each connect.
+### Warnings and exit status
+
+A missing required tool or a failed apply stops the script. Optional tool failures, APM issues, and failed Context7 registration can produce `WARN:` lines. The script counts warnings after it switches to the cloned copy.
+
+| Caller                                 | Exit status after warnings only | Effect                                                                                             |
+| -------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `SessionStart` hook                    | 0                               | Claude Code passes stdout to the agent only on success.                                            |
+| Setup script with `BOOTSTRAP_STRICT=1` | 1 after the final check         | Claude Code reports the failure and [saves the end of the log](testing.md#check-the-setup-script). |

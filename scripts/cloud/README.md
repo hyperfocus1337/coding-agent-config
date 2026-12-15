@@ -1,6 +1,6 @@
 # cloud
 
-Claude Code and Codex Cloud share [the same CLI tools](../../templates/bootstrap/README.md). Both maintenance scripts below use Docker to check [`mise.toml`](../../templates/bootstrap/tools/mise.toml) and [`mise.lock`](../../templates/bootstrap/tools/mise.lock).
+Claude Code and Codex Cloud share [the same CLI tools](../../templates/bootstrap/docs/environment.md#installed-tools). Both maintenance scripts below use Docker to check [`mise.toml`](../../templates/bootstrap/tools/mise.toml) and [`mise.lock`](../../templates/bootstrap/tools/mise.lock).
 
 | Script                 | Recipe                   | Does                                                                                                                                                                                                                                                                                                           |
 | ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

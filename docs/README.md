@@ -32,6 +32,8 @@ The `scope/` folder answers "does this resource belong in every session, or in o
 
 ## Runtime
 
+Use the [cloud setup guide](../templates/bootstrap/README.md) to configure Claude Code or Codex Cloud in ChatGPT. The [environment guide](../templates/bootstrap/docs/environment.md) compares their tools, skills, hooks, and permissions.
+
 The `runtime/` folder covers running agent sessions on the host and inside devcontainers.
 
 | File                                       | Description                                                                |
@@ -145,5 +147,3 @@ The `research/harness/` folder records the audits of the rules, skills, commands
 | File                                                      | Description                                                       |
 | --------------------------------------------------------- | ----------------------------------------------------------------- |
 | [`article-audits.md`](research/harness/article-audits.md) | The harness checked against 2 claude.dev articles: fixed and open |
-
-To bootstrap a fresh repository so a Claude Code cloud session (web, Android, CI) gets the same environment as a local machine, invoke the `install-bootstrap` skill. It writes a `SessionStart` hook that fetches the bootstrap script in [`templates/bootstrap`](../templates/bootstrap/).

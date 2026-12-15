@@ -1,4 +1,6 @@
-# Test the cloud scripts
+# Test and troubleshoot the cloud scripts
+
+For a failed setup, start with [troubleshooting](#troubleshooting).
 
 Run the shared checks from the root of this repository. Then test the [Codex Cloud](#codex-cloud) or [Claude Code](#claude-code) entry point that changed. Test both when you change the shared tools or skill manifest.
 
@@ -36,7 +38,7 @@ Run the install command twice. Check the exit status after each run. Both runs m
 bash /workspace/coding-agent-config/templates/bootstrap/codex.sh
 ```
 
-The installer checks each skill in the manifest and prints tool versions. If it stops, fix the first failure in the setup log and run the command again. An APM failure leaves `~/.apm/install-failed`.
+The installer prints tool versions and checks each skill in the manifest. If it stops, fix the first failure in the setup log and run the command again.
 
 ### Check the adapters
 
@@ -86,7 +88,7 @@ For a first install, use the [setup script](../README.md#run-the-bootstrap-befor
 BOOTSTRAP_STRICT=1 bash ~/coding-agent-config/templates/bootstrap/claude.sh
 ```
 
-Strict mode makes a warning fail the setup after the last step. The hook normally passes warnings to the agent and exits 0. A failed setup leaves the end of the log in `~/.claude/environment-manager/setup-script-failed`. See [Warnings and exit status](implementation.md#warnings-and-exit-status).
+Strict mode makes a warning fail the setup after the last step. The hook normally passes warnings to the agent and exits 0. See [warnings and exit status](implementation.md#warnings-and-exit-status) for how the two callers report failures.
 
 Use the local copy for repeat runs. When the guard is on, dcg can block the hook's `curl ... | bash` form. Check the APM marker and Context7 registration in the session.
 
@@ -95,3 +97,13 @@ set -e
 test ! -e ~/.apm/install-failed
 claude mcp get context7
 ```
+
+## Troubleshooting
+
+| Symptom                                                  | What to check                                                                                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Codex setup fails while verifying npm packages           | If the log shows a 403 for `tuf-repo-cdn.sigstore.dev`, check the [network settings](../README.md#codex-cloud-in-chatgpt). Save them before retrying setup.                    |
+| A new Codex task still has old files                     | Check the revision used for setup. Refresh the checkout, rerun setup, publish, and test in a new task.                                                                         |
+| Claude Code starts despite a setup failure               | Read `~/.claude/environment-manager/setup-script-failed` for the end of the setup log. Look for the first error or `WARN:` line in the full log.                               |
+| Claude Code reports a missing tool                       | Run `mise -C ~/coding-agent-config/templates/bootstrap/tools ls --missing` in the session and check the install log for that tool.                                             |
+| APM skills are missing or `~/.apm/install-failed` exists | Fix the APM error first. Rerun setup in Codex. In Claude Code, run `bash ~/coding-agent-config/scripts/extensions/apm/install.sh` because chezmoi skips an unchanged manifest. |
