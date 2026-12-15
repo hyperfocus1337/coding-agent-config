@@ -23,6 +23,4 @@ bash scripts/extensions/apm/install.sh
 verify_apm_skills apm.yml
 
 echo "==> Checking Codex instructions and hooks"
-test -s "$HOME/.codex/AGENTS.md"
-test -s "$HOME/.codex/skills/claude-command/SKILL.md"
-jq -e '.hooks.PreToolUse and .hooks.PostToolUse' "$HOME/.codex/hooks.json" >/dev/null
+bash templates/bootstrap/lib/verify-codex.sh

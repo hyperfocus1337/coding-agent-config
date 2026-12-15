@@ -221,6 +221,21 @@ hooks-perf-view file="summary" agent="":
 
 # --- cloud ---
 
+# Check bootstrap scripts, settings, and failure handling without Docker or network access.
+[group('cloud')]
+bootstrap-check:
+    shellcheck templates/bootstrap/*.sh templates/bootstrap/{lib,test}/*.sh scripts/cloud/*.sh
+    shfmt -d -i 2 -ci templates/bootstrap scripts/cloud
+    bash templates/bootstrap/test/tools.sh
+    bash templates/bootstrap/test/launchers.sh
+    bash dot_claude/skills/install-bootstrap/test/test.sh
+    bash dot_codex/hooks/test/modify-hooks-json.sh
+
+# Run each cloud entry point twice in Docker on the native architecture.
+[group('cloud')]
+bootstrap-test:
+    "{{ SCRIPTS }}/cloud/check.sh" --bootstrap
+
 # Run the shared tool installer in amd64 and arm64 Docker containers before you push new pins.
 [group('cloud')]
 cloud-tools-check:

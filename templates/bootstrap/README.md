@@ -44,6 +44,8 @@ Save the settings, run setup, and [check the installation](docs/testing.md#codex
 2. Choose a profile. Both add the startup hook and hide Claude Code attribution in commits and pull requests. The default `minimal` also applies [denied permissions and disabled features](../../dot_claude/settings-minimal.json) to everyone using Claude Code in the repository. Choose `full` to avoid adding those restrictions.
 3. Commit `.claude/settings.json`. [Check the hook](docs/testing.md#check-the-hook) in a new cloud session on [claude.ai/code](https://claude.ai/code), Android, or CI.
 
+If an existing hook pipes `templates/bootstrap/claude.sh` directly into Bash, rerun `install-bootstrap` and commit the updated hook. It checks that the download succeeded before running the script.
+
 If you use a [Context7 API key](docs/environment.md#mcp-servers-and-secrets), set `CONTEXT7_API_KEY` in the environment before starting the session.
 
 ### Run the bootstrap before Claude Code starts
@@ -53,10 +55,10 @@ Claude Code reads user settings before the repository hook runs. To install them
 ```bash
 #!/bin/bash
 export CLAUDE_CODE_REMOTE=true BOOTSTRAP_STRICT=1
-dir="$HOME/coding-agent-config"
 command -v claude >/dev/null || exit 0
-[ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 1
-bash "$dir/templates/bootstrap/claude.sh"
+script=$(curl -fsSL https://raw.githubusercontent.com/hyperfocus1337/coding-agent-config/main/templates/bootstrap/claude.sh) || exit 1
+[ -n "$script" ] || exit 1
+bash -c "$script"
 ```
 
 Keep the repository hook for environments without a setup script. [Check the setup log](docs/testing.md#check-the-setup-script) even if the session starts.

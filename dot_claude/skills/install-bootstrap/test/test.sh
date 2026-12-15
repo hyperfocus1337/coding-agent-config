@@ -45,6 +45,15 @@ out=$(echo "{\"hooks\":{\"SessionStart\":[{\"matcher\":\"resume\",\"hooks\":[]},
 check "other hooks kept, bootstrap hook not doubled" ".hooks.SessionStart == [{\"matcher\":\"resume\",\"hooks\":[]},$want_hook] and .hooks.Stop == []"
 check "attribution values from the source win" '.attribution == {"commit":"","extra":1,"pr":"","sessionUrl":false}'
 
+# A repository using the same URL with a direct pipe must not run both commands.
+piped=$(jq -c '.hooks[0].command = "curl -fsSL https://raw.githubusercontent.com/hyperfocus1337/coding-agent-config/main/templates/bootstrap/claude.sh | bash"' <<<"$want_hook")
+custom=$(jq -c '.hooks[0].command += " --custom"' <<<"$piped")
+out=$(merge "$web" <<<"{\"hooks\":{\"SessionStart\":[$piped,$custom]}}")
+check "replace only the stock pipeline in place" ".hooks.SessionStart == [$want_hook,$custom]"
+rerun "the replacement runs once" "$web"
+out=$(merge "$web" <<<"{\"hooks\":{\"SessionStart\":[$piped,$want_hook]}}")
+check "keep only one bootstrap command" ".hooks.SessionStart == [$want_hook]"
+
 # settings-minimal.json
 out=$(echo '{}' | merge "$minimal")
 check "empty repo gets the full deny list" ".permissions.deny == $want_deny"

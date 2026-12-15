@@ -7,18 +7,23 @@ Run the shared checks from the root of this repository. Then test the [Codex Clo
 ## Shared checks
 
 ```bash
-just lint-shell
-just fmt-check
+just bootstrap-check
 just check-changed
-bash templates/bootstrap/test/tools.sh
-bash dot_claude/skills/install-bootstrap/test/test.sh
 ```
 
-ShellCheck and shfmt cover both scripts. `just check-changed` checks the files you edited, including prose and formatting.
+The fast checks need Bash, Git, jq, ShellCheck, and shfmt. They run offline and cover tool links, repeated settings merges, failed downloads, unexpected checkouts, and incomplete Codex hooks. `just check-changed` also checks the files you edited, including prose and formatting.
 
-The link test checks new links, stale mise links, and existing files and custom links on two runs. The settings test checks that repeated merges preserve other hooks and add the bootstrap hook only once.
+### Docker integration
 
-After a change to the mise installation steps, tool pins, or locks, run this check with Docker before you push.
+```bash
+just bootstrap-test
+```
+
+This runs both entry points twice on the Docker host's architecture. A disposable container uses separate home directories and a local Git repository built from your working tree. It downloads the real tools and APM skills. The container has no Claude CLI, so [check Context7](#check-the-setup-script) in a Claude Code session.
+
+[GitHub Actions](../../../.github/workflows/bootstrap.yml) runs both recipes on native AMD64 and ARM64 runners for bootstrap changes. You can also start the workflow manually.
+
+After changing the mise installation steps, tool pins, or locks, also check both platforms with release lookups blocked.
 
 ```bash
 just cloud-tools-check
@@ -60,17 +65,15 @@ Start a new task from the published version. Before you run any installer, check
 ```bash
 set -eo pipefail
 cd /workspace/coding-agent-config
-test -s ~/.codex/AGENTS.md
+bash templates/bootstrap/lib/verify-codex.sh
 test -s ~/.agents/skills/atdd/SKILL.md
 test -s ~/.agents/skills/terraform-skill/SKILL.md
-test -s ~/.codex/skills/claude-command/SKILL.md
-jq -e '.hooks.PreToolUse and .hooks.PostToolUse' ~/.codex/hooks.json
 mise -C templates/bootstrap/tools ls --missing --json | jq -e 'length == 0'
 pnpm --version
 oxfmt --version
 ```
 
-Expect both jq checks to print `true`. Check that Codex lists the shared skills and the `claude-command` adapter. Review hook trust if Codex prompts you.
+The Codex check exits silently on success. Expect the missing tool check to print `true`. Check that Codex lists the shared skills and the `claude-command` adapter. Review hook trust if Codex prompts you.
 
 To test automatic formatting, ask Codex to use `apply_patch` to add `const result={a:1,b:2}` to a disposable JavaScript file in the workspace. Check that the hook adds spaces around `=` and after each colon. The formatter skips files under `/tmp`.
 
@@ -90,7 +93,7 @@ BOOTSTRAP_STRICT=1 bash ~/coding-agent-config/templates/bootstrap/claude.sh
 
 Strict mode makes a warning fail the setup after the last step. The hook normally passes warnings to the agent and exits 0. See [warnings and exit status](implementation.md#warnings-and-exit-status) for how the two callers report failures.
 
-Use the local copy for repeat runs. When the guard is on, dcg can block the hook's `curl ... | bash` form. Check the APM marker and Context7 registration in the session.
+Check the APM marker and Context7 registration in the session.
 
 ```bash
 set -e
@@ -105,5 +108,6 @@ claude mcp get context7
 | Codex setup fails while verifying npm packages           | If the log shows a 403 for `tuf-repo-cdn.sigstore.dev`, check the [network settings](../README.md#codex-cloud-in-chatgpt). Save them before retrying setup.                    |
 | A new Codex task still has old files                     | Check the revision used for setup. Refresh the checkout, rerun setup, publish, and test in a new task.                                                                         |
 | Claude Code starts despite a setup failure               | Read `~/.claude/environment-manager/setup-script-failed` for the end of the setup log. Look for the first error or `WARN:` line in the full log.                               |
+| Claude Code refuses to reset the checkout                | Inspect `git -C ~/coding-agent-config remote -v`. Preserve any unrelated checkout elsewhere and let the bootstrap create its own clone.                                        |
 | Claude Code reports a missing tool                       | Run `mise -C ~/coding-agent-config/templates/bootstrap/tools ls --missing` in the session and check the install log for that tool.                                             |
 | APM skills are missing or `~/.apm/install-failed` exists | Fix the APM error first. Rerun setup in Codex. In Claude Code, run `bash ~/coding-agent-config/scripts/extensions/apm/install.sh` because chezmoi skips an unchanged manifest. |

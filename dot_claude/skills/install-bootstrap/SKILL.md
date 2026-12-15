@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # install-bootstrap
 
-Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/bootstrap/claude.sh`](../../../templates/bootstrap/claude.sh) over https and pipes it to bash at the start of every cloud session. The script installs the portable config with chezmoi, which registers the context7 MCP server, and the skills from the root `apm.yml`. Its human companion is [`templates/bootstrap/README.md`](../../../templates/bootstrap/README.md).
+Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/bootstrap/claude.sh`](../../../templates/bootstrap/claude.sh) over HTTPS at the start of each cloud session. It runs Bash only after the download succeeds and returns a nonempty script.
+
+The script installs the portable config with chezmoi, which registers the context7 MCP server, and the skills from the root `apm.yml`. Its human companion is [`templates/bootstrap/README.md`](../../../templates/bootstrap/README.md).
 
 With the `minimal` profile, the skill also merges [`settings-minimal.json`](../../settings-minimal.json) into the same file. Nothing else reaches the target repo. The skill reads both files from `~/.claude`, where chezmoi puts them, so it needs no network access and no push.
 
@@ -99,7 +101,7 @@ If the file has no `SessionStart` hook after the user ran the command, the `!` c
 
 #### What the merge does
 
-[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. Running the skill again with the same hook leaves it in place.
+[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. Running the skill again with the same hook leaves it in place. The filter replaces the exact stock pipeline for the same URL with the checked download command. It preserves custom startup commands.
 
 For any other value, such as `attribution.commit` or a `disable*` key, the source wins. The filter drops `$schema`, `$comment`, and each `disable*` key set to `false`, because `false` is the same as not set.
 

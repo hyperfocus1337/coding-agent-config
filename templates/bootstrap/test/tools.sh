@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the link policy without writing to the user's bin directory.
+# Exercise link and install policies without writing to the user's bin directory.
 set -euo pipefail
 
 # shellcheck source=templates/bootstrap/lib/bootstrap.sh
@@ -9,8 +9,19 @@ trap 'rm -rf "$tmp"' EXIT
 LOCAL_BIN="$tmp/bin"
 mkdir -p "$LOCAL_BIN" "$tmp/tool path"
 mise() {
-  [[ $3 == bin-paths ]]
-  echo "$tmp/tool path"
+  case "$1" in
+    --version) echo "$MISE_VERSION fixture" ;;
+    -C)
+      case "$3" in
+        bin-paths) echo "$tmp/tool path" ;;
+        ls) echo "missing optional tool" ;;
+        install) return 1 ;;
+        which) [[ $4 == chezmoi || $4 == dcg ]] ;;
+        *) return 1 ;;
+      esac
+      ;;
+    *) return 1 ;;
+  esac
 }
 
 for tool in fresh stale custom file; do
@@ -28,3 +39,14 @@ for run in 1 2; do
   [[ $(cat "$LOCAL_BIN/file") == keep ]]
   echo "ok   tool links, run $run"
 done
+
+warnings=0
+warn() { warnings=$((warnings + 1)); }
+if install_cloud_tools strict; then
+  echo "Expected a failed installation to stop strict setup" >&2
+  exit 1
+fi
+[[ $warnings == 0 ]]
+install_cloud_tools warn
+[[ $warnings == 1 ]]
+echo "ok   optional install failure stops strict setup and warns once in Claude"

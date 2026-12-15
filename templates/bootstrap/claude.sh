@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
-# The SessionStart hook pipes this file to Bash. Only Git is needed before the re-exec.
+# The SessionStart hook downloads this file before Bash runs it.
 set -euo pipefail
 
 [[ "${CLAUDE_CODE_REMOTE:-}" == true ]] || exit 0
 REPO_DIR="$HOME/coding-agent-config"
+REPO_URL=https://github.com/hyperfocus1337/coding-agent-config.git
 if [[ -z "${BOOTSTRAP_REEXEC:-}" ]]; then
+  if [[ -L "$REPO_DIR" || -L "$REPO_DIR/.git" ]]; then
+    echo "Refusing to update a symlinked bootstrap checkout: $REPO_DIR" >&2
+    exit 1
+  fi
   if [[ -d "$REPO_DIR/.git" ]]; then
+    if [[ $(git -C "$REPO_DIR" config --local --get-all remote.origin.url) != "$REPO_URL" ]]; then
+      echo "Refusing to reset $REPO_DIR: expected origin $REPO_URL" >&2
+      exit 1
+    fi
     echo "==> Updating coding-agent-config"
-    git -C "$REPO_DIR" fetch --depth 1 origin main
+    git -C "$REPO_DIR" fetch --depth 1 origin +refs/heads/main:refs/remotes/origin/main
     git -C "$REPO_DIR" reset --hard origin/main
   else
     echo "==> Cloning coding-agent-config"
-    git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$REPO_DIR"
+    git clone --depth 1 --branch main "$REPO_URL" "$REPO_DIR"
   fi
   # The raw URL can lag behind main. Run the file that matches the library and locks.
   BOOTSTRAP_REEXEC=1 exec bash "$REPO_DIR/templates/bootstrap/claude.sh"

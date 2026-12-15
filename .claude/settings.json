@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "curl -fsSL https://raw.githubusercontent.com/hyperfocus1337/coding-agent-config/main/templates/bootstrap/claude.sh | bash"
+            "command": "[ \"${CLAUDE_CODE_REMOTE:-}\" = true ] || exit 0; script=$(curl -fsSL https://raw.githubusercontent.com/hyperfocus1337/coding-agent-config/main/templates/bootstrap/claude.sh) && [ -n \"$script\" ] || { echo 'Claude bootstrap download failed' >&2; exit 1; }; bash -c \"$script\""
           }
         ]
       }
