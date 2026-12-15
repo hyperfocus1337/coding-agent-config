@@ -45,13 +45,6 @@ out=$(echo "{\"hooks\":{\"SessionStart\":[{\"matcher\":\"resume\",\"hooks\":[]},
 check "other hooks kept, bootstrap hook not doubled" ".hooks.SessionStart == [{\"matcher\":\"resume\",\"hooks\":[]},$want_hook] and .hooks.Stop == []"
 check "attribution values from the source win" '.attribution == {"commit":"","extra":1,"pr":"","sessionUrl":false}'
 
-old_hook=$(jq -c '.hooks[0].command |= sub("templates/bootstrap/claude.sh"; "templates/web/bootstrap.sh")' <<<"$want_hook")
-out=$(merge "$web" <<<"{\"hooks\":{\"SessionStart\":[$old_hook,{\"matcher\":\"resume\",\"hooks\":[]}]}}")
-check "upgrade the old URL in place" ".hooks.SessionStart == [$want_hook,{\"matcher\":\"resume\",\"hooks\":[]}]"
-rerun "upgrade runs once" "$web"
-out=$(merge "$web" <<<"{\"hooks\":{\"SessionStart\":[$old_hook,$want_hook]}}")
-check "both URLs become one hook" ".hooks.SessionStart == [$want_hook]"
-
 # settings-minimal.json
 out=$(echo '{}' | merge "$minimal")
 check "empty repo gets the full deny list" ".permissions.deny == $want_deny"

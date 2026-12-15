@@ -78,8 +78,6 @@ The `install-bootstrap` skill merges its [`assets/settings.json`](../../../dot_c
 
 The piped script uses only Bash and Git until it has the checkout. It then runs the copy in the clone, which can load [`lib/bootstrap.sh`](../lib/bootstrap.sh). This keeps the entry point, installer, and lock files on the same revision.
 
-Older hooks still request [`templates/web/bootstrap.sh`](../../web/bootstrap.sh). That file forwards to `claude.sh`. The [settings merge](../../../dot_claude/skills/install-bootstrap/scripts/merge.jq) upgrades the original hook in place and removes the old copy when both URLs are present. Keep the compatibility file while external repositories use the original URL.
-
 The `minimal` profile of the skill also merges the deny list and the `disable*` keys of [`settings-minimal.json`](../../../dot_claude/settings-minimal.json) into the repository. Locally the `claude` shell function adds these keys with `--settings`. A cloud session has no such function, and the hook cannot add the keys itself: Claude Code builds the permission rules before `SessionStart` runs.
 
 ### Steps of the script

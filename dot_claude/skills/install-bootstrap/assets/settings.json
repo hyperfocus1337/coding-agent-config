@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "$comment": "The install-bootstrap skill merges this file into a repo's .claude/settings.json. Keep the hook migration in scripts/merge.jq in sync. Docs: ../SKILL.md",
+  "$comment": "The install-bootstrap skill merges this file into a repo's .claude/settings.json. Hooks are matched by value. See ../SKILL.md.",
   "attribution": {
     "commit": "",
     "pr": "",

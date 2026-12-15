@@ -14,7 +14,7 @@ bash dot_claude/skills/install-bootstrap/test/test.sh
 
 ShellCheck and shfmt cover both scripts. `just check-changed` checks the files you edited, including prose and formatting.
 
-The link test checks new links, stale mise links, and existing files and custom links on two runs. The settings test checks the hook URL migration and a repeated merge.
+The link test checks new links, stale mise links, and existing files and custom links on two runs. The settings test checks that repeated merges preserve other hooks and add the bootstrap hook only once.
 
 After a change to the mise installation steps, tool pins, or locks, run this check with Docker before you push.
 

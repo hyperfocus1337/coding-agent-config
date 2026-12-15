@@ -99,7 +99,7 @@ If the file has no `SessionStart` hook after the user ran the command, the `!` c
 
 #### What the merge does
 
-[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. The filter upgrades the original `templates/web/bootstrap.sh` hook in place. If both stock URLs exist, it keeps only the current hook.
+[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. Running the skill again with the same hook leaves it in place.
 
 For any other value, such as `attribution.commit` or a `disable*` key, the source wins. The filter drops `$schema`, `$comment`, and each `disable*` key set to `false`, because `false` is the same as not set.
 
@@ -153,7 +153,6 @@ With `minimal`, also report:
 ## Notes
 
 - The hook URL is pinned to `main`, so every bootstrapped repository runs the current script. A change to `claude.sh` reaches them all on their next session, with no re-install here.
-- Existing hooks can still fetch `templates/web/bootstrap.sh`. It forwards to `templates/bootstrap/claude.sh`.
 - Step 2 needs this config applied with chezmoi: it reads `~/.claude/settings-minimal.json` and the skill's own files from `~/.claude`.
-- The merge matches hooks by value. Update `scripts/merge.jq` and `test/test.sh` with any change to the stock hook object in `assets/settings.json`.
+- The merge matches hooks by value. If you change the hook URL, update existing repositories directly. Running the skill with a different URL adds a second hook.
 - The `attribution` values copy `dot_claude/modify_private_settings.json.tmpl`, which sets them for local sessions. Change both together.

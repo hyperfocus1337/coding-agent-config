@@ -11,10 +11,6 @@ Both scripts install the [CLI tools](tools/mise.toml), shared hooks, rules, comm
 | Destructive command guard | The script turns it off globally at session start                           | On by default. The script respects existing settings                     |
 | Failure reporting         | Warnings appear in the session. Strict setup fails on warnings              | A failed install or required check stops setup                           |
 
-## Update existing environments
-
-Use `templates/bootstrap/claude.sh` for Claude Code and `templates/bootstrap/codex.sh` for Codex Cloud. The two scripts under [`templates/web/`](../web/) forward calls from older environments. Run `install-bootstrap` again in an existing Claude Code repository to update the original hook URL in place.
-
 ## Git identity
 
 On either platform, set these four variables in the environment settings. Use the name and email from `git config user.name` and `git config user.email` on your machine.
