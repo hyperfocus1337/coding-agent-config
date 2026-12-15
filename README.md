@@ -15,7 +15,7 @@ Without a shared source, each agent and each machine keeps its own copy of the c
 | Mods            | 3 Claude Code plugins: a replay of the edits of the last turn, a `ctrl+\` menu of prompt snippets, and a TypeScript language server                           | [`dot_claude/mods`](dot_claude/mods/README.md)                           |
 | Output styles   | 4 styles for a whole session: `ELI5`, `Brief`, `Runbook`, and `Sourced`                                                                                       | [`dot_claude/output-styles`](dot_claude/output-styles/README.md)         |
 | Launch modes    | `claude*` shell functions that start a session with fewer tools, with a selection of the rules, or with no configuration                                      | [`dot_claude/cli`](dot_claude/cli/README.md)                             |
-| Cloud bootstrap | A Claude Code `SessionStart` hook and a Codex Cloud install script share the same tools, rules, hooks, and skills                                             | [`templates/web`](templates/web/README.md)                               |
+| Cloud bootstrap | A Claude Code `SessionStart` hook and a Codex Cloud install script share the same tools, rules, hooks, and skills                                             | [`templates/bootstrap`](templates/bootstrap/README.md)                   |
 | Herdr app       | The keys, the compact layout, and 11 mods of the [Herdr](https://github.com/herdrdev/herdr-app) terminal app on macOS                                         | [`dot_config/herdr-app`](dot_config/herdr-app/README.md)                 |
 
 [`dot_claude/README.md`](dot_claude/README.md) is the index of everything that lands in `~/.claude`, the settings included.
@@ -36,12 +36,12 @@ The hooks show the method. Each hook is one `core.ts` that Claude Code, pi, omp,
 
 ## Where to run
 
-| Environment                               | How the configuration gets there                                                                                                                                  |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS host                                | `just chezmoi`                                                                                                                                                    |
-| Sandbox of Docker Sandboxes               | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                                              |
-| Claude Code on the web, Android, or in CI | The [`install-bootstrap` skill](templates/web/README.md#claude-code) adds a `SessionStart` hook that runs [`bootstrap.sh`](templates/web/bootstrap.sh)            |
-| Codex Cloud in ChatGPT                    | The [environment install script](templates/web/README.md#codex-cloud-in-chatgpt) runs [`bootstrap-codex.sh`](templates/web/bootstrap-codex.sh) before publication |
+| Environment                               | How the configuration gets there                                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| macOS host                                | `just chezmoi`                                                                                                                                               |
+| Sandbox of Docker Sandboxes               | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                                         |
+| Claude Code on the web, Android, or in CI | The [`install-bootstrap` skill](templates/bootstrap/README.md#claude-code) adds a `SessionStart` hook that runs [`claude.sh`](templates/bootstrap/claude.sh) |
+| Codex Cloud in ChatGPT                    | The [environment install script](templates/bootstrap/README.md#codex-cloud-in-chatgpt) runs [`codex.sh`](templates/bootstrap/codex.sh) before publication    |
 
 ## Get started
 
@@ -104,7 +104,7 @@ just chezmoi-all    # apply to the host and the sandbox
 ├── dot_config/       # ~/.config: git hooks, Vale styles, dcg rule packs, fish functions, statusline
 ├── dot_local/        # ~/.local/bin: the rm guard, Linux only
 ├── scripts/          # check/, inspect/, extensions/, cloud/, publish/
-├── templates/        # web/: Claude Code and Codex Cloud setup
+├── templates/        # bootstrap/: Claude Code and Codex Cloud setup
 └── docs/             # Guides, hook design, and research
 ```
 

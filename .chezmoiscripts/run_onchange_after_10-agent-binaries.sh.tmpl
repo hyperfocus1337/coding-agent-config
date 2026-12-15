@@ -7,7 +7,7 @@
 # {{ now | date "2006-01" }}
 set -euo pipefail
 
-# Cloud sessions (templates/web/bootstrap.sh) take their tools from templates/web/tools/mise.toml.
+# Cloud sessions (templates/bootstrap/claude.sh) take their tools from templates/bootstrap/tools/mise.toml.
 [ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
 
 # Claude Code: the native installer, which writes ~/.local/bin/claude. Dockerfile.agent in

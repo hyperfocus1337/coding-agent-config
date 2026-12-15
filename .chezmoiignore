@@ -70,7 +70,7 @@ PLAN.md
 .local/bin/rm
 {{ end }}
 
-# Cloud sessions (templates/web/bootstrap.sh) run without the statusline.
+# Cloud sessions (templates/bootstrap/claude.sh) run without the statusline.
 {{ if eq (env `CLAUDE_CODE_REMOTE`) `true` }}
 .config/ccstatusline
 {{ end }}

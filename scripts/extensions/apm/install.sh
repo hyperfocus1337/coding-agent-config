@@ -36,7 +36,7 @@ cp "$REPO_ROOT/apm.yml" "$HOME/.apm/apm.yml"
 # on first run pins subsequent runs). --force: overwrite on collision (idempotent
 # re-runs, adopt pre-existing skills).
 echo "==> Installing apm deps (MCP servers + skills)"
-# templates/web/bootstrap.sh warns while this marker exists. A failed install can leave the files of
+# templates/bootstrap/claude.sh warns while this marker exists. A failed install can leave the files of
 # an earlier one, and chezmoi does not run this script again after a failure, so the marker is the
 # only trace of it. set -e stops the script before the rm.
 FAILED_MARKER="$HOME/.apm/install-failed"

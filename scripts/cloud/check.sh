@@ -1,34 +1,33 @@
 #!/usr/bin/env bash
-# Install templates/web/tools/mise.toml the way templates/web/bootstrap.sh does, in
-# amd64 and arm64 containers that block the hosts the cloud refuses. Run it
-# after you change mise.toml or mise.lock, before you push. Its mise steps
-# mirror bootstrap.sh, so change both together. Needs docker.
+# Run the production installer on each Linux platform with release lookup hosts blocked.
 set -euo pipefail
 
-TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../templates/web/tools" && pwd)"
+bootstrap="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../templates/bootstrap" && pwd)"
+options=(-i -u node -v "$bootstrap:/bootstrap:ro")
+# The Codex proxy CA is part of the outer image's trust bundle.
+if [[ -n "${CODEX_PROXY_CERT:-}" ]]; then
+  options+=(-v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    -e NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt)
+fi
 
 for platform in linux/amd64 linux/arm64; do
   echo "==> $platform"
-  docker run -i -u node --platform "$platform" -v "$TOOLS:/tools:ro" \
+  docker run --platform "$platform" "${options[@]}" \
     --add-host api.github.com:0.0.0.0 --add-host mise-versions.jdx.dev:0.0.0.0 \
     --add-host mise.jdx.dev:0.0.0.0 --add-host mise.run:0.0.0.0 \
     --rm node:22-bookworm bash -euo pipefail -c '
-      npm install -g --prefix "$HOME/.local" --silent mise@latest
-      export PATH="$HOME/.local/bin:$PATH" MISE_LOCKED=true MISE_USE_VERSIONS_HOST=false
-      # mise needs `python` on PATH for the pypi: tools, and this image has only python3.
-      command -v python >/dev/null || ln -s "$(command -v python3)" "$HOME/.local/bin/python"
-      mise -C /tools install
-      mise -C /tools ls --current
-      # The pypi: tools install into a venv of the image Python, so start each one.
-      mise -C /tools exec -- yamllint --version
-      mise -C /tools exec -- ansible-lint --version
-      mise -C /tools exec -- http --version
-      mise -C /tools exec -- csvlook --version
-      # The conda: tool brings its own libraries and perl, so start a C program and a perl script.
-      echo sponge-ok | mise -C /tools exec -- sponge
-      echo ts-ok | mise -C /tools exec -- ts
-      mise -C /tools exec -- fd --version
-      mise -C /tools exec -- mlr --version
-      mise -C /tools exec -- just --version
-      mise -C /tools exec -- ast-grep --version'
+      source /bootstrap/lib/bootstrap.sh
+      install_cloud_tools strict
+      verify_cloud_tools
+      # Check the links on PATH, as a session outside the mise project would.
+      yamllint --version
+      ansible-lint --version
+      http --version
+      csvlook --version
+      echo sponge-ok | sponge
+      echo ts-ok | ts
+      fd --version
+      mlr --version
+      just --version
+      ast-grep --version'
 done

@@ -17,7 +17,7 @@ This repository does not install dcg. mise installs it from the `github:Dicklesw
 | ------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Host         | `dot_config/mise/config.toml` in the chezmoi dotfiles repository                      | `postinstall` of the pin                              |
 | Devcontainer | `mise.toml` in the coding-agent-sandbox repository, installed by `Dockerfile.tooling` | `postinstall` of the pin                              |
-| Cloud        | [`templates/web/tools/mise.toml`](../../../templates/web/tools/mise.toml)             | [`bootstrap.sh`](../../../templates/web/bootstrap.sh) |
+| Cloud        | [`templates/bootstrap/tools/mise.toml`](../../../templates/bootstrap/tools/mise.toml) | [`claude.sh`](../../../templates/bootstrap/claude.sh) |
 
 The hooks run the link by its full path, not through `PATH`, so the guard also runs when the agent starts without `~/.local/bin` on `PATH`. They do not run the mise shim: in a project with an untrusted mise config, the shim exits 1 before dcg starts. `postinstall` runs only when mise installs dcg. When the link is missing, run `mise install -f github:Dicklesworthstone/destructive_command_guard`. The upstream `install.sh` is not used, because it edits each agent's config file in `$HOME`, and the next `just chezmoi` overwrites those edits.
 
@@ -90,7 +90,7 @@ All adapters read `AGENT_HOOKS_DISABLE` as hook names separated by spaces or com
 
 Claude Code and Codex use the hook process directory for the git config read; pi, omp, and Freehand use the session directory. The check does not follow a `cd` or `git -C` inside the command. In Codex and Freehand, set the variable before launch or change the git config in your own terminal, because they have no `/toggle-hook` command.
 
-In a cloud session the hook is off. [`bootstrap.sh`](../../../templates/web/bootstrap.sh) writes the global key at each session start, see [The destructive command guard is off](../../../templates/web/docs/implementation.md#the-destructive-command-guard-is-off).
+In a Claude Code cloud session the hook is off. [Codex Cloud](../../../templates/bootstrap/codex.sh) respects the existing toggle and defaults to on. [`claude.sh`](../../../templates/bootstrap/claude.sh) writes the global key at each session start, see [The destructive command guard is off](../../../templates/bootstrap/docs/implementation.md#the-destructive-command-guard-is-off).
 
 **Warning:** Turning this hook off skips all dcg checks, including protection against agent writes to hook toggle keys. It also lets an agent run `git commit --no-verify`, which skips the git guards `block-secret-commits` and `block-commit-attribution`. Prefer `dcg allow-once <code>` for one command. The other guard hooks stay active.
 

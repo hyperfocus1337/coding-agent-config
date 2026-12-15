@@ -1,12 +1,12 @@
 ---
 name: install-bootstrap
-description: Install the cloud bootstrap hook into a repository, so a Claude Code cloud session (web, Android, CI) starts with the same skills, commands, rules, hooks, and MCP servers as a local machine. Merges one SessionStart hook and the attribution settings into the target repo's .claude/settings.json; the hook fetches bootstrap.sh at session start. Use for "bootstrap this repo for the web", "make this repo work on claude.ai/code", "set up cloud sessions", "add the SessionStart bootstrap hook", "Android session has none of my config". Entry point is the install-agent-resources skill.
+description: Install the cloud bootstrap hook into a repository, so a Claude Code cloud session (web, Android, CI) starts with the same skills, commands, rules, hooks, and MCP servers as a local machine. Merges one SessionStart hook and the attribution settings into the target repo's .claude/settings.json; the hook fetches claude.sh at session start. Use for "bootstrap this repo for the web", "make this repo work on claude.ai/code", "set up cloud sessions", "add the SessionStart bootstrap hook", "Android session has none of my config". Entry point is the install-agent-resources skill.
 disable-model-invocation: true
 ---
 
 # install-bootstrap
 
-Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/web/bootstrap.sh`](../../../templates/web/bootstrap.sh) over https and pipes it to bash at the start of every cloud session. The script installs the portable config with chezmoi, which registers the context7 MCP server, and the cloud APM manifest: the skills of the root `apm.yml` and the pyright LSP. Its human companion is [`templates/web/README.md`](../../../templates/web/README.md).
+Merges [`assets/settings.json`](assets/settings.json) into a target repository's `.claude/settings.json`. The file holds one `SessionStart` hook and the `attribution` settings. The hook fetches [`templates/bootstrap/claude.sh`](../../../templates/bootstrap/claude.sh) over https and pipes it to bash at the start of every cloud session. The script installs the portable config with chezmoi, which registers the context7 MCP server, and the skills from the root `apm.yml`. Its human companion is [`templates/bootstrap/README.md`](../../../templates/bootstrap/README.md).
 
 With the `minimal` profile, the skill also merges [`settings-minimal.json`](../../settings-minimal.json) into the same file. Nothing else reaches the target repo. The skill reads both files from `~/.claude`, where chezmoi puts them, so it needs no network access and no push.
 
@@ -99,7 +99,9 @@ If the file has no `SessionStart` hook after the user ran the command, the `!` c
 
 #### What the merge does
 
-[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. A repository that an earlier run bootstrapped already has the same hook object, so it does not get a second hook, and a re-run adds only what changed in the source files. For any other value, such as `attribution.commit` or a `disable*` key, the source wins. The filter drops `$schema`, `$comment`, and each `disable*` key set to `false`, because `false` is the same as not set.
+[`scripts/merge.jq`](scripts/merge.jq) keeps every key of the existing file. It merges objects key by key and appends only the array items that the repository does not have yet. The filter upgrades the original `templates/web/bootstrap.sh` hook in place. If both stock URLs exist, it keeps only the current hook.
+
+For any other value, such as `attribution.commit` or a `disable*` key, the source wins. The filter drops `$schema`, `$comment`, and each `disable*` key set to `false`, because `false` is the same as not set.
 
 The skill reads the copies that chezmoi applied, not the source tree. A source edit reaches the target after `just chezmoi`.
 
@@ -123,7 +125,7 @@ Exit 0 means the repository ignores the file. `git add` then does nothing and th
 
 ### 4. Report
 
-There is no verify step. `bootstrap.sh` exits immediately unless `CLAUDE_CODE_REMOTE=true`, so the hook cannot be tested from a local session. State this, then report:
+There is no verify step. `claude.sh` exits immediately unless `CLAUDE_CODE_REMOTE=true`, so the hook cannot be tested from a local session. State this, then report:
 
 - **Keys written**: the hook, the deny entries, and the keys that step 2 added or changed. Name each `attribution` value that replaced a different value in the repository.
 - **Teammates**: everyone who opens the repository with Claude Code gets the hidden attribution, and with `minimal` also the denies and the turned-off features.
@@ -150,8 +152,8 @@ With `minimal`, also report:
 
 ## Notes
 
-- The hook URL is pinned to `main`, so every bootstrapped repository runs the current script. A change to `bootstrap.sh` reaches them all on their next session, with no re-install here.
-- `templates/web/bootstrap.sh` cannot move or be renamed. Its path is part of the URL in every repository already bootstrapped, and `raw.githubusercontent.com` does not redirect.
+- The hook URL is pinned to `main`, so every bootstrapped repository runs the current script. A change to `claude.sh` reaches them all on their next session, with no re-install here.
+- Existing hooks can still fetch `templates/web/bootstrap.sh`. It forwards to `templates/bootstrap/claude.sh`.
 - Step 2 needs this config applied with chezmoi: it reads `~/.claude/settings-minimal.json` and the skill's own files from `~/.claude`.
-- Do not change the hook object in `assets/settings.json`. The merge matches it by value, so a changed object adds a second hook next to the old one in each repository where the skill runs again, and the installer then runs twice per session. Put the change in `bootstrap.sh` instead.
+- The merge matches hooks by value. Update `scripts/merge.jq` and `test/test.sh` with any change to the stock hook object in `assets/settings.json`.
 - The `attribution` values copy `dot_claude/modify_private_settings.json.tmpl`, which sets them for local sessions. Change both together.

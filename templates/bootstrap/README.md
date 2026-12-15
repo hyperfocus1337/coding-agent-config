@@ -4,12 +4,16 @@ Both scripts install the [CLI tools](tools/mise.toml), shared hooks, rules, comm
 
 | Setup                     | [Claude Code](#claude-code)                                                 | [Codex Cloud in ChatGPT](#codex-cloud-in-chatgpt)                        |
 | ------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Entry point               | [`bootstrap.sh`](bootstrap.sh)                                              | [`bootstrap-codex.sh`](bootstrap-codex.sh)                               |
+| Entry point               | [`claude.sh`](claude.sh)                                                    | [`codex.sh`](codex.sh)                                                   |
 | When it runs              | A repository hook at session start and an optional environment setup script | The environment install script at setup or refresh                       |
 | Source                    | A separate clone of `main` in `~/coding-agent-config`                       | The checkout in `/workspace/coding-agent-config`                         |
 | Configuration             | Full cloud configuration, including Context7                                | Codex instructions, hooks, command adapter, shared skills, dcg, and Vale |
 | Destructive command guard | The script turns it off globally at session start                           | On by default. The script respects existing settings                     |
 | Failure reporting         | Warnings appear in the session. Strict setup fails on warnings              | A failed install or required check stops setup                           |
+
+## Update existing environments
+
+Use `templates/bootstrap/claude.sh` for Claude Code and `templates/bootstrap/codex.sh` for Codex Cloud. The two scripts under [`templates/web/`](../web/) forward calls from older environments. Run `install-bootstrap` again in an existing Claude Code repository to update the original hook URL in place.
 
 ## Git identity
 
@@ -26,14 +30,14 @@ Git gives these variables priority over the image's Git configuration. Keep pers
 
 ## Codex Cloud in ChatGPT
 
-1. Add this repository to the environment at `/workspace/coding-agent-config`. Select a revision that contains [`bootstrap-codex.sh`](bootstrap-codex.sh).
+1. Add this repository to the environment at `/workspace/coding-agent-config`. Select a revision that contains [`codex.sh`](codex.sh).
 2. For restricted network access, select the package manager preset and allow `tuf-repo-cdn.sigstore.dev`. The aube backend in mise uses that host to verify npm package provenance. See the [network findings](docs/research.md#codex-cloud).
 3. Put this command in **Install script**. If you chose a different checkout path, change it here.
 
 ```bash
 #!/bin/bash
 set -euo pipefail
-exec bash /workspace/coding-agent-config/templates/web/bootstrap-codex.sh
+exec bash /workspace/coding-agent-config/templates/bootstrap/codex.sh
 ```
 
 Save the settings so the setup environment can use the network policy. Run the script there and [check the installation](docs/testing.md#codex-cloud). Publish the environment, then start a new task from the published version to check the snapshot.
@@ -69,7 +73,7 @@ export CLAUDE_CODE_REMOTE=true BOOTSTRAP_STRICT=1
 dir="$HOME/coding-agent-config"
 command -v claude >/dev/null || exit 0
 [ -d "$dir/.git" ] || git clone --depth 1 https://github.com/hyperfocus1337/coding-agent-config.git "$dir" || exit 1
-bash "$dir/templates/web/bootstrap.sh"
+bash "$dir/templates/bootstrap/claude.sh"
 ```
 
 Keep the `SessionStart` hook for repositories that also run in environments without this setup script. Both runs can reset the separate clone in `~/coding-agent-config` to `origin/main`. Keep your edits in the project checkout.
@@ -81,7 +85,7 @@ Keep the `SessionStart` hook for repositories that also run in environments with
 | Config          | The whole `~/.claude` (commands, skills, rules, hooks, `CLAUDE.md`), plus `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and `~/.pi`.                                                                                                                                                                                                   |
 | Hook tools      | ruff, shfmt, terraform, and oxfmt for `format-code`. shellcheck, oxlint, rumdl, tflint, yamllint, and ansible-lint for `lint-code`. Vale for `lint-prose`. pyrefly and tsc for `type-check-code`. dcg for `block-destructive-commands`, which is off, see [The destructive command guard is off](#the-destructive-command-guard-is-off). |
 | Runtimes        | node and pnpm.                                                                                                                                                                                                                                                                                                                           |
-| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin.                                                                                  |
+| CLI tools       | The tools that [`rules/tools.md`](../../dot_claude/rules/tools.md) names as preinstalled: yq, fd, mlr (Miller), http (HTTPie), csvkit, and sponge and ts from moreutils. Also just, for the recipes of a repository, and ast-grep, for the ast-grep plugin.                                                                              |
 | Skills          | The APM skill bundles of the root [`apm.yml`](../../apm.yml).                                                                                                                                                                                                                                                                            |
 | MCP server      | context7.                                                                                                                                                                                                                                                                                                                                |
 | Language server | None. Claude Code starts no language server in a cloud session, see [Language servers do not start](#language-servers-do-not-start).                                                                                                                                                                                                     |
@@ -128,21 +132,22 @@ The agent uses the command-line tools in place of the LSP, as [`rules/tools.md`]
 
 Check the hook output and the setup log for failures.
 
-- A `WARN:` line names a part that did not install, for example `WARN: hook tools missing: ...`. The other parts still install.
+- A `WARN:` line names a part that did not install, for example `WARN: Cloud tool check failed: ...`. The other parts still install.
 - With the setup script, a warning makes the setup fail. The session still starts: Claude Code tells the agent that the script failed, and saves the end of its output in `~/.claude/environment-manager/setup-script-failed`.
 
 To run the bootstrap again in a session, use the local copy.
 
 ```bash
-bash ~/coding-agent-config/templates/web/bootstrap.sh
+bash ~/coding-agent-config/templates/bootstrap/claude.sh
 ```
 
 ## Files
 
 | File                                                                             | Purpose                                                                                                               |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [`bootstrap.sh`](bootstrap.sh)                                                   | Claude Code hooks fetch this exact path. See [the hook](docs/implementation.md#the-hook).                             |
-| [`bootstrap-codex.sh`](bootstrap-codex.sh)                                       | Codex Cloud runs this file from the checkout.                                                                         |
+| [`claude.sh`](claude.sh)                                                         | Claude Code hooks fetch this exact path. See [the hook](docs/implementation.md#the-hook).                             |
+| [`codex.sh`](codex.sh)                                                           | Codex Cloud runs this file from the checkout.                                                                         |
+| [`lib/bootstrap.sh`](lib/bootstrap.sh)                                           | Both platforms and Docker use the same tool installer and checks.                                                     |
 | [`tools/mise.toml`](tools/mise.toml)                                             | Both scripts use these tool versions.                                                                                 |
 | [`tools/mise.lock`](tools/mise.lock), [`tools/.mise/locks/`](tools/.mise/locks/) | Download URLs, checksums, and dependency locks. See [Change the pins](../../scripts/cloud/README.md#change-the-pins). |
 | [Implementation](docs/implementation.md)                                         | Shared dependencies and the steps for each platform.                                                                  |

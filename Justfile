@@ -221,12 +221,12 @@ hooks-perf-view file="summary" agent="":
 
 # --- cloud ---
 
-# Install templates/web/tools/mise.toml the way templates/web/bootstrap.sh does, in amd64 and arm64 containers. Run it after you change mise.toml or mise.lock, before you push. Needs docker.
+# Run the shared tool installer in amd64 and arm64 Docker containers before you push new pins.
 [group('cloud')]
 cloud-tools-check:
     "{{ SCRIPTS }}/cloud/check.sh"
 
-# Set the templates/web/tools/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format and run cloud-tools-check. Needs docker.
+# Set the templates/bootstrap/tools/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format and run cloud-tools-check. Needs docker.
 [group('cloud')]
 cloud-tools-bump:
     "{{ SCRIPTS }}/cloud/bump.sh"
@@ -240,7 +240,7 @@ cloud-tools-bump:
 check-changed:
     "{{ SCRIPTS }}/check/changed.sh"
 
-# Shellcheck all scripts. find recurses, so nested dirs (e.g. extensions/apm/, templates/web/) are covered.
+# Shellcheck all scripts. find recurses, so nested dirs (e.g. extensions/apm/, templates/bootstrap/) are covered.
 [group('lint & format')]
 lint-shell:
     find "{{ SCRIPTS }}" "{{ TEMPLATES }}" -name '*.sh' -print0 | xargs -0 shellcheck

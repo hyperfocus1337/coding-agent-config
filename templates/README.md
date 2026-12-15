@@ -1,7 +1,5 @@
 # Templates
 
-Copyable, project-scoped config. Repo-only (chezmoi-ignored, never deployed to `$HOME`).
+[Cloud setup](bootstrap/README.md) provides two entry points. Claude Code runs [`claude.sh`](bootstrap/claude.sh) from a repository hook. Codex Cloud runs [`codex.sh`](bootstrap/codex.sh) from the environment settings. Both use [the shared installer](bootstrap/lib/bootstrap.sh) and the [locked tools](bootstrap/tools/mise.toml).
 
-## Packs
-
-- [`web/`](web/) — cloud bootstrap. `bootstrap.sh` installs the full coding-agent-config environment into a Claude Code cloud session (web, Android, CI). A repository reaches it through a `SessionStart` hook that the `install-bootstrap` skill writes.
+The [`web/`](web/) scripts forward calls from older hooks and environments. chezmoi skips the templates directory.

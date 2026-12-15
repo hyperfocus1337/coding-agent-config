@@ -8,9 +8,13 @@ Run the shared checks from the root of this repository. Then test the [Codex Clo
 just lint-shell
 just fmt-check
 just check-changed
+bash templates/bootstrap/test/tools.sh
+bash dot_claude/skills/install-bootstrap/test/test.sh
 ```
 
 ShellCheck and shfmt cover both scripts. `just check-changed` checks the files you edited, including prose and formatting.
+
+The link test checks new links, stale mise links, and existing files and custom links on two runs. The settings test checks the hook URL migration and a repeated merge.
 
 After a change to the mise installation steps, tool pins, or locks, run this check with Docker before you push.
 
@@ -18,7 +22,7 @@ After a change to the mise installation steps, tool pins, or locks, run this che
 just cloud-tools-check
 ```
 
-[`scripts/cloud/check.sh`](../../../scripts/cloud/check.sh) installs the locked tools in Linux amd64 and arm64 containers. It blocks four lookup hosts to reproduce the Claude Code network restrictions. It uses the mise steps from [`bootstrap.sh`](../bootstrap.sh). Keep those steps in sync. The two platforms use the same [tool list](../tools/mise.toml), but each has its own network policy and setup steps.
+[`scripts/cloud/check.sh`](../../../scripts/cloud/check.sh) installs the locked tools in Linux amd64 and arm64 containers. It blocks four lookup hosts to reproduce the Claude Code network restrictions. It runs [the shared installer](../lib/bootstrap.sh) in strict mode and tests the executables on `PATH`. The two platforms use the same [tool list](../tools/mise.toml), but each has its own network policy and setup steps.
 
 ## Codex Cloud
 
@@ -29,7 +33,7 @@ Use a fresh setup environment with the [checkout and network settings](../README
 Run the install command twice. Check the exit status after each run. Both runs must exit 0. The second run should reuse the tools and refresh the APM skills.
 
 ```bash
-bash /workspace/coding-agent-config/templates/web/bootstrap-codex.sh
+bash /workspace/coding-agent-config/templates/bootstrap/codex.sh
 ```
 
 The installer checks each skill in the manifest and prints tool versions. If it stops, fix the first failure in the setup log and run the command again. An APM failure leaves `~/.apm/install-failed`.
@@ -59,7 +63,7 @@ test -s ~/.agents/skills/atdd/SKILL.md
 test -s ~/.agents/skills/terraform-skill/SKILL.md
 test -s ~/.codex/skills/claude-command/SKILL.md
 jq -e '.hooks.PreToolUse and .hooks.PostToolUse' ~/.codex/hooks.json
-mise -C templates/web/tools ls --missing --json | jq -e 'length == 0'
+mise -C templates/bootstrap/tools ls --missing --json | jq -e 'length == 0'
 pnpm --version
 oxfmt --version
 ```
@@ -79,7 +83,7 @@ Open a repository with the [startup hook](implementation.md#the-hook) in a new C
 For a first install, use the [setup script](../README.md#run-the-bootstrap-before-claude-code-starts) in a fresh Claude Code environment. In a running Claude Code cloud session, use the local copy to test a second run. The script resets the separate clone at `~/coding-agent-config` to `origin/main`.
 
 ```bash
-BOOTSTRAP_STRICT=1 bash ~/coding-agent-config/templates/web/bootstrap.sh
+BOOTSTRAP_STRICT=1 bash ~/coding-agent-config/templates/bootstrap/claude.sh
 ```
 
 Strict mode makes a warning fail the setup after the last step. The hook normally passes warnings to the agent and exits 0. A failed setup leaves the end of the log in `~/.claude/environment-manager/setup-script-failed`. See [Warnings and exit status](implementation.md#warnings-and-exit-status).

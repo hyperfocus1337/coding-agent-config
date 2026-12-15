@@ -69,11 +69,15 @@ The 2 cores were the same except for the command, one file filter, and the advic
 
 ## Each hook name says what it covers
 
-**Decision:** `format-prettier` replaces `format-all-languages`, and `lint-code` replaces `lint-all-languages` and stays one hook. **Why:** neither hook covered all languages. Prettier formats only its own languages, not Python, shell, or Terraform. The lint hook runs 5 tools on Python, JS/TS, shell, and YAML, so a name after one tool does not fit, and `lint-code` pairs with `lint-prose`. A split by language would make about 4 copies of the adapters and the test setup, as the type-check split did. **Cost:** a rename changes the Codex hook entries, so you must trust them again in the Codex TUI.
+**Decision:** `format-prettier` replaces `format-all-languages`, and `lint-code` replaces `lint-all-languages` and stays one hook. **Why:** neither hook covered all languages. Prettier formats only its own languages, not Python, shell, or Terraform. The lint hook runs 5 tools on Python, JS/TS, shell, and YAML, so a name after one tool does not fit, and `lint-code` pairs with `lint-prose`. A split by language would make about 4 copies of the adapters and the test setup, as the type-check split did.
+
+**Cost:** a rename changes the Codex hook entries, so you must trust them again in the Codex TUI.
 
 ## terraform fmt runs in a format hook, not in the lint hook
 
-**Decision:** `format-terraform`, now [`format-code`](#format-code-holds-the-formatters-that-are-not-prettier), runs `terraform fmt` on each changed `.tf` and `.tfvars` file, and `lint-code` no longer checks Terraform. **Why:** `terraform fmt` is a formatter. As `terraform fmt -check -diff` in the lint hook, it blocked the call and the model fixed the spaces by hand, which cost a turn. As a format hook, it fixes the file and the model gets no message, as with `format-prettier` and `format-org-tables`. **Cost:** a new hook folder with its own adapters and test, about 300 lines that copy `format-org-tables`. Nothing reports a Terraform file that does not parse: `terraform validate` and tflint check a whole module, not one file.
+**Decision:** `format-terraform`, now [`format-code`](#format-code-holds-the-formatters-that-are-not-prettier), runs `terraform fmt` on each changed `.tf` and `.tfvars` file, and `lint-code` no longer checks Terraform. **Why:** `terraform fmt` is a formatter. As `terraform fmt -check -diff` in the lint hook, it blocked the call and the model fixed the spaces by hand, which cost a turn. As a format hook, it fixes the file and the model gets no message, as with `format-prettier` and `format-org-tables`.
+
+**Cost:** a new hook folder with its own adapters and test, about 300 lines that copy `format-org-tables`. Nothing reports a Terraform file that does not parse: `terraform validate` and tflint check a whole module, not one file.
 
 ## tflint runs in the lint hook
 
@@ -191,11 +195,11 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 ## block-destructive-commands is off in cloud sessions
 
-**Decision:** on 2026-12-12, [`templates/web/bootstrap.sh`](../../templates/web/bootstrap.sh) writes `agent-hook.block-destructive-commands.enabled false` to the global git config at each cloud session start. The hook stays on by default on the host and in the devcontainer.
+**Decision:** on 2026-12-12, [`templates/bootstrap/claude.sh`](../../templates/bootstrap/claude.sh) writes `agent-hook.block-destructive-commands.enabled false` to the global git config at each cloud session start. The hook stays on by default on the host and in the devcontainer.
 
 **Why this key:** all 4 adapters read it on each call, and `/toggle-hook --global` uses the same key and file, so the hook list and the status line show the state. The script runs only in a cloud session, so no other environment gets the key.
 
-**Cost:** dcg checks no command in a cloud session, see [The destructive command guard is off](../../templates/web/docs/implementation.md#the-destructive-command-guard-is-off).
+**Cost:** dcg checks no command in a Claude Code cloud session, see [The destructive command guard is off](../../templates/bootstrap/docs/implementation.md#the-destructive-command-guard-is-off).
 
 **Rejected:** no `PreToolUse` entry in `settings.json` for a cloud session. It reaches Claude Code only, and the modify script keeps a key that `$ours` drops, so a reused container would keep the hook.
 

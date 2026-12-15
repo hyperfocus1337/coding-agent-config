@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set the templates/web/tools/mise.toml pins to the host versions: each tool that the
+# Set the templates/bootstrap/tools/mise.toml pins to the host versions: each tool that the
 # mise config in the chezmoi source also pins (mise-bump bumps it each month), and
 # chezmoi from `chezmoi --version`. Then lock in the newest lockfile format and
 # run check.sh. Review, commit, and push the change yourself. Needs docker.
@@ -11,7 +11,7 @@ check=0
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-TOOLS="$REPO/templates/web/tools"
+TOOLS="$REPO/templates/bootstrap/tools"
 
 # --- Host versions ---
 # Each tool in mise.toml that the host config also pins, with chezmoi from
@@ -79,8 +79,7 @@ if [[ "$check" == 1 ]]; then
 fi
 
 # --- Lock and check ---
-# --upgrade: without it, mise keeps the lockfile format that the file already has. The cloud
-# installs the latest mise, which reads the format of the host mise.
+# --upgrade uses the host lockfile format. check.sh tests it with the pinned cloud mise.
 # macos-arm64: mise.lock also has the host platform. A lock without it leaves the old version of
 # a bumped tool in the file as a second entry.
 (cd "$TOOLS" && mise lock --upgrade --platform linux-x64,linux-arm64,macos-arm64)

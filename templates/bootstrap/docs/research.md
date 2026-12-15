@@ -8,15 +8,15 @@ These observations come from the Linux x86-64 setup environment on 2026-12-15.
 
 ### Image and checkout
 
-The environment supplied the checkout at `/workspace/coding-agent-config`, with Git, npm, uv, `python`, and jq on `PATH`. It also put `~/.local/bin` first on `PATH`. The [Codex script](../bootstrap-codex.sh) installs mise, yq, and the APM CLI when missing.
+The environment supplied the checkout at `/workspace/coding-agent-config`, with Git, npm, uv, `python`, and jq on `PATH`. It also put `~/.local/bin` first on `PATH`. The [shared installer](../lib/bootstrap.sh) now installs yq through mise.
 
 ### npm provenance and Sigstore
 
-With the package manager preset alone, mise installed 24 of 26 tools. The proxy returned HTTP 403 for a connection to `tuf-repo-cdn.sigstore.dev`. The aube backend needed `/17.root.json` from that host to verify the npm provenance of pnpm and oxfmt. The lock files pin package hashes, but the verifier also needs Sigstore trust data.
+Before yq moved into the manifest, with the package manager preset alone, mise installed 24 of 26 tools. The proxy returned HTTP 403 for a connection to `tuf-repo-cdn.sigstore.dev`. The aube backend needed `/17.root.json` from that host to verify the npm provenance of pnpm and oxfmt. The lock files pin package hashes, but the verifier also needs Sigstore trust data.
 
 For this setup, the Sigstore verifier used the trust root bundled with npm in the pinned Node release. All five package tarballs matched the lock file hashes and their signed provenance. The two tools were installed from frozen locks and registered with `mise link`.
 
-The [setup guide](../README.md#codex-cloud-in-chatgpt) includes the Sigstore host for fresh installs. The setup runs used the two registered tools. A [clean install](testing.md#codex-cloud) still needs to confirm the download through the updated network policy.
+The [setup guide](../README.md#codex-cloud-in-chatgpt) includes the Sigstore host for fresh installs. A later [clean install](testing.md#codex-cloud) in Linux amd64 Docker installed all 27 tools, including yq, with unrestricted outbound access. The container used the Cloud image’s CA bundle to verify TLS connections through the proxy.
 
 ### Checks on the setup machine
 
@@ -24,23 +24,23 @@ Two runs of the launcher succeeded with all 26 tools present. The shared directo
 
 ## Claude Code
 
-The observations below explain [`bootstrap.sh`](../bootstrap.sh). Each date is the date of the first commit that records the observation. The event occurred on or before that date.
+The observations below explain [`claude.sh`](../claude.sh). Each date is the date of the first commit that records the observation. The event occurred on or before that date.
 
 ### Network
 
 The Claude Code proxy gave the following results.
 
-| Host                                  | Result                                                       | The bootstrap uses it for               | Date       |
-| ------------------------------------- | ------------------------------------------------------------ | --------------------------------------- | ---------- |
-| The npm registry                      | Allowed                                                      | The mise binary, the `npm:` tools       | 2026-10-24 |
-| PyPI                                  | Allowed                                                      | `apm-cli`, the `pypi:` tools            | 2026-07-15 |
-| `conda.anaconda.org`                  | Allowed by default                                           | moreutils                               | 2026-12-11 |
-| GitHub `releases/download/` URLs      | Allowed                                                      | The tool binaries in `mise.lock`        | 2026-10-24 |
-| `raw.githubusercontent.com`           | Allowed. A copy can be up to 5 minutes old, and no redirects | The fetch of `bootstrap.sh` by the hook | 2026-11-28 |
-| `api.github.com` and release lookups  | 403, except for the repositories attached to the session     | Not used                                | 2026-10-24 |
-| `mise-versions.jdx.dev`               | Not on the allowlist                                         | Not used                                | 2026-10-24 |
-| `mise.jdx.dev`                        | Not allowed                                                  | Not used                                | 2026-10-24 |
-| The release assets of `microsoft/apm` | Refused, see [GitHub access](#github-access)                 | Not used                                | 2026-07-15 |
+| Host                                  | Result                                                       | The bootstrap uses it for            | Date       |
+| ------------------------------------- | ------------------------------------------------------------ | ------------------------------------ | ---------- |
+| The npm registry                      | Allowed                                                      | The mise binary, the `npm:` tools    | 2026-10-24 |
+| PyPI                                  | Allowed                                                      | `apm-cli`, the `pypi:` tools         | 2026-07-15 |
+| `conda.anaconda.org`                  | Allowed by default                                           | moreutils                            | 2026-12-11 |
+| GitHub `releases/download/` URLs      | Allowed                                                      | The tool binaries in `mise.lock`     | 2026-10-24 |
+| `raw.githubusercontent.com`           | Allowed. A copy can be up to 5 minutes old, and no redirects | The fetch of `claude.sh` by the hook | 2026-11-28 |
+| `api.github.com` and release lookups  | 403, except for the repositories attached to the session     | Not used                             | 2026-10-24 |
+| `mise-versions.jdx.dev`               | Not on the allowlist                                         | Not used                             | 2026-10-24 |
+| `mise.jdx.dev`                        | Not allowed                                                  | Not used                             | 2026-10-24 |
+| The release assets of `microsoft/apm` | Refused, see [GitHub access](#github-access)                 | Not used                             | 2026-07-15 |
 
 ### GitHub access
 

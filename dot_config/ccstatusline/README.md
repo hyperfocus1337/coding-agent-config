@@ -18,4 +18,4 @@ The separators are Powerline glyphs, so the terminal must use a Powerline-patche
 
 ## Cloud sessions
 
-A cloud session (`CLAUDE_CODE_REMOTE=true`) has no status line. chezmoi leaves out the `statusLine` block and this directory. See [`templates/web/docs/implementation.md`](../../templates/web/docs/implementation.md).
+A cloud session (`CLAUDE_CODE_REMOTE=true`) has no status line. chezmoi leaves out the `statusLine` block and this directory. See [`templates/bootstrap/docs/implementation.md`](../../templates/bootstrap/docs/implementation.md).

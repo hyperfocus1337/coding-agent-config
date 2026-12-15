@@ -1,4 +1,4 @@
-# Claude Code (bootstrap.sh) and Codex Cloud (bootstrap-codex.sh) share these tools.
+# Claude Code (claude.sh) and Codex Cloud (codex.sh) share these tools.
 # After a change, run `mise lock --platform linux-x64,linux-arm64,macos-arm64` here.
 # Run `just cloud-tools-check` from the repository root. Commit mise.toml, mise.lock, and
 # .mise/locks/ together. See ../docs/testing.md for checks on each platform.
@@ -6,11 +6,12 @@
 # Both scripts use locked mode. mise reads the URLs and checksums from mise.lock to avoid
 # release lookups. For npm: tools, aube uses dependency locks in .mise/locks/ and can also
 # need Sigstore trust data. For pypi: tools, each uv.lock needs uv 0.12.10 or later.
-# Codex Cloud supplies python on PATH. The Claude Code script links python3 if necessary.
+# The shared installer links python3 when the image has no python command.
 # The conda: lock for moreutils includes its dependencies, such as perl for ts.
 [tools]
 chezmoi = "2.74.2"
 "github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
+"aqua:mikefarah/yq" = "4.55.1"
 
 # runtimes: Node runs the hooks. Use pnpm for project packages.
 node = "26.15.0"
