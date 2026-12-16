@@ -22,8 +22,9 @@ if (!agent) process.exit(0);
 
 // Any co-author, so a new agent needs no change. A human co-author is blocked
 // too: the user then commits by hand. A trailer starts a line, so a `#`
-// comment, a diff line of `commit -v`, and a mention in the body pass.
-const TRAILER = /^co-authored-by:/im;
+// comment, a diff line of `commit -v`, and a mention in the body pass. Git
+// also reads `Co-Authored-By :`, with spaces or tabs before the colon.
+const TRAILER = /^co-authored-by[ \t]*:/im;
 
 // No file is a broken call of the hook, not a commit, so it throws and blocks.
 if (TRAILER.test(readFileSync(process.argv[2]!, "utf8"))) {

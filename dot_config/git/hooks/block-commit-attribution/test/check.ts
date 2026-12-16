@@ -13,7 +13,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-const here = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const here = path.dirname(import.meta.dirname);
 const repo = path.resolve(here, "../../../..");
 
 let failures = 0;
@@ -101,6 +101,11 @@ check("blocks a second -m paragraph", () =>
     "-m",
     "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
   ]),
+);
+// git reads a space or tab before the colon as part of the trailer, see
+// `git interpret-trailers --parse`.
+check("blocks the trailer with a space before the colon", () =>
+  blocks([...empty, "-m", "fix: x\n\nCo-Authored-By : Claude <noreply@anthropic.com>"]),
 );
 // The name is not read, so a human co-author is blocked too.
 check("blocks a human co-author", () =>

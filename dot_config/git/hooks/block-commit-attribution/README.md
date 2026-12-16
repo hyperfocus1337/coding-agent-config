@@ -8,7 +8,7 @@ It is a git hook, not an agent hook: it has no adapters, and it covers Claude Co
 
 Git starts the hook on each `git commit`, in each repository, with the path of the message file. The hook checks only when the commit runs in an agent session. It uses the same variables as [`format-staged-files`](../format-staged-files/README.md#what-it-checks): `CLAUDECODE=1`, `PI_CODING_AGENT=true`, `OMPCODE=1`, or `CODEX_THREAD_ID`.
 
-The hook blocks when a line of the message starts with `co-authored-by:`, case-insensitive. It does not read the name after it, so it blocks every agent, also one that does not exist yet, with no list to keep current.
+The hook blocks when a line of the message starts with `co-authored-by:`, case-insensitive. Like git, it also accepts spaces or tabs before the colon, as in `Co-Authored-By :`. It does not read the name after it, so it blocks every agent, also one that does not exist yet, with no list to keep current.
 
 Git writes the message to one file for each form: `-m`, a second `-m`, `-F <file>`, a heredoc on `-F -`, and the editor. So the hook checks all of them. These pass:
 
