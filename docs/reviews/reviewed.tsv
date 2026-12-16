@@ -1,0 +1,5 @@
+dot_config/git/hooks/block-commit-attribution	bugs	claude-opus-5-5	7893d3a
+dot_config/git/hooks/block-commit-attribution	failure	claude-opus-5-5	7893d3a
+dot_config/git/hooks/block-commit-attribution	bypass	claude-opus-5-5	7893d3a
+dot_config/git/hooks/block-commit-attribution	wiring	claude-opus-5-5	7893d3a
+dot_config/git/hooks/block-commit-attribution	drift	claude-opus-5-5	7893d3a

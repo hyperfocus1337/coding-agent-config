@@ -17,7 +17,7 @@ A unit is `dot_claude/cli`, or one child directory of `dot_claude/hooks`, `dot_c
 | `simplify` | Dead code, duplicate code, code that Node, the shell or a sibling unit already gives | The unit tests stay green                                       |
 | `gaps`     | Logic with no test, README or docs that differ from the code                         | The new test is green and fails on a mutated line               |
 
-1. **Select.** Read `reviewed.tsv` beside this file: each line is a unit, a focus, a model and a commit. Drop each unit that has a line for this focus and the model of this session with no later change: `git diff --quiet <commit> -- <unit>`. A unit that the user named is never dropped.
+1. **Select.** Read `docs/reviews/reviewed.tsv`, the shared record of `repo-review` and `hooks-review`: each line is a unit, a focus, a model and a commit. Drop each unit that has a line for this focus and the model of this session with no later change: `git diff --quiet <commit> -- <unit>`. A unit that the user named is never dropped.
 2. **Baseline.** Run `just hooks-check` and `just pi-check` once, each with its output in a scratchpad log. A step that fails here is not a finding of this run.
 3. **Fan out.** Start the subagents in one message, each set to the model of this session by name. An agent that cannot start subagents does the units itself, in series, by the same rules.
    - Size: count the source lines of each unit, with tests and docs excluded. Give each agent about 3,000 source lines of whole units, and each unit to one agent only.

@@ -10,7 +10,7 @@ Review the named hook units, or all of them, for one focus, and fix each confirm
 ## Changes to repo-review
 
 - **Units.** A unit is one child directory of `dot_claude/hooks` or `dot_config/git/hooks`, or `dot_codex/hooks`.
-- **Foci.** A focus of repo-review (`bugs`, `speed`, `rules`, `simplify`, `gaps`) uses its row in repo-review. The other foci use the rows below. `reviewed.tsv` is the file of repo-review, so a `bugs` pass of either skill counts for both. With `all`, add one line for each row.
+- **Foci.** A focus of repo-review (`bugs`, `speed`, `rules`, `simplify`, `gaps`) uses its row in repo-review. The other foci use the rows below. `docs/reviews/reviewed.tsv` is the record of both skills, so a `bugs` pass of either skill counts for both. With `all`, add one line for each row.
 - **Size.** With `all`, give each agent about 1,500 source lines.
 - **Facts.** For `drift` and `all`, do the "Facts" step below after the baseline and before the fan-out, and give each agent the path of its output.
 - **Apply.** After the commits of the check step, apply the changes as `.claude/rules/apply.md` says.
