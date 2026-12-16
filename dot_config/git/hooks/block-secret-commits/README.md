@@ -2,7 +2,7 @@
 
 A git `pre-commit` hook that blocks a commit that would add a secret. It is a safety net for an accidental `git add .`, not a replacement for a good `.gitignore`.
 
-It is a git hook, not an agent hook. It runs on every commit: yours, and the commits of Claude Code, pi, omp, and Codex. [`main.ts`](main.ts) holds both scans and the git entry point. An agent cannot skip it with `git commit --no-verify` or `-n`: the [`local.git_hooks`](../../../dcg/README.md#custom-packs) pack of dcg blocks that command.
+It is a git hook, not an agent hook. It runs on every commit: yours, and the commits of Claude Code, pi, omp, and Codex. [`main.ts`](main.ts) holds both scans and the git entry point. An agent cannot skip it with `git commit --no-verify` or `-n`, or turn it off with a `hook.block-secret-commits.*` git config key: the [`local.git_hooks`](../../../dcg/README.md#custom-packs) pack of dcg blocks these commands.
 
 This file tells what the hook does and how to work around it. [docs/implementation.md](docs/implementation.md) gives the reason for each decision. [docs/research.md](docs/research.md) holds the measurements, and the alternatives that were tested and rejected.
 

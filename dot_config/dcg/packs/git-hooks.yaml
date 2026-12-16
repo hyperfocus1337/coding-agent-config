@@ -1,15 +1,17 @@
 # Blocks an agent command that skips the git commit hooks with --no-verify
-# or -n. The guards block-secret-commits and block-commit-attribution are
-# git hooks in dot_config/git/hooks, so this flag would turn them off. Your
-# own commits do not go through dcg. Tested with dcg 0.15.3: README.md
+# or -n, or that turns off or replaces a guard through its hook.<name> git
+# config key. The guards block-secret-commits and block-commit-attribution
+# are git hooks in dot_config/git/hooks. Your own commits do not go through
+# dcg. Tested with dcg 0.15.3: README.md
 # "Custom packs".
 schema_version: 1
 id: local.git_hooks
 name: Git hook bypass
-version: 1.0.0
-description: Blocks git commit --no-verify and -n, which skip the commit hooks.
+version: 1.1.0
+description: Blocks git commit --no-verify and -n, and changes to the hook keys of the guards.
 keywords:
   - commit
+  - hook
 destructive_patterns:
   # git, its global options, then commit, then whole arguments up to the
   # flag. A quoted argument is one match, so a -n in a message passes. In a
@@ -25,3 +27,31 @@ destructive_patterns:
       --no-verify and -n skip the pre-commit and commit-msg hooks, which
       include block-secret-commits and block-commit-attribution. Fix what
       the hook reports and run the commit again without the flag.
+
+  # git, its global options, then config with no get, list, --get, --list,
+  # or -l in the same command, then a key or the section of a guard. Git
+  # ignores the case of a section name. The advisory format-staged-files
+  # stays free: tests turn it off.
+  - name: guard-config-write
+    pattern: >-
+      \bgit(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=|\s+)(?:"[^"]*"|'[^']*'|\S+)|-\S+))*\s+config\b(?!(?:\s+-\S+)*\s+(?:get|list)\b)(?![^;&|\n]*\s(?:--get|--list|-l)\b)[^;&|\n]*\s["']?(?i:hook)\.(?:block-secret-commits|block-commit-attribution)\b
+    severity: critical
+    executables: [git]
+    description: Agents must not change the git hook keys of the guards
+    explanation: |
+      hook.block-secret-commits.* and hook.block-commit-attribution.* turn
+      off or replace a guard. Only the user changes them, with git config in
+      their own terminal.
+
+  # A -c or --config-env global option of git, or a GIT_CONFIG_KEY_<n>
+  # variable, that sets a key of a guard for one command.
+  - name: guard-config-override
+    pattern: >-
+      \bgit(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=|\s+)(?:"[^"]*"|'[^']*'|\S+)|-\S+))*?\s+(?:-c\s+|--config-env(?:=|\s+))["']?(?i:hook)\.(?:block-secret-commits|block-commit-attribution)\b|\bGIT_CONFIG_KEY_\d+=["']?(?i:hook)\.(?:block-secret-commits|block-commit-attribution)\b
+    severity: critical
+    executables: [git]
+    description: Agents must not override the git hook keys of the guards
+    explanation: |
+      A one-command override of hook.block-secret-commits.* or
+      hook.block-commit-attribution.* turns off or replaces a guard. Fix
+      what the hook reports and run the command again without the override.
