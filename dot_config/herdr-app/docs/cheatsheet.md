@@ -249,6 +249,7 @@ In the `compact` layout, a right-click on the shown tab or in its pane has the s
 | -------- | ------- | -------------- |
 | `⇧ ⌥ ↑`  | `⌘ [`   | Previous agent |
 | `⇧ ⌥ ↓`  | `⌘ ]`   | Next agent     |
+| `⌘ \`    | unbound | First agent    |
 
 Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S-<up>` and `M-S-<down>` of markdown and org mode do not reach Emacs inside Herdr.
 

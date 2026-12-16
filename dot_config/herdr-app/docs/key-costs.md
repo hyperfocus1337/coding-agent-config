@@ -30,14 +30,14 @@ The Emacs and Doom columns come from `key-binding` in each mode, checked on 2026
 
 ## Overview
 
-| Cost                                       | Keys                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Org and markdown editing keys in Emacs     | ⇧← ⇧→ ⇧↑ ⇧↓, ⇧⌥↑ ⇧⌥↓, ⇧⌥← ⇧⌥→ and ⌃⇧← ⌃⇧→ ⌃⇧↑ ⌃⇧↓ (`layout:compact`)                 |
-| Other Emacs keys                           | ⇧⌥[ ⇧⌥] (M-{ M-}), ⌥\` (M-\`), ⌥⇧\` (M-~)                                            |
-| ⌘ (`s-`) keys of terminal Doom             | ⌘E ⌘G ⌘J ⌘S ⌘U ⌘Y ⌘\` ⌘⇧T ⌘⇧, ⌘⇧. and ⌘O in `layout:compact`                         |
-| A macOS system action or a typed character | ⌘\` (Move focus to next window), ⌥\` (the grave accent dead key), ⇧⌥[ ⇧⌥] (” and ’)  |
-| A habit from other Mac apps only           | ⌘E ⌘G ⌘I ⌘J ⌘O ⌘S ⌘U ⌘Y                                                              |
-| None                                       | ⌥⌘1…9, ⌥⌘[ ⌥⌘], ⌥⌘\`, ⌥⌘E, ⌥⌘T, ⌥⇧⌘T, ⌘⇧C, ⌘⇧I, ⌘W ⌘⇧W, ⌘P and every `terminal` line |
+| Cost                                       | Keys                                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Org and markdown editing keys in Emacs     | ⇧← ⇧→ ⇧↑ ⇧↓, ⇧⌥↑ ⇧⌥↓, ⇧⌥← ⇧⌥→ and ⌃⇧← ⌃⇧→ ⌃⇧↑ ⌃⇧↓ (`layout:compact`)                      |
+| Other Emacs keys                           | ⇧⌥[ ⇧⌥] (M-{ M-}), ⌥\` (M-\`), ⌥⇧\` (M-~)                                                 |
+| ⌘ (`s-`) keys of terminal Doom             | ⌘E ⌘G ⌘J ⌘S ⌘U ⌘Y ⌘\` ⌘⇧T ⌘⇧, ⌘⇧. and ⌘O in `layout:compact`                              |
+| A macOS system action or a typed character | ⌘\` (Move focus to next window), ⌥\` (the grave accent dead key), ⇧⌥[ ⇧⌥] (” and ’)       |
+| A habit from other Mac apps only           | ⌘E ⌘G ⌘I ⌘J ⌘O ⌘S ⌘U ⌘Y                                                                   |
+| None                                       | ⌘\\, ⌥⌘1…9, ⌥⌘[ ⌥⌘], ⌥⌘\`, ⌥⌘E, ⌥⌘T, ⌥⇧⌘T, ⌘⇧C, ⌘⇧I, ⌘W ⌘⇧W, ⌘P and every `terminal` line |
 
 A key can be in more than one row. The Herdr defaults that `keys.json` keeps cost keys too, for example ⌘B takes `s-b` (`+treemacs/toggle`) from terminal Doom. This document does not list them.
 
@@ -50,6 +50,7 @@ A key can be in more than one row. The Herdr defaults that `keys.json` keeps cos
 | ⇧← ⇧→   | `tab.prev`, `tab.next`                                                         | none                      | App: extend the selection by one character                                                    | `org-shiftleft`, `org-shiftright` in org; shift-select elsewhere                  | `previous-buffer`, `next-buffer` (config.org)                                                                                             | Org `S-<left>` `S-<right>`: TODO state, timestamp, list bullet |
 | ⇧↑ ⇧↓   | `space.prev`, `space.next`; `compact-spaces.prev`, `.next` in `layout:compact` | none                      | App: extend the selection by one line                                                         | `org-shiftup`, `org-shiftdown` in org; shift-select elsewhere                     | as Emacs                                                                                                                                  | Org `S-<up>` `S-<down>`: priority, timestamp, list item        |
 | ⇧⌥↑ ⇧⌥↓ | `agent.prev`, `agent.next`, the same as ⌘[ ⌘]                                  | none                      | App: extend the selection to the paragraph start or end                                       | `org-shiftmetaup`, `org-shiftmetadown` in org: in a table, delete or insert a row | as Emacs in org. In markdown normal state: in a table, delete or insert a row (config.org), else `markdown-move-up`, `markdown-move-down` | The table row keys of org and markdown                         |
+| ⌘\\     | `agent.select:1`, the first agent of the agents list                           | none                      | App: Universal Autofill of 1Password, not used on this Mac                                    | none                                                                              | none                                                                                                                                      | None                                                           |
 | ⌥⌘1…9   | `space.select:N`; `compact-spaces.tab-N` in `layout:compact`                   | none, the default is ⌃1…9 | none                                                                                          | none                                                                              | none                                                                                                                                      | None                                                           |
 | ⌥\`     | `focus-last.back`                                                              | none                      | Typing: the dead key of the grave accent, as in à                                             | `tmm-menubar`                                                                     | `tmm-menubar`; `+markdown/insert-del` in markdown insert state                                                                            | The ⌥\` dead key in Herdr (checked in the app), and M-\`       |
 | ⌘\`     | `focus-last.tab`                                                               | none                      | System: Move focus to next window. Herdr gets the key first, checked in the app on 2026-12-11 | `other-frame`                                                                     | `other-frame`                                                                                                                             | ⌘\` between the Herdr windows, and s-\` in Doom                |

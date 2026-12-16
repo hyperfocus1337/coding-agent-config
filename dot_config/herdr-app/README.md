@@ -35,6 +35,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌥⌘T                           | move the focused pane of a split tab to a tab of its own (`pane-to-tab`)                                    |
 | ⌥⇧⌘T                          | move the pane of a one-pane tab into the tab on its left, or on its right for the first tab (`pane-to-tab`) |
 | ⌘[ ⌘] ⌥⇧↑ ⌥⇧↓                 | the agent session above or below in the sidebar (`agent.prev`, `agent.next`)                                |
+| ⌘\\                           | the first agent session in the sidebar (`agent.select:1`)                                                   |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                                                    |
 | ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)                                             |
 | ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)                                          |

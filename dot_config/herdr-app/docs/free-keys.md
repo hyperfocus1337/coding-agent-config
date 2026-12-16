@@ -13,7 +13,7 @@ Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json
 | Taken by `terminal` while it has focus | ⌘A, ⌘C, ⌘F, ⌘V, ⌘X                   |
 | Taken by Herdr navigation              | ⌘B, ⌘D, ⌘N, ⌘P, ⌘T, ⌘W, ⌘1…9, ⌘[, ⌘] |
 | Taken by the app keys of Herdr         | ⌘H, ⌘M, ⌘Q                           |
-| Taken by this config                   | ⌘E, ⌘G, ⌘I, ⌘J, ⌘O, ⌘S, ⌘U, ⌘Y       |
+| Taken by this config                   | ⌘E, ⌘G, ⌘I, ⌘J, ⌘O, ⌘S, ⌘U, ⌘Y, ⌘\\  |
 
 What each key does per section. An empty cell means that the section does not bind the key. "(compact)" marks a key of the `layout:compact` section, which wins over `global`. "here:" names the action that this config put on the key.
 
@@ -48,6 +48,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘1…9 | `tab.select:N`                                    |                                             |
 | ⌘[   | `agent.prev`                                      |                                             |
 | ⌘]   | `agent.next`                                      |                                             |
+| ⌘\\  | here: `agent.select:1`                            |                                             |
 
 A `global` action on ⌘A, ⌘C, ⌘F, ⌘V or ⌘X acts only while no terminal has focus. Move the `terminal` line to another key first. ⌘K has no Herdr line, so Doom with kkp gets it as s-k and opens or closes its sidebar. A `global` action on ⌘K costs that key in terminal Doom.
 
@@ -134,6 +135,6 @@ The Keys section of the Herdr `AGENTS.md` shows no chord syntax. Each key name i
 - Give a pair of related actions the same letter with and without ⇧, as Claude and Pi have. Go to Pairs with no cost first.
 - Put an app action in `global` only on a key that `terminal` does not use. Put a key that the program must get in `terminal`, as `send:<text>` or `terminal`.
 - Before you take a free ⌘ key, look for an `s-` binding of that key in Doom, for example with `SPC h k`. Terminal Doom gets the free ⌘ keys as Super, and Doom keeps the `s-` keys of the macOS build of Emacs, such as `s-s` `save-buffer`, also when `dot_doom.d/config.org` does not bind them.
-- Do not take ⌘[ or ⌘]: they are `agent.prev` and `agent.next`.
+- Do not take ⌘[, ⌘] or ⌘\\: they are `agent.prev`, `agent.next` and `agent.select:1`.
 - Delete the replaced default line first, then add the new line, then record the trade in [key-costs.md](key-costs.md).
 - After `chezmoi apply`, check that `keys.error` does not exist and that the macOS menu bar shows the new key next to its command. The menu shows keys for string actions only.
