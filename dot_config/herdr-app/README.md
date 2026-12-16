@@ -44,7 +44,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌥⌘1…9                         | `space.select` in a layout other than `compact`, in place of the Herdr default ⌃1…9                         |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new`, in the place of the cmux actions                                                                 |
 
-Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). The cost of the rebindings and the free keys for a new action are in [docs/shortcut-keys.md](docs/shortcut-keys.md).
+Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). What each rebinding costs in Herdr, macOS and Emacs is in [docs/key-costs.md](docs/key-costs.md), and the free keys for a new action are in [docs/free-keys.md](docs/free-keys.md).
 
 The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⇧[ ⌥⇧] and ⌥⇧← ⌥⇧→ go to the program, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
