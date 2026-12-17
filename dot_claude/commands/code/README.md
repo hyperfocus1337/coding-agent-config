@@ -19,6 +19,7 @@ disable-model-invocation: true
 | `/code:review:codex [model] [scope] [instructions]`       | Review code changes with the Codex CLI and a model you choose.           |
 | `/code:review:claude-code [model] [scope] [instructions]` | Review code changes with a Claude Code subagent on a model you choose.   |
 | `/code:review:validate [instructions]`                    | Validate the findings of an earlier review, then fix the ones that hold. |
+| `/code:review:units [focus] [unit path ...]`              | Review units with parallel subagents, and fix what a test confirms.      |
 | `/code:security:supply-chain`                             | Review dependencies for supply chain risks.                              |
 | `/code:security:vulnerabilities`                          | Review code for security issues.                                         |
 
