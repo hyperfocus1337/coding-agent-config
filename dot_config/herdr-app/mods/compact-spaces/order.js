@@ -23,6 +23,12 @@ export function step(seen, active, dir, take = (s) => s.shown) {
   return null;
 }
 
+// The id of space n (1 = first) of the list, as it shows: the shown sidebar tab, without the spaces
+// of folded folders. null: the list has fewer spaces.
+export function nth(seen, n) {
+  return seen.filter((s) => s.shown)[n - 1]?.id ?? null;
+}
+
 // The space above id in the list, else the one below; hidden spaces do not count.
 export function near(seen, id) {
   const list = seen.filter((e) => e.shown || e.id === id);
@@ -54,8 +60,8 @@ export function moveIndex(order, seen, id, by) {
   return by < 0 ? before(group[j].id) : after(group[j].id);
 }
 
-// The key commands (compact-spaces.next, .prev, .changes-next, .changes-prev, .up, .down, .tab-1 to
-// .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in keys.json) and the state of
+// The key commands (compact-spaces.next, .prev, .space-1 to .space-9, .changes-next, .changes-prev,
+// .up, .down, .tab-1 to .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in keys.json) and the state of
 // follow().
 export function startOrder(v, cx) {
   v.seen = [];
@@ -72,6 +78,9 @@ export function startOrder(v, cx) {
       if (c === "next" || c === "prev") {
         const to = step(v.seen, id, c === "next" ? 1 : -1);
         if (to) run("space.select", { id: to });
+      } else if (/^space-[1-9]$/.test(c)) {
+        const to = nth(v.seen, Number(c.slice(6)));
+        if (to && to !== id) run("space.select", { id: to });
       } else if (c === "changes-next" || c === "changes-prev") {
         // Spaces with changed tracked files, as the row shows them; also in a folded folder.
         const ps = panes();
@@ -172,6 +181,8 @@ export function selfCheck() {
   ok(step(seen, "a", 1, dirty) === "b", "a filter takes a hidden space");
   ok(step(seen, "b", 1, (s) => s.id === "b") === null, "only the active space matches");
   ok(step(seen, "a", -1, (s) => s.id === "b") === "b", "prev with a filter");
+  ok(nth(seen, 2) === "c", "space 2 skips a hidden space");
+  ok(nth(seen, 3) === null, "no space 3");
   ok(near(seen, "c") === "a" && near(seen, "a") === "c", "near: above, else below");
   const order = ["a", "b", "b1", "c"];
   const flat = [e("a"), e("b"), e("b1", null, { tree: true }), e("c")];

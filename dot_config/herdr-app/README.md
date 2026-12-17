@@ -42,12 +42,12 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                                                            |
 | ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                                                     |
 | ⌘1…9                          | `tab.select` (Herdr default)                                                                                |
-| ⌥⌘1…9                         | `space.select` in a layout other than `compact`, in place of the Herdr default ⌃1…9                         |
+| ⌥1…9                          | space 1 to 9 of the shown sidebar tab, in list order (`compact-spaces`); `space.select` in another layout   |
 | ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new`, in the place of the cmux actions                                                                 |
 
 Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). What each rebinding costs in Herdr, macOS and Emacs is in [docs/key-costs.md](docs/key-costs.md), and the free keys for a new action are in [docs/free-keys.md](docs/free-keys.md).
 
-The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥⇧[ ⌥⇧] and ⌥⇧← ⌥⇧→ go to the program, ⌥⌘1…9 do `space.select`, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
+The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥1…9 do `space.select` in Herdr's order, ⌥⇧[ ⌥⇧], ⌥⇧← ⌥⇧→ and ⌥⌘1…9 go to the program, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
 The commands run as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 

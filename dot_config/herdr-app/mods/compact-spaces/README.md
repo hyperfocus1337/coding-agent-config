@@ -119,6 +119,7 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | ----------------------- | --------------------------------------- | -------------------------------------------------------------- |
 | ⇧↓                      | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
 | ⇧↑                      | `compact-spaces.prev`                   | shows the space above in the list                              |
+| ⌥1…9                    | `compact-spaces.space-N`                | shows space N of the list; skips folded folders                |
 | ⌘O                      | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
 | ⌘⇧O                     | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
 | ⌃⇧↓                     | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
@@ -128,7 +129,7 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 | `` ⌥⌘` ``               | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
 | ⌃⇧← ⌃⇧→                 | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥⌘1…9 do not run `space.select:N`, and ⌥⌘[ ⌥⌘] do not run `space.prev` and `space.next`. A program in a Herdr terminal no longer gets M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `cmd-alt-1` to `-9`, because Raycast has hotkeys on ⌥⇧1…5 and acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥1…9 do not run `space.select:N`, and ⌥⌘[ ⌥⌘] do not run `space.prev` and `space.next`. A program in a Herdr terminal no longer gets M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 

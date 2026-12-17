@@ -50,11 +50,11 @@ No entry in `keys.json` can rebind the escape hatch. Herdr renames the files it 
 
 #### Without a mod
 
-| Shortcut    | Default   | Action                                         |
-| ----------- | --------- | ---------------------------------------------- |
-| `⌥ ⌘ 1`-`9` | `⌃ 1`-`9` | Select space 1-9 (not in the `compact` layout) |
-| `⇧ ↑`       | `⌥ ⌘ [`   | Previous space (not in the `compact` layout)   |
-| `⇧ ↓`       | `⌥ ⌘ ]`   | Next space (not in the `compact` layout)       |
+| Shortcut  | Default   | Action                                         |
+| --------- | --------- | ---------------------------------------------- |
+| `⌥ 1`-`9` | `⌃ 1`-`9` | Select space 1-9 (not in the `compact` layout) |
+| `⇧ ↑`     | `⌥ ⌘ [`   | Previous space (not in the `compact` layout)   |
+| `⇧ ↓`     | `⌥ ⌘ ]`   | Next space (not in the `compact` layout)       |
 
 Herdr consumes `⇧ ↑ ↓` before the terminal, so org-mode `S-<up>` and `S-<down>` do not reach Emacs inside Herdr.
 
@@ -97,6 +97,7 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 
 | Shortcut                  | Default | Action                                                           |
 | ------------------------- | ------- | ---------------------------------------------------------------- |
+| `⌥ 1`-`9`                 | unbound | Show space 1-9 of the shown sidebar tab, in list order           |
 | `⌥ ⌘ 1`-`9`               | unbound | Show sidebar tab 1-9                                             |
 | `⌥ ⌘ ]`, `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
 | `⌥ ⌘ [`, `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
