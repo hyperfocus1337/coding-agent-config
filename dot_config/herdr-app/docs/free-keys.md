@@ -75,19 +75,19 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 ## ⌥⌘ plus a letter
 
-Free with no cost: every letter except A, D, E, H, M, O, P, R, T and Z. The taken keys:
+Free with no cost: every letter except A, D, E, H, M, O, P, T and Z. The taken keys:
 
-| Key                     | `global`                     | `layout:compact`                             | macOS                                                      |
-| ----------------------- | ---------------------------- | -------------------------------------------- | ---------------------------------------------------------- |
-| ⌥⌘D                     |                              |                                              | Show or hide the Dock                                      |
-| ⌥⌘E                     | here: `jump-attention.emacs` |                                              |                                                            |
-| ⌥⌘H                     | `app.hide_others`            |                                              |                                                            |
-| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘R ⌥⌘Z |                              |                                              | Raycast: Paper, MacWhisper, OrbStack, 1Password, Cap, Zoom |
-| ⌥⌘T                     | here: `pane-to-tab.move`     |                                              |                                                            |
-| ⌥⌘[ ⌥⌘]                 | `space.prev`, `space.next`   | here: `compact-spaces.tab-prev`, `.tab-next` |                                                            |
-| ⌥⌘1…9                   |                              | here: `compact-spaces.tab-1` to `.tab-9`     |                                                            |
-| ⌥⌘\`                    |                              | here: `compact-spaces.tab-toggle`            |                                                            |
-| ⌥⌘ and an arrow         | `pane.go`                    |                                              |                                                            |
+| Key                 | `global`                     | `layout:compact`                             | macOS                                                 |
+| ------------------- | ---------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| ⌥⌘D                 |                              |                                              | Show or hide the Dock                                 |
+| ⌥⌘E                 | here: `jump-attention.emacs` |                                              |                                                       |
+| ⌥⌘H                 | `app.hide_others`            |                                              |                                                       |
+| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                              | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
+| ⌥⌘T                 | here: `pane-to-tab.move`     |                                              |                                                       |
+| ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-spaces.tab-prev`, `.tab-next` |                                                       |
+| ⌥⌘1…9               | here: `agent.select:N`       |                                              |                                                       |
+| ⌥⌘\`                | here: `focus-last.agent`     |                                              |                                                       |
+| ⌥⌘ and an arrow     | `pane.go`                    |                                              |                                                       |
 
 A `layout:compact` key wins over the `global` key while the `compact` layout shows.
 
@@ -111,20 +111,21 @@ Do not take these keys for an action:
 
 - ⌃ and a letter goes to the program. Shells and editors use ⌃C, ⌃D, ⌃L, ⌃R, ⌃W, ⌃A, ⌃E, ⌃U, ⌃K, ⌃Z and ⌃[ (Escape).
 - ⌥ and a letter is a Raycast hotkey for every letter except A and T (see `cheatsheets/raycast/hotkeys.md` in the notebook repository, and `conflicts.md` next to it for the keys of other apps that these hotkeys turn off). Raycast acts before Herdr. ⌥A and ⌥T type a character on macOS.
-- ⇧⌥ and a letter is a Raycast hotkey for every letter except U, V and Z, and so are ⇧⌥1 to ⇧⌥5.
+- ⇧⌥ and a letter is a Raycast hotkey for every letter except U, V and Z.
+- ⌃⇧1 to ⌃⇧5 are Raycast hotkeys.
 - ⌥1…9 are taken by this config: `space.select:N`, and `compact-spaces.space-1` to `.space-9` in `layout:compact`.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
-- ⇧⌥\`, ⇧⌥↑ ⇧⌥↓, ⇧⌥← ⇧⌥→ and ⇧⌥[ ⇧⌥] are taken by this config. What each one costs a program in a terminal is in [key-costs.md](key-costs.md).
+- ⇧⌥1…9, ⇧⌥\`, ⇧⌥↑ ⇧⌥↓, ⇧⌥← ⇧⌥→ and ⇧⌥[ ⇧⌥] are taken by this config. What each one costs a program in a terminal is in [key-costs.md](key-costs.md).
 
 ## Pairs with no cost
 
 Each pair below is free on both keys, so it needs no deleted line and loses no function.
 
-| Pattern                 | Letters                                             |
-| ----------------------- | --------------------------------------------------- |
-| ⌘ and ⌘⇧, same letter   | R, Z                                                |
-| ⌥⌘ and ⌥⇧⌘, same letter | every letter except A, D, E, H, M, O, P, Q, R, T, Z |
-| ⌥⌘ and ⌃⌘, same letter  | every letter except A, D, E, H, M, O, P, Q, R, T, Z |
+| Pattern                 | Letters                                          |
+| ----------------------- | ------------------------------------------------ |
+| ⌘ and ⌘⇧, same letter   | R, Z                                             |
+| ⌥⌘ and ⌥⇧⌘, same letter | every letter except A, D, E, H, M, O, P, Q, T, Z |
+| ⌥⌘ and ⌃⌘, same letter  | every letter except A, D, E, H, M, O, P, Q, T, Z |
 
 Unlike cmux, Herdr has free ⌘ and ⌘⇧ pairs. They keep the ⇧ convention of Claude and Pi with two modifiers.
 

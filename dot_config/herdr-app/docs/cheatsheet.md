@@ -98,14 +98,14 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 | Shortcut                  | Default | Action                                                           |
 | ------------------------- | ------- | ---------------------------------------------------------------- |
 | `⌥ 1`-`9`                 | unbound | Show space 1-9 of the shown sidebar tab, in list order           |
-| `⌥ ⌘ 1`-`9`               | unbound | Show sidebar tab 1-9                                             |
+| `⇧ ⌥ 1`-`9`               | unbound | Show sidebar tab 1-9                                             |
 | `⌥ ⌘ ]`, `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
 | `⌥ ⌘ [`, `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
-| `` ⌥ ⌘ ` ``               | unbound | Go back to the sidebar tab that showed before, else the next one |
+| `` ⇧ ⌥ ` ``               | unbound | Go back to the sidebar tab that showed before, else the next one |
 | `⇧ ⌃ ←`                   | unbound | Move the shown sidebar tab one place left                        |
 | `⇧ ⌃ →`                   | unbound | Move the shown sidebar tab one place right                       |
 
-The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⌥ ⌘ [ ]`, `⇧ ⌥ [ ]`, `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`. Herdr consumes the sidebar tab keys before the terminal, so the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, the paragraph keys `M-{` and `M-}`, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
+The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⌥ ⌘ [ ]`, `⇧ ⌥ [ ]`, `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`. Herdr consumes the sidebar tab keys before the terminal, so `M-!` to `M-(`, `M-~`, the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, the paragraph keys `M-{` and `M-}`, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
 
 ### Mouse
 
@@ -246,11 +246,12 @@ In the `compact` layout, a right-click on the shown tab or in its pane has the s
 
 #### Without a mod
 
-| Shortcut | Default | Action         |
-| -------- | ------- | -------------- |
-| `⇧ ⌥ ↑`  | `⌘ [`   | Previous agent |
-| `⇧ ⌥ ↓`  | `⌘ ]`   | Next agent     |
-| `⌘ \`    | unbound | First agent    |
+| Shortcut    | Default | Action                       |
+| ----------- | ------- | ---------------------------- |
+| `⇧ ⌥ ↑`     | `⌘ [`   | Previous agent               |
+| `⇧ ⌥ ↓`     | `⌘ ]`   | Next agent                   |
+| `⌘ \`       | unbound | First agent                  |
+| `⌥ ⌘ 1`-`9` | unbound | Agent 1-9 of the agents list |
 
 Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S-<up>` and `M-S-<down>` of markdown and org mode do not reach Emacs inside Herdr.
 
@@ -267,9 +268,9 @@ The mod works like cmux "Jump to unread". Each press goes to the next agent that
 
 | Shortcut    | Default | Action                                                       |
 | ----------- | ------- | ------------------------------------------------------------ |
-| `` ⇧ ⌥ ` `` | unbound | Go back to the previous agent session, also in another space |
+| `` ⌥ ⌘ ` `` | unbound | Go back to the previous agent session, also in another space |
 
-Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended is skipped. Herdr consumes `` ⇧ ⌥ ` `` before the terminal, so a program in it does not get `M-~`.
+Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended is skipped.
 
 #### `agent-notify` mod
 

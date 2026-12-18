@@ -1,5 +1,5 @@
 // Focus Last, as in cmux: alt-` goes back to the space shown before this one in the same sidebar
-// tab, cmd-` to the tab shown before this one in the same space, alt-shift-` to the agent that had
+// tab, cmd-` to the tab shown before this one in the same space, cmd-alt-` to the agent that had
 // focus before this one. A kept, frameless window copy (props.tracker) records what you leave; a
 // copy opened with mod.open only starts that window and closes itself.
 import { View, div } from "gpui-kit";

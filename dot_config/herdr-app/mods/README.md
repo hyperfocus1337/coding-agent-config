@@ -12,7 +12,7 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [compact-agents](compact-agents/README.md) | none                                                               | a clone of the shipped `agents` mod: the session title on its own line                                                                                        |
 | [compact-menu](compact-menu/README.md)     | none                                                               | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab and Move to space… for a tab |
-| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥1…9 ⌥⌘1…9 ⌥⌘[ ⌥⌘] ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ `` ⌥⌘` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                                           |
+| [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥1…9 ⌥⇧1…9 ⌥⌘[ ⌥⌘] ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                                           |
 | [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                                                | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                                           |
 
 ### Mods for every layout
@@ -22,7 +22,7 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | Mod                                        | Keys                          | What it does                                                                                                                 |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                                                       |
-| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⇧` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                                  |
+| [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                                  |
 | [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs                                     |
 | [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T ⌥⇧⌘T                      | moves the focused pane of a split tab to a tab of its own, or the pane of a one-pane tab into the tab beside it              |
 | [paste-image](paste-image/README.md)       | ⌘V                            | pastes a clipboard image as a file path, like cmux                                                                           |
