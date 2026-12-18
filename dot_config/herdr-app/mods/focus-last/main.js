@@ -1,7 +1,7 @@
 // Focus Last, as in cmux: alt-` goes back to the space shown before this one in the same sidebar
 // tab, cmd-` to the tab shown before this one in the same space, cmd-alt-` to the agent that had
-// focus before this one. A kept, frameless window copy (props.tracker) records what you leave; a
-// copy opened with mod.open only starts that window and closes itself.
+// focus before this one in the same sidebar tab. A kept, frameless window copy (props.tracker)
+// records what you leave; a copy opened with mod.open only starts that window and closes itself.
 import { View, div } from "gpui-kit";
 import {
   focused,
@@ -34,6 +34,11 @@ function pick(list, current, live) {
 // The ids of the spaces that show (id) is true for: the spaces of the shown sidebar tab.
 function spacesOf(all, show) {
   return all.filter((s) => show(s.id)).map((s) => s.id);
+}
+
+// The addresses of the agents in the spaces that show (id) is true for.
+function agentsOf(list, show) {
+  return list.filter((a) => show(a.space)).map((a) => a.address);
 }
 
 // The ids of the tabs of the space with the id space; none when that space is gone.
@@ -76,6 +81,16 @@ function selfCheck() {
   ok(tabsOf(all, "gone").length === 0, "tabsOf: a closed space has no tabs");
   ok(spacesOf(all, (id) => id === "s1").join() === "s1", "spacesOf: the spaces of the shown tab");
   ok(spacesOf(all, () => true).join() === "s1,s2", "spacesOf: every space with the tabs off");
+  const team = [
+    { address: "t1", space: "s1" },
+    { address: "t2", space: "s2" },
+  ];
+  ok(agentsOf(team, (id) => id === "s1").join() === "t1", "agentsOf: the agents of the shown tab");
+  ok(agentsOf(team, () => true).join() === "t1,t2", "agentsOf: every agent with the tabs off");
+  ok(
+    pick(["t1", "t2"], "t3", new Set(agentsOf(team, (id) => id === "s1"))) === "t1",
+    "agent: skips another sidebar tab",
+  );
   const list = [{ address: "t1", pane: "p1" }];
   ok(agentAt(list, { pane: "p1", agent: "t9" }) === "t1", "agentAt: the pane holds the agent");
   ok(agentAt(list, { pane: "p2", agent: "t1" }) === null, "agentAt: the pane holds no agent");
@@ -143,13 +158,14 @@ export default class FocusLast extends View {
   back(kind) {
     this.track();
     const all = spaces();
-    // alt-` stays in the shown sidebar tab, and cmd-` in the shown space: only the spaces of that
-    // tab, or the tabs of that space, count as live. With the sidebar tabs off, every space does.
+    // alt-` and cmd-alt-` stay in the shown sidebar tab, and cmd-` in the shown space: only the
+    // spaces and agents of that tab, or the tabs of that space, count as live. With the sidebar
+    // tabs off, every space and agent does.
     // shortcut: the 20 tabs of the history are of all spaces, so 20 tab switches in other spaces
     // push out the tabs of this one; keep a list for each space if that loses a jump you need.
     const live = new Set(
       kind === "agent"
-        ? agents().map((a) => a.address)
+        ? agentsOf(agents(), showing())
         : kind === "space"
           ? spacesOf(all, showing())
           : tabsOf(all, this.current.space),

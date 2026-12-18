@@ -266,11 +266,11 @@ The mod works like cmux "Jump to unread". Each press goes to the next agent that
 
 #### `focus-last` mod
 
-| Shortcut    | Default | Action                                                       |
-| ----------- | ------- | ------------------------------------------------------------ |
-| `` ⌥ ⌘ ` `` | unbound | Go back to the previous agent session, also in another space |
+| Shortcut    | Default | Action                                                         |
+| ----------- | ------- | -------------------------------------------------------------- |
+| `` ⌥ ⌘ ` `` | unbound | Go back to the previous agent session of the shown sidebar tab |
 
-Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended is skipped.
+Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended, or that is in another sidebar tab, is skipped.
 
 #### `agent-notify` mod
 
