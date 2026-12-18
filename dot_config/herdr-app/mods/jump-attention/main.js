@@ -1,6 +1,7 @@
 // Jump to Unread, as cmux jumpToUnread: the next command (key in keys.json) focuses the agent that
 // needs you and changed most recently. Again cycles to the next one, by recency; prev cycles the
-// other way and starts at the agent that has waited longest. The emacs command focuses the first
+// other way and starts at the agent that has waited longest. With the layout option
+// needs_you_all_tabs off, both stay in the shown sidebar tab. The emacs command focuses the first
 // Doom Emacs pane of the shown space, as cmux-jump did under cmux. A kept, frameless
 // window copy (props.listener) takes the command; a copy opened with mod.open only starts that
 // window and closes itself.
@@ -16,17 +17,20 @@ import {
   closeOverlay,
   nextCommand,
   checking,
+  layoutOptions,
 } from "herdr";
+// A copy of the compact-spaces file, made by chezmoi from the .tmpl file.
+import { showing } from "./tabs.js";
 
 // "done" turns "idle" once you look, so a jump to it takes it off the list.
 const WANTED = new Set(["blocked", "done"]);
 
 // The address of the agent to focus: step 1 gives the newest that needs you, or the one after current
 // in that order; step -1 gives the oldest, or the one before current. Wraps. Undefined when no other
-// agent needs you.
-function pick(list, current, step) {
+// agent needs you. Only the agents in the spaces that show (id) is true for count.
+function pick(list, current, step, show = (_space) => true) {
   const ids = list
-    .filter((a) => WANTED.has(a.status))
+    .filter((a) => WANTED.has(a.status) && show(a.space))
     .sort((a, b) => b.seq - a.seq)
     .map((a) => a.address);
   const i = ids.indexOf(current);
@@ -72,6 +76,15 @@ function selfCheck() {
   ok(pick([a("b", "blocked", 1)], "b", 1) === undefined, "only the focused one needs you");
   ok(pick([a("w", "working", 1)], "w", 1) === undefined, "none needs you");
   ok(pick([], null, -1) === undefined, "prev: empty list");
+  const tab = [
+    { address: "x", status: "done", seq: 9, space: "s2" },
+    { address: "y", status: "blocked", seq: 3, space: "s1" },
+    { address: "z", status: "done", seq: 1, space: "s1" },
+  ];
+  const s1 = (id) => id === "s1";
+  ok(pick(tab, "z", 1, s1) === "y", "tab: skips an agent of another sidebar tab");
+  ok(pick(tab, "x", 1, s1) === "y", "tab: from another sidebar tab, the newest of the shown one");
+  ok(pick(tab.slice(0, 2), "y", 1, s1) === undefined, "tab: no other agent in the shown tab");
   const panes = [{ address: "b", pane: "p1" }];
   ok(currentAgent(panes, { pane: "p1", agent: "b" }) === "b", "focused pane holds the agent");
   ok(currentAgent(panes, { pane: "p2", agent: "b" }) === null, "focused pane holds no agent");
@@ -114,7 +127,9 @@ export default class JumpAttention extends View {
         if (command === "next" || command === "prev") {
           const step = command === "next" ? 1 : -1;
           const list = agents();
-          const terminal = pick(list, currentAgent(list, focused()), step);
+          // Every sidebar tab, unless the switch Needs-you keys reach all tabs is off.
+          const show = layoutOptions().needs_you_all_tabs === false ? showing() : undefined;
+          const terminal = pick(list, currentAgent(list, focused()), step, show);
           if (terminal) run("agent.focus", { terminal });
         } else if (command === "emacs") {
           const pane = emacsPane(spaces(), panes());

@@ -13,6 +13,7 @@ import {
   closeOverlay,
   nextCommand,
   checking,
+  layoutOptions,
 } from "herdr";
 // A copy of the compact-spaces file, made by chezmoi from the .tmpl file.
 import { showing } from "./tabs.js";
@@ -160,12 +161,13 @@ export default class FocusLast extends View {
     const all = spaces();
     // alt-` and cmd-alt-` stay in the shown sidebar tab, and cmd-` in the shown space: only the
     // spaces and agents of that tab, or the tabs of that space, count as live. With the sidebar
-    // tabs off, every space and agent does.
+    // tabs off, every space and agent does. With the layout option last_agent_all_tabs on, every
+    // agent does.
     // shortcut: the 20 tabs of the history are of all spaces, so 20 tab switches in other spaces
     // push out the tabs of this one; keep a list for each space if that loses a jump you need.
     const live = new Set(
       kind === "agent"
-        ? agentsOf(agents(), showing())
+        ? agentsOf(agents(), layoutOptions().last_agent_all_tabs === true ? () => true : showing())
         : kind === "space"
           ? spacesOf(all, showing())
           : tabsOf(all, this.current.space),

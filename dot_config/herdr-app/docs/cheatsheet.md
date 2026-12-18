@@ -262,7 +262,7 @@ Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S
 | `⌘ I`    | unbound | Go to the agent that needs you, most recent change first        |
 | `⇧ ⌘ I`  | unbound | Go to the agent that needs you, oldest change first (step back) |
 
-The mod works like cmux "Jump to unread". Each press goes to the next agent that is `blocked` or `done`, and wraps at the end.
+The mod works like cmux "Jump to unread". Each press goes to the next agent that is `blocked` or `done`, and wraps at the end. The keys go to the agents of every sidebar tab. To keep them in the shown sidebar tab, turn off Needs-you keys reach all tabs in Settings > Look, in the card of the `compact` layout.
 
 #### `focus-last` mod
 
@@ -270,7 +270,7 @@ The mod works like cmux "Jump to unread". Each press goes to the next agent that
 | ----------- | ------- | -------------------------------------------------------------- |
 | `` ⌥ ⌘ ` `` | unbound | Go back to the previous agent session of the shown sidebar tab |
 
-Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended, or that is in another sidebar tab, is skipped.
+Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended, or that is in another sidebar tab, is skipped. To let the key go to the agent sessions of every sidebar tab, turn on Last agent key reaches all tabs in Settings > Look, in the card of the `compact` layout.
 
 #### `agent-notify` mod
 

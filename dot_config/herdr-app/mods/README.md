@@ -30,7 +30,7 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                 |
 | [tab-to-space](tab-to-space/README.md)     | none                          | moves a tab into another space, from a dialog that lists the spaces                                                          |
 
-Herdr gives each mod only its own folder, so eight chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl`, `picker-extras/tabs.js.tmpl` and `tab-to-space/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
+Herdr gives each mod only its own folder, so nine chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl`, `jump-attention/tabs.js.tmpl`, `picker-extras/tabs.js.tmpl` and `tab-to-space/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
 
 ## Kept window mods
 

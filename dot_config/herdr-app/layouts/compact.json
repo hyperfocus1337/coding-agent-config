@@ -12,6 +12,18 @@
       "description": "Tabs such as Personal and Work above the spaces and agents lists. Each tab shows its own spaces and their agents.",
       "default": true
     },
+    "last_agent_all_tabs": {
+      "kind": "switch",
+      "label": "Last agent key reaches all tabs",
+      "description": "⌥⌘` goes back to the last agent session of any sidebar tab. Off, it stays in the shown sidebar tab.",
+      "default": false
+    },
+    "needs_you_all_tabs": {
+      "kind": "switch",
+      "label": "Needs-you keys reach all tabs",
+      "description": "⌘I and ⌘⇧I go to the agents that need you in every sidebar tab. Off, they stay in the shown sidebar tab.",
+      "default": true
+    },
     "space_marks": {
       "kind": "choice",
       "label": "Space marks",

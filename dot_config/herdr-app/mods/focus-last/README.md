@@ -10,7 +10,9 @@ A Herdr mod, like cmux Focus Last:
 
 Two presses switch back and forth. macOS has "Move focus to next window" on `` ⌘` ``, but Herdr gets the key first. The palette lists them as Focus last, Focus last tab and Focus last agent.
 
-Each key stays at its own level. `` ⌘` `` stays in the shown space, and `` ⌥` `` and `` ⌥⌘` `` stay in the shown sidebar tab of [compact-spaces](../compact-spaces/README.md#sidebar-tabs). When the history has no other tab of that space, or no other space or agent session of that sidebar tab, the key does nothing. To go one level up, press the next key: `` ⌥` `` shows the tab that was last in front in the space, and `` ⌥⇧` `` shows the space that was last in front in the sidebar tab. With the sidebar tabs off, and in a layout without them, `` ⌥` `` goes to every space and `` ⌥⌘` `` to every agent session.
+Each key stays at its own level. `` ⌘` `` stays in the shown space, and `` ⌥` `` and `` ⌥⌘` `` stay in the shown sidebar tab of [compact-spaces](../compact-spaces/README.md#sidebar-tabs). When the history has no other tab of that space, or no other space or agent session of that sidebar tab, the key does nothing. To go one level up, press the next key: `` ⌥` `` shows the tab that was last in front in the space, and `` ⌥⇧` `` shows the space that was last in front in the sidebar tab.
+
+With the sidebar tabs off, and in a layout without them, `` ⌥` `` goes to every space and `` ⌥⌘` `` to every agent session. `` ⌥⌘` `` also goes to every agent session while Last agent key reaches all tabs is on in Settings > Look, in the card of the `compact` layout (the `last_agent_all_tabs` option of `../../layouts/compact.json`).
 
 From a pane with no agent, such as Emacs or fish, `` ⌥⌘` `` goes to the agent session that you left last in the shown sidebar tab, also in another space of it. An agent session that ended is skipped.
 
