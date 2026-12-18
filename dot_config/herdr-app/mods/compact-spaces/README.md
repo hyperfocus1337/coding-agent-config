@@ -113,7 +113,7 @@ The right-click menu of a space is [compact-menu](../compact-menu/README.md), a 
 
 ## Keys
 
-The keys are in the `layout:compact` section of `../../keys.json`. They reach the mod through `nextCommand()`, so they work only while the spaces list shows.
+The keys are in the `layout:compact` section of `../../keys.json`. A kept, invisible window copy of the mod takes them through `nextCommand()` (see [Hidden sidebar](#hidden-sidebar)).
 
 | Key                     | Command                                 | Does                                                           |
 | ----------------------- | --------------------------------------- | -------------------------------------------------------------- |
@@ -134,6 +134,12 @@ The keys are in the `layout:compact` section of `../../keys.json`. They reach th
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
 A move stays in the folder. To move a space to another folder, drag it, or right-click it and select the folder under Move to folder. The palette lists the moves as Move space up and Move space down, and the tab moves as Move sidebar tab left and Move sidebar tab right. When the shown space closes, the space above it in the list comes in front, not the space that Herdr picks by its own order.
+
+### Hidden sidebar
+
+Herdr sends a mod command only to a copy that shows. Thus a kept, invisible window copy of the mod (no frame, in the top-left corner) takes the key commands, and the keys also work while the sidebar is hidden (⌘B). The `spaces` block opens that window at each start, so it needs no `mod.open`.
+
+Each key builds the list again before it acts, so it goes by the order that the list shows, also while the list is hidden. If the sidebar was hidden since the start of Herdr, no list exists: ⇧↑ ⇧↓ and ⌥1…9 then go by Herdr's own order, and ⌘O ⌘⇧O and ⌃⇧↑ ⌃⇧↓ do nothing.
 
 ## Options
 

@@ -60,52 +60,76 @@ export function moveIndex(order, seen, id, by) {
   return by < 0 ? before(group[j].id) : after(group[j].id);
 }
 
-// The key commands (compact-spaces.next, .prev, .space-1 to .space-9, .changes-next, .changes-prev,
-// .up, .down, .tab-1 to .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in keys.json) and the state of
-// follow().
-export function startOrder(v, cx) {
+// The copy that draws the list, for command(). Module code is shared by the copies of a mod.
+let live = null;
+
+// The state of the keys and of follow().
+export function startOrder(v) {
   v.seen = [];
   v.known = new Set(spaces().map((s) => s.id));
   v.front = null; // the space in front at the last look: { id, machine, folder, near }
   v.coming = {}; // a new space -> { at, from: v.front then }
+  live = v;
+}
+
+// The kept, frameless window copy (props.listener) takes the key commands. Herdr sends a mod
+// command only to a copy that shows, so the keys then also work while the sidebar is hidden.
+export function listen(cx) {
   cx.spawn(async (cx) => {
     for (;;) {
-      const c = String(await nextCommand())
-        .split(".")
-        .pop();
-      const sp = spaces();
-      const id = sp.find((s) => s.active)?.id;
-      if (c === "next" || c === "prev") {
-        const to = step(v.seen, id, c === "next" ? 1 : -1);
-        if (to) run("space.select", { id: to });
-      } else if (/^space-[1-9]$/.test(c)) {
-        const to = nth(v.seen, Number(c.slice(6)));
-        if (to && to !== id) run("space.select", { id: to });
-      } else if (c === "changes-next" || c === "changes-prev") {
-        // Spaces with changed tracked files, as the row shows them; also in a folded folder.
-        const ps = panes();
-        const changed = new Set(
-          sp
-            .filter((s) => v.git[JSON.stringify([s.machine ?? null, v.place(s, ps)])]?.files > 0)
-            .map((s) => s.id),
-        );
-        const to = step(v.seen, id, c === "changes-next" ? 1 : -1, (s) => changed.has(s.id));
-        if (to) run("space.select", { id: to });
-      } else if (id && (c === "up" || c === "down")) {
-        const index = moveIndex(
-          sp.map((s) => s.id),
-          v.seen,
-          id,
-          c === "up" ? -1 : 1,
-        );
-        if (index) run("space.move", { id, index });
-      } else if (/^tab-[1-9]$/.test(c)) selectTabAt(Number(c.slice(4)));
-      else if (c === "tab-next" || c === "tab-prev") stepTab(c === "tab-next" ? 1 : -1);
-      else if (c === "tab-toggle") toggleTab();
-      else if (c === "tab-left" || c === "tab-right") shiftTab(c === "tab-left" ? -1 : 1);
+      command(
+        String(await nextCommand())
+          .split(".")
+          .pop(),
+      );
       cx.notify();
     }
   });
+}
+
+// The key commands (compact-spaces.next, .prev, .space-1 to .space-9, .changes-next, .changes-prev,
+// .up, .down, .tab-1 to .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in
+// keys.json).
+function command(c) {
+  if (/^tab-[1-9]$/.test(c)) return selectTabAt(Number(c.slice(4)));
+  if (c === "tab-next" || c === "tab-prev") return stepTab(c === "tab-next" ? 1 : -1);
+  if (c === "tab-toggle") return toggleTab();
+  if (c === "tab-left" || c === "tab-right") return shiftTab(c === "tab-left" ? -1 : 1);
+  const v = live;
+  // No list since the start, because the sidebar was hidden then: Herdr's own order.
+  if (!v) {
+    if (c === "next" || c === "prev") run("space." + c);
+    else if (/^space-[1-9]$/.test(c)) run("space.select", { index: Number(c.slice(6)) });
+    return;
+  }
+  v.refresh();
+  const sp = spaces();
+  const id = sp.find((s) => s.active)?.id;
+  if (c === "next" || c === "prev") {
+    const to = step(v.seen, id, c === "next" ? 1 : -1);
+    if (to) run("space.select", { id: to });
+  } else if (/^space-[1-9]$/.test(c)) {
+    const to = nth(v.seen, Number(c.slice(6)));
+    if (to && to !== id) run("space.select", { id: to });
+  } else if (c === "changes-next" || c === "changes-prev") {
+    // Spaces with changed tracked files, as the row shows them; also in a folded folder.
+    const ps = panes();
+    const changed = new Set(
+      sp
+        .filter((s) => v.git[JSON.stringify([s.machine ?? null, v.place(s, ps)])]?.files > 0)
+        .map((s) => s.id),
+    );
+    const to = step(v.seen, id, c === "changes-next" ? 1 : -1, (s) => changed.has(s.id));
+    if (to) run("space.select", { id: to });
+  } else if (id && (c === "up" || c === "down")) {
+    const index = moveIndex(
+      sp.map((s) => s.id),
+      v.seen,
+      id,
+      c === "up" ? -1 : 1,
+    );
+    if (index) run("space.move", { id, index });
+  }
 }
 
 // Each tick: when the space in front closed, show the one above it in the list; give a space made

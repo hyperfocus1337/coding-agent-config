@@ -41,6 +41,8 @@ agent-notify, focus-last, jump-attention, pane-to-tab, paste-image, reopen-tab a
 - State lives in memory. A restart, a layout switch or a `mod.open` clears it, because the new window replaces the open one.
 - `herdr-app status` lists the window under `overlays` with the mod name.
 
+compact-agents and compact-spaces also have one kept window each, which takes their key commands, so the keys work while the sidebar is hidden. Their layout block opens it at each start, so the first rule does not apply to them.
+
 ## Check
 
 `herdr-app check ~/.config/herdr-app/mods/<mod>` loads the mod and runs its self-check. Run it after each edit to `main.js`. The check gives an empty `terminals()`, so live fields such as `foreground` need a test in the running app.

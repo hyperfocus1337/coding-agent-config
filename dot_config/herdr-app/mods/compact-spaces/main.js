@@ -9,10 +9,10 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, layoutOptions } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, layoutOptions, props } from "herdr";
 import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
-import { startOrder, follow, selfCheck as orderCheck } from "./order.js";
+import { startOrder, listen, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, selfCheck as tabsCheck } from "./tabs.js";
 import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu } from "./tabs-ui.js";
@@ -89,8 +89,11 @@ export function tone(t, status) {
 
 export default class Spaces extends View {
   init(blockProps, cx) {
+    if (props()?.listener) return listen(cx);
     if (overlayInit(this, cx) || tabOverlayInit(this, cx)) return;
     if (checking()) [gitCheck, foldersCheck, orderCheck, tabsCheck].forEach((check) => check());
+    // The copy that takes the key commands (order.js).
+    else openOverlay({ mod: "compact-spaces", props: { listener: true }, kind: "window", key: "compact-spaces-keys", keep: true, frame: "none", at: { x: 0, y: 0 } });
     this.git = {}; // where() -> { name, branch, ahead, behind, repo, linked }, null: not a repo
     this.checked = {}; // where() -> when it was last looked at
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
@@ -120,7 +123,7 @@ export default class Spaces extends View {
     cx.timer.every(250, (cx) => this.checkNew(cx));
     this.show = { ahead: blockProps?.ahead === true, behind: blockProps?.behind === true };
     this.place = place;
-    startOrder(this, cx);
+    startOrder(this);
     startFolders(this, cx);
   }
 
@@ -368,6 +371,12 @@ export default class Spaces extends View {
     return out.filter(r => this.shown.has(r.w.id));
   }
 
+  // The list order (this.seen) for a key command: a hidden copy does not render, so the command
+  // builds the list again.
+  refresh() {
+    this.grouped(theme(), narrow());
+  }
+
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed) {
     const rows = this.ordered();
@@ -578,6 +587,7 @@ export default class Spaces extends View {
   }
 
   render() {
+    if (props()?.listener) return div();
     const t = theme();
     const own = overlayView(this, t) ?? tabOverlayView(this, t);
     if (own) return own;
