@@ -17,38 +17,38 @@ Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json
 
 What each key does per section. An empty cell means that the section does not bind the key. "(compact)" marks a key of the `layout:compact` section, which wins over `global`. "here:" names the action that this config put on the key.
 
-| Key  | `global`                                          | `terminal`                                  |
-| ---- | ------------------------------------------------- | ------------------------------------------- |
-| ⌘A   |                                                   | `terminal.select_all`                       |
-| ⌘B   | `layout.toggle:sidebar`                           |                                             |
-| ⌘C   |                                                   | `terminal.copy`                             |
-| ⌘D   | `pane.split:right`                                |                                             |
-| ⌘E   | here: `tab.new` with `doom`                       |                                             |
-| ⌘F   |                                                   | `terminal.search`                           |
-| ⌘G   | here: `tab.new` with `doom -w magit cd`           |                                             |
-| ⌘H   | `app.hide`                                        |                                             |
-| ⌘I   | here: `jump-attention.next`                       |                                             |
-| ⌘J   | here: `tab.new` with `cbx pi .`                   |                                             |
-| ⌘K   |                                                   | no line, Doom reads s-k in Kitty mode       |
-| ⌘L   |                                                   |                                             |
-| ⌘M   | `window.minimize`                                 |                                             |
-| ⌘N   | `space.new`                                       |                                             |
-| ⌘O   | here: `compact-spaces.changes-next` (compact)     |                                             |
-| ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras` |                                             |
-| ⌘Q   | `app.quit`                                        |                                             |
-| ⌘R   |                                                   |                                             |
-| ⌘S   | here: `tab.new` with `cbx cd .`                   |                                             |
-| ⌘T   | `tab.new`                                         |                                             |
-| ⌘U   | here: `tab.new` with `cbx omp .`                  |                                             |
-| ⌘V   |                                                   | `terminal.paste`, here: `paste-image.paste` |
-| ⌘W   | `tab.close`, here: `pane.close`                   |                                             |
-| ⌘X   |                                                   | here: `send:` M-x                           |
-| ⌘Y   | here: `tab.new` with `cbx claude .`               |                                             |
-| ⌘Z   |                                                   |                                             |
-| ⌘1…9 | `tab.select:N`                                    |                                             |
-| ⌘[   | `agent.prev`                                      |                                             |
-| ⌘]   | `agent.next`                                      |                                             |
-| ⌘\\  | here: `agent.select:1`                            |                                             |
+| Key  | `global`                                                       | `terminal`                                  |
+| ---- | -------------------------------------------------------------- | ------------------------------------------- |
+| ⌘A   |                                                                | `terminal.select_all`                       |
+| ⌘B   | `layout.toggle:sidebar`                                        |                                             |
+| ⌘C   |                                                                | `terminal.copy`                             |
+| ⌘D   | `pane.split:right`                                             |                                             |
+| ⌘E   | here: `tab.new` with `doom`                                    |                                             |
+| ⌘F   |                                                                | `terminal.search`                           |
+| ⌘G   | here: `tab.new` with `doom -w magit cd`                        |                                             |
+| ⌘H   | `app.hide`                                                     |                                             |
+| ⌘I   | here: `jump-attention.next`                                    |                                             |
+| ⌘J   | here: `tab.new` with `cbx pi .`                                |                                             |
+| ⌘K   |                                                                | no line, Doom reads s-k in Kitty mode       |
+| ⌘L   |                                                                |                                             |
+| ⌘M   | `window.minimize`                                              |                                             |
+| ⌘N   | `space.new`                                                    |                                             |
+| ⌘O   | here: `compact-spaces.changes-next` (compact)                  |                                             |
+| ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras`              |                                             |
+| ⌘Q   | `app.quit`                                                     |                                             |
+| ⌘R   |                                                                |                                             |
+| ⌘S   | here: `tab.new` with `cbx cd .`                                |                                             |
+| ⌘T   | `tab.new`                                                      |                                             |
+| ⌘U   | here: `tab.new` with `cbx omp .`                               |                                             |
+| ⌘V   |                                                                | `terminal.paste`, here: `paste-image.paste` |
+| ⌘W   | `tab.close`, here: `pane.close`                                |                                             |
+| ⌘X   |                                                                | here: `send:` M-x                           |
+| ⌘Y   | here: `tab.new` with `cbx claude .`                            |                                             |
+| ⌘Z   |                                                                |                                             |
+| ⌘1…9 | `tab.select:N`                                                 |                                             |
+| ⌘[   | `agent.prev`, here: `compact-agents.prev` (compact)            |                                             |
+| ⌘]   | `agent.next`, here: `compact-agents.next` (compact)            |                                             |
+| ⌘\\  | here: `agent.select:1`, and `compact-agents.agent-1` (compact) |                                             |
 
 A `global` action on ⌘A, ⌘C, ⌘F, ⌘V or ⌘X acts only while no terminal has focus. Move the `terminal` line to another key first. ⌘K has no Herdr line, so Doom with kkp gets it as s-k and opens or closes its sidebar. A `global` action on ⌘K costs that key in terminal Doom.
 
@@ -85,7 +85,7 @@ Free with no cost: every letter except A, D, E, H, M, O, P, T and Z. The taken k
 | ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                              | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
 | ⌥⌘T                 | here: `pane-to-tab.move`     |                                              |                                                       |
 | ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-spaces.tab-prev`, `.tab-next` |                                                       |
-| ⌥⌘1…9               | here: `agent.select:N`       |                                              |                                                       |
+| ⌥⌘1…9               | here: `agent.select:N`       | here: `compact-agents.agent-N`               |                                                       |
 | ⌥⌘\`                | here: `focus-last.agent`     |                                              |                                                       |
 | ⌥⌘ and an arrow     | `pane.go`                    |                                              |                                                       |
 
@@ -138,6 +138,6 @@ The Keys section of the Herdr `AGENTS.md` shows no chord syntax. Each key name i
 - Give a pair of related actions the same letter with and without ⇧, as Claude and Pi have. Go to Pairs with no cost first.
 - Put an app action in `global` only on a key that `terminal` does not use. Put a key that the program must get in `terminal`, as `send:<text>` or `terminal`.
 - Before you take a free ⌘ key, look for an `s-` binding of that key in Doom, for example with `SPC h k`. Terminal Doom gets the free ⌘ keys as Super, and Doom keeps the `s-` keys of the macOS build of Emacs, such as `s-s` `save-buffer`, also when `dot_doom.d/config.org` does not bind them.
-- Do not take ⌘[, ⌘] or ⌘\\: they are `agent.prev`, `agent.next` and `agent.select:1`.
+- Do not take ⌘[, ⌘] or ⌘\\: they are `agent.prev`, `agent.next` and `agent.select:1`, and the `compact-agents` keys in `layout:compact`.
 - Delete the replaced default line first, then add the new line, then record the trade in [key-costs.md](key-costs.md).
 - After `chezmoi apply`, check that `keys.error` does not exist and that the macOS menu bar shows the new key next to its command. The menu shows keys for string actions only.

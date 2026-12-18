@@ -26,6 +26,7 @@ import {
 // Copies of the compact-spaces files, made by chezmoi from the .tmpl files.
 import { showing } from "./tabs.js";
 import { tabBar } from "./tabs-ui.js";
+import { keyOrder, keyTarget, selfCheck } from "./keys.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -127,16 +128,52 @@ function icon(p, size, color) {
     : image(p.icon).w(size).h(size).flex_none();
 }
 
+// The addresses of the rows at the last render, for the agent keys. Herdr sends a mod command only
+// to a copy that shows, so a kept, frameless window copy (props.listener) takes the commands: the
+// keys then also work while the sidebar is hidden. Module code is shared by the copies of a mod,
+// so that copy reads the order here.
+let listOrder = [];
+
+// The agent keys of keys.js. They follow the list, so they stay in the shown sidebar tab.
+function key(c) {
+  if (!/^(next|prev|agent-[1-9])$/.test(c)) return;
+  const show = showing();
+  const all = agents();
+  const f = focused();
+  // The agent in the focused pane, else the agent that showed last.
+  const current = all.find((a) => a.pane === f?.pane)?.address ?? f?.agent ?? null;
+  const shown = all.filter((a) => show(a.space)).map((a) => a.address);
+  const to = keyTarget(keyOrder(listOrder, shown), current, c);
+  if (to) run("agent.focus", { terminal: to });
+}
+
 export default class Agents extends View {
   init(_props, cx) {
     if (props()?.sortMenu) return;
-    if (!checking())
+    if (props()?.listener) {
       cx.spawn(async () => {
         for (;;) {
-          if ((await nextCommand()) !== "toggle-wrap") continue;
+          const c = await nextCommand();
+          if (c !== "toggle-wrap") {
+            key(c);
+            continue;
+          }
           setShared("agents.wrap", !wrapOf());
           notify({ title: wrapOf() ? "Agent titles wrap" : "Agent titles are cut off" });
         }
+      });
+      return;
+    }
+    if (checking()) selfCheck();
+    else
+      openOverlay({
+        mod: "compact-agents",
+        props: { listener: true },
+        kind: "window",
+        key: "compact-agents-keys",
+        keep: true,
+        frame: "none",
+        at: { x: 0, y: 0 },
       });
     this.folded = new Set();
     // Each agent's last state and when it changed (ms), kept across restarts.
@@ -388,6 +425,7 @@ export default class Agents extends View {
 
   render(_cx) {
     const t = theme();
+    if (props()?.listener) return div();
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
     // The copy above the spaces list (Agents above spaces in the layout): the line goes below
@@ -431,7 +469,8 @@ export default class Agents extends View {
     const pinned = list.filter((a) => a.pinned);
     const rest = list.filter((a) => !a.pinned);
     list = [...pinned, ...rest];
-    setAgentOrder(list.map((a) => a.address));
+    listOrder = list.map((a) => a.address);
+    setAgentOrder(listOrder);
 
     const withKids = (a, i) => {
       const subs = collapsed ? [] : this.tree(all, a.address);

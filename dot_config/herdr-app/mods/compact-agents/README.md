@@ -14,6 +14,20 @@ A row with a title has two lines: the space name, and under it the session title
 
 While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the compact-spaces files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.
 
+## Agent keys
+
+| Key           | Command                                | Goes to                                  |
+| ------------- | -------------------------------------- | ---------------------------------------- |
+| ⌘] ⌥⇧↓        | `compact-agents.next`                  | the agent below in the list; wraps       |
+| ⌘[ ⌥⇧↑        | `compact-agents.prev`                  | the agent above in the list; wraps       |
+| ⌘\\ and ⌥⌘1…9 | `compact-agents.agent-1` to `.agent-9` | agent 1 to 9 of the list; ⌘\\ is agent 1 |
+
+The keys stay in the shown sidebar tab. Herdr's own `agent.next`, `agent.prev` and `agent.select` do not: the mod gives Herdr the agents of the shown tab with `setAgentOrder`, and Herdr puts every other agent after them, so the key after the last agent of the tab shows another sidebar tab. `keys.js` has the rules, and `herdr-app check` runs its self-check.
+
+`next` and `prev` step from the agent in the focused pane, or from the agent that showed last when that pane holds no agent. A kept sub-agent that has no row of its own comes after the rows. The keys have no switch for every sidebar tab, because the list shows one tab. To go to an agent of another tab, use `` ⌥⌘` `` of [focus-last](../focus-last/README.md) or ⌘I of [jump-attention](../jump-attention/README.md): each has a switch.
+
+The keys are in the `layout:compact` section of `../../keys.json`. Herdr sends a mod command only to a copy that shows, so a kept, invisible window copy of the mod (no frame, in the top-left corner) takes the commands, also Toggle agent title wrap. Thus the keys also work while the sidebar is hidden (⌘B), with the order of the list when it showed last. The `agents` block opens that window at each start, so it needs no `mod.open`. In another layout, the same keys run Herdr's own commands from the `global` section.
+
 ## Agent spinners
 
 A working agent shows a spinner. To show a dot in the working colour instead, the same size as the dot of a done agent, turn off Agent spinners in Settings > Look, in the card of the `compact` layout (the `agent_spinners` option of `../../layouts/compact.json`). The switch also replaces the spinners of [compact-tabs](../compact-tabs/README.md), of a folded folder in [compact-spaces](../compact-spaces/README.md), and of the Go to… list in [picker-extras](../picker-extras/README.md).

@@ -237,23 +237,34 @@ In the `compact` layout, a right-click on the shown tab or in its pane has the s
 
 ### Original
 
-| Shortcut | Action         |
-| -------- | -------------- |
-| `⌘ ]`    | Next agent     |
-| `⌘ [`    | Previous agent |
+| Shortcut | Action                                       |
+| -------- | -------------------------------------------- |
+| `⌘ ]`    | Next agent (not in the `compact` layout)     |
+| `⌘ [`    | Previous agent (not in the `compact` layout) |
 
 ### Modified
 
 #### Without a mod
 
-| Shortcut    | Default | Action                       |
-| ----------- | ------- | ---------------------------- |
-| `⇧ ⌥ ↑`     | `⌘ [`   | Previous agent               |
-| `⇧ ⌥ ↓`     | `⌘ ]`   | Next agent                   |
-| `⌘ \`       | unbound | First agent                  |
-| `⌥ ⌘ 1`-`9` | unbound | Agent 1-9 of the agents list |
+| Shortcut    | Default | Action                                                     |
+| ----------- | ------- | ---------------------------------------------------------- |
+| `⇧ ⌥ ↑`     | `⌘ [`   | Previous agent (not in the `compact` layout)               |
+| `⇧ ⌥ ↓`     | `⌘ ]`   | Next agent (not in the `compact` layout)                   |
+| `⌘ \`       | unbound | First agent (not in the `compact` layout)                  |
+| `⌥ ⌘ 1`-`9` | unbound | Agent 1-9 of the agents list (not in the `compact` layout) |
 
 Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S-<up>` and `M-S-<down>` of markdown and org mode do not reach Emacs inside Herdr.
+
+#### `compact-agents` mod
+
+| Shortcut       | Default | Action                                  |
+| -------------- | ------- | --------------------------------------- |
+| `⌘ ]`, `⇧ ⌥ ↓` | `⌘ ]`   | Next agent of the shown sidebar tab     |
+| `⌘ [`, `⇧ ⌥ ↑` | `⌘ [`   | Previous agent of the shown sidebar tab |
+| `⌘ \`          | unbound | First agent of the shown sidebar tab    |
+| `⌥ ⌘ 1`-`9`    | unbound | Agent 1-9 of the shown sidebar tab      |
+
+The `layout:compact` section sends these keys to the mod, so they act only in the `compact` layout. They follow the order of the agents list and stay in the shown sidebar tab. `⌘ [ ]` and `⇧ ⌥ ↑ ↓` wrap at the end.
 
 #### `jump-attention` mod
 

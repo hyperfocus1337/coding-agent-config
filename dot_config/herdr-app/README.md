@@ -34,9 +34,9 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                                               |
 | ⌥⌘T                           | move the focused pane of a split tab to a tab of its own (`pane-to-tab`)                                    |
 | ⌥⇧⌘T                          | move the pane of a one-pane tab into the tab on its left, or on its right for the first tab (`pane-to-tab`) |
-| ⌘[ ⌘] ⌥⇧↑ ⌥⇧↓                 | the agent session above or below in the sidebar (`agent.prev`, `agent.next`)                                |
-| ⌘\\                           | the first agent session in the sidebar (`agent.select:1`)                                                   |
-| ⌥⌘1…9                         | agent session 1 to 9 in the sidebar (`agent.select:N`)                                                      |
+| ⌘[ ⌘] ⌥⇧↑ ⌥⇧↓                 | the agent session above or below in the sidebar, in the shown sidebar tab (`compact-agents`)                |
+| ⌘\\                           | the first agent session of the shown sidebar tab (`compact-agents`)                                         |
+| ⌥⌘1…9                         | agent session 1 to 9 of the shown sidebar tab (`compact-agents`)                                            |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                                                    |
 | ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)                                             |
 | ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)                                          |
@@ -48,7 +48,7 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 
 Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). What each rebinding costs in Herdr, macOS and Emacs is in [docs/key-costs.md](docs/key-costs.md), and the free keys for a new action are in [docs/free-keys.md](docs/free-keys.md).
 
-The `compact-spaces` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥1…9 do `space.select` in Herdr's order, ⌥⇧[ ⌥⇧], ⌥⇧← ⌥⇧→, ⌥⇧1…9 and ⌥⇧\` go to the program, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
+The `compact-spaces` and `compact-agents` keys and ⌘⇧C of `compact-tabs` are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⌘[ ⌘], ⌥⇧↑ ⌥⇧↓, ⌘\\ and ⌥⌘1…9 do the Herdr `agent.prev`, `agent.next` and `agent.select` of the `global` section, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥1…9 do `space.select` in Herdr's order, ⌥⇧[ ⌥⇧], ⌥⇧← ⌥⇧→, ⌥⇧1…9 and ⌥⇧\` go to the program, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
 The commands run as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 
