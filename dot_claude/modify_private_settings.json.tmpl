@@ -15,6 +15,7 @@ ours=$(
   "env": {
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
+    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "100000",
     "CLAUDE_CODE_PLUGIN_DIRS": "{{ range $i, $hook := list "lint-prose" "enforce-cli-tools" "track-session-changes" "format-code" "toggle-hook" }}{{ if $i }}:{{ end }}{{ $.chezmoi.homeDir }}/.claude/hooks/{{ $hook }}{{ end }}",
     "CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS": "300000",
     "ENABLE_LSP_TOOL": "1",
