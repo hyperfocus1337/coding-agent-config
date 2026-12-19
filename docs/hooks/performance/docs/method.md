@@ -4,13 +4,21 @@ This document tells how [`hooks-perf.ts`](../../../../scripts/inspect/hooks/hook
 
 ## Steps
 
+### Input and events
+
 - **Input and output:** the input is the real history of Claude Code sessions on this machine. The tool calls in the transcripts become the payloads of the hooks, and the files of each session are rebuilt from the transcript. The output is new: each time in the CSV files is measured in this run, on this machine.
 - **Paths:** "in process" calls `core.ts` with the Node functions of `io.ts`, as `pi.ts` does. "command.ts" starts `node command.ts` with the payload on stdin, as Codex and the Claude Code command hooks do. The script does not time `guard.sh`, the `command -v node` shell wrapper, or the Bash versions of the hooks.
 - **Code:** the hooks come from a `git archive` of the commit in [`data/README.md`](../data/README.md). Uncommitted edits in the work tree do not count.
 - **Events:** each hook gets the events of its `hooks/register.ts`, `pi.ts`, and `command.ts`. A hook gets every Write and Edit call, the same 2000 Bash calls (a random sample with a fixed seed), and one Stop after each turn that changed files.
+
+### Fixtures
+
 - **Fixtures:** the script rebuilds each session in `~/.cache/hook-perf/fixtures/`, not under `/tmp` or `$TMPDIR`, because the formatters skip those folders. Each path in a payload or a command points into the fixture. A path under `/tmp` maps under the `TMPDIR` of the hooks, so the hooks still skip it. When the transcript names a git branch, the working folder is a git repository with the files from before the session as its first commit. The script deletes each fixture after it times the session.
 - **File text:** a file gets its text from the transcript only: the content of a Write, the `originalFile` of an Edit, a full Read, and the patch hunks of an Edit or of a Bash call (`bashEditDiff`). A Bash call that commits gets a commit in the fixture. Before a Bash call, each file gets the age it had at that point in the session, because three hooks take a Bash path only when its mtime is at most 120 s old.
 - **Safety:** no historical Bash command runs. A hook gets it only as payload. In process, a write outside `~/.cache/hook-perf/` is refused, and the command.ts pass skips that call.
+
+### Timing
+
 - **Order:** the hooks run one at a time, each path after 20 warm-up calls. The `durationMs` values and the hook output in the transcripts are not used.
 - **Did work and tool ran:** "did work" is measured on each path. "Tool ran" (the hook started its formatter, linter, or scanner) and "off" (the tool could not start) come from the in-process run of the same call. A call that is off is not counted.
 - **Stalls:** a call slower than 2 s is a stall. The mean leaves it out, and the percentiles and the max keep it.
