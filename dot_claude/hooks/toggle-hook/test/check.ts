@@ -88,12 +88,18 @@ await check("no argument lists each hook, its formatters, and the scope", () => 
     ),
   );
   assert.equal(value, "lint-code");
-  assert.equal(text.split("\n").length, NAMES.length);
-  assert.ok(text.includes("\noff  session  lint-code\n"));
-  assert.ok(text.includes("\noff  repo     lint-prose\n"));
-  assert.ok(text.includes("\n  off  repo     shfmt\n"));
-  assert.ok(text.includes("\noff  global   type-check-code\n"));
-  assert.ok(text.startsWith("on            format-code\n"));
+  const lines = text.split("\n");
+  assert.equal(lines.length, NAMES.length + 1);
+  assert.equal(
+    lines[0],
+    "hooks off: format-code.shfmt (repo), lint-code, lint-prose (repo), type-check-code (global)",
+  );
+  assert.equal(lines[1], "format-code                 on");
+  assert.ok(lines.includes("lint-code                   off  session"));
+  assert.ok(lines.includes("lint-prose                  off  repo"));
+  assert.ok(lines.includes("  shfmt                     off  repo"));
+  assert.ok(lines.includes("type-check-code             off  global"));
+  assert.equal(toggle(undefined, "").text.split("\n")[0], "All hooks are on.");
 });
 await check("all turns every hook off, then on, and keeps other names", () => {
   const off = toggle("typo", "all");
@@ -128,7 +134,7 @@ await check("a tool name flips the tool for the session", () => {
     text: "format-code.shfmt is on.",
   });
   assert.ok(
-    toggle("format-code.oxfmt", "").text.includes("\n  off  session  oxfmt\n"),
+    toggle("format-code.oxfmt", "").text.includes("\n  oxfmt                     off  session\n"),
     "the list shows the tool off for the session",
   );
   assert.equal(

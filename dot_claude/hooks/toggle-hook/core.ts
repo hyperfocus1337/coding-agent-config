@@ -139,16 +139,25 @@ function unknown(name: string, known: string[]): string | undefined {
   if (!known.includes(name)) return `${name} is not a hook. The hooks: ${known.join(", ")}, all.`;
 }
 
-/** The state of each name, with the scope that moves it off its default. */
-function list(off: string[], config: Config): string {
-  return NAMES.map((name) => {
+/**
+ * The state of each name, with the scope that moves it off its default. The
+ * first line is a summary, because Claude Code puts `toggle-hook: ` before
+ * it, which would move a table row out of its column.
+ */
+function list(current: string | undefined, config: Config): string {
+  const off = names(current);
+  const labels = NAMES.map((name) => {
     const [hook = "", part] = name.split(".");
+    return part ? `  ${part}` : hook;
+  });
+  const width = Math.max(...labels.map((label) => label.length));
+  const rows = NAMES.map((name, i) => {
     const session = off.includes(name) && gitOn(name, config);
     const scope = session ? "session" : (moved(name, config) ?? "");
     const on = gitOn(name, config) && !session;
-    const line = `${on ? "on " : "off"}  ${scope.padEnd(7)}  ${part ?? hook}`;
-    return (part ? `  ${line}` : line).trimEnd();
-  }).join("\n");
+    return `${(labels[i] ?? "").padEnd(width)}  ${on ? "on " : "off"}  ${scope}`.trimEnd();
+  });
+  return [status(current, config) ?? "All hooks are on.", ...rows].join("\n");
 }
 
 /**
@@ -169,7 +178,7 @@ export function toggle(
   const name = args.trim();
   const value = (list: string[]) => list.join(" ") || undefined;
   const same = (text: string) => ({ value: current, text });
-  if (!name) return same(list(off, config));
+  if (!name) return same(list(current, config));
   if (name === "all") {
     const others = off.filter((hook) => !HOOKS.includes(hook));
     const still = HOOKS.filter((hook) => moved(hook, config));
@@ -223,7 +232,7 @@ export function toggleConfig(
 ): { writes: Write[]; text: string } {
   const name = args.trim();
   const same = (text: string) => ({ writes: [], text });
-  if (!name) return same(list(names(current), config));
+  if (!name) return same(list(current, config));
   if (name === "all") {
     const off = HOOKS.filter((hook) => !gitOn(hook, config));
     return off.length

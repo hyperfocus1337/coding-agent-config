@@ -89,21 +89,23 @@ A Bash call can run `git config`, so the dcg pack [`local.agent_hook`](../../../
 
 ## What you see
 
-The command prints the state of the hooks, or the new state of one hook:
+The command prints the state of the hooks, or the new state of one hook. The list starts with a summary line, then gives one row for each hook and tool: the name, the state, and the scope that turns it off. This example leaves out the tools of `lint-code`:
 
 ```
 > /toggle-hook
-on            format-code
-  off  session  oxfmt
-  on            org-tables
-  on            terraform
-  off  repo     shfmt
-  on            ruff
-on            lint-code
-off  session  lint-prose
-on            type-check-code
-  on            tsc
-  on            pyrefly
+hooks off: format-code.oxfmt, format-code.shfmt (repo), lint-prose
+format-code                 on
+  oxfmt                     off  session
+  org-tables                on
+  terraform                 on
+  shfmt                     off  repo
+  ruff                      on
+lint-code                   on
+lint-prose                  off  session
+type-check-code             on
+  tsc                       on
+  pyrefly                   on
+block-destructive-commands  on
 
 > /toggle-hook format-code.oxfmt
 format-code.oxfmt is off until you quit the agent.
