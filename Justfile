@@ -196,17 +196,17 @@ lint-code directory=".":
 # Run one real Claude Code session in code mode and check the block-end format of format-code. Run it after a Claude Code upgrade; it spends tokens.
 [group('hooks')]
 hooks-e2e:
-    "{{ SCRIPTS }}/inspect/hooks-e2e.sh"
+    "{{ SCRIPTS }}/inspect/hooks/hooks-e2e.sh"
 
 # Time the TypeScript hooks on tool calls replayed from ~/.claude/projects, and update docs/hooks/performance/. Takes hours.
 [group('hooks')]
 hooks-perf:
-    node "{{ SCRIPTS }}/inspect/hooks-perf.ts" --write "{{ REPO }}/docs/hooks/performance"
+    node "{{ SCRIPTS }}/inspect/hooks/hooks-perf.ts" --write "{{ REPO }}/docs/hooks/performance"
 
 # Write docs/hooks/performance/ again from the results of the last hooks-perf run, with no replay. Takes seconds.
 [group('hooks')]
 hooks-perf-render:
-    node "{{ SCRIPTS }}/inspect/hooks-perf.ts" --render --write "{{ REPO }}/docs/hooks/performance"
+    node "{{ SCRIPTS }}/inspect/hooks/hooks-perf.ts" --render --write "{{ REPO }}/docs/hooks/performance"
 
 # Print docs/hooks/performance/data/<file>.csv sorted by a column: numbers largest first, text A to Z. An agent keeps only its rows. Example: just hooks-perf-sort p95_ms summary "Claude Code"
 [group('hooks')]
@@ -326,7 +326,7 @@ plugin-candidates:
 # List leftovers in the trees chezmoi manages under the agent homes after a rename or a move. Exit 1 if any.
 [group('inspect')]
 stale:
-    @"{{ SCRIPTS }}/inspect/stale.sh"
+    @"{{ SCRIPTS }}/inspect/stale/stale.sh"
 
 # Run `just stale` inside the sandbox.
 [group('inspect')]
@@ -346,7 +346,7 @@ clean:
 # Delete the stale paths that `just stale` lists (first two sections), after a confirm prompt.
 [group('cleanup')]
 clean-stale:
-    @"{{ SCRIPTS }}/inspect/stale.sh" --delete
+    @"{{ SCRIPTS }}/inspect/stale/stale.sh" --delete
 
 # Run `just clean-stale` inside the sandbox.
 [group('cleanup')]

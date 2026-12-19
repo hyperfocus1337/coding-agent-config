@@ -16,7 +16,7 @@ set -euo pipefail
 # report, then remove the paths from checks 1 and 2 after a confirm prompt.
 # Check 3 is a JSON row, so it always stays a manual edit.
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CLAUDE_HOME="$HOME/.claude" # chezmoi deploys here; set HOME to scan another copy
 CATALOG="$REPO/dot_claude/skills/install-skills/assets/skills.json"
 LISTS="$(dirname "${BASH_SOURCE[0]}")" # stale-homes.txt and stale-owned.txt
