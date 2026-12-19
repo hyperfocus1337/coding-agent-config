@@ -17,16 +17,16 @@ Ask Claude to "install the <skill> skill in this project", or invoke the `instal
 Print the current table from the catalog rather than copy it into this page:
 
 ```
-just skill-catalog
+just catalog -k skill -c id,channel,scope,status,use
 ```
 
 Print the candidates to move off user scope, with the reason for each:
 
 ```
-just skill-candidates
+just catalog candidate -k skill -c id,why
 ```
 
-Both recipes are in the [`justfile`](../../Justfile). They read the catalog in this repo, not the copy in `~/.claude/`.
+Both commands run the `catalog` recipe of the [`justfile`](../../Justfile). They read the catalog in this repo, not the copy in `~/.claude/`.
 
 ## Where Claude reads skills from
 

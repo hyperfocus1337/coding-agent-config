@@ -8,8 +8,6 @@ REPO := justfile_directory()
 SCRIPTS := REPO / "scripts"
 TEMPLATES := REPO / "templates"
 CLAUDE_HOME := env("CLAUDE_HOME", env("HOME") / ".claude")
-SKILL_CATALOG := REPO / "dot_claude/skills/install-skills/assets/skills.json"
-PLUGIN_CATALOG := REPO / "dot_claude/skills/install-plugins/assets/plugins.json"
 # The sandbox of Docker Sandboxes that coding-agent-sandbox creates. It mounts this repository
 # at its path on the Mac. SBX_NAME names another sandbox, as it does for `just sbx` there.
 SANDBOX := env("SBX_NAME", "coding-agent-sandbox")
@@ -303,26 +301,6 @@ apm-list:
 plugin-list:
     claude plugin list
 
-# Print the skill catalog as a table.
-[group('inspect')]
-skill-catalog:
-    @jq -r '["ID","CHANNEL","SCOPE","STATUS","USE WHEN"], (.skills[] | [.id, .channel, .scope, .status, .use_when]) | join("|")' "{{ SKILL_CATALOG }}" | column -t -s '|'
-
-# Print the skills that should move off user scope, with the reason.
-[group('inspect')]
-skill-candidates:
-    @jq -r '.skills[] | select(.status | test("candidate")) | "\(.id)|\(.why)"' "{{ SKILL_CATALOG }}" | column -t -s '|'
-
-# Print the plugin catalog as a table.
-[group('inspect')]
-plugin-catalog:
-    @jq -r '["ID","SCOPE","STATUS","USE WHEN"], (.plugins[] | [.id, .scope, .status, .use_when]) | join("|")' "{{ PLUGIN_CATALOG }}" | column -t -s '|'
-
-# Print the plugins that should move off user scope, with the reason.
-[group('inspect')]
-plugin-candidates:
-    @jq -r '.plugins[] | select(.status | test("candidate")) | "\(.id)|\(.use_when)"' "{{ PLUGIN_CATALOG }}" | column -t -s '|'
-
 # List leftovers in the trees chezmoi manages under the agent homes after a rename or a move. Exit 1 if any.
 [group('inspect')]
 stale:
@@ -331,6 +309,20 @@ stale:
 # Run `just stale` inside the sandbox.
 [group('inspect')]
 stale-sandbox: (_sandbox "stale")
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Catalog
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Print the skill, plugin, and MCP catalogs as one table. Options: `just catalog -h`.
+[group('catalog')]
+catalog *ARGS:
+    @python3 "{{ SCRIPTS }}/catalog/catalog.py" {{ ARGS }}
+
+# Pick a catalog row in fzf, with its reason in the preview.
+[group('catalog')]
+catalog-pick *FILTER:
+    @python3 "{{ SCRIPTS }}/catalog/catalog.py" --pick {{ FILTER }}
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Cleanup

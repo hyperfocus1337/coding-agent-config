@@ -21,16 +21,16 @@ Scope decides where the declaration lands:
 Print the current table from the catalog rather than copy it into this page:
 
 ```
-just plugin-catalog
+just catalog -k plugin
 ```
 
 Print the candidates to move off user scope:
 
 ```
-just plugin-candidates
+just catalog candidate -k plugin -c id,use
 ```
 
-Both recipes are in the [`justfile`](../../Justfile). They read the catalog in this repo, not the copy in `~/.claude/`.
+Both commands run the `catalog` recipe of the [`justfile`](../../Justfile). They read the catalog in this repo, not the copy in `~/.claude/`.
 
 ## Status values
 

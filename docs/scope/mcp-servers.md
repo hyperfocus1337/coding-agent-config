@@ -10,6 +10,13 @@ The skill needs `apm` on `PATH`. It writes each agent's native config (Claude to
 
 ## Catalog
 
+Print the servers as a table, or the skill, plugin, and MCP catalogs as one table with an optional filter:
+
+```
+just catalog -k mcp -c id,secrets,use
+just catalog figma
+```
+
 Secrets shown as `${VAR}` stay as literal placeholders in the config and are interpolated from the environment when the agent launches. If a required secret is not already set, the skill offers to scaffold a `.env` or `.envrc` in the project root (empty placeholders, never real values) for you to fill in, or points you at the server's official auth flow instead. Add that file to `.gitignore`, and note the value only reaches the agent if it is in the environment at launch (direnv loads `.envrc` automatically; a plain `.env` needs your shell or tooling to load it). Values marked "prompted" are asked for at install time and baked into the config as literals.
 
 ### tessl (stdio)

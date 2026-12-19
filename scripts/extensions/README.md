@@ -27,7 +27,7 @@ Which plugins exist, where each belongs, and why is one file: [`dot_claude/skill
 Read the current set:
 
 ```
-just plugin-catalog
+just catalog -k plugin
 ```
 
 Enable and disable state is not in the catalog. `enabledPlugins` in [`dot_claude/modify_private_settings.json.tmpl`](../../dot_claude/modify_private_settings.json.tmpl) owns it, and `plugins/disable.sh` applies its `false` entries after the installs, because installing a disabled plugin re-enables it. Per-plugin reasoning: [`docs/scope/plugins.md`](../../docs/scope/plugins.md). Component and token inventory per plugin: [`docs/sources/inventory.md`](../../docs/sources/inventory.md).
