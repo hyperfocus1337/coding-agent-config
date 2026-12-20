@@ -228,7 +228,7 @@ function folderHead(v, f, n, machine, inside, ids, t, collapsed) {
     });
   };
   if (collapsed) {
-    // In the column of the marks (lead in main.js), which takes an item 26 px wide.
+    // In the first column of the space cells (lead in main.js), which takes an item 26 px wide.
     return v.lead(
       h_flex()
         .id(`folder-${f.id}`)

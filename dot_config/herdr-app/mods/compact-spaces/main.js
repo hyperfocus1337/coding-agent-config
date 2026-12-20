@@ -580,12 +580,13 @@ export default class Spaces extends View {
       );
   }
 
-  // A rail item that is no space, in the column of the marks: its middle is the middle of the mark
-  // slot of compact(). The box is the 58 px cell of a space with 2 px more at each side, so an
-  // item of RAIL_CELL fits at its left. A rail with no marks keeps the item in the middle.
+  // A rail item that is no space, in the first column of the space cells: its middle is the middle
+  // of the first slot of compact(), the mark, or the number in a rail with no marks. The box is the
+  // cell of a space (58 px, or 40 px with no mark) with 2 px more at each side, so an item of
+  // RAIL_CELL fits at its left.
   lead(el) {
-    if (sidebarWidth() < 64) return railCell(el);
-    return railCell(h_flex().w(62).flex_none().child(h_flex().w(RAIL_CELL).flex_none().justify_center().child(el)));
+    const cell = sidebarWidth() < 64 ? 40 : 58;
+    return railCell(h_flex().w(cell + 4).flex_none().child(h_flex().w(RAIL_CELL).flex_none().justify_center().child(el)));
   }
 
   compact({ w, tree }, t) {
