@@ -165,6 +165,8 @@ The shipped `↑N` (unpushed commits) and `↓N` (upstream commits not pulled) a
 | `tabs.js`      | the sidebar tabs: their data, the tab of a space, the tab that follows the space in front      |
 | `tabs-ui.js`   | the tabs after the list title, the tab menu, the name dialog and the call of the space menu    |
 
+`folders.js`, `tabs.js` and `tabs-ui.js` are in `../../lib/`, because other mods use them too (see [Shared code](../README.md#shared-code)). chezmoi writes the copies here from their `.tmpl` files. Edit the files in `lib/` only.
+
 The folder menu and the edit dialog are copies of this mod in an overlay: `init` and `render` of `main.js` hand them to `folder-ui.js`.
 
 `.oxfmtrc.json` keeps the formatter off `main.js`, so `main.js` stays a plain diff against the shipped file. chezmoi does not copy the file, because its name starts with a dot.

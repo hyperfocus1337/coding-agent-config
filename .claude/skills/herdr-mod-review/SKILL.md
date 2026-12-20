@@ -31,14 +31,14 @@ Read these files in full before the first finding:
 
 - `$OUT/guide/AGENTS.md` from "## Mods" to the end, each other section that a mod uses (overlays, windows, commands, layout options), and `$OUT/guide/herdr.d.ts`.
 - `$OUT/changelog.md` and `$OUT/rules.diff`.
-- Every source file, `mod.json` and README of every mod, and `dot_config/herdr-app/mods/README.md`. A `.tmpl` file is a copy of the file that its `include` line names: review the original one time.
+- Every source file, `mod.json` and README of every mod, and `dot_config/herdr-app/mods/README.md`. A `.tmpl` file is a copy of the file in `dot_config/herdr-app/lib/` that its `include` line names: review each lib file one time.
 
 ### 3. Rules
 
 A rule is a sentence of the guide or a doc comment of `herdr.d.ts` that tells a mod author what to do: the "Rules" list of "A mod", "Check before you finish", "Keep in mind", and each "never", "don't", "use X, not Y" and "must" in the sections you read.
 
 - Give each rule one verdict per mod: follows, breaks (with file and line) or does not apply.
-- In a clone, the rules apply to its own code: the changed lines in `clones/<mod>.own.diff` and the files that the diff lists as "Only in" the clone folder. Code that is the same as the original is Herdr's own practice.
+- In a clone, the rules apply to its own code: the changed lines in `clones/<mod>.own.diff` the files that the diff lists as "Only in" the clone folder, and the lib files that its `.tmpl` files name. Code that is the same as the original is Herdr's own practice.
 - A rule on a `+` line of `rules.diff` is new since the baseline: mark its findings "new in <version>".
 - Done when every rule has a verdict for every mod. Only the breaks go in the report. Give the number of rules in the header.
 
@@ -68,7 +68,7 @@ Find what Herdr now does itself. Each item gets one verdict: still needed, repla
 - Each mod: compare what its README says it does with the "New" entries of `changelog.md`, the `+` lines of `rules.diff` and the commands of `$OUT/guide/commands.md`. The verdict can be for one command or one part of a mod.
 - Each clone: it exists for its differences from the original, which its README lists. When the original gives a difference through a setting or a layout option, the clone can lose that code, and with no difference left it can go.
 - Each workaround: each item of "Writing a mod" and "Kept window mods" in `mods/README.md`, each item of "Not ported" in `dot_config/herdr-app/README.md`, and each comment in the mod code that names a limit of Herdr (`rg -n -i "herdr (does not|has no|cannot|never|only)|workaround|shortcut:" dot_config/herdr-app/mods`).
-- A proposed removal of a mod names every place it reaches: the mod folder, its blocks in `layouts/compact.json`, its keys (the documents in `.claude/rules/herdr-keys.md`), the templates that copy its files, and the kept window steps of `mods/README.md`.
+- A proposed removal of a mod names every place it reaches: the mod folder, its blocks in `layouts/compact.json`, its keys (the documents in `.claude/rules/herdr-keys.md`), the templates in it that copy lib files, and the kept window steps of `mods/README.md`.
 - Done when every mod, every clone and every workaround has a verdict.
 
 ### 7. Earlier review

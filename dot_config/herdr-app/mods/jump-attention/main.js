@@ -46,7 +46,7 @@ function currentAgent(list, f) {
 }
 
 // Doom's frame title (config.org, Frame title) ends in "Doom Emacs", with " [<daemon>]" after it
-// for a named daemon. compact-tabs/label.js reads the same title.
+// for a named daemon. lib/label.js reads the same title.
 const EMACS = /Doom Emacs(?: \[[^\]]+\])?$/u;
 
 // The first pane of the shown space whose title is a Doom frame, in tab order, or undefined.

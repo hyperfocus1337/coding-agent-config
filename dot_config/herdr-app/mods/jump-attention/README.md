@@ -26,7 +26,7 @@ Herdr has no command for cmux `jumpToUnread`. `agent.next` and `agent.prev` (⌘
 
 One copy of the mod runs in a kept, invisible window (no frame, in the top-left corner), as [focus-last](../focus-last/README.md) does. The command in `keys.json` reaches that copy through `nextCommand()`. For `next` and `prev`, it sorts the `blocked` and `done` agents of `agents()` by `seq` (higher is more recent), takes the one after the agent in the focused pane (`next`) or before it (`prev`), and runs `agent.focus` with its address. For `emacs`, it reads `spaces()` and `panes()` and runs `pane.focus`.
 
-`tabs.js.tmpl` makes chezmoi copy `../compact-spaces/tabs.js` here, for the sidebar tab of each space while the switch is off.
+`tabs.js.tmpl` makes chezmoi copy `../../lib/tabs.js` here, for the sidebar tab of each space while the switch is off.
 
 ## Start or check
 

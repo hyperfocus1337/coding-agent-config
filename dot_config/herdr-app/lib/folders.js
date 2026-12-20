@@ -1,5 +1,6 @@
 // Space folders: each machine's folder list, the rules that fill a folder, and the file that keeps
-// them. Ideas and code from herdr-space-folders (MIT, see README.md).
+// them. Ideas and code from herdr-space-folders (MIT, see the README.md of compact-spaces). chezmoi
+// copies this file into compact-spaces and compact-menu.
 import { spaces, machines, run, exec, appHome, home, shared, setShared, checking } from "herdr";
 
 // shared(KEY): machine ("" is this computer) -> { list: [{ id, name, color, path, match, folded }],

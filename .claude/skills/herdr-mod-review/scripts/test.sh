@@ -2,7 +2,8 @@
 # Self-check of facts.sh on a fake upstream repository with the releases
 # 0.1.0 and 0.2.0, two fake mods and stubs of herdr-app and tsc.  The mod
 # my-spaces is a clone of the shipped spaces mod at 0.1.0 and runs one
-# command that 0.2.0 does not list; the mod plain is not applied.  The
+# command that 0.2.0 does not list; the mod plain is not applied and has
+# a copy of a lib file, which runs one more such command.  The
 # installed Herdr is 0.1.0, which still lists that command.
 #
 # Usage: .claude/skills/herdr-mod-review/scripts/test.sh
@@ -39,6 +40,9 @@ echo '{"cloned_from":{"name":"spaces","version":"0.1.0"}}' >"$m/my-spaces/mod.js
 printf 'run("space.select");\nrun(\n  "space.gone");\nrun("my-spaces.up");\nrun("nomod.x");\n' >"$m/my-spaces/main.js"
 echo '{"palette":[{"command":"mod.open"},{"command":"tab.gone"}]}' >"$m/plain/mod.json"
 echo '{}' >"$t/home/mods/my-spaces/jsconfig.json"
+mkdir -p "$t/root/dot_config/herdr-app/lib"
+echo 'run("pane.gone");' >"$t/root/dot_config/herdr-app/lib/shared.js"
+echo '{{- include "dot_config/herdr-app/lib/shared.js" -}}' >"$m/plain/shared.js.tmpl"
 
 cat >"$t/bin/herdr-app" <<'EOF'
 #!/usr/bin/env bash
@@ -82,7 +86,7 @@ is "removed command in the diff" "$(grep -c '^-## .space.gone.$' "$o/rules.diff"
 is "unknown commands" "$(tr '\n' ' ' <"$o/commands/my-spaces.txt")" "nomod.x space.gone "
 is "type errors without TS7xxx" "$(grep -c 'error TS' "$o/types/my-spaces.txt")" 1
 is "row of the clone" "$(row my-spaces "$o")" "my-spaces	spaces 0.1.0	1 files changed	passed, 1 warnings	1 lines	nomod.x space.gone "
-is "row of a mod that is not applied" "$(row plain "$o")" "plain	-	-	not applied	-	tab.gone "
+is "row of a mod that is not applied" "$(row plain "$o")" "plain	-	-	not applied	-	pane.gone tab.gone "
 
 mkdir -p "$t/root/dot_config/herdr-app/docs/mod-reviews"
 touch "$t/root/dot_config/herdr-app/docs/mod-reviews"/{0.1.0,0.2.0,0.2.0-2}.md

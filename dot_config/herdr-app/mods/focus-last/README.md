@@ -26,7 +26,7 @@ One copy of the mod runs in a kept, invisible window (no frame, in the top-left 
 
 The three commands in `keys.json` reach that copy through `nextCommand()`. Each reads the focus again before it moves. `focus-last.tab` takes the last tab in the history that is in the shown space, and `focus-last.back` takes the last space that is in the shown sidebar tab. `focus-last.agent` takes the last agent whose space is in the shown sidebar tab, and runs `agent.focus` with its address, which also shows its space and tab.
 
-The 20 tabs are of all spaces, and the 20 spaces and the 20 agents are of all sidebar tabs, so 20 switches elsewhere push out the ones of this space or sidebar tab. `tabs.js.tmpl` makes chezmoi copy `../compact-spaces/tabs.js` here, for the sidebar tab of each space.
+The 20 tabs are of all spaces, and the 20 spaces and the 20 agents are of all sidebar tabs, so 20 switches elsewhere push out the ones of this space or sidebar tab. `tabs.js.tmpl` makes chezmoi copy `../../lib/tabs.js` here, for the sidebar tab of each space.
 
 A copy that `mod.open` starts only opens the window and closes itself. Herdr reopens a kept window at each start. A layout switch closes the window, and Herdr opens it again when that layout shows again, so the keys do nothing in another layout. The history starts empty after a restart, after a layout switch, and after each `mod.open`, because the new window replaces the open one.
 

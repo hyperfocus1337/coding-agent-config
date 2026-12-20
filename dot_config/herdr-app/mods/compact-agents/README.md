@@ -16,7 +16,7 @@ In the rail, each agent is a cell in the middle of the rail, in line with the sp
 
 ## Sidebar tabs
 
-While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the compact-spaces files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.
+While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the files in `../../lib/`: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from outside its folder. Edit the files in `lib/` only.
 
 ## Agent keys
 

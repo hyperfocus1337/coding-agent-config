@@ -16,7 +16,7 @@ The clone also takes a title in the Doom frame title form and shows only the buf
 | `*a – b* – Doom Emacs [test]` | `*a – b*`        |
 | another title, such as `vim`  | the program name |
 
-The rule is in `label.js`, which `picker-extras` also uses. The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
+The rule is in `../../lib/label.js`. chezmoi writes a copy of it here and in `picker-extras` from `label.js.tmpl`. The optional ` [<daemon>]` after the title is the name of a named daemon, and the tab drops it. A tab that you named with `tab.rename` keeps its name. Agent tabs follow the live agent title, as in the shipped mod.
 
 A tab with a Doom frame title shows the Emacs icon that Herdr ships, in the purple of its Emacs tile (`#7f5ab6`). Herdr itself gives such a tab the generic program icon, because its program table has no `emacsclient` entry, or the shell icon for a tab that keys.json starts with `fish -C`, because the tab runs in the process group of fish. `picker-extras` shows the same icon.
 
@@ -28,7 +28,7 @@ The palette entry Copy tab name (`compact-tabs.copy-name`) copies the label of t
 
 ## Keep it in step with Doom
 
-The `EMACS` pattern in `label.js` and the `EMACS` pattern of `jump-attention/main.js` match the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the others.
+The `EMACS` pattern in `../../lib/label.js` and the `EMACS` pattern of `jump-attention/main.js` match the frame title that `frame-title-format` in `dot_doom.d/config.org` sets (section Frame title). If you change one, change the others.
 
 ## Check and upgrade
 

@@ -1,6 +1,7 @@
 // The sidebar tabs above the spaces and agents lists, the tab menu and the name dialog. The menu
-// and the dialog are copies of this mod in an overlay, as for folders. compact-agents has a chezmoi
-// copy of this file and calls tabBar without the drop targets for spaces and folders.
+// and the dialog are copies of compact-spaces in an overlay, as for folders. chezmoi copies this
+// file into compact-spaces and compact-agents; compact-agents calls tabBar without the drop targets
+// for spaces and folders.
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import { spaces, openOverlay, closeOverlay, props, shared } from "herdr";

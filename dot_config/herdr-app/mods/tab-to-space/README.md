@@ -38,7 +38,7 @@ One copy of the mod runs in a kept, invisible window (no frame, in the top-left 
 
 The labels alone do not move a tab, as a test on the same day showed: a new `herdr.space` label on a terminal that has a pane changes nothing in the window. Herdr keeps the shape of a split in the layout document of herdr-core, and no command puts a terminal that runs at a place in that document, so the panes arrive in one row.
 
-`tabs.js` is a copy of the compact-spaces file. chezmoi writes it from `tabs.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces file only.
+`tabs.js` is a copy of `../../lib/tabs.js`. chezmoi writes it from `tabs.js.tmpl`, because a mod cannot import a file from outside its folder. Edit the file in `lib/` only.
 
 ## If the tab does not come
 

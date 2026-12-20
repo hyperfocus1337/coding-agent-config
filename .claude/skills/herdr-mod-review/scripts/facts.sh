@@ -31,6 +31,9 @@
 #   commands/MOD.txt  the commands that the mod runs or puts in the
 #                     palette, and that the newest release does not list
 #
+# A FILE.tmpl in a mod is a copy of dot_config/herdr-app/lib/FILE.  The
+# commands of that file count for the mod; own.diff does not list it.
+#
 # The upstream repository is a bare clone without file contents in
 # ~/.cache/herdr-mod-review: git gets a file when a diff needs it.
 # check/ and types/ read the mods that chezmoi applied, not the source.
@@ -42,6 +45,7 @@ out=${1:?usage: facts.sh OUT [BASELINE]}
 base=${2:-}
 root=${HERDR_MOD_REVIEW_ROOT:-$(cd "$(dirname "$0")/../../../.." && pwd)}
 src=$root/dot_config/herdr-app/mods
+lib=$root/dot_config/herdr-app/lib
 reviews=$root/dot_config/herdr-app/docs/mod-reviews
 home=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
 mirror=${HERDR_MOD_REVIEW_MIRROR:-${XDG_CACHE_HOME:-$HOME/.cache}/herdr-mod-review/herdr-app.git}
@@ -161,8 +165,13 @@ sed -n 's/^## `\([a-z_.-]*\)`$/\1/p' "$out/guide/commands.md" 2>/dev/null |
 
     # shortcut: only a command name written as a string after run( is
     # found, upgrade when a mod builds command names at run time.
+    # A <file>.tmpl of the mod is a copy of lib/<file>: that file is code of the mod too.
+    copied=()
+    for tm in "$dir"/*.js.tmpl; do
+      [[ -e $lib/$(basename "$tm" .tmpl) ]] && copied+=("$lib/$(basename "$tm" .tmpl)")
+    done
     {
-      rg -oU --no-filename -g '*.js' -r '$1' 'run\(\s*"([a-z_-]+\.[a-z_-]+)"' "$dir" || true
+      rg -oU --no-filename -g '*.js' -r '$1' 'run\(\s*"([a-z_-]+\.[a-z_-]+)"' "$dir" ${copied[@]+"${copied[@]}"} || true
       jq -r '.palette[]?.command' "$j"
     } | sort -u | comm -23 - "$out/app-commands.txt" |
       while read -r c; do

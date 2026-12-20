@@ -1,4 +1,4 @@
-// The tab label rule of the tab bar, shared with picker-extras.
+// The tab label rule of the tab bar. chezmoi copies this file into compact-tabs and picker-extras.
 import { panes } from "herdr";
 
 // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.

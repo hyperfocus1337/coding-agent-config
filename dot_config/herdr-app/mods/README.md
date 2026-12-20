@@ -30,7 +30,18 @@ No layout block names these mods. ⌘P opens picker-extras as a popup, and the o
 | [reopen-tab](reopen-tab/README.md)         | ⌘⇧T                           | opens the last closed tab again, with its folder and command                                                                 |
 | [tab-to-space](tab-to-space/README.md)     | none                          | moves a tab into another space, from a dialog that lists the spaces                                                          |
 
-Herdr gives each mod only its own folder, so nine chezmoi templates copy code between mods: `compact-agents/tabs.js.tmpl` and `tabs-ui.js.tmpl`, `compact-menu/folders.js.tmpl` and `tabs.js.tmpl`, `focus-last/tabs.js.tmpl`, `jump-attention/tabs.js.tmpl`, `picker-extras/tabs.js.tmpl` and `tab-to-space/tabs.js.tmpl` copy the files of `compact-spaces`, and `picker-extras/label.js.tmpl` copies `compact-tabs/label.js`. The last one crosses the split: if you rename or remove `compact-tabs`, the picker loses its label rule.
+## Shared code
+
+Herdr gives each mod only its own folder, so a mod cannot import a file of another mod. The code that more than one mod uses is in `../lib/`, which belongs to no mod and to no layout. chezmoi does not apply that folder. A mod that uses a file has a one-line template `<file>.tmpl` with an `include` of the lib file, and chezmoi writes the copy into the mod from it. Herdr does the same for its shipped mods: `sheet-side` and `sheet-tabs` each hold a copy of `sidebar.js`.
+
+| File         | Contents                                              | Mods that get a copy                                                                                  |
+| ------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `tabs.js`    | the sidebar tabs: their data and the tab of a space   | compact-spaces, compact-agents, compact-menu, focus-last, jump-attention, picker-extras, tab-to-space |
+| `tabs-ui.js` | the tabs after a list title, the tab menu, the dialog | compact-spaces, compact-agents                                                                        |
+| `folders.js` | the space folders: their data, rules and file         | compact-spaces, compact-menu                                                                          |
+| `label.js`   | the label and the icon of a tab                       | compact-tabs, picker-extras                                                                           |
+
+Edit the file in `lib/` only, then apply. To use a lib file in one more mod, add its `<file>.tmpl` to that mod and import `./<file>`. The saved state keeps its first names, `compact-spaces.tabs`, `compact-spaces.folders` and the file `compact-spaces.json`, so a mod of another layout that gets a copy reads the same sidebar tabs and folders. In the repository, an editor cannot resolve the import of a copied file, because the copy exists only in `~/.config/herdr-app/mods/`.
 
 ## Kept window mods
 
