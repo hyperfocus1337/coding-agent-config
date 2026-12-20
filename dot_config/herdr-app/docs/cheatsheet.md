@@ -283,9 +283,9 @@ The mod works like cmux "Jump to unread". Each press goes to the next agent that
 
 Two presses switch back and forth. From a pane with no agent, such as Emacs or fish, the key goes to the agent session that you left last. An agent session that ended, or that is in another sidebar tab, is skipped. To let the key go to the agent sessions of every sidebar tab, turn on Last agent key reaches all tabs in Settings > Look, in the card of the `compact` layout.
 
-#### `agent-notify` mod
+#### `compact-toast` mod
 
-The mod has no keys. It posts a macOS banner when an agent turns `blocked` ("Codex needs you") or `done` ("Claude Code finished") while another app is in front. macOS shows the banners as Script Editor, and a click on a banner opens Script Editor, not the agent.
+The mod has no keys. It posts a macOS banner for a Herdr notification, such as "Codex needs you" or "Claude Code finished", that comes while another app is in front. macOS shows the banners as Script Editor, and a click on a banner opens Script Editor, not the agent.
 
 ---
 

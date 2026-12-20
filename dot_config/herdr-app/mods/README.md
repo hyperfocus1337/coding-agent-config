@@ -6,7 +6,7 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 
 ### Mods of the compact layout
 
-`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, compact-tabs opens it as the menu of a tab, and the layout names it as `terminal_menu`, the right-click menu of a terminal. Another layout shows the shipped mods, so these mods and their keys do nothing there.
+`../layouts/compact.json` puts these mods in its blocks, in place of the shipped `spaces`, `agents` and `tabs` mods. compact-menu is in no block: compact-spaces opens it as the menu of a space, compact-tabs opens it as the menu of a tab, and the layout names it as `terminal_menu`, the right-click menu of a terminal. compact-toast is in no block either: the layout names it as `toast`, the mod that shows notifications. Another layout shows the shipped mods, so these mods and their keys do nothing there.
 
 | Mod                                        | Keys                                                               | What it does                                                                                                                                                  |
 | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,14 +14,14 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 | [compact-menu](compact-menu/README.md)     | none                                                               | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab and Move to space… for a tab |
 | [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥1…9 ⌥⇧1…9 ⌥⌘[ ⌥⌘] ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                                           |
 | [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                                                | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                                           |
+| [compact-toast](compact-toast/README.md)   | none                                                               | a clone of the shipped `toast` mod: a macOS banner for a notification that comes while another app is in front                                                |
 
 ### Mods for every layout
 
-No layout block names these mods. ⌘P opens picker-extras as a popup, and the other seven run in a kept window (see below).
+No layout block names these mods. ⌘P opens picker-extras as a popup, and the other six run in a kept window (see below).
 
 | Mod                                        | Keys                          | What it does                                                                                                                 |
 | ------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [agent-notify](agent-notify/README.md)     | none                          | posts a macOS banner when an agent needs you and Herdr is not in front                                                       |
 | [focus-last](focus-last/README.md)         | `` ⌥` ``, `` ⌘` ``, `` ⌥⌘` `` | goes back to the previous space, tab or agent session, like cmux Focus Last                                                  |
 | [jump-attention](jump-attention/README.md) | ⌘I ⌘⇧I ⌥⌘E                    | goes to the next or previous agent that needs you, like cmux Jump to Unread, or to Emacs                                     |
 | [pane-to-tab](pane-to-tab/README.md)       | ⌥⌘T ⌥⇧⌘T                      | moves the focused pane of a split tab to a tab of its own, or the pane of a one-pane tab into the tab beside it              |
@@ -45,7 +45,7 @@ Edit the file in `lib/` only, then apply. To use a lib file in one more mod, add
 
 ## Kept window mods
 
-agent-notify, focus-last, jump-attention, pane-to-tab, paste-image, reopen-tab and tab-to-space have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all seven:
+focus-last, jump-attention, pane-to-tab, paste-image, reopen-tab and tab-to-space have `"place": "none"`. One copy of each runs in a kept, invisible window, and the commands in `../keys.json` reach it through `nextCommand()`. The same rules apply to all six:
 
 - Run `herdr-app do mod.open --name <mod>` once after the first install. Herdr then opens the window again at each start.
 - A layout switch closes the window, so the keys do nothing in another layout. Switch back, or run `mod.open` again.
@@ -63,7 +63,7 @@ compact-agents and compact-spaces also have one kept window each, which takes th
 Things that the Herdr docs do not show, found while writing reopen-tab:
 
 - A kept window renders only when `spaces()` changes, not when a terminal changes. To render on a timer, use `cx.timer.every(ms, (cx) => cx.notify())`, as the shipped `agents` mod does.
-- Herdr does not render a mod while macOS does not show the window, also not after `cx.notify()` (tested with a minimized window). Timers and `nextCommand()` loops keep running, and `agents()` gives the live status there. Work that must happen in that time goes in a timer, as in agent-notify.
+- Herdr does not render a mod while macOS does not show the window, also not after `cx.notify()` (tested with a minimized window). Timers and `nextCommand()` loops keep running, and `agents()` gives the live status there. Work that must happen in that time goes in a timer. Herdr does open the toast mod of the layout in that time, as compact-toast uses.
 - `writeTextFile(path, text, expected)` writes only when the file still has the text `expected`, and `null` means that the file must not exist. To overwrite a file, read it with `readTextFile` and give that text as `expected`. A write with an old `expected` rejects.
 - Herdr runs a `tab.new` argv as `fish -lic 'command $argv[2..]; exec $argv[1] -li' fish <argv>`. The program gets no process group of its own, so the `foreground` of the terminal is that fish. `ps -o pid=,comm= -g <pgid>` shows the real program.
 - `overlay.close` does not remove a kept window. To remove the window of a mod that you delete, first replace its `main.js` with a stub whose `init` calls `closeOverlay(props().overlay)`. When the window is gone from `herdr-app status`, delete the folder. A second instance, which links to the mods, loads the stub only at its next start.

@@ -16,7 +16,7 @@ Without a shared source, each agent and each machine keeps its own copy of the c
 | Output styles   | 4 styles for a whole session: `ELI5`, `Brief`, `Runbook`, and `Sourced`                                                                                       | [`dot_claude/output-styles`](dot_claude/output-styles/README.md)         |
 | Launch modes    | `claude*` shell functions that start a session with fewer tools, with a selection of the rules, or with no configuration                                      | [`dot_claude/cli`](dot_claude/cli/README.md)                             |
 | Cloud bootstrap | A Claude Code `SessionStart` hook and a Codex Cloud install script share the same tools, rules, hooks, and skills                                             | [`templates/bootstrap`](templates/bootstrap/README.md)                   |
-| Herdr app       | The keys, the compact layout, and 11 mods of the [Herdr](https://github.com/herdrdev/herdr-app) terminal app on macOS                                         | [`dot_config/herdr-app`](dot_config/herdr-app/README.md)                 |
+| Herdr app       | The keys, the compact layout, and 12 mods of the [Herdr](https://github.com/herdrdev/herdr-app) terminal app on macOS                                         | [`dot_config/herdr-app`](dot_config/herdr-app/README.md)                 |
 
 [`dot_claude/README.md`](dot_claude/README.md) is the index of everything that lands in `~/.claude`, the settings included.
 

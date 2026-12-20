@@ -5,6 +5,7 @@
     "version": "0.1.18"
   },
   "terminal_menu": "compact-menu",
+  "toast": "compact-toast",
   "options": {
     "sidebar_tabs": {
       "kind": "switch",
