@@ -41,7 +41,8 @@ function place(s, ps) {
   return ps.find((p) => tabs.has(p.tab) && p.cwd)?.cwd || s.folder;
 }
 const rowHeight = ({ tree }) => (tree ? 28 : 30);
-const RAIL_CELL = 32;
+// The width of a rail item that is no space (the + of the header, a machine, a folder tile).
+const RAIL_CELL = 26;
 // A space's name and its git tail never shrink below this, so a short one ("api")
 // stays readable instead of turning into an ellipsis next to a long branch.
 const SIDE_MIN = 48;
@@ -456,7 +457,7 @@ export default class Spaces extends View {
             .child(svg("mods/workspace-chrome/plus.svg").size(10))))
         .when(!collapsed, el => el.child(svg("mods/workspace-chrome/plus.svg").size(12)).child("New space there"));
       if (!collapsed && rebuilt) { before += 1; return [head]; }
-      const cell = collapsed ? railCell : (el) => el;
+      const cell = collapsed ? (el) => this.lead(el) : (el) => el;
       const guidance = !collapsed && login ? [v_flex().px(8).pb(6).gap(3).flex_none()
         .child(div().text_size(11).text_color(t.blocked).child("needs a login: run"))
         .child(h_flex().gap(5).items_center()
@@ -582,6 +583,14 @@ export default class Spaces extends View {
       );
   }
 
+  // A rail item that is no space, in the column of the marks: its middle is the middle of the mark
+  // slot of compact(). The box is the 58 px cell of a space with 2 px more at each side, so an
+  // item of RAIL_CELL fits at its left. A rail with no marks keeps the item in the middle.
+  lead(el) {
+    if (sidebarWidth() < 64) return railCell(el);
+    return railCell(h_flex().w(62).flex_none().child(h_flex().w(RAIL_CELL).flex_none().justify_center().child(el)));
+  }
+
   compact({ w, tree }, t) {
     // The number of the key that selects the space (alt-1 to alt-9, nth in order.js): its place
     // among the spaces the list shows. foldered() adds a space to this.seen before it draws it.
@@ -647,14 +656,15 @@ export default class Spaces extends View {
       this.revealedAt = this.activeAt;
       if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
     }
+    const buttons = h_flex().gap(2).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
+      .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))
+      .when(!collapsed && !this.headers, (el) => el.child(newFolderButton(this, t)));
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
         // Slim, the tabs take the place of the title.
         .when(!collapsed, el => { const bar = tabBar(this, t, 0, 0, this.slim); return el.relative().child(this.slim && bar.length ? div() : "Spaces").children(bar); })
-        .child(h_flex().gap(2).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
-          .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))
-          .when(!collapsed && !this.headers, (el) => el.child(newFolderButton(this, t)))))
+        .child(collapsed ? this.lead(buttons) : buttons))
       .on_mouse_up("left", () => { this.overTab = null; })
       .child(v_flex().flex_1().min_h(0).px(collapsed ? 0 : 8).pb(14).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         // A block above (another mod's) growing, or the window resizing, shrinks this list and can push the active space out.

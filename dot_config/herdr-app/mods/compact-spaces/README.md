@@ -36,6 +36,8 @@ In the rail, each space is a cell with three parts, as an agent has in the rail 
 - **Number:** the place of the space among the spaces the list shows, so `⌥1` to `⌥9` select the spaces 1 to 9.
 - **Status:** a dot of 7 px when the space is blocked or done, and a dot of 3 px otherwise.
 
+The `+` of the header, the machine icons and the folder tiles stand in the column of the marks. In a rail narrower than 64 px they stand in the middle.
+
 **Space marks.** Before the name, a row shows a coloured square with the first letter of the name, or with its leading emoji. The Space marks choice of the layout (`space_marks` in `../../layouts/compact.json`) changes the mark:
 
 | Choice           | Mark                                                                                                       |

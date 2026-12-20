@@ -228,23 +228,21 @@ function folderHead(v, f, n, machine, inside, ids, t, collapsed) {
     });
   };
   if (collapsed) {
-    return h_flex()
-      .flex_none()
-      .justify_center()
-      .child(
-        h_flex()
-          .id(`folder-${f.id}`)
-          .w(32)
-          .h(26)
-          .rounded(6)
-          .justify_center()
-          .items_center()
-          .hover((s) => s.bg(t.hover))
-          .tooltip(f.name)
-          .on_click(() => toggle(machine, f.id))
-          .on_mouse_down("right", menu)
-          .child(tile),
-      );
+    // In the column of the marks (lead in main.js), which takes an item 26 px wide.
+    return v.lead(
+      h_flex()
+        .id(`folder-${f.id}`)
+        .w(26)
+        .h(26)
+        .rounded(6)
+        .justify_center()
+        .items_center()
+        .hover((s) => s.bg(t.hover))
+        .tooltip(f.name)
+        .on_click(() => toggle(machine, f.id))
+        .on_mouse_down("right", menu)
+        .child(tile),
+    );
   }
   const target = v.pressed !== null && v.overFolder === f.id;
   // A folder dragged over this one: a line where it would go, as for spaces.
