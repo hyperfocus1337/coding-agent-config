@@ -95,17 +95,17 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 
 #### `compact-spaces` mod
 
-| Shortcut                  | Default | Action                                                           |
-| ------------------------- | ------- | ---------------------------------------------------------------- |
-| `⌥ 1`-`9`                 | unbound | Show space 1-9 of the shown sidebar tab, in list order           |
-| `⇧ ⌥ 1`-`9`               | unbound | Show sidebar tab 1-9                                             |
-| `⌥ ⌘ ]`, `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
-| `⌥ ⌘ [`, `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
-| `` ⇧ ⌥ ` ``               | unbound | Go back to the sidebar tab that showed before, else the next one |
-| `⇧ ⌃ ←`                   | unbound | Move the shown sidebar tab one place left                        |
-| `⇧ ⌃ →`                   | unbound | Move the shown sidebar tab one place right                       |
+| Shortcut         | Default | Action                                                           |
+| ---------------- | ------- | ---------------------------------------------------------------- |
+| `⌥ 1`-`9`        | unbound | Show space 1-9 of the shown sidebar tab, in list order           |
+| `⇧ ⌥ 1`-`9`      | unbound | Show sidebar tab 1-9                                             |
+| `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
+| `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
+| `` ⇧ ⌥ ` ``      | unbound | Go back to the sidebar tab that showed before, else the next one |
+| `⇧ ⌃ ←`          | unbound | Move the shown sidebar tab one place left                        |
+| `⇧ ⌃ →`          | unbound | Move the shown sidebar tab one place right                       |
 
-The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⌥ ⌘ [ ]`, `⇧ ⌥ [ ]`, `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`. Herdr consumes the sidebar tab keys before the terminal, so `M-!` to `M-(`, `M-~`, the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, the paragraph keys `M-{` and `M-}`, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
+The keys are in the `layout:compact` section and go to the `compact-spaces` mod, so they act only in the `compact` layout. `⇧ ⌥ [ ]`, `⇧ ⌥ ← →` and `⇧ ⌃ ← →` wrap at the end. Herdr consumes the sidebar tab keys before the terminal, so `M-!` to `M-(`, `M-~`, the table column keys `M-S-<left>` and `M-S-<right>` of markdown and org mode, the paragraph keys `M-{` and `M-}`, and `C-S-<left>` and `C-S-<right>`, do not reach Emacs inside Herdr.
 
 ### Mouse
 
@@ -257,14 +257,14 @@ Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S
 
 #### `compact-agents` mod
 
-| Shortcut       | Default | Action                                  |
-| -------------- | ------- | --------------------------------------- |
-| `⌘ ]`, `⇧ ⌥ ↓` | `⌘ ]`   | Next agent of the shown sidebar tab     |
-| `⌘ [`, `⇧ ⌥ ↑` | `⌘ [`   | Previous agent of the shown sidebar tab |
-| `⌘ \`          | unbound | First agent of the shown sidebar tab    |
-| `⌥ ⌘ 1`-`9`    | unbound | Agent 1-9 of the shown sidebar tab      |
+| Shortcut                | Default | Action                                  |
+| ----------------------- | ------- | --------------------------------------- |
+| `⌘ ]`, `⌥ ⌘ ]`, `⇧ ⌥ ↓` | `⌘ ]`   | Next agent of the shown sidebar tab     |
+| `⌘ [`, `⌥ ⌘ [`, `⇧ ⌥ ↑` | `⌘ [`   | Previous agent of the shown sidebar tab |
+| `⌘ \`                   | unbound | First agent of the shown sidebar tab    |
+| `⌥ ⌘ 1`-`9`             | unbound | Agent 1-9 of the shown sidebar tab      |
 
-The `layout:compact` section sends these keys to the mod, so they act only in the `compact` layout. They follow the order of the agents list and stay in the shown sidebar tab. `⌘ [ ]` and `⇧ ⌥ ↑ ↓` wrap at the end.
+The `layout:compact` section sends these keys to the mod, so they act only in the `compact` layout. They follow the order of the agents list and stay in the shown sidebar tab. `⌘ [ ]`, `⌥ ⌘ [ ]` and `⇧ ⌥ ↑ ↓` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`.
 
 #### `jump-attention` mod
 

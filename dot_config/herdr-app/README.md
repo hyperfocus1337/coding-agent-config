@@ -29,14 +29,14 @@ The file starts from the Herdr defaults and the shortcuts that this config had i
 | ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                                                          |
 | ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                                                      |
 | ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)                                       |
-| ⌥⌘[ ⌥⌘] ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→       | previous or next sidebar tab (`compact-spaces`)                                                             |
+| ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→               | previous or next sidebar tab (`compact-spaces`)                                                             |
 | ⌥⇧\`                          | last-shown sidebar tab (`compact-spaces`)                                                                   |
 | ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)                                       |
 | ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)                                          |
 | ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                                               |
 | ⌥⌘T                           | move the focused pane of a split tab to a tab of its own (`pane-to-tab`)                                    |
 | ⌥⇧⌘T                          | move the pane of a one-pane tab into the tab on its left, or on its right for the first tab (`pane-to-tab`) |
-| ⌘[ ⌘] ⌥⇧↑ ⌥⇧↓                 | the agent session above or below in the sidebar, in the shown sidebar tab (`compact-agents`)                |
+| ⌘[ ⌘] ⌥⌘[ ⌥⌘] ⌥⇧↑ ⌥⇧↓         | the agent session above or below in the sidebar, in the shown sidebar tab (`compact-agents`)                |
 | ⌘\\                           | the first agent session of the shown sidebar tab (`compact-agents`)                                         |
 | ⌥⌘1…9                         | agent session 1 to 9 of the shown sidebar tab (`compact-agents`)                                            |
 | ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                                                    |

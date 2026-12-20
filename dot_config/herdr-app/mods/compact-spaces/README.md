@@ -96,7 +96,7 @@ Tabs such as Personal and Work in the Spaces and Agents headers, in the middle o
 | To                         | Do this                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                                                                               |
-| step through the tabs      | ⌥⌘], ⌥⇧] or ⌥⇧→ for the next tab, ⌥⌘[, ⌥⇧[ or ⌥⇧← for the one before; all wrap                                        |
+| step through the tabs      | ⌥⇧] or ⌥⇧→ for the next tab, ⌥⇧[ or ⌥⇧← for the one before; all wrap                                                  |
 | go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
 | put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
 | put a folder in a tab      | drag the folder onto the tab, or right-click the folder and select the tab under Move to tab: all its spaces go there |
@@ -131,21 +131,21 @@ The right-click menu of a space is [compact-menu](../compact-menu/README.md), a 
 
 The keys are in the `layout:compact` section of `../../keys.json`. A kept, invisible window copy of the mod takes them through `nextCommand()` (see [Hidden sidebar](#hidden-sidebar)).
 
-| Key                     | Command                                 | Does                                                           |
-| ----------------------- | --------------------------------------- | -------------------------------------------------------------- |
-| ⇧↓                      | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
-| ⇧↑                      | `compact-spaces.prev`                   | shows the space above in the list                              |
-| ⌥1…9                    | `compact-spaces.space-N`                | shows space N of the list; skips folded folders                |
-| ⌘O                      | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
-| ⌘⇧O                     | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
-| ⌃⇧↓                     | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
-| ⌃⇧↑                     | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
-| ⌥⇧1…9                   | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
-| ⌥⌘] ⌥⌘[ ⌥⇧] ⌥⇧[ ⌥⇧→ ⌥⇧← | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
-| `` ⌥⇧` ``               | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
-| ⌃⇧← ⌃⇧→                 | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
+| Key             | Command                                 | Does                                                           |
+| --------------- | --------------------------------------- | -------------------------------------------------------------- |
+| ⇧↓              | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
+| ⇧↑              | `compact-spaces.prev`                   | shows the space above in the list                              |
+| ⌥1…9            | `compact-spaces.space-N`                | shows space N of the list; skips folded folders                |
+| ⌘O              | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
+| ⌘⇧O             | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
+| ⌃⇧↓             | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
+| ⌃⇧↑             | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
+| ⌥⇧1…9           | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧] ⌥⇧[ ⌥⇧→ ⌥⇧← | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
+| `` ⌥⇧` ``       | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
+| ⌃⇧← ⌃⇧→         | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `alt-shift-1` to `-9`. These keys reach Herdr only while no Raycast hotkey uses them and the Karabiner rule `bypass_mac_shift_option_bug.json` is off, because both act before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥1…9 do not run `space.select:N`, and ⌥⌘[ ⌥⌘] do not run `space.prev` and `space.next`. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-~ (`` ⌥⇧` ``), M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `alt-shift-1` to `-9`. These keys reach Herdr only while no Raycast hotkey uses them and the Karabiner rule `bypass_mac_shift_option_bug.json` is off, because both act before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥1…9 do not run `space.select:N`. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-~ (`` ⌥⇧` ``), M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 

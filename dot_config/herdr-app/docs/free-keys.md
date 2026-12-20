@@ -77,17 +77,17 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 Free with no cost: every letter except A, D, E, H, M, O, P, T and Z. The taken keys:
 
-| Key                 | `global`                     | `layout:compact`                             | macOS                                                 |
-| ------------------- | ---------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| ⌥⌘D                 |                              |                                              | Show or hide the Dock                                 |
-| ⌥⌘E                 | here: `jump-attention.emacs` |                                              |                                                       |
-| ⌥⌘H                 | `app.hide_others`            |                                              |                                                       |
-| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                              | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
-| ⌥⌘T                 | here: `pane-to-tab.move`     |                                              |                                                       |
-| ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-spaces.tab-prev`, `.tab-next` |                                                       |
-| ⌥⌘1…9               | here: `agent.select:N`       | here: `compact-agents.agent-N`               |                                                       |
-| ⌥⌘\`                | here: `focus-last.agent`     |                                              |                                                       |
-| ⌥⌘ and an arrow     | `pane.go`                    |                                              |                                                       |
+| Key                 | `global`                     | `layout:compact`                     | macOS                                                 |
+| ------------------- | ---------------------------- | ------------------------------------ | ----------------------------------------------------- |
+| ⌥⌘D                 |                              |                                      | Show or hide the Dock                                 |
+| ⌥⌘E                 | here: `jump-attention.emacs` |                                      |                                                       |
+| ⌥⌘H                 | `app.hide_others`            |                                      |                                                       |
+| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                      | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
+| ⌥⌘T                 | here: `pane-to-tab.move`     |                                      |                                                       |
+| ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-agents.prev`, `.next` |                                                       |
+| ⌥⌘1…9               | here: `agent.select:N`       | here: `compact-agents.agent-N`       |                                                       |
+| ⌥⌘\`                | here: `focus-last.agent`     |                                      |                                                       |
+| ⌥⌘ and an arrow     | `pane.go`                    |                                      |                                                       |
 
 A `layout:compact` key wins over the `global` key while the `compact` layout shows.
 
