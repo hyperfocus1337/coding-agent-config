@@ -22,6 +22,8 @@ After the space name, the row shows the repo and the branch where they are not o
 
 New (untracked) files do not count. A row with no changes shows nothing after the branch.
 
+**Narrow sidebar.** The counts keep their width, and the name shortens with `…` down to 48 px. When the row has no room for all counts, it drops whole counts, the last one first: deleted lines, then added lines, then the files. The mod estimates the width of a count from its number of characters, so a row with a short name can drop a count a few px early.
+
 **Space marks.** Before the name, a row shows a coloured square with the first letter of the name, or with its leading emoji. The Space marks choice of the layout (`space_marks` in `../../layouts/compact.json`) changes the mark:
 
 | Choice           | Mark                                                                                                       |
@@ -147,15 +149,15 @@ The shipped `↑N` (unpushed commits) and `↓N` (upstream commits not pulled) a
 
 ## Files
 
-| File           | Contents                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| `main.js`      | the shipped `spaces` code, with only the calls into the files below                           |
-| `git.js`       | the uncommitted changes: the `git` commands, the two output parsers and their self-check      |
-| `folders.js`   | the folder data, the rules, the folders file and new spaces in a folder                       |
-| `order.js`     | the order of the list: the keys, the moves, the space after a close, the place of a new space |
-| `folder-ui.js` | the folder rows, the folder menu, the edit dialog and the drop zone                           |
-| `tabs.js`      | the sidebar tabs: their data, the tab of a space, the tab that follows the space in front     |
-| `tabs-ui.js`   | the tabs after the list title, the tab menu, the name dialog and the call of the space menu   |
+| File           | Contents                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `main.js`      | the shipped `spaces` code, with only the calls into the files below                            |
+| `git.js`       | the uncommitted changes: the `git` commands, the two output parsers, the counts that fit a row |
+| `folders.js`   | the folder data, the rules, the folders file and new spaces in a folder                        |
+| `order.js`     | the order of the list: the keys, the moves, the space after a close, the place of a new space  |
+| `folder-ui.js` | the folder rows, the folder menu, the edit dialog and the drop zone                            |
+| `tabs.js`      | the sidebar tabs: their data, the tab of a space, the tab that follows the space in front      |
+| `tabs-ui.js`   | the tabs after the list title, the tab menu, the name dialog and the call of the space menu    |
 
 The folder menu and the edit dialog are copies of this mod in an overlay: `init` and `render` of `main.js` hand them to `folder-ui.js`.
 

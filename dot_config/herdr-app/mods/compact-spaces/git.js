@@ -37,19 +37,37 @@ export async function uncommitted(top, on) {
   return { files, ...shortstat(stat?.code === 0 ? stat.stdout : "") };
 }
 
+// A text of the row's git tail with the px it takes: about 7 px a character at the 11.5 px size
+// of the tail.
+export const part = (text, color) => ({
+  w: 7 * text.length,
+  el: div().flex_none().text_color(color).child(text),
+});
+
 // The parts of the row's git tail: the files icon and count, +added, −deleted.
 export function changes(g, t) {
+  const files = String(g.files);
   return [
-    g.files > 0 &&
-      h_flex()
+    g.files > 0 && {
+      // The icon and its gap take 13 px.
+      w: 13 + 7 * files.length,
+      el: h_flex()
         .flex_none()
         .gap(2)
         .items_center()
         .child(svg("mods/workspace-chrome/files.svg").size(11).flex_none())
-        .child(String(g.files)),
-    g.added > 0 && div().flex_none().text_color(t.ansi2).child(`+${g.added}`),
-    g.deleted > 0 && div().flex_none().text_color(t.ansi1).child(`−${g.deleted}`),
+        .child(files),
+    },
+    g.added > 0 && part(`+${g.added}`, t.ansi2),
+    g.deleted > 0 && part(`−${g.deleted}`, t.ansi1),
   ].filter(Boolean);
+}
+
+// The elements of the parts that fit in room px with 5 px between them. A part with no room goes
+// with every part after it, so a row never shows a later count without an earlier one.
+export function fitting(parts, room) {
+  const n = parts.findIndex((p, i) => (room -= p.w + (i ? 5 : 0)) < 0);
+  return (n < 0 ? parts : parts.slice(0, n)).map((p) => p.el);
 }
 
 // Self-check of the two parsers, run by herdr-app check.
@@ -63,4 +81,18 @@ export function selfCheck() {
   ok(both.added === 5 && both.deleted === 1, "reads both counts");
   const del = shortstat(" 1 file changed, 3 deletions(-)\n");
   ok(del.added === 0 && del.deleted === 3, "reads a missing count as 0");
+  const parts = [20, 21, 21].map((w, el) => ({ w, el }));
+  ok(fitting(parts, 72).length === 3, "shows every part that fits");
+  ok(fitting(parts, 71).join() === "0,1", "drops the last part with no room");
+  ok(fitting(parts, 19).length === 0, "shows no part in a row with no room");
+  ok(
+    fitting(
+      [
+        { w: 30, el: 0 },
+        { w: 5, el: 1 },
+      ],
+      10,
+    ).length === 0,
+    "drops the parts after a dropped one",
+  );
 }

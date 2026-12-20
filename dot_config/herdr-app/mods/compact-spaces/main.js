@@ -10,7 +10,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, checking, layoutOptions, props } from "herdr";
-import { uncommitted, changes, selfCheck as gitCheck } from "./git.js";
+import { uncommitted, changes, part, fitting, selfCheck as gitCheck } from "./git.js";
 import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.js";
 import { startOrder, listen, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
@@ -27,7 +27,8 @@ function find(node, id) {
 }
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
-const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+const sidebarWidth = () => find(layout(), "sidebar")?.size?.px ?? Infinity;
+const narrow = () => sidebarWidth() < 160;
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -476,7 +477,10 @@ export default class Spaces extends View {
   // branch goes when the name already says it (a worktree is named after its branch),
   // and master/main go: nearly every space is on one. When the row is full, it
   // and the name both start from their text's width and give way in proportion.
-  gitTail(g, tree, name, t) {
+  // The counts keep their width and never shrink, so they cannot draw over the name. room: the px
+  // of the row that the name leaves at its smallest width. A count with no room there goes, the
+  // last one first (fitting in git.js). Returns the row children after the name.
+  gitTail(g, tree, name, t, room) {
     const raw = g.branch ?? "detached";
     const fullName = name.toLowerCase();
     const emoji = EMOJI.exec(name)?.[0];
@@ -488,18 +492,22 @@ export default class Spaces extends View {
     const branch = same(raw) || raw === "master" || raw === "main" ? "" : raw;
     const repo = tree || same(g.name) ? "" : g.name;
     const where = [repo, branch].filter(Boolean).join(" \u00b7 ");
-    return h_flex()
-      .flex_auto()
-      .min_w(where ? SIDE_MIN : 0)
-      .gap(5)
-      .justify_end()
-      .items_center()
-      .text_size(11.5)
-      .text_color(t.dim)
-      .when(Boolean(where), (el) => el.child(div().min_w(0).truncate().child(where)))
-      .children(changes(g, t))
-      .when(this.show.ahead && g.ahead > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`\u2191${g.ahead}`)))
-      .when(this.show.behind && g.behind > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`\u2193${g.behind}`)));
+    const side = (el) => el.text_size(11.5).text_color(t.dim);
+    const counts = fitting([
+      ...changes(g, t),
+      this.show.ahead && g.ahead > 0 && part(`\u2191${g.ahead}`, t.ansi2),
+      this.show.behind && g.behind > 0 && part(`\u2193${g.behind}`, t.ansi1),
+    ].filter(Boolean), room - (where ? SIDE_MIN + 9 : 0));
+    return [
+      where && side(div().flex_auto().min_w(SIDE_MIN).truncate().text_right().child(where)),
+      // With no repo or branch before them, the counts take the free space and stand at its right.
+      side(h_flex().flex_none())
+        .when(!where, (el) => el.flex_grow(1))
+        .gap(5)
+        .justify_end()
+        .items_center()
+        .children(counts),
+    ].filter(Boolean);
   }
 
   row({ w, i, g, tree, folder }, t) {
@@ -516,6 +524,10 @@ export default class Spaces extends View {
     // In a folder, a mark stands under the folder name. With no mark, the name stands there:
     // 35 is the x of the folder name in folderHead (8 padding + 18 tile + 9 gap).
     const inFolder = marks === "none" ? 35 : 26;
+    // What the row has for the git counts when the name is at SIDE_MIN: the sidebar less the list
+    // and row padding (16 + 8 at the right), the mark or branch icon with its gap, the name, the gap
+    // before the counts, and 4 px to spare.
+    const room = sidebarWidth() - 24 - (folder ? inFolder : 8) - (tree ? 44 : marks === "none" ? 0 : 27) - SIDE_MIN - 13;
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
@@ -566,7 +578,7 @@ export default class Spaces extends View {
           .when(!tree && !dot && marks !== "none", el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(w.name))))
           .when(!tree && dot, el => el.child(h_flex().size(18).flex_none().items_center().justify_center().child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(fill))))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(emoji ? w.name.slice(emoji.length).trimStart() : w.name))
-          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
+          .children(g ? this.gitTail(g, tree, w.name, t, room) : [div().flex_1()]),
       );
   }
 
