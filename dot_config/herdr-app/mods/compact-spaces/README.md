@@ -197,7 +197,7 @@ From herdr-space-folders, these parts are not in this mod:
 - A folder on this computer that takes in another machine, with its header and spaces. `hc machine ls` lists no other machine.
 - Folders in the rail (a sidebar narrower than 120 px) show their tile, but take no drag.
 
-`space.select` and the numbers in the rail still use Herdr's order.
+`space.select` still uses Herdr's order.
 
 ## Credits and license
 

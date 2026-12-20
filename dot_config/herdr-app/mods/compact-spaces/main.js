@@ -587,7 +587,10 @@ export default class Spaces extends View {
       );
   }
 
-  compact({ w, i }, t) {
+  compact({ w }, t) {
+    // The number of the key that selects the space (alt-1 to alt-9, nth in order.js): its place
+    // among the spaces the list shows. foldered() adds a space to this.seen before it draws it.
+    const n = this.seen.filter((s) => s.shown).length;
     return railCell(h_flex()
       .id(`space-${w.id}`)
       .relative()
@@ -599,7 +602,7 @@ export default class Spaces extends View {
       .when(w.active, (el) => el.bg(t.selected))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => run("space.select", { id: w.id }))
-      .child(div().text_color(w.active ? t.foreground : t.muted).child(String(i + 1)))
+      .child(div().text_color(w.active ? t.foreground : t.muted).child(String(n)))
       .child(div().absolute().right(5).text_color(tone(t, w.status)).child(glyph(w.status))));
   }
 
