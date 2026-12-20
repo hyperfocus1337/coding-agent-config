@@ -499,7 +499,7 @@ export default class Spaces extends View {
     const where = [repo, branch].filter(Boolean).join(" \u00b7 ");
     const side = (el) => el.text_size(11.5).text_color(t.dim);
     const counts = fitting([
-      ...changes(g, t),
+      ...changes(g, t, layoutOptions().git_counts),
       this.show.ahead && g.ahead > 0 && part(`\u2191${g.ahead}`, t.ansi2),
       this.show.behind && g.behind > 0 && part(`\u2193${g.behind}`, t.ansi1),
     ].filter(Boolean), room - (where ? SIDE_MIN + 9 : 0));

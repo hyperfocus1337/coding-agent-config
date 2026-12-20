@@ -302,11 +302,12 @@ The mod has no keys. It posts a macOS banner when an agent turns `blocked` ("Cod
 
 Set these options in Settings > Look, in the card of the `compact` layout. When you pick another layout there, the `compact-` mods, their keys and the sidebar tabs go away.
 
-| Option         | Values                        | Effect                                                                                                                              |
-| -------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Sidebar tabs   | on (default), off             | Tabs above the spaces and agents lists. Off, the lists show every space                                                             |
-| Agent spinners | on (default), off             | A spinner for a working agent in the agents list, the tab bar, a folded folder and the `⌘ P` list. Off, a dot in the working colour |
-| Picker height  | 320 (default), 480, 640, Full | The most height in px that the `⌘ P` list takes before it scrolls. Full stops at 80% of the window height                           |
+| Option         | Values                                            | Effect                                                                                                                              |
+| -------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar tabs   | on (default), off                                 | Tabs above the spaces and agents lists. Off, the lists show every space                                                             |
+| Git counts     | All (default), Files, Lines, Added, Deleted, None | The uncommitted changes that a space row shows: changed files, added lines, deleted lines                                           |
+| Agent spinners | on (default), off                                 | A spinner for a working agent in the agents list, the tab bar, a folded folder and the `⌘ P` list. Off, a dot in the working colour |
+| Picker height  | 320 (default), 480, 640, Full                     | The most height in px that the `⌘ P` list takes before it scrolls. Full stops at 80% of the window height                           |
 
 ---
 

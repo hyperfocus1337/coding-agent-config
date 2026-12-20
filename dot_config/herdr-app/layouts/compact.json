@@ -35,6 +35,38 @@
         { "value": "none", "label": "None" }
       ]
     },
+    "git_counts": {
+      "kind": "choice",
+      "label": "Git counts",
+      "description": "The uncommitted changes that a space row shows after its name: the changed files, the added lines and the deleted lines. All shows the three.",
+      "default": "all",
+      "choices": [
+        {
+          "value": "all",
+          "label": "All"
+        },
+        {
+          "value": "files",
+          "label": "Files"
+        },
+        {
+          "value": "lines",
+          "label": "Lines"
+        },
+        {
+          "value": "added",
+          "label": "Added"
+        },
+        {
+          "value": "deleted",
+          "label": "Deleted"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
     "agent_spinners": {
       "kind": "switch",
       "label": "Agent spinners",

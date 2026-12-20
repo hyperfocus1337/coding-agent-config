@@ -44,22 +44,30 @@ export const part = (text, color) => ({
   el: div().flex_none().text_color(color).child(text),
 });
 
-// The parts of the row's git tail: the files icon and count, +added, −deleted.
-export function changes(g, t) {
+// True when the Git counts choice of the layout shows the part: "files", "added" or "deleted". The
+// choice is all, lines (added and deleted), none, or the one part to show. A layout without the
+// option shows all.
+export const shown = (choice, name) =>
+  ({ all: true, lines: name !== "files" })[choice ?? "all"] ?? choice === name;
+
+// The parts of the row's git tail: the files icon and count, +added, −deleted. choice: the Git
+// counts choice of the layout.
+export function changes(g, t, choice) {
   const files = String(g.files);
   return [
-    g.files > 0 && {
-      // The icon and its gap take 13 px.
-      w: 13 + 7 * files.length,
-      el: h_flex()
-        .flex_none()
-        .gap(2)
-        .items_center()
-        .child(svg("mods/workspace-chrome/files.svg").size(11).flex_none())
-        .child(files),
-    },
-    g.added > 0 && part(`+${g.added}`, t.ansi2),
-    g.deleted > 0 && part(`−${g.deleted}`, t.ansi1),
+    g.files > 0 &&
+      shown(choice, "files") && {
+        // The icon and its gap take 13 px.
+        w: 13 + 7 * files.length,
+        el: h_flex()
+          .flex_none()
+          .gap(2)
+          .items_center()
+          .child(svg("mods/workspace-chrome/files.svg").size(11).flex_none())
+          .child(files),
+      },
+    g.added > 0 && shown(choice, "added") && part(`+${g.added}`, t.ansi2),
+    g.deleted > 0 && shown(choice, "deleted") && part(`−${g.deleted}`, t.ansi1),
   ].filter(Boolean);
 }
 
@@ -81,6 +89,10 @@ export function selfCheck() {
   ok(both.added === 5 && both.deleted === 1, "reads both counts");
   const del = shortstat(" 1 file changed, 3 deletions(-)\n");
   ok(del.added === 0 && del.deleted === 3, "reads a missing count as 0");
+  const picks = (choice) => ["files", "added", "deleted"].filter((n) => shown(choice, n)).join();
+  ok(picks(undefined) === "files,added,deleted", "shows all without the option");
+  ok(picks("lines") === "added,deleted", "lines shows added and deleted");
+  ok(picks("deleted") === "deleted" && picks("none") === "", "shows one part, or none");
   const parts = [20, 21, 21].map((w, el) => ({ w, el }));
   ok(fitting(parts, 72).length === 3, "shows every part that fits");
   ok(fitting(parts, 71).join() === "0,1", "drops the last part with no room");

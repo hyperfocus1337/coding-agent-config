@@ -22,6 +22,8 @@ After the space name, the row shows the repo and the branch where they are not o
 
 New (untracked) files do not count. A row with no changes shows nothing after the branch.
 
+**Git counts.** The Git counts choice of the layout (`git_counts` in `../../layouts/compact.json`) selects the parts that a row shows: All (the default), Files, Lines (added and deleted), Added, Deleted or None. Set it in Settings > Look, in the card of the `compact` layout. ⌘O and ⌘⇧O still go by the changed files, also when the rows do not show them.
+
 **Narrow sidebar.** The counts keep their width, and the name shortens with `…` down to 48 px. When the row has no room for all counts, it drops whole counts, the last one first: deleted lines, then added lines, then the files. The mod estimates the width of a count from its number of characters, so a row with a short name can drop a count a few px early.
 
 **Slim rows and the rail.** A sidebar narrower than 160 px shows slim rows, so the names keep their room: the tabs take the place of the Spaces title, a machine row shows no `+` and no new-folder button, and a folder row shows no `+` and no count. A machine or folder row shows its chevron only while it is folded. A click on the row still folds it, and a right-click still opens its menu.
