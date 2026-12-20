@@ -40,6 +40,7 @@ Herdr gives each mod only its own folder, so a mod cannot import a file of anoth
 | `tabs-ui.js` | the tabs after a list title, the tab menu, the dialog | compact-spaces, compact-agents                                                                        |
 | `folders.js` | the space folders: their data, rules and file         | compact-spaces, compact-menu                                                                          |
 | `label.js`   | the label and the icon of a tab                       | compact-tabs, picker-extras                                                                           |
+| `status.js`  | the status mark of an agent                           | compact-spaces, compact-agents                                                                        |
 
 Edit the file in `lib/` only, then apply. To use a lib file in one more mod, add its `<file>.tmpl` to that mod and import `./<file>`. The saved state keeps its first names, `compact-spaces.tabs`, `compact-spaces.folders` and the file `compact-spaces.json`, so a mod of another layout that gets a copy reads the same sidebar tabs and folders. In the repository, an editor cannot resolve the import of a copied file, because the copy exists only in `~/.config/herdr-app/mods/`.
 

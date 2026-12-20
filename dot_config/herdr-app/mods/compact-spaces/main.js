@@ -16,6 +16,7 @@ import { startOrder, listen, follow, selfCheck as orderCheck } from "./order.js"
 import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, selfCheck as tabsCheck } from "./tabs.js";
 import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu, FOLDER_BUTTON } from "./tabs-ui.js";
+import { statusMark } from "./status.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -82,10 +83,6 @@ const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b
 const EMOJI = /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
 function spaceAvatar(name) {
   return EMOJI.exec(name)?.[0] ?? ([...name][0]?.toUpperCase() ?? "?");
-}
-
-export function tone(t, status) {
-  return t[status] ?? t.unknown;
 }
 
 export default class Spaces extends View {
@@ -606,12 +603,9 @@ export default class Spaces extends View {
       : emoji ? div().text_size(11).child(emoji)
       : marks === "color" ? div().size(9).flex_none().rounded(3).bg(fill)
       : h_flex().size(14).flex_none().rounded(4).bg(fill).items_center().justify_center().text_size(9).font_bold().text_color("#ffffff").child(spaceAvatar(w.name));
-    // A space speaks up only when something in it needs you: a dot as large as an agent's, else a
-    // small one.
-    const loud = w.status === "blocked" || w.status === "done";
     // A cell as an agent's in the rail (compact-agents): the number in the middle, the mark before
-    // it and the status after it, each in a slot 14 px wide. A rail too narrow for the three (44 px
-    // off macOS) shows no mark.
+    // it and the status mark of its most urgent agent after it, each in a slot 14 px wide. A rail
+    // too narrow for the three (44 px off macOS) shows no mark.
     const slot = (el) => h_flex().w(14).flex_none().items_center().justify_center().children([el].filter(Boolean));
     return railCell(h_flex()
       .id(`space-${w.id}`)
@@ -625,7 +619,7 @@ export default class Spaces extends View {
       .on_click(() => run("space.select", { id: w.id }))
       .when(sidebarWidth() >= 64, (el) => el.child(slot(mark)))
       .child(div().min_w(14).whitespace_nowrap().text_center().text_color(w.active ? t.foreground : t.muted).child(String(n)))
-      .child(slot(div().size(loud ? 7 : 3).flex_none().rounded(loud ? 4 : 2).bg(tone(t, w.status)))));
+      .child(slot(statusMark(t, w.status, true))));
   }
 
   render() {

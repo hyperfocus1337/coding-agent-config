@@ -21,11 +21,11 @@ import {
   nextCommand,
   checking,
   notify,
-  layoutOptions,
 } from "herdr";
 // Copies of the compact-spaces files, made by chezmoi from the .tmpl files.
 import { showing } from "./tabs.js";
 import { tabBar } from "./tabs-ui.js";
+import { statusMark } from "./status.js";
 import { keyOrder, keyTarget, selfCheck } from "./keys.js";
 
 function find(node, id) {
@@ -369,63 +369,7 @@ export default class Agents extends View {
           .text_color(on ? t.foreground : t.muted)
           .child(k.name || k.template || k.program?.name || k.address),
       )
-      .child(this.status(t, { status: st }, compact));
-  }
-
-  // compact: a ! for blocked where a header already says "Needs you".
-  status(t, a, compact = false) {
-    const color = t[a.status] ?? t.dim;
-    // The Agent spinners switch of the layout; off, a working agent gets a dot as done does.
-    if (a.status === "working" && layoutOptions().agent_spinners === false)
-      return div().size(7).mx(3).flex_none().rounded(4).bg(t.working);
-    if (a.status === "working")
-      return svg("mods/workspace-chrome/spinner.svg")
-        .size(12)
-        .mx(1)
-        .flex_none()
-        .text_color(t.working)
-        .spin(900);
-    if (a.status === "blocked" && compact)
-      return div()
-        .size(14)
-        .flex_none()
-        .rounded(4)
-        .bg(t.blocked + "26")
-        .text_size(10.5)
-        .font_bold()
-        .text_color(t.blocked)
-        .flex()
-        .items_center()
-        .justify_center()
-        .child("!");
-    if (a.status === "blocked")
-      return div()
-        .flex_none()
-        .px(6)
-        .h(18)
-        .rounded(5)
-        .bg(t.blocked + "26")
-        .text_size(10.5)
-        .font_semibold()
-        .text_color(t.blocked)
-        .flex()
-        .items_center()
-        .child("Needs you");
-    // Idle: a ring; done: a dot.
-    if (a.status === "idle")
-      return div()
-        .size(7)
-        .mx(3)
-        .flex_none()
-        .rounded(4)
-        .border(1.5)
-        .border_color(t.idle ?? t.dim);
-    return div()
-      .size(7)
-      .mx(3)
-      .flex_none()
-      .rounded(4)
-      .bg(a.status === "done" ? color : t.dim + "00");
+      .child(statusMark(t, st, compact));
   }
 
   render(_cx) {
@@ -600,7 +544,7 @@ export default class Agents extends View {
                   .flex_none()
                   .items_center()
                   .justify_center()
-                  .child(this.status(t, a, true)),
+                  .child(statusMark(t, a.status, true)),
               ),
           );
       }
@@ -707,7 +651,7 @@ export default class Agents extends View {
               .child(duration(now - when)),
           ),
         )
-        .child(this.status(t, a, byPriority && !isPinned));
+        .child(statusMark(t, a.status, byPriority && !isPinned));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
@@ -764,9 +708,7 @@ export default class Agents extends View {
         .child(div().flex_1())
         .when(!open, (el) =>
           el
-            .when(!byPriority && top && top !== "idle", (el) =>
-              el.child(this.status(t, { status: top }, true)),
-            )
+            .when(!byPriority && top && top !== "idle", (el) => el.child(statusMark(t, top, true)))
             .child(
               svg("mods/workspace-chrome/chevron-right.svg").size(11).flex_none().text_color(t.dim),
             ),
