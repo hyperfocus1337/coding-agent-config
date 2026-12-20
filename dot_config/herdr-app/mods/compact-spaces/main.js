@@ -27,8 +27,12 @@ function find(node, id) {
 }
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
+// 120, not the 160 of the shipped mods. From 120 to 159 px the rows are slim, so their names
+// still show: no title in the header, and no + buttons, count or open chevron in a machine or
+// folder row.
 const sidebarWidth = () => find(layout(), "sidebar")?.size?.px ?? Infinity;
-const narrow = () => sidebarWidth() < 160;
+const narrow = () => sidebarWidth() < 120;
+const slim = () => sidebarWidth() < 160;
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -380,6 +384,7 @@ export default class Spaces extends View {
 
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed) {
+    this.slim = slim();
     const rows = this.ordered();
     // Sidebar tabs: a space of another tab is away; a worktree goes with its checkout.
     const show = showing();
@@ -443,11 +448,11 @@ export default class Spaces extends View {
               .tooltip(repair?.error || "This machine was rebuilt or replaced. Click to connect to the new one.")
               .on_click((_e, cx) => { cx.stop_propagation(); this.reconnect(machine, cx); })
               .child(repair?.busy ? "Connecting…" : "Connect"))))
-          .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).mx(-4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .when(connected && !this.slim, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).mx(-4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => { cx.stop_propagation(); newSpaceIn(m, null); }).child("+")))
-          .when(connected, el => el.child(machineFolderButton(m, t)))
+          .when(connected && !this.slim, el => el.child(machineFolderButton(m, t)))
           .child(div().size(6).rounded(3).flex_none().when(connected, el => el.ml(3)).bg(connected ? t.ansi2 : t.dim))
-          .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
+          .when(!this.slim || folded, el => el.child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none())));
       const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
         .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
         .on_click(() => newSpaceIn(m, null))
@@ -629,7 +634,8 @@ export default class Spaces extends View {
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(31).pl(16).pr(10).items_center().justify_between().text_size(11.5).text_color(t.dim)
         .when(collapsed, el => el.pl(0).pr(0).justify_center())
-        .when(!collapsed, el => el.relative().child("Spaces").children(tabBar(this, t)))
+        // Slim, the tabs take the place of the title.
+        .when(!collapsed, el => { const bar = tabBar(this, t, 0, 0, this.slim); return el.relative().child(this.slim && bar.length ? div() : "Spaces").children(bar); })
         .child(h_flex().gap(2).child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click(() => newSpaceIn(undefined, null)).child(svg("mods/workspace-chrome/plus.svg").size(14)))
           .when(!collapsed && !this.headers, (el) => el.child(newFolderButton(this, t)))))

@@ -24,6 +24,10 @@ New (untracked) files do not count. A row with no changes shows nothing after th
 
 **Narrow sidebar.** The counts keep their width, and the name shortens with `…` down to 48 px. When the row has no room for all counts, it drops whole counts, the last one first: deleted lines, then added lines, then the files. The mod estimates the width of a count from its number of characters, so a row with a short name can drop a count a few px early.
 
+**Slim rows and the rail.** A sidebar narrower than 160 px shows slim rows, so the names keep their room: the tabs take the place of the Spaces title, a machine row shows no `+` and no new-folder button, and a folder row shows no `+` and no count. A machine or folder row shows its chevron only while it is folded. A click on the row still folds it, and a right-click still opens its menu.
+
+A sidebar narrower than 120 px shows the rail of numbers, not the rows. The shipped mods show the rail under 160 px, so from 120 px to 159 px the Herdr title bar and the footer of the sidebar already show their rail form. [compact-agents](../compact-agents/README.md) uses the same two widths: if you change `narrow` or `slim` in `main.js`, change them there too.
+
 **Space marks.** Before the name, a row shows a coloured square with the first letter of the name, or with its leading emoji. The Space marks choice of the layout (`space_marks` in `../../layouts/compact.json`) changes the mark:
 
 | Choice           | Mark                                                                                                       |
@@ -187,7 +191,7 @@ The check also runs the self-checks of `git.js`, `folders.js`, `order.js` and `t
 From herdr-space-folders, these parts are not in this mod:
 
 - A folder on this computer that takes in another machine, with its header and spaces. `hc machine ls` lists no other machine.
-- Folders in the rail (a sidebar narrower than 160 px) show their tile, but take no drag.
+- Folders in the rail (a sidebar narrower than 120 px) show their tile, but take no drag.
 
 `space.select` and the numbers in the rail still use Herdr's order.
 

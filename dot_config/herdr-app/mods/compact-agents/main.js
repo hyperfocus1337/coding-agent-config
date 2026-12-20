@@ -38,7 +38,12 @@ function find(node, id) {
 }
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
-const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+// 120, not the 160 of the shipped mods: the same width as the spaces list (compact-spaces). From
+// 120 to 159 px the rows are slim: no title in the header, no time, no pin, and a session title
+// that is cut and does not wrap.
+const sidebarWidth = () => find(layout(), "sidebar")?.size?.px ?? Infinity;
+const narrow = () => sidebarWidth() < 120;
+const slim = () => sidebarWidth() < 160;
 
 // To the rail (on macOS wide enough for the traffic lights), or back to the width it had.
 function toggleSidebar() {
@@ -428,6 +433,8 @@ export default class Agents extends View {
     if (props()?.listener) return div();
     if (props()?.sortMenu) return this.sortMenu(t);
     const collapsed = narrow();
+    const tight = slim();
+    const wrap = wrapOf() && !tight;
     // The copy above the spaces list (Agents above spaces in the layout): the line goes below
     // the list, and the header is as high as the Spaces header.
     const top = props()?.top === true;
@@ -612,8 +619,8 @@ export default class Agents extends View {
         .id(`ag-${a.address}`)
         .px(8)
         .when(!twoLine, (el) => el.h(30))
-        .when(twoLine && !wrapOf(), (el) => el.py(6).tooltip(`${name} · ${more}`))
-        .when(twoLine && wrapOf(), (el) => el.py(6))
+        .when(twoLine && !wrap, (el) => el.py(6).tooltip(`${name} · ${more}`))
+        .when(twoLine && wrap, (el) => el.py(6))
         .flex_none()
         .rounded(8)
         .items_center()
@@ -656,8 +663,8 @@ export default class Agents extends View {
                 )
                 .child(
                   div()
-                    .when(wrapOf(), (el) => el.whitespace_normal())
-                    .when(!wrapOf(), (el) => el.truncate())
+                    .when(wrap, (el) => el.whitespace_normal())
+                    .when(!wrap, (el) => el.truncate())
                     .text_size(11.5)
                     .text_color(t.dim)
                     .child(more),
@@ -673,8 +680,8 @@ export default class Agents extends View {
           el.child(div().text_size(10).text_color(t.dim).child(machine)),
         )
         .when(subs.length > 0, (el) => el.child(fold(a, subs)))
-        .when(this.hovered === a.address, (el) => el.child(pin))
-        .when(this.hovered !== a.address && Boolean(when), (el) =>
+        .when(!tight && this.hovered === a.address, (el) => el.child(pin))
+        .when(!tight && this.hovered !== a.address && Boolean(when), (el) =>
           el.child(
             div()
               .flex_none()
@@ -748,6 +755,7 @@ export default class Agents extends View {
             ),
         );
     };
+    const bar = collapsed ? [] : tabBar(null, t, top ? 4 : 14, 5, tight);
     const rows = collapsed
       ? list.flatMap(withKids)
       : groups.flatMap((g) => [
@@ -774,7 +782,12 @@ export default class Agents extends View {
             .items_center()
             .justify_between()
             .relative()
-            .child(div().text_size(11.5).font_medium().text_color(t.dim).child("Agents"))
+            // Slim, the tabs take the place of the title.
+            .child(
+              tight && bar.length
+                ? div()
+                : div().text_size(11.5).font_medium().text_color(t.dim).child("Agents"),
+            )
             .child(
               div()
                 .id("ag-sort")
@@ -793,7 +806,7 @@ export default class Agents extends View {
                 .tooltip(`Sort agents: ${sort.label}`)
                 .child(svg(`mods/workspace-chrome/${sort.icon}.svg`).size(14)),
             )
-            .children(tabBar(null, t, top ? 4 : 14, 5)),
+            .children(bar),
         ),
       )
       .when(list.length === 0 && !collapsed, (el) =>

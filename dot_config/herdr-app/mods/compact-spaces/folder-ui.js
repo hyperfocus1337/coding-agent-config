@@ -323,27 +323,34 @@ function folderHead(v, f, n, machine, inside, ids, t, collapsed) {
             .child("●"),
         ),
       )
-      .child(
-        div()
-          .id(`folder-add-${f.id}`)
-          .flex_none()
-          .px(4)
-          .rounded(4)
-          .text_color(t.dim)
-          .hover((s) => s.bg(t.hover).text_color(t.foreground))
-          .tooltip("New space here")
-          .on_click((_e, cx) => {
-            cx.stop_propagation();
-            newSpaceIn(machine, f.id);
-          })
-          .child("+"),
+      // In a slim sidebar (v.slim, under 160 px) the name gets the room: no +, no count, and the
+      // chevron only while the folder is folded.
+      .when(!v.slim, (el) =>
+        el
+          .child(
+            div()
+              .id(`folder-add-${f.id}`)
+              .flex_none()
+              .px(4)
+              .rounded(4)
+              .text_color(t.dim)
+              .hover((s) => s.bg(t.hover).text_color(t.foreground))
+              .tooltip("New space here")
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                newSpaceIn(machine, f.id);
+              })
+              .child("+"),
+          )
+          .child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(inside.length))),
       )
-      .child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(inside.length)))
-      .child(
-        svg(`mods/workspace-chrome/chevron-${f.folded ? "right" : "down"}.svg`)
-          .size(11)
-          .flex_none()
-          .text_color(t.dim),
+      .when(!v.slim || f.folded, (el) =>
+        el.child(
+          svg(`mods/workspace-chrome/chevron-${f.folded ? "right" : "down"}.svg`)
+            .size(11)
+            .flex_none()
+            .text_color(t.dim),
+        ),
       )
   );
 }

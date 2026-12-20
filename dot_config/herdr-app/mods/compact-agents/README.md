@@ -10,6 +10,8 @@ In the Priority view and for pinned agents, the shipped mod shows each agent on 
 
 A row with a title has two lines: the space name, and under it the session title in smaller dim text across the full row width. The time and the status stay at the right. The tooltip shows the full title when it is still too long. A row without a title, and every row in the "Grouped by space" view, keeps the one-line row of the shipped mod.
 
+A sidebar narrower than 160 px shows slim rows: the tabs take the place of the Agents title, a row shows no time and no pin, and the session title is cut with `…` also when Wrap is on. A sidebar narrower than 120 px shows the rail, where the shipped mod shows it under 160 px. [compact-spaces](../compact-spaces/README.md#what-a-row-shows) uses the same two widths.
+
 ## Sidebar tabs
 
 While the sidebar tabs of [compact-spaces](../compact-spaces/README.md#sidebar-tabs) are on, the header shows the same tabs, and the list shows only the agents of the spaces in the shown tab. `tabs.js` and `tabs-ui.js` are copies of the compact-spaces files: chezmoi writes them from `tabs.js.tmpl` and `tabs-ui.js.tmpl`, because a mod cannot import a file from another mod. Edit the compact-spaces files only.

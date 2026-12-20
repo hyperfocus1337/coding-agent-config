@@ -58,8 +58,9 @@ export const tabOverlayView = (v, t) =>
 // The tabs of a list header, in the middle of the space between the list title and the header
 // button, at the same place in both lists. In a sidebar too narrow for them, they scroll and keep
 // the shown tab in view. The header must be relative(); top and bottom: its vertical padding. v:
-// the spaces list, which takes a dragged space or folder on a tab; null in the agents list.
-export function tabBar(v, t, top = 0, bottom = 0) {
+// the spaces list, which takes a dragged space or folder on a tab; null in the agents list. slim:
+// the header shows no title, so the tabs start at its left padding.
+export function tabBar(v, t, top = 0, bottom = 0, slim = false) {
   if (!tabsOn()) return [];
   const s = tabs();
   const at = s.list.findIndex((x) => x.id === s.active);
@@ -70,7 +71,7 @@ export function tabBar(v, t, top = 0, bottom = 0) {
   return [
     h_flex()
       .absolute()
-      .left(LEFT)
+      .left(slim ? 16 : LEFT)
       .right(RIGHT + (shared(FOLDER_BUTTON) ? 28 : 0))
       .top(top)
       .bottom(bottom)
