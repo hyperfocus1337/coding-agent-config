@@ -2,8 +2,8 @@
 // and the dialog are copies of this mod in an overlay, as for folders. compact-agents has a chezmoi
 // copy of this file and calls tabBar without the drop targets for spaces and folders.
 import { div, svg } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, openOverlay, closeOverlay, props } from "herdr";
+import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
+import { spaces, openOverlay, closeOverlay, props, shared } from "herdr";
 import {
   tabs,
   tabsOn,
@@ -22,6 +22,17 @@ const URGENT = ["blocked", "done"];
 // The tab that a drag moves to another place: { id, over }. over: the tab under the pointer, null
 // while the pointer is outside the header. Each list has its own copy.
 let drag = null;
+// The header space of the list title at the left, and of the header button with its padding at the
+// right. The tabs sit between them, the same in both lists.
+const LEFT = 60;
+const RIGHT = 37;
+// True while the Spaces header also shows New folder, 28 px more at the right. The spaces list
+// sets it, so the agents list gives its tabs the same place.
+export const FOLDER_BUTTON = "compact-spaces.folder-button";
+// The scroll place of the tabs, and the tab it showed last with its index. Herdr makes no handle
+// during a render, so the module makes it when it loads.
+const scroll = ScrollHandle.new();
+let revealed = null;
 
 // In an overlay copy, set up the tab menu or the name dialog and return true.
 export function tabOverlayInit(v, cx) {
@@ -44,19 +55,25 @@ export function tabOverlayInit(v, cx) {
 export const tabOverlayView = (v, t) =>
   v.tabMenu ? menuView(v, t) : v.tabEditing ? editView(v, t) : null;
 
-// The tabs in the middle of a list header, over the full sidebar width, so they line up in both
-// lists. The header must be relative(); top and bottom: its vertical padding. v: the spaces list,
-// which takes a dragged space or folder on a tab; null in the agents list.
+// The tabs of a list header, in the middle of the space between the list title and the header
+// button, at the same place in both lists. In a sidebar too narrow for them, they scroll and keep
+// the shown tab in view. The header must be relative(); top and bottom: its vertical padding. v:
+// the spaces list, which takes a dragged space or folder on a tab; null in the agents list.
 export function tabBar(v, t, top = 0, bottom = 0) {
   if (!tabsOn()) return [];
+  const s = tabs();
+  const at = s.list.findIndex((x) => x.id === s.active);
+  if (revealed !== `${at}:${s.active}`) {
+    revealed = `${at}:${s.active}`;
+    if (at >= 0) scroll.scroll_to_item(at);
+  }
   return [
     h_flex()
       .absolute()
-      .left(0)
-      .right(0)
+      .left(LEFT)
+      .right(RIGHT + (shared(FOLDER_BUTTON) ? 28 : 0))
       .top(top)
       .bottom(bottom)
-      .gap(2)
       .items_center()
       .justify_center()
       .text_size(11.5)
@@ -75,7 +92,22 @@ export function tabBar(v, t, top = 0, bottom = 0) {
         drag = null;
         cx.notify();
       })
-      .children(tabStrip(v, t)),
+      .child(
+        // As wide as its tabs, so the bar centres it, and no wider than the bar.
+        h_flex()
+          .id("sidebar-tabs")
+          .min_w(0)
+          .gap(2)
+          .items_center()
+          .overflow_x_scroll()
+          .track_scroll(scroll)
+          .on_size_change((_size, cx) => {
+            if (at < 0) return;
+            scroll.scroll_to_item(at);
+            cx.notify();
+          })
+          .children(tabStrip(v, t)),
+      ),
   ];
 }
 

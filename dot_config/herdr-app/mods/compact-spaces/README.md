@@ -75,7 +75,7 @@ Another machine keeps its folders in `~/.config/herdr-compact-spaces.json` in it
 
 ## Sidebar tabs
 
-Tabs such as Personal and Work in the middle of the Spaces and Agents headers. Each tab shows its own spaces, their folders and the agents in them, so one Herdr window holds personal and work spaces. Turn them on or off with Sidebar tabs in Settings > Look, in the card of the `compact` layout (the `sidebar_tabs` option of `../../layouts/compact.json`). While they are off, the lists show every space.
+Tabs such as Personal and Work in the Spaces and Agents headers, in the middle of the space between the list title and the header button. In a sidebar too narrow for all tabs, the tabs scroll sideways and the shown tab stays in view. Each tab shows its own spaces, their folders and the agents in them, so one Herdr window holds personal and work spaces. Turn them on or off with Sidebar tabs in Settings > Look, in the card of the `compact` layout (the `sidebar_tabs` option of `../../layouts/compact.json`). While they are off, the lists show every space.
 
 | To                         | Do this                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |

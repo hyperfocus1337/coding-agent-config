@@ -15,7 +15,7 @@ import { startFolders, newSpaceIn, selfCheck as foldersCheck } from "./folders.j
 import { startOrder, listen, follow, selfCheck as orderCheck } from "./order.js";
 import { overlayInit, overlayView, foldered, dropInto, folderRows, newFolderButton, machineFolderButton, dropZone } from "./folder-ui.js";
 import { followTab, showing, selfCheck as tabsCheck } from "./tabs.js";
-import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu } from "./tabs-ui.js";
+import { tabOverlayInit, tabOverlayView, tabBar, spaceMenu, FOLDER_BUTTON } from "./tabs-ui.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -605,6 +605,8 @@ export default class Spaces extends View {
     }
     if (changed) setShared("space.colors", kept);
     const list = this.grouped(t, collapsed);
+    // The tabs of both lists keep clear of the New folder button of this header (tabs-ui.js).
+    if (Boolean(shared(FOLDER_BUTTON)) === this.headers) setShared(FOLDER_BUTTON, !this.headers);
     // Bring the active space into view when it, or its place in the list, changes; a row already in view stays put.
     const active = sp.find(p => p.active)?.id;
     if (active !== this.revealed || this.activeAt !== this.revealedAt) {
