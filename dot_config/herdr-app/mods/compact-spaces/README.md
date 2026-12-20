@@ -28,7 +28,13 @@ New (untracked) files do not count. A row with no changes shows nothing after th
 
 **Slim rows and the rail.** A sidebar narrower than 160 px shows slim rows, so the names keep their room: the tabs take the place of the Spaces title, a machine row shows no `+` and no new-folder button, and a folder row shows no `+` and no count. A machine or folder row shows its chevron only while it is folded. A click on the row still folds it, and a right-click still opens its menu.
 
-A sidebar narrower than 120 px shows the rail of numbers, not the rows. The shipped mods show the rail under 160 px, so from 120 px to 159 px the Herdr title bar and the footer of the sidebar already show their rail form. [compact-agents](../compact-agents/README.md) uses the same two widths: if you change `narrow` or `slim` in `main.js`, change them there too.
+A sidebar narrower than 120 px shows the rail, not the rows. The shipped mods show the rail under 160 px, so from 120 px to 159 px the Herdr title bar and the footer of the sidebar already show their rail form. [compact-agents](../compact-agents/README.md) uses the same two widths: if you change `narrow` or `slim` in `main.js`, change them there too.
+
+In the rail, each space is a cell with three parts, as an agent has in the rail of compact-agents:
+
+- **Mark:** the mark of the Space marks choice, or the branch icon for a worktree. A rail narrower than 64 px shows no mark.
+- **Number:** the place of the space among the spaces the list shows, so `⌥1` to `⌥9` select the spaces 1 to 9.
+- **Status:** a dot of 7 px when the space is blocked or done, and a dot of 3 px otherwise.
 
 **Space marks.** Before the name, a row shows a coloured square with the first letter of the name, or with its leading emoji. The Space marks choice of the layout (`space_marks` in `../../layouts/compact.json`) changes the mark:
 

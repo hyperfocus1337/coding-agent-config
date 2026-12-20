@@ -83,11 +83,6 @@ function spaceAvatar(name) {
   return EMOJI.exec(name)?.[0] ?? ([...name][0]?.toUpperCase() ?? "?");
 }
 
-// A space speaks up only when something in it needs you.
-export function glyph(status) {
-  return status === "blocked" || status === "done" ? "●" : "·";
-}
-
 export function tone(t, status) {
   return t[status] ?? t.unknown;
 }
@@ -587,23 +582,41 @@ export default class Spaces extends View {
       );
   }
 
-  compact({ w }, t) {
+  compact({ w, tree }, t) {
     // The number of the key that selects the space (alt-1 to alt-9, nth in order.js): its place
     // among the spaces the list shows. foldered() adds a space to this.seen before it draws it.
     const n = this.seen.filter((s) => s.shown).length;
+    const marks = layoutOptions().space_marks;
+    const color = (shared("space.colors") ?? {})[w.id] ?? "ansi6";
+    const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
+    const emoji = marks === "color" && EMOJI.exec(w.name)?.[0];
+    // The mark of the row, at the size of the rail: the branch icon of a worktree, else what the
+    // Space marks choice of the layout gives.
+    const mark = tree ? svg("mods/workspace-chrome/branch.svg").size(12).flex_none().text_color(t.dim)
+      : marks === "none" ? null
+      : emoji ? div().text_size(11).child(emoji)
+      : marks === "color" ? div().size(9).flex_none().rounded(3).bg(fill)
+      : h_flex().size(14).flex_none().rounded(4).bg(fill).items_center().justify_center().text_size(9).font_bold().text_color("#ffffff").child(spaceAvatar(w.name));
+    // A space speaks up only when something in it needs you: a dot as large as an agent's, else a
+    // small one.
+    const loud = w.status === "blocked" || w.status === "done";
+    // A cell as an agent's in the rail (compact-agents): the number in the middle, the mark before
+    // it and the status after it, each in a slot 14 px wide. A rail too narrow for the three (44 px
+    // off macOS) shows no mark.
+    const slot = (el) => h_flex().w(14).flex_none().items_center().justify_center().children([el].filter(Boolean));
     return railCell(h_flex()
       .id(`space-${w.id}`)
-      .relative()
-      .w(RAIL_CELL)
       .h(26)
+      .px(4)
+      .gap(4)
       .rounded(6)
-      .justify_center()
       .items_center()
       .when(w.active, (el) => el.bg(t.selected))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
       .on_click(() => run("space.select", { id: w.id }))
-      .child(div().text_color(w.active ? t.foreground : t.muted).child(String(n)))
-      .child(div().absolute().right(5).text_color(tone(t, w.status)).child(glyph(w.status))));
+      .when(sidebarWidth() >= 64, (el) => el.child(slot(mark)))
+      .child(div().min_w(14).whitespace_nowrap().text_center().text_color(w.active ? t.foreground : t.muted).child(String(n)))
+      .child(slot(div().size(loud ? 7 : 3).flex_none().rounded(loud ? 4 : 2).bg(tone(t, w.status)))));
   }
 
   render() {
