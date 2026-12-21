@@ -1,10 +1,16 @@
 # lint-code tests
 
-Run `node test/check.ts` from `dot_claude/hooks/lint-code`, or `just hooks-check` from the repository. Tests need Node 23.6 or later, git, and sh. They use stand-in linters and need no installed Ruff, tsc, Pyrefly, shellcheck, tflint, or rumdl. The Org table cases run the awk of the system.
+Run `node test/check.ts` from `dot_claude/hooks/lint-code`, or `just hooks-check` from the repository. Tests need Node 23.6 or later, git, and sh. They use stand-in linters and need no installed Ruff, tsc, Pyrefly, shellcheck, tflint, rumdl, or typos. The Org table cases run the awk of the system.
 
 Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture commits disable git hooks for that command only. A `finally` block removes the fixtures. The test clears `AGENT_HOOKS_DISABLE` so it can check a hook disabled in the parent session.
 
-`test/check.ts` imports the unit tests for each linter module that has its own logic: `test/yaml.ts`, `test/tflint.ts`, and `test/org-tables.ts`. They call the `command` of the module with the stub `Io` of `test/stub.ts` and run first. `test/org-tables.ts` also runs that command on a damaged table and on the rows that the check leaves. The routing case in `check.ts` covers the one-line commands of ruff, oxlint, shellcheck, rumdl, and awk. The case after it covers the shebang route and the chezmoi templates of shellcheck.
+`test/check.ts` imports the unit tests for each linter module that has its own logic: `test/yaml.ts`, `test/tflint.ts`, `test/org-tables.ts`, and `test/typos.ts`. They call the `command` of the module with the stub `Io` of `test/stub.ts` and run first. `test/org-tables.ts` also runs that command on a damaged table and on the rows that the check leaves. The routing case in `check.ts` covers the one-line commands of ruff, oxlint, shellcheck, rumdl, and awk. The case after it covers the shebang route and the chezmoi templates of shellcheck.
+
+## Spelling report
+
+`test/typos.ts` checks that typos gets the paths on stdin, without a name that has a newline, and that a finding is a notice. With typos installed, it also runs the real typos with a `.typos.toml` that excludes a file and accepts a word.
+
+`test/check.ts` covers the entry points. For a finding, the stop payload returns exit 0 with the report in `systemMessage`, and with lint errors the report goes to stderr too. The `spell` key, the session tool name, and the repo key turn the report off. The explicit full check fails on a finding.
 
 ## Coverage
 

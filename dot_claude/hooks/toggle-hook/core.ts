@@ -26,14 +26,14 @@ export const HOOKS = [
 /**
  * The tools of a hook that have their own toggle, so that
  * `format-code.shfmt` turns off one formatter. The same keys are in
- * FORMATTERS in format-code/core.ts, LINTERS in lint-code/core.ts, and
+ * FORMATTERS in format-code/core.ts, TOOLS in lint-code/core.ts, and
  * CHECKERS in type-check-code/core.ts, and test/check.ts keeps them the same.
  */
 export const PARTS = new Map([
   ["format-code", ["oxfmt", "org-tables", "terraform", "shfmt", "ruff"]],
   [
     "lint-code",
-    ["ruff", "oxlint", "shellcheck", "yamllint", "ansible-lint", "tflint", "rumdl", "awk"],
+    ["ruff", "oxlint", "shellcheck", "yamllint", "ansible-lint", "tflint", "rumdl", "awk", "typos"],
   ],
   ["type-check-code", ["tsc", "pyrefly"]],
 ]);

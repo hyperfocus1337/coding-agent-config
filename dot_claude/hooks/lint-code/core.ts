@@ -1,6 +1,7 @@
 /**
  * Lints changed and untracked source files once at the stop boundary. Each linter is a module in
- * linters/; this file selects the files, runs the linters, and collects the output.
+ * linters/; this file selects the files, runs the linters, and collects the output. The spelling
+ * report of linters/typos.ts then reads the same files, with or without a linter.
  */
 
 import { markdown } from "./linters/markdown.ts";
@@ -9,6 +10,7 @@ import { oxlint } from "./linters/oxlint.ts";
 import { ruff } from "./linters/ruff.ts";
 import { shellcheck } from "./linters/shellcheck.ts";
 import { tflint } from "./linters/tflint.ts";
+import { spelling, TYPOS } from "./linters/typos.ts";
 import { yaml } from "./linters/yaml.ts";
 
 export interface Io {
@@ -28,7 +30,7 @@ export interface Io {
 export interface Settings {
   /** The folder of the bundled .yamllint, .ansible-lint, and .tflint.hcl. */
   configDir: string;
-  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md org) or "all", space or comma. */
+  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md org spell) or "all", space or comma. */
   disable?: string;
   /** TMPDIR: files under it are throwaway and not linted. */
   tmpdir?: string;
@@ -57,7 +59,8 @@ export interface Linter {
   extensions: string[];
   /**
    * The programs that the command runs, each also a repo key: agent-hook.lint-code.<tool>. lint
-   * skips a command whose program the repository turns off. toggle-hook PARTS holds the keys.
+   * skips a command whose program the repository turns off. toggle-hook PARTS holds the keys of
+   * TOOLS.
    */
   tools: string[];
   /** The first line of a script that the linter takes when the file name has no extension. */
@@ -80,6 +83,9 @@ export interface Linter {
 }
 
 export const LINTERS: Linter[] = [ruff, oxlint, shellcheck, yaml, tflint, markdown, orgTables];
+
+/** Each program that has a repo key: the tools of the linters, and typos. */
+export const TOOLS = [...LINTERS.flatMap((linter) => linter.tools), TYPOS];
 
 /**
  * The linter by extension. A file without an extension, and a .tmpl template, goes by its
@@ -142,35 +148,34 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
     )?.output.trim() === "false";
   // An explicit full check ignores the hook toggle and the session, but not the tool keys.
   if (!settings.all && (await repoKeyOff("enabled"))) return;
-  const tools = LINTERS.flatMap((linter) => linter.tools);
-  const repoToolsOff = await Promise.all(tools.map(repoKeyOff));
+  const repoToolsOff = await Promise.all(TOOLS.map(repoKeyOff));
   const notices: string[] = [];
-  const output = await lint(
-    await select(root, { ...io, run }, settings),
-    { ...io, run },
-    {
-      ...settings,
-      root,
-      toolsOff: new Set(
-        tools.filter(
-          (tool, i) => repoToolsOff[i] || (!settings.all && sessionOff.has(`lint-code.${tool}`)),
-        ),
+  const files = await select(root, { ...io, run }, settings);
+  const checked: Settings = {
+    ...settings,
+    root,
+    toolsOff: new Set(
+      TOOLS.filter(
+        (tool, i) => repoToolsOff[i] || (!settings.all && sessionOff.has(`lint-code.${tool}`)),
       ),
-      notice: (message) => {
-        notices.push(message);
-        settings.notice?.(message);
-      },
+    ),
+    notice: (message) => {
+      notices.push(message);
+      settings.notice?.(message);
     },
-  );
+  };
+  const output = await lint(files, { ...io, run }, checked);
+  await spelling(files, { ...io, run }, checked);
   if (output === undefined && (!settings.all || notices.length === 0)) return;
   const report = `${output ?? ""}${settings.all ? notices.join("\n") : ""}`;
   return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : "Fix the lint errors, run `node ~/.claude/hooks/lint-code/repository.ts --changed` to check again, then stop. Report any remaining failures.\n"}`;
 }
 
 /**
- * The files to lint in the repository at root: changed and untracked files, or with
- * settings.all every tracked and untracked file. Only regular files that a linter takes, and
- * outside the temp folders unless settings.all. `io.run` runs in root.
+ * The files to check in the repository at root: changed and untracked files, or with
+ * settings.all every tracked and untracked file. Only regular files, and outside the temp folders
+ * unless settings.all. lint takes the files that have a linter, and the spelling report takes
+ * all of them. `io.run` runs in root.
  */
 async function select(root: string, io: Io, settings: Settings): Promise<string[]> {
   const git = async (...args: string[]) => {
@@ -199,8 +204,7 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
       (/^\/(var\/)?tmp\//.test(plain) || (tmpdir && plain.startsWith(`${tmpdir}/`)))
     )
       continue;
-    // stat comes first: linterOf reads a file that has no extension.
-    if ((await io.stat(file))?.isFile && (await linterOf(file, io))) files.push(file);
+    if ((await io.stat(file))?.isFile) files.push(file);
   }
   return files;
 }

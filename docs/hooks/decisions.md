@@ -135,6 +135,12 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 **Cost:** about 5 ms for each changed Org file, and 1 more `git config` read at each stop. An empty row that code reads is a finding each time its file changes.
 
+## typos reports spelling and asks for no correction
+
+**Decision:** on 2026-12-21, `lint-code` runs `typos` once on all selected files, also the files that no linter takes, with the repo key `agent-hook.lint-code.typos` and the `CLAUDE_LINT_DISABLE` key `spell`. A finding is a notice, so no agent gets a correction request for it, but the explicit full check fails on a finding. **Why:** typos splits an identifier into words, which codespell does not, and it skips URLs, hashes, and tokens. A trial on this repository gave 8 findings in 635 files in 200 ms, and all 8 were correct text: a company name, an Azure command, letters in a fake token, and partial words that tests type. A correction request would have changed 5 test inputs.
+
+**Cost:** one more tool to install on the host, in the sandbox image, and in the cloud bootstrap. Each stop with a changed file starts 1 more process and does 1 more `git config` read. A repository with words to accept needs a `.typos.toml`.
+
 ## track-session-changes runs as a mod
 
 **Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md).

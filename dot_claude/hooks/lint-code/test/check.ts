@@ -5,6 +5,7 @@
  */
 import "./org-tables.ts";
 import "./tflint.ts";
+import "./typos.ts";
 import "./yaml.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -262,6 +263,12 @@ for (const name of ["ruff", "shellcheck", "tsc", "pyrefly"]) {
   );
   fs.chmodSync(`${bin}/${name}`, 0o755);
 }
+// The stand-in typos finds nothing, or gives the report in FAKE_TYPOS. It is not in the log.
+write(
+  `${bin}/typos`,
+  '#!/bin/sh\ncat >/dev/null\n[ -n "$FAKE_TYPOS" ] || exit 0\nprintf \'%s\\n\' "$FAKE_TYPOS"\nexit 2\n',
+);
+fs.chmodSync(`${bin}/typos`, 0o755);
 const env = {
   ...process.env,
   PATH: `${bin}:${process.env.PATH}`,
@@ -334,6 +341,36 @@ try {
   const rerun = changedOnly(repo);
   assert.equal(rerun.status, 1);
   assert.ok(rerun.stderr.includes("space é.py"));
+  // A spelling finding is a report: it does not block, and it goes with the lint errors.
+  const typo = "README.md:1:1: error: `hel` should be `help`";
+  const spelled = command({}, { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" });
+  assert.equal(spelled.status, 0, spelled.stderr);
+  assert.equal(spelled.stderr, "");
+  assert.ok(JSON.parse(spelled.stdout).systemMessage.includes(`Spelling report from typos`));
+  assert.ok(JSON.parse(spelled.stdout).systemMessage.includes(typo));
+  const both = command({}, { FAKE_TYPOS: typo });
+  assert.equal(both.status, 2);
+  assert.ok(both.stderr.includes("Lint errors:") && both.stderr.includes(typo));
+  for (const vars of [
+    { AGENT_HOOKS_DISABLE: "lint-code.ruff,lint-code.typos" },
+    { AGENT_HOOKS_DISABLE: "lint-code.ruff", CLAUDE_LINT_DISABLE: "spell" },
+  ] as Record<string, string>[])
+    assert.equal(command({}, { FAKE_TYPOS: typo, ...vars }).stdout, "");
+  // The explicit full check fails on a finding, and the repo key turns typos off.
+  const fullTypo = (key: string) => {
+    git("config", "agent-hook.lint-code.ruff", "false");
+    git("config", "agent-hook.lint-code.typos", key);
+    const ran = spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {
+      encoding: "utf8",
+      env: { ...env, FAKE_TYPOS: typo },
+    });
+    git("config", "--unset", "agent-hook.lint-code.ruff");
+    git("config", "--unset", "agent-hook.lint-code.typos");
+    return ran;
+  };
+  assert.equal(fullTypo("true").status, 1);
+  assert.ok(fullTypo("true").stderr.includes(typo));
+  assert.equal(fullTypo("false").status, 0);
   clear();
   const final = command({ stop_hook_active: true });
   assert.equal(final.status, 0);

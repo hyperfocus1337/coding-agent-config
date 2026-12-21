@@ -13,7 +13,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { FORMATTERS } from "../../format-code/core.ts";
-import { LINTERS } from "../../lint-code/core.ts";
+import { TOOLS } from "../../lint-code/core.ts";
 import { CHECKERS } from "../../type-check-code/core.ts";
 import {
   command,
@@ -193,11 +193,8 @@ await check("PARTS holds the keys of FORMATTERS in format-code", () => {
     PARTS.get("format-code"),
   );
 });
-await check("PARTS holds the tools of LINTERS in lint-code", () => {
-  assert.deepEqual(
-    LINTERS.flatMap(({ tools }) => tools),
-    PARTS.get("lint-code"),
-  );
+await check("PARTS holds TOOLS of lint-code", () => {
+  assert.deepEqual(TOOLS, PARTS.get("lint-code"));
 });
 await check("PARTS holds the keys of CHECKERS in type-check-code", () => {
   assert.deepEqual(
