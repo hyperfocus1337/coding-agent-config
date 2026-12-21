@@ -1,0 +1,13 @@
+# Words that typos reports and that are correct in this repository. The spelling report of the
+# lint-code hook reads this file: dot_claude/hooks/lint-code/docs/linters/typos.md.
+[default.extend-words]
+# Azure Kubernetes Service, in the command `az aks delete`.
+aks = "aks"
+# The company that owns Harper.
+automattic = "automattic"
+# Partial input that a test types: `/git:commit:conver` and `/hel`. The tests of the spelling
+# report also use `hel` as their finding.
+conver = "conver"
+hel = "hel"
+# Letters in the fake token of a test.
+slq = "slq"
