@@ -68,7 +68,13 @@ async function focusBand($: Engine, element: string) {
   });
 }
 
-const runSnippets = ($: Engine) => $.command.run({ command: "snippets" });
+const runSnippets = ($: Engine) =>
+  $.command.run({
+    command: "snippets",
+    args: "",
+    origin: { kind: "composer" },
+    presentation: { isFullscreen: false, columns: 80 },
+  });
 
 const HINT = {
   plugin: "prompt-snippets",
