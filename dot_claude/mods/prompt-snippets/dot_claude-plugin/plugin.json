@@ -1,6 +1,6 @@
 {
   "name": "prompt-snippets",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Toggle single-purpose prompt rules that are prepended or appended to your next message",
   "author": { "name": "Jordy van Vorselen" },
   "types": "./types/index.d.ts"

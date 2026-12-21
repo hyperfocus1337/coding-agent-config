@@ -161,7 +161,12 @@ export const register: Register = (on) => {
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
     const isOn = new Set(await read($, enabled));
     const names = (await read($, snippets)).filter((s) => isOn.has(s.id)).map((s) => s.name);
-    const mine = names.length > 0 ? `ctrl+\\ snippets: ${names.join(" · ")}` : "ctrl+\\ snippets";
+    // Only the terminal has the ctrl+\ binding. The other surfaces get no key name, and no hint
+    // at all while no snippet is on.
+    const isTerminal = e.surface === "terminal";
+    if (!isTerminal && names.length === 0) return next(e);
+    const label = isTerminal ? "ctrl+\\ snippets" : "snippets";
+    const mine = names.length > 0 ? `${label}: ${names.join(" · ")}` : label;
     // The engine puts " · " before the tail itself.
     const tail = e.props.tail ? `${e.props.tail} · ${mine}` : mine;
     return next({ ...e, props: { ...e.props, tail } });

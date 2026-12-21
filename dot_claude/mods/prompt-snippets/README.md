@@ -35,6 +35,7 @@ Press `ctrl+\` to open the menu in the band directly above the prompt. The keybo
 - Toggles take effect only when you press enter. `ctrl+\` and `/snippets` discard them and keep the selection from before the menu opened.
 - If you send a message while the menu is open, the menu closes and only the selection that enter confirmed is applied.
 - The hint line under the prompt ends with `· ctrl+\ snippets`. While snippets are on, it names them: `· ctrl+\ snippets: Lean · Push`.
+- Outside the terminal, such as in Claude Desktop, `ctrl+\` has no binding. There the hint line has no key name: it shows nothing while no snippet is on, and `· snippets: Lean · Push` while some are. `/snippets` opens the menu there.
 - When you send a message, the active snippet bodies are merged into its text:
   prepend group (sorted by `order`), then your text, then append group (sorted
   by `order`), separated by blank lines. Sending also closes the menu.

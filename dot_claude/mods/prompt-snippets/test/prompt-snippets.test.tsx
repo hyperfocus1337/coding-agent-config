@@ -76,8 +76,8 @@ const HINT = {
   props: { isDraft: false, isWorking: false, hint: "? for shortcuts" },
 } as const;
 
-async function hintLine($: Engine) {
-  const ui = await $.ui.mount({ ...HINT, surface: "terminal" });
+async function hintLine($: Engine, surface: "terminal" | "desktop" = "terminal") {
+  const ui = await $.ui.mount({ ...HINT, surface });
   const text = (await ui.find({ type: "Text" }))?.text;
   await ui.unmount();
   return text;
@@ -276,6 +276,15 @@ test("the hint line names ctrl+\\ snippets, then the snippets the next message g
 
   await $.prompt.submit(typed("go"));
   expect(await hintLine($)).toBe("? for shortcuts · ctrl+\\ snippets");
+});
+
+test("outside the terminal the hint line has no key name, and no hint while no snippet is on", async ($, on) => {
+  engine(on);
+  await start($);
+  expect(await hintLine($, "desktop")).toBe("? for shortcuts");
+
+  await choose($, ["push.md"]);
+  expect(await hintLine($, "desktop")).toBe("? for shortcuts · snippets: Push");
 });
 
 test("preview shows the body of the focused snippet under the list", async ($, on) => {
