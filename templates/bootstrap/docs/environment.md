@@ -21,7 +21,7 @@ The [tool manifest](../tools/mise.toml) pins the versions. The scripts link exec
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
 | Run scripts and manage packages        | Node.js, pnpm, uv, just                                                               |
 | Format code                            | ruff, shfmt, terraform, oxfmt                                                         |
-| Lint code and prose                    | ShellCheck, oxlint, rumdl, tflint, yamllint, ansible-lint, Vale                       |
+| Lint code and prose                    | ShellCheck, oxlint, rumdl, tflint, typos, yamllint, ansible-lint, Vale                |
 | Check types                            | pyrefly, pyright, tsc                                                                 |
 | Search and process data                | fd, ast-grep, yq, Miller (`mlr`), HTTPie (`http`), csvkit, moreutils (`sponge`, `ts`) |
 | Apply configuration and check commands | chezmoi, dcg                                                                          |
