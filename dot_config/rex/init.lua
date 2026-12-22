@@ -9,16 +9,6 @@ local function check(result, err)
   return result
 end
 
-local function sessions()
-  return check(rex.call("session.list")).sessions or {}
-end
-
-local function session_index(list, id)
-  for i, s in ipairs(list) do
-    if s.session_id == id then return i end
-  end
-end
-
 -- --- Actions ---
 
 -- Herdr "send:<text>": the bytes that Ghostty sends for the key, so terminal Doom reads the
@@ -58,83 +48,27 @@ rex.action{
   end,
 }
 
--- Herdr space.select:N. Sessions in the order of session.list, the sidebar order.
-rex.action{
-  name = "session_goto",
-  title = "Go to Session by Number",
-  args = { index = "integer" },
-  run = function(ctx, args)
-    local s = sessions()[args.index]
-    if s then rex.client.queue("session.select", { session_id = s.session_id }) end
-  end,
-}
-
--- compact-spaces.up and .down: move the session one place in the sidebar.
-rex.action{
-  name = "session_move",
-  title = "Move Session",
-  args = { by = "integer" },
-  run = function(ctx, args)
-    local list = sessions()
-    local i = session_index(list, ctx.session_id)
-    if not i or i + args.by < 1 or i + args.by > #list then return end
-    -- session.move places the session before another one; nil puts it at the end.
-    local before = list[args.by < 0 and i + args.by or i + args.by + 1]
-    check(rex.call("session.move", {
-      session_id = ctx.session_id,
-      before_session_id = before and before.session_id,
-    }))
-  end,
-}
-
--- compact-tabs.copy-name: copy the name of the shown tab. A tab without its own label shows the
--- terminal title, and session.view gives it the placeholder label "Window <hex>".
-rex.action{
-  name = "copy_tab_name",
-  title = "Copy Tab Name",
-  run = function(ctx)
-    local view = check(rex.session.view{})
-    for _, w in ipairs(view.windows or {}) do
-      if w.window_id == view.active_window_id then
-        local name = w.label
-        if not name or name:match("^Window %x+$") then
-          local t = rex.block.call(terminal, "title", { block_id = w.focused_block_id })
-          name = t and t.title or name
-        end
-        check(rex.exec({ "pbcopy" }, { stdin = name or "" }))
-        return
-      end
-    end
-  end,
-}
-
 -- --- Tabs ---
 
 rex.bind("cmd+shift+w", "client.tab.close")
 rex.bind("shift+right", "client.tab.next")
 rex.bind("shift+left", "client.tab.previous")
+-- Not as in Herdr, where shift+up and shift+down go to a space: Rex shows its tabs in a vertical list.
+rex.bind("shift+down", "client.tab.next")
+rex.bind("shift+up", "client.tab.previous")
 rex.bind("cmd+shift+,", "client.tab.move.backward")
 rex.bind("cmd+shift+.", "client.tab.move.forward")
 rex.bind("f2", "client.tab.rename")
-rex.bind("cmd+shift+c", "copy_tab_name")
 
 -- --- Sessions (Herdr spaces) ---
 
-rex.bind("shift+down", "session.next")
-rex.bind("shift+up", "session.previous")
-rex.bind("ctrl+shift+up", "session_move", { by = -1 })
-rex.bind("ctrl+shift+down", "session_move", { by = 1 })
 rex.bind("shift+f2", "session.rename")
-for n = 1, 9 do
-  rex.bind("alt+[Digit" .. n .. "]", "session_goto", { index = n })
-end
 
 -- --- Panes and view ---
 
 rex.bind("cmd+b", "client.sidebar.toggle")
--- focus-last.back and .tab: Rex has one pane history across tabs and sessions.
+-- focus-last.back: Rex has one pane history across tabs and sessions.
 rex.bind("alt+`", "client.navigate.back")
-rex.bind("cmd+`", "client.navigate.back")
 -- pane-to-tab.move and .join. Rex asks for the tab to join.
 rex.bind("cmd+alt+t", "pane.move_to_new_tab")
 rex.bind("cmd+alt+shift+t", "pane.move_to_tab")

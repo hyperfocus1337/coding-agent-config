@@ -12,25 +12,23 @@ Rex does not watch the file, and `rex` is not on the PATH: it is in `/Applicatio
 
 ## Keys
 
-| Keys                          | Action                                                                |
-| ----------------------------- | --------------------------------------------------------------------- |
-| ⇧← ⇧→                         | `client.tab.previous`, `client.tab.next`                              |
-| ⌘⇧, ⌘⇧.                       | `client.tab.move.backward`, `client.tab.move.forward`                 |
-| F2, ⌘⇧W                       | `client.tab.rename`, `client.tab.close`                               |
-| ⌘⇧C                           | copy the name of the shown tab (`copy_tab_name`)                      |
-| ⇧↑ ⇧↓                         | `session.previous`, `session.next`                                    |
-| ⌃⇧↑ ⌃⇧↓                       | move the session one place up or down in the sidebar (`session_move`) |
-| ⌥1…9                          | go to session N in the sidebar order (`session_goto`)                 |
-| ⇧F2                           | `session.rename`                                                      |
-| ⌘B                            | `client.sidebar.toggle`                                               |
-| ⌥\` ⌘\`                       | `client.navigate.back`                                                |
-| ⌥⌘T                           | `pane.move_to_new_tab`                                                |
-| ⌥⇧⌘T                          | `pane.move_to_tab`, which asks for the tab                            |
-| ⌘I                            | `pane.view_activity`, a list of the active programs, agents included  |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | a new tab with the same commands as in Herdr (`tab_run`)              |
-| ⌘A                            | `pane.select_all`                                                     |
+| Keys                          | Action                                                               |
+| ----------------------------- | -------------------------------------------------------------------- |
+| ⇧← ⇧→ ⇧↑ ⇧↓                   | `client.tab.previous`, `client.tab.next`                             |
+| ⌘⇧, ⌘⇧.                       | `client.tab.move.backward`, `client.tab.move.forward`                |
+| F2, ⌘⇧W                       | `client.tab.rename`, `client.tab.close`                              |
+| ⇧F2                           | `session.rename`                                                     |
+| ⌘B                            | `client.sidebar.toggle`                                              |
+| ⌥\`                           | `client.navigate.back`                                               |
+| ⌥⌘T                           | `pane.move_to_new_tab`                                               |
+| ⌥⇧⌘T                          | `pane.move_to_tab`, which asks for the tab                           |
+| ⌘I                            | `pane.view_activity`, a list of the active programs, agents included |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | a new tab with the same commands as in Herdr (`tab_run`)             |
+| ⌘A                            | `pane.select_all`                                                    |
 
-Rex has one pane history across tabs and sessions, so ⌥\` and ⌘\` both go back in it, and each press goes one pane further back. In Herdr, ⌥\` goes to the previous space and ⌘\` to the previous tab, and a second press returns. ⌥⌘[ and ⌥⌘] are the Rex defaults for back and forward.
+⇧↑ ⇧↓ go to the previous or next tab, because the Rex tabs are in a vertical list. In Herdr, they go to the previous or next space. `session.previous` and `session.next` have no key: use ⌘P.
+
+Rex has one pane history across tabs and sessions, so ⌥\` goes back in it, and each press goes one pane further back. In Herdr, ⌥\` goes to the previous space, and a second press returns. ⌥⌘[ and ⌥⌘] are the Rex defaults for back and forward.
 
 `tab_run` opens the tab in the folder of the focused pane and types the command into fish, because `cbx`, `doom`, `claude` and `pi` are fish functions. The tab stays open in fish after the command stops, as with `fish -C` in Herdr. Unlike `fish -C`, the command goes into the fish history.
 
@@ -48,16 +46,18 @@ The file does not bind these keys, so Rex uses its defaults. The Herdr column gi
 | ⌥⌘← ⌥⌘→ ⌥⌘↑ ⌥⌘↓     | `pane.focus.left`, `.right`, `.up`, `.down`   | `pane.go:left`, `:right`, `:up`, `:down`        |
 | ⌥⇧⌘← ⌥⇧⌘→ ⌥⇧⌘↑ ⌥⇧⌘↓ | `pane.move.left`, `.right`, `.up`, `.down`    | `pane.swap:left`, `:right`, `:up`, `:down`      |
 | ⌘1…9                | `client.tab.goto`                             | `tab.select:N`                                  |
+| ⌃⇧↑ ⌃⇧↓             | `client.tab.move.backward`, `.forward`        | `compact-spaces.up`, `compact-spaces.down`      |
 | ⌘P                  | `pane.go_to`                                  | `mod.open:picker-extras`                        |
 | ⌘⇧P                 | `client.palette.toggle`                       | `app.palette`                                   |
 | ⌘⇧T                 | `session.undo_close`                          | `reopen-tab.reopen`                             |
 | ⌘F                  | `client.find.open`                            | `terminal.search`                               |
 | ⌘= ⌘- ⌘0            | `client.font.increase`, `.decrease`, `.reset` | `app.zoom_in`, `app.zoom_out`, `app.zoom_reset` |
 
-Three of these keys do not act as in Herdr:
+Four of these keys do not act as in Herdr:
 
 - ⌘⇧T opens the last closed pane again. In Herdr, `reopen-tab` opens the last closed tab again, with its folder and command.
 - ⌥⇧⌘ and an arrow moves the pane. In Herdr, it swaps the pane with the pane next to it.
+- ⌃⇧↑ ⌃⇧↓ move the tab, because the Rex tabs are in a vertical list. In Herdr, they move the space.
 - ⌘= ⌘- ⌘0 change the font size. In Herdr, they zoom the whole app.
 
 ## Terminal keys
@@ -83,7 +83,6 @@ The Rex defaults are in the [Mac Actions reference](https://www.superlogical.com
 | Keys       | Rex default                              | What it did                                 | Now                                | Replacement               |
 | ---------- | ---------------------------------------- | ------------------------------------------- | ---------------------------------- | ------------------------- |
 | ⌘K         | `session.switch`                         | Opened the session switcher                 | Sends s-k to Doom, as Ghostty does | ⌘P (Go to Anything)       |
-| ⌘⇧C        | `pane.copy_mode.enter`                   | Selected scrollback text with the keyboard  | `copy_tab_name`                    | none                      |
 | ⌘↑ ⌘↓      | `client.prompt.previous`, `.next`        | Jumped to the previous or next shell prompt | Sends C-M-S-up and C-M-S-down      | none                      |
 | ⌘G         | `client.find.next`                       | Went to the next find match                 | `tab_run` with `doom -w magit cd`  | none                      |
 | ⌘Y         | `client.quick_look`                      | Opened Quick Look                           | `tab_run` with `cbx claude .`      | none                      |
@@ -92,7 +91,6 @@ The Rex defaults are in the [Mac Actions reference](https://www.superlogical.com
 | ⌘⇧W        | `client.window.close`                    | Closed the window                           | `client.tab.close`                 | none                      |
 | ⌥⌘T        | `client.toolbar.reveal`                  | Showed a hidden toolbar                     | `pane.move_to_new_tab`             | none                      |
 | ⌥⇧⌘T       | `client.pane_header.reveal`              | Showed a hidden pane header                 | `pane.move_to_tab`                 | none                      |
-| ⌃⇧↑ ⌃⇧↓    | `client.tab.move.backward`, `.forward`   | Moved the tab one place                     | `session_move`                     | ⌘⇧, ⌘⇧.                   |
 | ⌘⇧U        | `client.update.accept`                   | Installed a downloaded update               | `tab_run` with `omp`               | ⌥⇧⌘U (Relaunch when Idle) |
 | ⌘⇧,        | `client.diagnostics`                     | Opened Rex Diagnostics                      | `client.tab.move.backward`         | none                      |
 | ⌘⇧.        | `client.notice.dismiss`                  | Closed a notice banner                      | `client.tab.move.forward`          | none                      |
@@ -101,16 +99,15 @@ The Rex defaults are in the [Mac Actions reference](https://www.superlogical.com
 
 This config also takes keys from the program in the terminal. The Rex defaults leave these keys to the program:
 
-| Keys        | Action here                     | What the program loses                            |
-| ----------- | ------------------------------- | ------------------------------------------------- |
-| ⇧← ⇧→ ⇧↑ ⇧↓ | previous or next tab or session | Shift+arrow, for example shift-select in Emacs    |
-| ⌥1…9        | go to session N                 | M-1 to M-9, the digit arguments of Emacs and fish |
-| ⌥\`         | `client.navigate.back`          | the dead key for a grave accent (à) on US layout  |
-| F2 ⇧F2      | rename the tab or the session   | F2 and S-F2                                       |
+| Keys        | Action here                   | What the program loses                           |
+| ----------- | ----------------------------- | ------------------------------------------------ |
+| ⇧← ⇧→ ⇧↑ ⇧↓ | previous or next tab          | Shift+arrow, for example shift-select in Emacs   |
+| ⌥\`         | `client.navigate.back`        | the dead key for a grave accent (à) on US layout |
+| F2 ⇧F2      | rename the tab or the session | F2 and S-F2                                      |
 
 ## Not ported
 
-These Herdr keys have no line in `init.lua`, because they belong to Herdr mods or to its agents list:
+These Herdr keys have no line in `init.lua`, because Rex has no equal for them or a default that fits better:
 
 - ⌘⇧I (`jump-attention.prev`) and ⌥⌘E (`jump-attention.emacs`): Rex has no action for them. The Rex activity sidebar on ⌘. also shows the agents that need you.
 - ⌘\\ ⌥⌘1…9 ⌥⇧↑ ⌥⇧↓ (agent by number, first, previous and next): Rex has no agents list.
@@ -118,5 +115,8 @@ These Herdr keys have no line in `init.lua`, because they belong to Herdr mods o
 - ⌥⌘\` (`focus-last.agent`): the Rex pane history does not separate agents from other panes.
 - ⌥⇧1…9 ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ ⌥⇧\` ⌃⇧← ⌃⇧→ (sidebar tabs of `compact-spaces`): Rex has no sidebar tabs.
 - ⌘O ⌘⇧O (spaces with uncommitted changes, `compact-spaces`): Rex does not show git changes.
+- ⌥1…9 (space by number): ⌘1…9 selects the tab, and ⌘P finds a session.
+- ⌘⇧C (`compact-tabs.copy-name`): the Rex default, `pane.copy_mode.enter`, stays. It selects scrollback text with the keyboard.
+- ⌘\` (`focus-last.tab`): ⌥\` already goes back in the one pane history.
 - ⌘⇧L (`layout.switch`): Rex has no layouts to switch.
 - ⌘V for a clipboard image (`paste-image`): Rex pastes with its own handler.
