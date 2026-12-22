@@ -1,6 +1,6 @@
 -- Rex config: the keys of the Herdr setup in ../herdr-app/keys.json, mapped to Rex actions.
 -- A Herdr space is a Rex session, a Herdr tab is a Rex tab. Rex does not watch this file: run
--- `rex config reload` after chezmoi apply. Action names: rex -C <client> actions.
+-- `rex config reload` after `just chezmoi`. Action names: rex -C <client> actions.
 
 local terminal = "com.superlogical.terminal"
 
@@ -122,13 +122,11 @@ rex.bind("cmd+shift+c", "copy_tab_name")
 
 rex.bind("shift+down", "session.next")
 rex.bind("shift+up", "session.previous")
-rex.bind("cmd+alt+]", "session.next")
-rex.bind("cmd+alt+[", "session.previous")
 rex.bind("ctrl+shift+up", "session_move", { by = -1 })
 rex.bind("ctrl+shift+down", "session_move", { by = 1 })
 rex.bind("shift+f2", "session.rename")
 for n = 1, 9 do
-  rex.bind("cmd+alt+[Digit" .. n .. "]", "session_goto", { index = n })
+  rex.bind("alt+[Digit" .. n .. "]", "session_goto", { index = n })
 end
 
 -- --- Panes and view ---
@@ -136,7 +134,12 @@ end
 rex.bind("cmd+b", "client.sidebar.toggle")
 -- focus-last.back and .tab: Rex has one pane history across tabs and sessions.
 rex.bind("alt+`", "client.navigate.back")
-rex.bind("cmd+alt+`", "client.navigate.back")
+rex.bind("cmd+`", "client.navigate.back")
+-- pane-to-tab.move and .join. Rex asks for the tab to join.
+rex.bind("cmd+alt+t", "pane.move_to_new_tab")
+rex.bind("cmd+alt+shift+t", "pane.move_to_tab")
+-- jump-attention.next: Rex opens a list of the active programs, agents included.
+rex.bind("cmd+i", "pane.view_activity")
 
 -- --- New tabs with a command ---
 
@@ -151,15 +154,13 @@ rex.bind("cmd+g", "tab_run", { command = "doom -w magit cd" })
 rex.bind("cmd+e", "tab_run", { command = "doom" })
 
 -- --- Terminal keys ---
--- The text of the keybinds in ../ghostty/config. Edit a sequence in both files.
+-- The text of the keybinds in ~/.config/ghostty/config. Edit a sequence in both files.
+-- cmd+left, cmd+right and cmd+backspace have no line: the Rex defaults send C-a, C-e and C-u.
 
 rex.bind("cmd+a", "pane.select_all")
 rex.bind("alt+backspace", "send_text", { text = "\27\127" })
 rex.bind("alt+left", "send_text", { text = "\27[1;3D" })
 rex.bind("alt+right", "send_text", { text = "\27[1;3C" })
-rex.bind("cmd+left", "send_text", { text = "\1" })
-rex.bind("cmd+right", "send_text", { text = "\5" })
-rex.bind("cmd+backspace", "send_text", { text = "\21" })
 rex.bind("cmd+x", "send_text", { text = "\27x" })
 rex.bind("cmd+shift+]", "send_text", { text = "\27[1;7C" })
 rex.bind("cmd+shift+[", "send_text", { text = "\27[1;7D" })
