@@ -86,8 +86,11 @@ PLAN.md
 .config/herdr-app/mods/*/gpui-kit.d.ts
 .config/herdr-app/mods/*/jsconfig.json
 
-# The Herdr app runs on macOS only.
+.config/rex/README.md
+
+# The Herdr app and the Rex config are for macOS only.
 {{ if ne .chezmoi.os `darwin` }}
 .config/herdr-app
+.config/rex
 .chezmoiscripts/10-herdr-keys.sh
 {{ end }}
