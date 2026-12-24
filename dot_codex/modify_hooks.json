@@ -61,6 +61,7 @@ ours=$(cat <<'EOF'
         "hooks": [
           {
             "command": "sh \"$HOME/.claude/hooks/block-destructive-commands/guard.sh\"",
+            "onFailure": "block",
             "timeout": 10,
             "type": "command"
           },

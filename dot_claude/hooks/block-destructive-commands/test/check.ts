@@ -201,6 +201,23 @@ assert.equal(shell().status, 0, "global false applies without a repo key");
 writeFileSync(global, "");
 assert.equal(shell().status, 2, "unset config keeps dcg on");
 
+// Codex: a guard process that cannot start or times out blocks the command. No other hook does.
+const codex = spawnSync(
+  "sh",
+  [new URL("../../../../dot_codex/modify_hooks.json", import.meta.url).pathname],
+  { input: "{}", encoding: "utf8" },
+);
+assert.equal(codex.status, 0, codex.stderr);
+type Group = { hooks: { command: string; onFailure?: string }[] };
+const blocking = (Object.values(JSON.parse(codex.stdout).hooks) as Group[][])
+  .flat()
+  .flatMap((group) => group.hooks)
+  .filter((entry) => entry.onFailure !== undefined);
+assert.deepEqual(
+  blocking.map((entry) => [entry.command, entry.onFailure]),
+  [['sh "$HOME/.claude/hooks/block-destructive-commands/guard.sh"', "block"]],
+);
+
 // Missing binaries, execution errors, malformed output, and timeouts block.
 const binary = join(home, ".local", "bin", "dcg");
 rmSync(binary);

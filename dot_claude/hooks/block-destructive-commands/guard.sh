@@ -7,8 +7,8 @@ fi
 if [ "$(git config --type=bool --get agent-hook.block-destructive-commands.enabled 2>/dev/null)" = false ]; then
   exit 0
 fi
-# Use an internal timeout before the agent's 10 s timeout. Codex can fail open
-# on its own timeout. Node is also used by the other command hooks. Without
+# Use an internal timeout before the agent's 10 s timeout, so that the block
+# names its cause. Node is also used by the other command hooks. Without
 # DCG_FAIL_CLOSED, dcg allows a payload that is too large or not JSON.
 # shellcheck disable=SC2016 # The single quotes hold JavaScript, not shell.
 GUARD_CORE="$(dirname "$0")/core.ts" GUARD_ASK="${1:-}" DCG_NO_SELF_HEAL=1 DCG_FAIL_CLOSED=1 \

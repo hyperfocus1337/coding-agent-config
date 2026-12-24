@@ -67,7 +67,7 @@ Codex edits files through `apply_patch`. Its payload holds the patch text in `to
 
 ### Trust
 
-Codex runs a hook only after you trust it. Open the Codex TUI once on the host and once in the devcontainer, because each has its own `~/.codex`, and trust the hooks. The trust hash covers the entry in `hooks.json`, not the script: edit a script without new trust, but trust again after a change to a command, matcher, or timeout.
+Codex runs a hook only after you trust it. Open the Codex TUI once on the host and once in the devcontainer, because each has its own `~/.codex`, and trust the hooks. The trust hash covers the entry in `hooks.json`, not the script: edit a script without new trust, but trust again after a change to a command, matcher, timeout, or `onFailure`. Until then, Codex runs neither the old nor the changed entry in a new session. The TUI asks at its start, `codex exec` does not (Codex 0.177.4).
 
 ## Not loaded
 

@@ -6,8 +6,8 @@ Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructi
 
 - **dcg** at `~/.local/bin/dcg`. mise installs it and makes the link. When the link is missing, run `mise install -f github:Dicklesworthstone/destructive_command_guard`.
 - **Node** on `PATH`, for Claude Code, Codex, and Freehand.
-- **Claude Code 2.1.295 or later**, which can block when the hook itself fails.
-- **Codex trust:** open `/hooks` in Codex once after the first apply, because Codex runs a new hook only after you trust it.
+- **Claude Code 2.1.295 or later** and **Codex 0.173.0 or later**, which can block when the hook itself fails.
+- **Codex trust:** after an apply that adds or changes the hook entry, trust it in a new Codex session. Until then, the guard is off in new Codex sessions. See [Codex trust](docs/usage/install.md#codex-trust).
 
 [Install](docs/usage/install.md) gives the version pins and the upgrade steps.
 
