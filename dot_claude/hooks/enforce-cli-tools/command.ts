@@ -21,7 +21,7 @@ if (typeof command === "string") {
   const { rules, allowed } = inputs(root);
   const rule = violation(command, rules, allowed);
   if (rule) {
-    process.stderr.write(`${blockMessage(command, rule, root)}\n`);
+    process.stderr.write(`${blockMessage(command, rule, rules, allowed, root)}\n`);
     process.exitCode = 2;
   }
 }

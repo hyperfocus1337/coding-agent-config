@@ -26,6 +26,13 @@ A banned tool in command position must block:
 
 A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch to npm'`, `npmrc-check`, and `command -v npm`. A separator in a quoted string, a comment or a heredoc body must pass too, and so must an array, a `case` pattern and a word on a continued line. A heredoc that does not reach a shell must pass: `cat <<'EOF' >out | bash`, `bash 3<<'EOF' </dev/null`. In an unquoted heredoc, `$(...)` must block.
 
+## Suggestion cases
+
+- The suggestion swaps each place where a banned tool runs: after `;` and `&&`, in `$(...)` and backticks, and in the string of `bash -c`. One line can hold both banned tools.
+- An argument, a path, a quoted text, a comment and an allowlisted tool stay unchanged.
+- For each rule in `rules`, the hook allows its own suggestion.
+- A multi-line command, a name that is split by quotes, and a line with more than 100 mentions get no suggestion.
+
 ## Guards
 
 These cases cover faults that would break enforcement with no error:

@@ -335,17 +335,32 @@ export function violation(line: string, rules: Rule[], allowed: Set<string>): Ru
 }
 
 /**
- * The line with the first whole-word `tool` swapped for `replacement`, so the
- * model can retry in one turn. Empty for a multi-line command: the model
- * already has it, and a script-long hint only costs context.
+ * The line with each banned tool that it runs swapped for its replacement, so
+ * the model can retry in one turn. Empty for a multi-line command: the model
+ * already has it, and a script-long hint only costs context. Empty too when the
+ * hook would block the result, as for `n"p"m i`.
  */
-export function suggest(line: string, tool: string, replacement: string) {
+export function suggest(line: string, rules: Rule[], allowed: Set<string>): string {
   if (line.includes("\n")) return "";
-  const escaped = tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const edge = "[^A-Za-z0-9_.-]";
-  const word = new RegExp(`(^|${edge})${escaped}(${edge}|$)`);
-  if (!word.test(line)) return "";
-  return line.replace(word, (_, before, after) => before + replacement + after);
+  let result = line;
+  for (const { tool, replacement } of rules) {
+    if (allowed.has(tool)) continue;
+    const text = result;
+    const runs = (command: string) => commandsRun(command).filter((name) => name === tool).length;
+    const before = runs(text);
+    if (!before) continue;
+    const escaped = tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const word = new RegExp(`(?<![A-Za-z0-9_.-])${escaped}(?![A-Za-z0-9_.-])`, "g");
+    // shortcut: one matcher run per mention, so no suggestion above 100 mentions,
+    // record source offsets in commandsRun when a real line needs more.
+    if ((text.match(word)?.length ?? 0) > 100) return "";
+    // A mention is a command if the matcher finds one less when its name changes.
+    result = text.replace(word, (name, at: number) => {
+      const end = at + name.length;
+      return runs(`${text.slice(0, end)}_${text.slice(end)}`) < before ? replacement : name;
+    });
+  }
+  return violation(result, rules, allowed) ? "" : result;
 }
 
 /**
@@ -356,8 +371,14 @@ const excludeCommand = (root: string) =>
   `echo '.agent-allow-*' >> "$(git -C "${root}" rev-parse --path-format=absolute --git-path info/exclude)"`;
 
 /** The reason the model reads when the call is blocked. */
-export function blockMessage(line: string, rule: Rule, root: string): string {
-  const suggested = suggest(line, rule.tool, rule.replacement);
+export function blockMessage(
+  line: string,
+  rule: Rule,
+  rules: Rule[],
+  allowed: Set<string>,
+  root: string,
+): string {
+  const suggested = suggest(line, rules, allowed);
   return [
     `Blocked: \`${rule.tool}\` is not allowed here, use \`${rule.replacement}\` instead.`,
     ...(suggested ? [`  suggested: ${suggested}`] : []),

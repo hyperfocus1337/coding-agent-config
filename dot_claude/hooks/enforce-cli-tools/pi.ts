@@ -26,7 +26,7 @@ export default function (pi: ExtensionAPI) {
       if (rule)
         return {
           block: true,
-          reason: blockMessage(command, rule, ctx.cwd) + (trusted ? "" : UNTRUSTED),
+          reason: blockMessage(command, rule, rules, allowed, ctx.cwd) + (trusted ? "" : UNTRUSTED),
         };
     } catch {
       // Fail open: pi blocks the call when a handler throws.

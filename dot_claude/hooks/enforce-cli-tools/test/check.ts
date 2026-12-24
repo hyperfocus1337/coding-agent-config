@@ -187,10 +187,49 @@ for (const [line, expected] of [
   ["pnpm i && npm ci", "pnpm i && pnpm ci"],
   ["/usr/local/bin/npm i", "/usr/local/bin/pnpm i"],
   ["cd x\nnpm i", ""],
+  // Each place where a banned tool runs.
+  [
+    "npm config get registry; npm config get cache",
+    "pnpm config get registry; pnpm config get cache",
+  ],
+  ["npm i && yarn build", "pnpm i && pnpm build"],
+  ['echo "$(npm bin)" `npm root`', 'echo "$(pnpm bin)" `pnpm root`'],
+  [`bash -c "echo \\"npm\\"; npm i" && 'npm' ci`, `bash -c "echo \\"npm\\"; pnpm i" && 'pnpm' ci`],
+  // An argument, a path, a quoted text and a comment stay.
+  ["cd npm && npm i", "cd npm && pnpm i"],
+  ["sudo -u npm npm i npm", "sudo -u npm pnpm i npm"],
+  ["/opt/npm/bin/npm i ./npm", "/opt/npm/bin/pnpm i ./npm"],
+  [
+    "git commit -m 'drop npm; npm i' && npm i # npm",
+    "git commit -m 'drop npm; npm i' && pnpm i # npm",
+  ],
+  // The name is not in the line as one word, so no suggestion can remove it.
+  ['n"p"m i && npm ci', ""],
 ] as const)
   await check(`suggest ${JSON.stringify(line)}`, () =>
-    assert.equal(suggest(line, "npm", "pnpm"), expected),
+    assert.equal(suggest(line, rules, none), expected),
   );
+
+// The hook must not block its own suggestion.
+for (const { tool } of rules)
+  for (const line of [`${tool} a; ${tool} b`, `cd ${tool} && (${tool} i) | xargs ${tool}`])
+    await check(`allows its suggestion for ${JSON.stringify(line)}`, () => {
+      const suggested = suggest(line, rules, none);
+      assert.ok(suggested);
+      assert.equal(violation(suggested, rules, none), undefined);
+    });
+await check("suggest: nothing for a line with over 100 mentions", () =>
+  assert.equal(suggest("npm i; ".repeat(101), rules, none), ""),
+);
+await check("suggest: leaves an allowlisted tool", () =>
+  assert.equal(suggest("npm i && yarn", rules, new Set(["yarn"])), "pnpm i && yarn"),
+);
+await check("suggest: a multi-word replacement at each place", () =>
+  assert.equal(
+    suggest("sudo -u npx npx a; npx b", parseRules("npx pnpm dlx"), none),
+    "sudo -u npx pnpm dlx a; pnpm dlx b",
+  ),
+);
 
 // The rule comes back whole, multi-word replacements intact.
 await check("maps npm to pnpm", () =>

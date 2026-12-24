@@ -16,6 +16,10 @@ This file holds the internals of the hook. For what the hook does and how to use
 
 An unquoted `<<` with no closing line is not a heredoc, because `$((1 << n))` has the same form.
 
+## The suggestion
+
+`suggest` in `core.ts` uses `commandsRun` to find the places to swap. For each whole-word mention of a banned tool, it changes only that name and reads the line again. If the matcher then finds the tool fewer times, the mention is a command, and `suggest` swaps it. This gives the suggestion the same command positions as the block, also in the string of `bash -c`. The matcher runs once for each mention, so a line with more than 100 mentions gets no suggestion.
+
 ## Why a hook and not a permissions rule
 
 `settings.json` can deny commands directly (`"permissions": {"deny": ["Bash(npm:*)"]}`), and its matcher uses a real parser. This hook exists because a deny rule can only refuse:

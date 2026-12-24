@@ -13,7 +13,13 @@ Allow it anyway with one of:
     a prefix on the command has no effect
 ```
 
-The `suggested` line swaps the first whole-word match of the banned tool for the replacement, so the model can retry in one turn. A multi-line command gets no suggestion, because the model already has it.
+The `suggested` line swaps each banned tool for its replacement at each place where it runs as a command, so the model can retry in one turn. An argument, a path or a quoted text with the same name stays: `cd npm && npm i` gives `cd npm && pnpm i`. An allowlisted tool stays too.
+
+These commands get no suggestion:
+
+- A multi-line command, because the model already has it.
+- A line that the hook would still block after the swap, such as `n"p"m i`.
+- A line that names one banned tool more than 100 times.
 
 Each adapter sends the message in its own way:
 
