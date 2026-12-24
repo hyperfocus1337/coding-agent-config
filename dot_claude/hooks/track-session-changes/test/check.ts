@@ -849,6 +849,27 @@ await check("apply_patch: the blobs of the snapshot for the named files", () => 
   assert.deepEqual(blobs("c2", "codex"), [[blobId("u\n"), blobId("U\n")]]);
 });
 
+await check(
+  "apply_patch through a link to a folder in a repo: the line and blobs of the snapshot",
+  () => {
+    const cl = repo("cl", {});
+    sh(cl, "mkdir sub; printf 'a\\nu\\n' >sub/u.txt; echo d >sub/d.txt");
+    const link = path.join(tmp, "cl-link");
+    fs.symlinkSync(path.join(cl, "sub"), link);
+    const command =
+      "*** Begin Patch\n*** Update File: u.txt\n@@\n-u\n+U\n*** Delete File: d.txt\n*** End Patch";
+    applyPatch("c3", link, command, () => sh(link, "printf 'a\\nU\\n' >u.txt; rm d.txt"));
+    assert.deepEqual(logged("c3", "codex"), [
+      `apply_patch\tM\t${cl}\t${cl}/sub/u.txt\t2`,
+      `apply_patch\tD\t${cl}\t${cl}/sub/d.txt\t`,
+    ]);
+    assert.deepEqual(blobs("c3", "codex"), [
+      [blobId("a\nu\n"), blobId("a\nU\n")],
+      [blobId("d\n"), ""],
+    ]);
+  },
+);
+
 await check("SessionStart prunes old logs, old state, and old pending calls", () => {
   const old = new Date(Date.now() - 31 * 24 * 3600 * 1000);
   const day = new Date(Date.now() - 2 * 24 * 3600 * 1000);

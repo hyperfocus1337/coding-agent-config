@@ -677,11 +677,17 @@ export function changedLine(before: string, after: string): number | undefined {
   return line + 1;
 }
 
+/** `path` of a file in `repo`, or its path in that repo when it goes through a link to a folder. */
+async function pathIn(io: Io, repo: Repo | undefined, path: string): Promise<string> {
+  if (!repo || path.startsWith(`${repo.top === "/" ? "" : repo.top}/`)) return path;
+  const dir = await io.realpath(dirname(path));
+  return dir ? resolve(dir, basename(path)) : path;
+}
+
 /**
  * Logs the files that a tool named in its input. Such a tool needs no
  * snapshot. The file on disk is the after blob of a change, and its `old` text
- * the before blob, unless a U+FFFD shows that the file was not UTF-8. A path
- * through a link to a folder in a repo becomes the path in that repo.
+ * the before blob, unless a U+FFFD shows that the file was not UTF-8.
  */
 export async function recordFiles(
   io: Io,
@@ -700,10 +706,7 @@ export async function recordFiles(
   for (const change of changes) {
     const repo = repos.get(dirname(change.path));
     change.repo ??= repo?.top ?? "";
-    if (repo && !change.path.startsWith(`${repo.top === "/" ? "" : repo.top}/`)) {
-      const dir = await io.realpath(dirname(change.path));
-      if (dir) change.path = resolve(dir, basename(change.path));
-    }
+    change.path = await pathIn(io, repo, change.path);
     const known = change.status === "A" || change.before !== undefined;
     const blobs = await storeBlobs(io, where, repo, change.path, {
       old: known || change.old?.includes("\u{FFFD}") ? undefined : change.old,
@@ -931,7 +934,15 @@ export async function endCall(
   }
   if (!named) return append(io, where, tool, start, end, [...changes, ...moves]);
   const found = new Map(changes.map((change) => [change.path, change]));
+  const repos = await cachedRepos(
+    io,
+    stateDir(where),
+    named.map((change) => dirname(change.path)),
+  );
   for (const change of named) {
+    const repo = repos.get(dirname(change.path));
+    change.repo ??= repo?.top ?? "";
+    change.path = await pathIn(io, repo, change.path);
     const snap = found.get(change.path);
     change.before ??= snap?.before;
     if (change.status === "D") continue;
