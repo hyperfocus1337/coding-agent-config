@@ -8,10 +8,10 @@ The hook checks nothing. It runs when you type `/toggle-hook`, and the argument 
 | ------------------------------- | ------------------------------------------------------------------------------------------------- |
 | None, or a flag alone           | Lists the state of each hook and tool, and the scope that moves it off its default                |
 | A hook name, or `<hook>.<tool>` | Flips that hook or tool until you quit, and prints its new state, for example `format-code.oxfmt` |
-| `all`                           | Turns all 6 hooks off until you quit, or turns all of them on again when one or more are off      |
+| `all`                           | Turns all 5 hooks off until you quit, or turns all of them on again when one or more are off      |
 | `--repo` and a hook name        | Flips that hook in the session repository                                                         |
 | `--repo` and `<hook>.<tool>`    | Flips one formatter or linter in the session repository, for example `--repo lint-code.ruff`      |
-| `--repo all`                    | Turns all 6 hooks off in the session repository, or on again when one or more are off             |
+| `--repo all`                    | Turns all 5 hooks off in the session repository, or on again when one or more are off             |
 | `--global` and a name, or `all` | As `--repo`, in the global git config                                                             |
 | A guard name                    | Changes nothing, and names the escape hatch of that guard                                         |
 | Any other text                  | Changes nothing, and lists the hook names                                                         |

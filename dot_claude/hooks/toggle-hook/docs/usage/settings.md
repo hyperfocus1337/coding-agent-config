@@ -10,7 +10,7 @@ The command has three scopes:
 | Repository | `agent-hook.<hook>.enabled`, and `agent-hook.<hook>.<formatter>`, in `.git/config` of the session repository                | Until you change it again |
 | Global     | The same keys in `~/.gitconfig`, or in the file that `GIT_CONFIG_GLOBAL` names                                              | Until you change it again |
 
-A repository key wins over a global key. A hook does nothing when a scope turns it off. Each of the 6 hooks reads the variable and the git config on each run. File hooks read the git config in the repository of each file, with `git config --type=bool --get`, so a session can edit files in more than one repository.
+A repository key wins over a global key. A hook does nothing when a scope turns it off. Each of the 5 hooks reads the variable and the git config on each run. File hooks read the git config in the repository of each file, with `git config --type=bool --get`, so a session can edit files in more than one repository.
 
 `block-destructive-commands` reads it in the hook process directory for Claude Code and Codex, and in the session directory for pi and omp. A value that is not a boolean, such as `banana`, keeps the hook on.
 
