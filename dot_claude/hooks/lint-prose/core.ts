@@ -13,6 +13,8 @@
 export interface Io {
   /** Whether a path is a regular file. */
   isFile(path: string): Promise<boolean>;
+  /** The path with every link resolved; undefined when it is missing. */
+  realpath(path: string): Promise<string | undefined>;
   /** The text of a file; undefined if it cannot be read. */
   read(path: string): Promise<string | undefined>;
   /** Writes the whole text of a file. */
@@ -63,12 +65,16 @@ function throwaway(file: string, tmpdir: string | undefined): boolean {
  * base to compare to: outside git, an untracked file, or a first commit. Then
  * every line is new. docs/internals/implementation.md "Only the changed paragraphs".
  */
-async function changedLines(file: string, io: Io): Promise<Set<number> | undefined> {
+async function changedLines(path: string, io: Io): Promise<Set<number> | undefined> {
+  // git diffs a tracked symlink as the path it holds, not as the text of its target.
+  const file = (await io.realpath(path)) ?? path;
   const dir = dirname(file);
-  const git = (...args: string[]) => io.run(["git", ...args], dir);
+  const git = (...args: string[]) => io.run(["git", "--literal-pathspecs", ...args], dir);
   if ((await git("ls-files", "--error-unmatch", "--", file))?.exitCode !== 0) return undefined;
   // Before the first commit there is no HEAD, and the diff fails.
-  const diff = await git("diff", "-U0", "HEAD", "--", file);
+  // The flags undo a git config that changes the form of the output.
+  const plain = ["--no-ext-diff", "--no-textconv", "--no-color"];
+  const diff = await git("diff", ...plain, "-U0", "HEAD", "--", file);
   if (diff?.exitCode !== 0) return undefined;
   const lines = new Set<number>();
   // A hunk header is @@ -a,b +start,count @@. A count of 0 is a deletion
@@ -218,7 +224,9 @@ export async function check(
   // shortcut: read and write back, because the mod's $.fs has no append. Two
   // calls at once in one session can drop a key, and that alert blocks once
   // more. The upgrade is an append in Io.
-  if (record && added.length) await io.write(record, `${before}${added.join("\n")}\n`);
+  // A record that cannot be written, such as in a TMPDIR that is gone, must not lose the alerts.
+  if (record && added.length)
+    await io.write(record, `${before}${added.join("\n")}\n`).catch(() => undefined);
   if (report.length) return { block: `${report.join("\n")}\n` };
   if (repeats.length)
     return {

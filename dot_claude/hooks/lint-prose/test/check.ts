@@ -116,6 +116,25 @@ for (const [config, programs] of [
     );
   });
 
+// --- io.ts ---
+
+await check("io.ts: a character that is split over two chunks stays whole", async () => {
+  const script =
+    "process.stdout.write(Buffer.from([0xc3]));" +
+    "setTimeout(() => process.stdout.write(Buffer.from([0xa9])), 50);";
+  const ran = await nodeIo().run([process.execPath, "-e", script], tmp);
+  assert.equal(ran?.stdout, "é");
+});
+await check(
+  "io.ts: a program that hangs counts as missing, also when its child hangs",
+  async () => {
+    const start = Date.now();
+    const ran = await nodeIo(100).run(["bash", "-c", "sleep 3 | cat; true"], tmp);
+    assert.equal(ran, undefined);
+    assert.ok(Date.now() - start < 2000, "the run waited for the child");
+  },
+);
+
 // --- Markdown ---
 const longMd = write(`${tmp}/long.md`, `# Title\n\n${long}\n\nOne. Two. Three. Four. Five.\n`);
 let ran = run(edit(longMd));
@@ -319,7 +338,36 @@ await expect("an untracked file is checked whole", ran, 2, "new.md:1:");
 write(old, `${long}\n\nShort.\n`);
 ran = run(edit(old));
 await expect("a deleted line marks its paragraph as changed", ran, 2, "old.md:1:");
+
+// The git config of the user must not change what the hook reads.
+write(`${repo}/.git/info/attributes`, "old.md diff=last\n");
+for (const [key, value] of [
+  ["diff.external", "true"],
+  ["color.ui", "always"],
+  ["diff.last.textconv", "tail -n 1"],
+] as const)
+  await expect(
+    `a git config with ${key} still reports a changed paragraph`,
+    run(edit(old), { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: key, GIT_CONFIG_VALUE_0: value }),
+    2,
+    "old.md:1:",
+  );
+
+fs.symlinkSync("old.md", `${repo}/link.md`);
+git("add", "link.md");
+git("commit", "-q", "-m", "link", "--", "link.md");
+ran = run(edit(`${repo}/link.md`));
+await expect("an edit through a tracked symlink reports the target", ran, 2, "link.md:1:");
 git("checkout", "-q", "--", "old.md");
+
+// As a glob, the name of the first file also matches the second one.
+const glob = write(`${repo}/a[b].md`, `${long}\n`);
+const other = write(`${repo}/ab.md`, "Short.\n");
+git("add", "a[b].md", "ab.md");
+git("commit", "-q", "-m", "glob");
+write(other, "Short, and changed.\n");
+ran = run(edit(glob));
+await expect("a change in a file that the name matches as a glob does not count", ran, 0);
 
 // --- Once per session ---
 // The record goes in $TMPDIR. A directory of its own keeps the fixtures in
@@ -349,6 +397,12 @@ await expect(
 );
 await check("the record is in $TMPDIR, one file for each session", () =>
   assert.deepEqual(fs.readdirSync(state).sort(), ["lint-prose-a", "lint-prose-b"]),
+);
+await expect(
+  "a record that cannot be written does not lose the alert",
+  run(edit(repeat, { session_id: "a" }), { TMPDIR: `${tmp}/gone` }),
+  2,
+  "repeat.md:2:",
 );
 
 // --- A Vale failure does not block ---
@@ -430,7 +484,7 @@ function caller(load: typeof extension) {
   const handlers: Record<string, Handler> = {};
   load({ on: (name: string, on: Handler) => (handlers[name] = on) } as never);
   let id = 0;
-  return (toolName: string, input: object, isError = false, during = () => {}) => {
+  return (toolName: string, input: object, isError = false, during = () => {}, extra = {}) => {
     const toolCallId = String((id += 1));
     handlers.tool_call?.({ toolName, input, toolCallId }, ctx);
     during();
@@ -441,9 +495,12 @@ function caller(load: typeof extension) {
         input,
         content: [{ type: "text", text: "written" }],
         isError,
+        ...extra,
       },
       ctx,
-    ) as Promise<{ content: { text: string }[]; isError: boolean } | undefined>;
+    ) as Promise<
+      { content: { text: string }[]; isError: boolean; structuredContent?: unknown } | undefined
+    >;
   };
 }
 const piCall = caller(extension);
@@ -462,6 +519,24 @@ await check("pi.ts: leaves a clean file, a failed call, and other tools alone", 
   write(`${tmp}/failed.md`, `${long}\n`);
   assert.equal(await piCall("edit", { path: "failed.md" }, true), undefined);
   assert.equal(await piCall("read", { path: "failed.md" }), undefined);
+});
+await check("pi.ts: resolves a leading @ and ~ as the pi file tools do", async () => {
+  for (const [name, input] of [
+    ["at.md", "@at.md"],
+    ["home.md", `~/${path.basename(tmp)}/home.md`],
+  ] as const) {
+    write(`${tmp}/${name}`, `${long}\n`);
+    const result = await piCall("write", { path: input });
+    assert.ok(result?.content[1]?.text.includes(`${tmp}/${name}:1:`), `no alert for ${input}`);
+  }
+});
+await check("pi.ts: keeps the structured content of the result", async () => {
+  write(`${tmp}/structured.md`, `${long}\n`);
+  const structuredContent = { lines: 1 };
+  const result = await piCall("write", { path: "structured.md" }, false, undefined, {
+    structuredContent,
+  });
+  assert.deepEqual(result?.structuredContent, structuredContent);
 });
 await check("pi.ts: a bash call, also a failed one, lints the files of its log lines", async () => {
   const file = write(`${tmp}/pi-bash.md`, `${long}\n`);
@@ -512,6 +587,7 @@ const stub$ = {
   fs: {
     stat: async (file: string) => ({
       kind: fs.statSync(file).isFile() ? "file" : "dir",
+      realPath: fs.realpathSync(file),
     }),
     read: async (file: string) => fs.readFileSync(file, "utf8"),
     write: async (file: string, text: string) => fs.writeFileSync(file, text),

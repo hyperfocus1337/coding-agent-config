@@ -39,5 +39,5 @@ A paragraph counts as changed when it holds a line that git reports as changed a
 When there is nothing to compare against, the hook reports every alert in the file. This occurs in these cases:
 
 - The file is outside git.
-- The file is untracked.
+- The file is untracked, also when git ignores it.
 - The repository has no commit yet.

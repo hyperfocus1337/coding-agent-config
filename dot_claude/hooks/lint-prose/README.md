@@ -32,7 +32,7 @@ mise use -g vale # Linux, or any system with mise
 
 The hook also needs the Vale config in `~/.config/vale/`, which `just chezmoi` deploys. For shell calls it needs [`track-session-changes`](../track-session-changes/README.md) in the same agent, because that hook writes the log of the changed files. The mod needs Claude Code 2.1.296 or later, the oldest version tested.
 
-`pi.ts`, `command.ts`, and `apply-patch.ts` need Node 23.6 or later, which runs `.ts` files without a flag. The Codex entry starts with `command -v node >/dev/null || exit 0`, so a machine without Node gets no error on each call. The `SessionStart` check then gives a warning, see [A missing `node` gives a warning](../README.md#shared-conventions).
+`command.ts` and `apply-patch.ts` need Node 23.6 or later, which runs `.ts` files without a flag. pi and omp load `pi.ts` and `omp.ts` in their own runtime. The Codex entry starts with `command -v node >/dev/null || exit 0`, so a machine without Node gets no error on each call. The `SessionStart` check then gives a warning, see [A missing `node` gives a warning](../README.md#shared-conventions).
 
 Codex runs a hook only after you trust its entry. After the change from `hook.sh` to `command.ts`, and after the new Bash entry of 2026-11-03, trust the hooks again in the Codex TUI, on the host and in the devcontainer. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
 

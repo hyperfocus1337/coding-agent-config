@@ -38,7 +38,7 @@ A `<title>` counts as a paragraph. A title with 6 sentences is not a real case, 
 
 Vale 3.23.0 hands AsciiDoc and reStructuredText to an external tool (`asciidoctor`, `rst2html`) and stops with exit 2 when that tool is missing, so the hook does not take `.adoc` or `.rst` files.
 
-Plain text has no markup, so Vale cannot tell prose from a log. A log with one sentence per line gives an alert for the whole block. The hook only sees a `.txt` file that the model writes with `Write` or `Edit`, which is prose, not a log.
+Plain text has no markup, so Vale cannot tell prose from a log. A log with one sentence per line gives an alert for the whole block. The hook only sees a `.txt` file that a Write, an Edit, or a shell command that names it changed, and expects prose in it. A list of data in a `.txt` file, such as one pattern per line, can also give an alert.
 
 ## Frontmatter
 
@@ -54,9 +54,11 @@ Before this filter, every old long paragraph in the file blocked each write agai
 
 The filter reads `git diff -U0` for the file and collects the changed line numbers from the `+start,count` part of each hunk header. A hunk with a count of 0 is a deletion, and it marks the line before it, so a paragraph that lost a sentence still counts as changed.
 
+The `git diff` has flags that turn off an external diff program, a text conversion, and colors, because each of them, when the git config of the user sets it, hides the hunk headers or changes their line numbers. For a symlink, the hook asks git about its target, because git stores a symlink as a path.
+
 Vale reports a paragraph alert at the first line of the paragraph. The hook keeps an alert when a changed line falls between that line and the next blank line.
 
-A `SectionWords` alert is on the heading line of the section, and the heading is a span of its own. So for a tracked file, the hook keeps the alert only when the edit changed the heading line. An edit that makes the text of a section too long does not report it, but a new or untracked file and `/prose-cleanup` do.
+A `SectionWords` alert is on the heading line of the section, and a heading with a blank line after it is a span of its own. So for a tracked file, the hook keeps the alert only when the edit changed the heading line. An edit that makes the text of a section too long does not report it, but a new or untracked file and `/prose-cleanup` do.
 
 | Case                                         | Compared against     |
 | -------------------------------------------- | -------------------- |
@@ -75,7 +77,7 @@ The changed-paragraph filter still lets one alert block many times. A long parag
 
 So each alert blocks once per session. After a block, the hook adds a line to `$TMPDIR/lint-prose-<session_id>` for each alert: a JSON array of the file path, the rule, and the paragraph text. When a later check finds an alert with that line in the record, the hook lists it under `lint-prose: blocked on before in this session` and sends it to the user only, not to the model.
 
-The mod's `$.fs` has no append, so the hook reads the record and writes it back. Two calls at once in one session can then drop a line, and that alert blocks once more.
+The mod's `$.fs` has no append, so the hook reads the record and writes it back. Two calls at once in one session can then drop a line, and that alert blocks once more. When the write fails, such as in a `$TMPDIR` that is gone, the alerts still block.
 
 The key holds the paragraph text, not the line number, for two reasons:
 
@@ -110,7 +112,7 @@ The hook must read the log after `track-session-changes` writes it. Each agent g
 | pi and omp  | pi runs the `tool_result` handlers in the order of `extensions`, and each handler sees the result of the one before. `lint-prose` comes after `track-session-changes`. It takes the start time in its own `tool_call` handler.                                                           |
 | Codex       | Codex runs the handlers of one event at the same time (`execute_handlers_with_metadata` in `codex-rs/hooks/src/engine/dispatcher.rs`). So one Bash entry runs `track-session-changes`, then `command.ts` with the time in ms from `node -p 'Date.now()'` before it, on the same payload. |
 
-In Claude Code, this order also puts `lint-prose` outside the formatter mods. So the hook lints a Write or an Edit after the formatters change the file, on the text that is on disk.
+In Claude Code, this order also puts `lint-prose` outside the formatter mods. So the hook lints a Write or an Edit after the formatters change the file, on the text that is on disk. A call in a code mode `REPL` block is the exception: `format-code` formats its files at the end of the block, see [`code-mode.md`](../../../format-code/docs/internals/code-mode.md), so the hook lints the text before the format.
 
 ## Why it blocks
 

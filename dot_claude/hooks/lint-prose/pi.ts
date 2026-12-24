@@ -41,7 +41,7 @@ export function lint(pi: ExtensionAPI, agent: string, shells: string[]) {
       const log = { home: homedir(), agent, session: ctx.sessionManager.getSessionId() };
       const text = JSON.stringify(event.input);
       const files = await shellFiles(nodeIo(), log, event.toolName, start, text).catch(() => []);
-      return checkFiles(files, event.content, ctx);
+      return checkFiles(files, event, ctx);
     }
     // A failed edit wrote nothing.
     if (!["write", "edit"].includes(event.toolName) || event.isError) return;
@@ -51,18 +51,20 @@ export function lint(pi: ExtensionAPI, agent: string, shells: string[]) {
     const { path, paths } = event.input as { path?: unknown; paths?: unknown };
     const files = [path, ...(Array.isArray(paths) ? paths : [])]
       .filter((file): file is string => typeof file === "string")
+      // The file tools of pi remove a leading @ and expand ~ before they resolve a path.
+      .map((file) => file.replace(/^@/, "").replace(/^~(?=\/|$)/, () => homedir()))
       .map((file) => resolve(ctx.cwd, file));
-    return checkFiles(files, event.content, ctx);
+    return checkFiles(files, event, ctx);
   });
 }
 
 /**
- * Lints the prose in `files`. Returns `content` with the alerts appended and
- * the error flag, or undefined when no file is blocked.
+ * Lints the prose in `files`. Returns the content of the result with the alerts
+ * appended and the error flag, or undefined when no file is blocked.
  */
 async function checkFiles(
   files: string[],
-  content: ToolResultEvent["content"],
+  { content, structuredContent }: Pick<ToolResultEvent, "content" | "structuredContent">,
   ctx: ExtensionContext,
 ): Promise<ToolResultEventResult | undefined> {
   try {
@@ -85,6 +87,8 @@ async function checkFiles(
         },
       ],
       isError: true,
+      // pi drops the structured content when a handler returns only the content.
+      structuredContent,
     };
   } catch {
     // Advisory on failure: a broken lint run must not change the result.

@@ -26,6 +26,11 @@ export const register: Register = (on) => {
           (found) => found.kind === "file",
           () => false,
         ),
+      realpath: (path) =>
+        $.fs.stat(path, { resolve: true }).then(
+          (found) => found.realPath,
+          () => undefined,
+        ),
       read: (path) => $.fs.read(path).catch(() => undefined),
       write: (path, text) => $.fs.write(path, text),
       // Rejects when the program is not installed, or timed out.

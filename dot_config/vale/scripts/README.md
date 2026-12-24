@@ -1,6 +1,6 @@
 # scripts
 
-[`check.sh`](check.sh) is the one Vale command line for the prose linters: the `lint-prose` hook, the `prose-cleanup` skill, and a future pi hook. Each caller runs it, so a change to the command line goes into one file.
+[`check.sh`](check.sh) is the one Vale command line for the prose linters: the `lint-prose` hook in each agent and the `prose-cleanup` skill. Each caller runs it, so a change to the command line goes into one file.
 
 It does four things that a plain `vale FILE...` call does not:
 
