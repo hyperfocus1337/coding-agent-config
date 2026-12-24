@@ -1,7 +1,7 @@
 /**
  * Lints changed and untracked source files once at the stop boundary. Each linter is a module in
  * linters/; this file selects the files, runs the linters, and collects the output. The spelling
- * report of linters/typos.ts then reads the same files, with or without a linter.
+ * check of linters/typos.ts then reads the same files, with or without a linter.
  */
 
 import { markdown } from "./linters/markdown.ts";
@@ -165,16 +165,16 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
     },
   };
   const output = await lint(files, { ...io, run }, checked);
-  await spelling(files, { ...io, run }, checked);
-  if (output === undefined && (!settings.all || notices.length === 0)) return;
-  const report = `${output ?? ""}${settings.all ? notices.join("\n") : ""}`;
-  return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : "Fix the lint errors, run `node ~/.claude/hooks/lint-code/repository.ts --changed` to check again, then stop. Report any remaining failures.\n"}`;
+  const spelled = await spelling(files, { ...io, run }, checked);
+  if (output === undefined && !spelled && (!settings.all || notices.length === 0)) return;
+  const report = `${output ?? ""}${spelled ?? ""}${settings.all ? notices.join("\n") : ""}`;
+  return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : `${output === undefined ? "" : "Fix the lint errors. "}Run \`node ~/.claude/hooks/lint-code/repository.ts --changed\` to check again, then stop. Report any remaining failures.\n`}`;
 }
 
 /**
  * The files to check in the repository at root: changed and untracked files, or with
  * settings.all every tracked and untracked file. Only regular files, and outside the temp folders
- * unless settings.all. lint takes the files that have a linter, and the spelling report takes
+ * unless settings.all. lint takes the files that have a linter, and the spelling check takes
  * all of them. `io.run` runs in root.
  */
 async function select(root: string, io: Io, settings: Settings): Promise<string[]> {

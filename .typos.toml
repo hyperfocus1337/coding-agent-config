@@ -1,10 +1,11 @@
-# Words that typos reports and that are correct in this repository. The spelling report of the
-# lint-code hook reads this file: dot_claude/hooks/lint-code/docs/linters/typos.md.
+# Words that typos reports and that are correct only in this repository. Words that are correct in
+# any repository go in dot_claude/hooks/lint-code/config/spelling.toml.tmpl. The spelling check of
+# the lint-code hook reads both: dot_claude/hooks/lint-code/docs/linters/typos.md.
+[default]
+# The example of a short fragment in docs/linters/typos.md of lint-code.
+extend-ignore-re = ['`ot`', '\\\| ot']
+
 [default.extend-words]
-# Azure Kubernetes Service, in the command `az aks delete`.
-aks = "aks"
-# The company that owns Harper.
-automattic = "automattic"
 # Partial input that a test types: `/git:commit:conver` and `/hel`. The tests of the spelling
 # report also use `hel` as their finding.
 conver = "conver"

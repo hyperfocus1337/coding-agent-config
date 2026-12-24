@@ -1,0 +1,12 @@
+# Words that typos reports and that are correct in any repository. The lint-code hook passes this
+# file to typos in each repository, together with the .typos.toml of that repository.
+# Source: {{ joinPath .chezmoi.sourceDir "dot_claude/hooks/lint-code/config/spelling.toml.tmpl" }}
+# Edit the source, not the deployed file, then run in the folder of the source repository:
+#   just chezmoi ~/.claude/hooks/lint-code/config/spelling.toml
+[default.extend-words]
+# Azure Kubernetes Service, in the command `az aks delete`.
+aks = "aks"
+# The company that owns Harper.
+automattic = "automattic"
+# The Python package with the root certificates.
+certifi = "certifi"

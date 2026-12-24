@@ -341,21 +341,27 @@ try {
   const rerun = changedOnly(repo);
   assert.equal(rerun.status, 1);
   assert.ok(rerun.stderr.includes("space é.py"));
-  // A spelling finding is a report: it does not block, and it goes with the lint errors.
+  // A spelling finding asks for one correction, also with lint errors. The next stop reports it.
   const typo = "README.md:1:1: error: `hel` should be `help`";
   const spelled = command({}, { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" });
-  assert.equal(spelled.status, 0, spelled.stderr);
-  assert.equal(spelled.stderr, "");
-  assert.ok(JSON.parse(spelled.stdout).systemMessage.includes(`Spelling report from typos`));
-  assert.ok(JSON.parse(spelled.stdout).systemMessage.includes(typo));
+  assert.equal(spelled.status, 2);
+  assert.ok(spelled.stderr.includes(typo) && spelled.stderr.includes("Decide for each"));
+  assert.ok(!spelled.stderr.includes("Fix the lint errors"));
+  const respelled = command(
+    { stop_hook_active: true },
+    { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" },
+  );
+  assert.equal(respelled.status, 0, respelled.stderr);
+  assert.ok(JSON.parse(respelled.stdout).systemMessage.includes(typo));
+  assert.ok(!respelled.stdout.includes("Decide for each"));
   const both = command({}, { FAKE_TYPOS: typo });
   assert.equal(both.status, 2);
-  assert.ok(both.stderr.includes("Lint errors:") && both.stderr.includes(typo));
+  assert.ok(both.stderr.includes("Fix the lint errors") && both.stderr.includes(typo));
   for (const vars of [
     { AGENT_HOOKS_DISABLE: "lint-code.ruff,lint-code.typos" },
     { AGENT_HOOKS_DISABLE: "lint-code.ruff", CLAUDE_LINT_DISABLE: "spell" },
   ] as Record<string, string>[])
-    assert.equal(command({}, { FAKE_TYPOS: typo, ...vars }).stdout, "");
+    assert.equal(command({}, { FAKE_TYPOS: typo, ...vars }).status, 0);
   // The explicit full check fails on a finding, and the repo key turns typos off.
   const fullTypo = (key: string) => {
     git("config", "agent-hook.lint-code.ruff", "false");

@@ -1,6 +1,6 @@
 # lint-code
 
-Checks changed and untracked source files when the agent is about to stop. Lint errors give the model one automatic correction opportunity. A final verification reports remaining failures without requesting another correction. A spelling report of the same files asks for no correction. Formatters still run after edits.
+Checks changed and untracked source files when the agent is about to stop. Lint errors give the model one automatic correction opportunity. A final verification reports remaining failures without requesting another correction. Spelling findings in the changed lines go with the lint errors, and the model fixes or accepts each word. Formatters still run after edits.
 
 | Agent                 | Adapter                                                                                    | Loaded by                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -26,9 +26,9 @@ A file without an extension goes to shellcheck when its first line is a `sh`, `b
 
 `.tfvars` and prose get no linter. [`lint-prose`](../lint-prose/README.md) remains separate.
 
-### Spelling report
+### Spelling
 
-`typos --format brief --force-exclude` reads every selected file in one run, also a file that has no linter in the table, such as `.toml`, `.json`, or a `Justfile`. A finding is a notice and not a lint error, so the model gets no correction request for it. A repository accepts a word in its `.typos.toml`. See [Spelling](docs/linters/typos.md).
+`typos --format brief --force-exclude` reads every selected file in one run, also a file that has no linter in the table, such as `.toml`, `.json`, or a `Justfile`. The hook sends the findings on changed lines to the model, which fixes a mistake or accepts a correct word. A word that is correct in any repository goes in `config/spelling.toml.tmpl`, and a word of one repository goes in its `.typos.toml`. See [Spelling](docs/linters/typos.md).
 
 Linters with their own configuration or routing have a page in `docs/linters/`, see [Docs](#docs).
 
@@ -62,7 +62,7 @@ The correction message of the stop hook names this command, so the model can che
 
 ## Correction and verification
 
-Initial lint errors instruct the model to fix the errors and to run `repository.ts --changed`. Missing tools, timeouts, and adapter exceptions instead produce coverage notices without requesting correction. The spelling report is a notice of the same kind. Notices for the same unavailable tool and reason are deduplicated within a check.
+Initial lint errors instruct the model to fix the errors and to run `repository.ts --changed`. Spelling findings instruct it to fix or accept each word. Missing tools, timeouts, and adapter exceptions instead produce coverage notices without requesting correction. Notices for the same unavailable tool and reason are deduplicated within a check.
 
 Pi combines lint and type-check findings at the same boundary. It verifies after all automatic processing ends. Claude Code, Codex, and omp verify when `stop_hook_active` is true. Final failures are reports only, never another automatic correction request.
 
@@ -115,7 +115,7 @@ Run `node test/check.ts` from this directory, or `just hooks-check` from the rep
 | [Terraform](docs/linters/tflint.md)      | tflint: module directory and configuration                                      |
 | [Markdown](docs/linters/markdown.md)     | rumdl: the 17 rules it runs and why the other rules stay off                    |
 | [Org tables](docs/linters/org-tables.md) | awk: the 2 kinds of damaged table row it reports, and the rows it leaves        |
-| [Spelling](docs/linters/typos.md)        | typos: where a finding goes, and how a repository accepts a word                |
+| [Spelling](docs/linters/typos.md)        | typos: how the model decides on a finding, and where an accepted word goes      |
 
 ### Hook
 

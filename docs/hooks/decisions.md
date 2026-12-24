@@ -141,6 +141,16 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 **Cost:** one more tool to install on the host, in the sandbox image, and in the cloud bootstrap. Each stop with a changed file starts 1 more process and does 1 more `git config` read. A repository with words to accept needs a `.typos.toml`.
 
+## The model fixes or accepts each spelling finding
+
+**Decision:** on 2026-12-23, a `typos` finding asks the model for one correction, which replaces the notice of the [entry above](#typos-reports-spelling-and-asks-for-no-correction). The model fixes a mistake, accepts a correct word, or asks the user. Only lines that differ from HEAD count.
+
+A word that is correct in any repository goes in `config/spelling.toml.tmpl` of `lint-code`, and a word of one repository goes in its committed `.typos.toml`. **Rejected:** an uncommitted file in each repository, because a clone, the sandbox, and a cloud session do not get it.
+
+**Why:** the user had to process each report by hand, and old findings came back at each stop. The model reads the context, which `typos --write-changes` does not.
+
+**Cost:** one more model turn for a stop with a finding, and 1 `git diff` for each file with a finding. The model can accept a real mistake, which the diff of the word list shows.
+
 ## track-session-changes runs as a mod
 
 **Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md).
