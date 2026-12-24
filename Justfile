@@ -234,12 +234,12 @@ bootstrap-check:
 bootstrap-test:
     "{{ SCRIPTS }}/cloud/check.sh" --bootstrap
 
-# Run the shared tool installer in amd64 and arm64 Docker containers before you push new pins.
+# Run the shared tool installer in amd64 and arm64 Docker containers, or only for the given platforms: `just cloud-tools-check linux/arm64`. CI runs it for each pull request that changes the pins.
 [group('cloud')]
-cloud-tools-check:
-    "{{ SCRIPTS }}/cloud/check.sh"
+cloud-tools-check *PLATFORMS:
+    "{{ SCRIPTS }}/cloud/check.sh" {{ PLATFORMS }}
 
-# Set the templates/bootstrap/tools/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format and run cloud-tools-check. Needs docker.
+# Set the templates/bootstrap/tools/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format.
 [group('cloud')]
 cloud-tools-bump:
     "{{ SCRIPTS }}/cloud/bump.sh"

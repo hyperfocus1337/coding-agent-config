@@ -21,9 +21,9 @@ just bootstrap-test
 
 This runs both entry points twice on the Docker host's architecture. A disposable container uses separate home directories and a local Git repository built from your working tree. It downloads the real tools and APM skills. The container has no Claude CLI, so [check Context7](#check-the-setup-script) in a Claude Code session.
 
-[GitHub Actions](../../../.github/workflows/bootstrap.yml) runs both recipes on native AMD64 and ARM64 runners for bootstrap changes. You can also start the workflow manually.
+[GitHub Actions](../../../.github/workflows/bootstrap.yml) runs `just bootstrap-check`, `just bootstrap-test`, and `just cloud-tools-check` on native AMD64 and ARM64 runners for bootstrap changes. You can also start the workflow manually.
 
-After changing the mise installation steps, tool pins, or locks, also check both platforms with release lookups blocked.
+After changing the mise installation steps, tool pins, or locks, open a pull request: the workflow also installs the tools with release lookups blocked. To run that check on your own machine for both platforms:
 
 ```bash
 just cloud-tools-check

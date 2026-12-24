@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Set the templates/bootstrap/tools/mise.toml pins to the host versions: each tool that the
 # mise config in the chezmoi source also pins (mise-bump bumps it each month), and
-# chezmoi from `chezmoi --version`. Then lock in the newest lockfile format and
-# run check.sh. Review, commit, and push the change yourself. Needs docker.
+# chezmoi from `chezmoi --version`. Then lock in the newest lockfile format. Review and commit the
+# change yourself, and push it as a pull request: .github/workflows/bootstrap.yml tests the pins
+# with check.sh before they reach main, where cloud sessions read them.
 # With --check it only prints the pins that differ from the host, and changes nothing.
 set -euo pipefail
 
@@ -78,11 +79,10 @@ if [[ "$check" == 1 ]]; then
   exit 0
 fi
 
-# --- Lock and check ---
+# --- Lock ---
 # --upgrade uses the host lockfile format. check.sh tests it with the pinned cloud mise.
 # macos-arm64: mise.lock also has the host platform. A lock without it leaves the old version of
 # a bumped tool in the file as a second entry.
 (cd "$TOOLS" && mise lock --upgrade --platform linux-x64,linux-arm64,macos-arm64)
-"$HERE/check.sh"
-echo "cloud-tools-bump: check passed. Review, commit, and push:"
+echo "cloud-tools-bump: locked. Commit to a branch and open a pull request, which tests the pins:"
 git -C "$REPO" status --short -- "$TOOLS"

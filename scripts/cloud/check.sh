@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run both entry points natively or check the tool installer on both Linux architectures.
+# Run both entry points natively (--bootstrap), or check the tool installer on the given platforms,
+# by default linux/amd64 and linux/arm64.
 set -euo pipefail
 
 bootstrap="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../templates/bootstrap" && pwd)"
@@ -27,7 +28,8 @@ if [[ ${1:-} == --bootstrap ]]; then
 fi
 
 options+=(-u node -v "$bootstrap:/bootstrap:ro")
-for platform in linux/amd64 linux/arm64; do
+[[ $# -gt 0 ]] || set -- linux/amd64 linux/arm64
+for platform in "$@"; do
   echo "==> $platform"
   docker run --platform "$platform" "${options[@]}" \
     --add-host api.github.com:0.0.0.0 --add-host mise-versions.jdx.dev:0.0.0.0 \
