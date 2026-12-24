@@ -16,9 +16,9 @@ Type check failed. For missing imports, first verify the project configuration, 
 
 `command.ts` uses these exit codes:
 
-- **0:** no errors, a skip, or a stop that the loop guard lets pass. The hook prints nothing, or a `systemMessage` with the coverage notices.
+- **0 with a block:** a checker found errors. The hook prints `{"decision":"block","reason":"<errors>"}` on stdout, and the stop is blocked. [Why not exit code 2](../internals/implementation.md#why-a-json-block-and-not-exit-code-2) gives the reason.
+- **0 without a block:** no errors, a skip, or a stop that the loop guard lets pass. The hook prints nothing, or a `systemMessage` with the coverage notices.
 - **1:** a bad payload. The stop is not blocked.
-- **2:** a checker found errors. The stop is blocked, except when Claude Code reads the errors as a missing hook, see [Failure behavior](failures.md).
 
 ## What you see
 

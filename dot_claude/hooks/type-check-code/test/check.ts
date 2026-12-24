@@ -63,6 +63,7 @@ echo pyrefly >>"$FAKE_LOG"
 case "\${FAKE_PYREFLY:-pass}" in
 fail) echo "pyrefly error in $PWD"; exit 1 ;;
 missing) cat "$FAKE_MISSING_IMPORTS" >&2; exit 1 ;;
+interpreter) echo "pyrefly error in $PWD"; echo "No such file or directory (os error 2)" >&2; exit 1 ;;
 nomatch) echo " WARN No Python files matched pattern(s)" >&2; exit 1 ;;
 esac
 exit 0
@@ -82,7 +83,7 @@ const env = {
   FAKE_PYREFLY: "fail",
 };
 
-/** Runs command.ts on a Stop payload; returns the exit code and output. */
+/** Runs command.ts on a Stop payload; returns the exit code, the output, and the block reason. */
 function run(cwd: string, extra: object = {}, vars: Record<string, string> = {}) {
   fs.rmSync(log, { force: true });
   const ran = spawnSync(process.execPath, [`${hook}/command.ts`], {
@@ -96,18 +97,28 @@ function run(cwd: string, extra: object = {}, vars: Record<string, string> = {})
     encoding: "utf8",
     env: { ...env, ...vars },
   });
-  return { status: ran.status, out: ran.stdout + ran.stderr };
+  const { decision, reason } = ran.stdout.startsWith("{") ? JSON.parse(ran.stdout) : {};
+  return {
+    status: ran.status,
+    out: ran.stdout + ran.stderr,
+    stderr: ran.stderr,
+    reason: decision === "block" ? (reason as string) : undefined,
+  };
 }
+/** Checks that the stop is blocked with each text of `holds`, or passes with no output. */
 async function expect(
   what: string,
   ran: ReturnType<typeof run>,
-  status: number,
+  outcome: "blocks" | "passes",
   ...holds: string[]
 ) {
   await check(what, () => {
-    assert.equal(ran.status, status, ran.out);
-    for (const text of holds) assert.ok(ran.out.includes(text), `output does not hold '${text}'`);
-    if (!holds.length) assert.equal(ran.out, "");
+    // Exit 0 also for a block: see the case "No such file or directory" below.
+    assert.equal(ran.status, 0, ran.out);
+    if (outcome === "passes") return assert.equal(ran.out, "");
+    assert.equal(ran.stderr, "");
+    assert.ok(ran.reason, `no block: ${ran.out}`);
+    for (const text of holds) assert.ok(ran.reason.includes(text), `reason lacks '${text}'`);
   });
 }
 
@@ -140,36 +151,36 @@ const pyreflyFailed =
 
 // --- tsc ---
 fresh();
-await expect("no change starts no checker", run(repo), 0);
+await expect("no change starts no checker", run(repo), "passes");
 fresh({ ...tsconfig, "a.md": "" });
-await expect("a change with no .ts or .py file starts no checker", run(repo), 0);
+await expect("a change with no .ts or .py file starts no checker", run(repo), "passes");
 fresh({ "src/old.ts": "let x = 2;\n" });
-await expect("a .ts file without tsconfig.json starts no tsc", run(repo), 0);
+await expect("a .ts file without tsconfig.json starts no tsc", run(repo), "passes");
 fresh(editedTs);
 await expect(
   "a changed .ts file with errors blocks",
   run(repo),
-  2,
+  "blocks",
   `tsc error in ${repo}\n${tscFailed}\n`,
 );
 await check("a changed .ts file starts tsc only", () => assert.equal(started(), "tsc\n"));
 for (const name of ["new.tsx", "new.mts", "new.cts", "types.d.ts"]) {
   fresh({ ...tsconfig, [name]: "" });
-  await expect(`an untracked ${name} file starts tsc`, run(repo), 2, tscFailed);
+  await expect(`an untracked ${name} file starts tsc`, run(repo), "blocks", tscFailed);
 }
 fresh({ ...tsconfig, "src/é.ts": "" });
-await expect("a path that git quotes still counts for tsc", run(repo), 2, tscFailed);
+await expect("a path that git quotes still counts for tsc", run(repo), "blocks", tscFailed);
 fresh(editedTs);
-await expect("tsc that passes does not block", run(repo, {}, { FAKE_TSC: "pass" }), 0);
+await expect("tsc that passes does not block", run(repo, {}, { FAKE_TSC: "pass" }), "passes");
 await check("tsc that passes: it started", () => assert.equal(started(), "tsc\n"));
 fresh(tsconfig);
 fs.rmSync(`${repo}/src/old.ts`);
-await expect("a deleted .ts file starts no tsc", run(repo), 0);
+await expect("a deleted .ts file starts no tsc", run(repo), "passes");
 fresh(editedTs);
 await expect(
   "tsc runs from the root, not the session folder",
   run(`${repo}/src`),
-  2,
+  "blocks",
   `tsc error in ${repo}\n`,
 );
 
@@ -178,35 +189,49 @@ fresh(editedPy);
 await expect(
   "a changed .py file with errors blocks",
   run(repo),
-  2,
+  "blocks",
   `pyrefly error in ${repo}\n${pyreflyFailed}\n`,
 );
 await check("a changed .py file starts pyrefly only", () => assert.equal(started(), "pyrefly\n"));
 await check("missing imports preserve diagnostics and give setup guidance", () => {
   const ran = run(repo, {}, { FAKE_PYREFLY: "missing" });
-  assert.equal(ran.status, 2);
-  assert.equal(ran.out, `${missingImports}${pyreflyFailed}\n`);
+  assert.equal(ran.reason, `${missingImports}${pyreflyFailed}\n`);
+});
+// Claude Code takes exit code 2 with this text on stderr for a hook script that does not exist,
+// and lets the stop pass. pyrefly prints it when its configured interpreter does not exist.
+await check("errors with 'No such file or directory' block with exit 0 and JSON", () => {
+  const ran = run(repo, {}, { FAKE_PYREFLY: "interpreter" });
+  assert.equal(ran.status, 0, ran.out);
+  assert.equal(ran.stderr, "");
+  assert.equal(
+    ran.reason,
+    `pyrefly error in ${repo}\nNo such file or directory (os error 2)\n${pyreflyFailed}\n`,
+  );
 });
 fresh({ "new.py": "y = 1\n" });
-await expect("an untracked .py file starts pyrefly", run(repo), 2, pyreflyFailed);
+await expect("an untracked .py file starts pyrefly", run(repo), "blocks", pyreflyFailed);
 fresh({ "src/é.py": "y = 1\n" });
-await expect("a path that git quotes still counts for pyrefly", run(repo), 2, pyreflyFailed);
+await expect("a path that git quotes still counts for pyrefly", run(repo), "blocks", pyreflyFailed);
 fresh(editedPy);
-await expect("pyrefly that passes does not block", run(repo, {}, { FAKE_PYREFLY: "pass" }), 0);
+await expect(
+  "pyrefly that passes does not block",
+  run(repo, {}, { FAKE_PYREFLY: "pass" }),
+  "passes",
+);
 await check("pyrefly that passes: it started", () => assert.equal(started(), "pyrefly\n"));
 await expect(
   "pyrefly that matches no files does not block",
   run(repo, {}, { FAKE_PYREFLY: "nomatch" }),
-  0,
+  "passes",
 );
 fresh();
 fs.rmSync(`${repo}/src/old.py`);
-await expect("a deleted .py file starts no pyrefly", run(repo), 0);
+await expect("a deleted .py file starts no pyrefly", run(repo), "passes");
 fresh(editedPy);
 await expect(
   "pyrefly runs from the root, not the session folder",
   run(`${repo}/src`),
-  2,
+  "blocks",
   `pyrefly error in ${repo}\n`,
 );
 
@@ -215,63 +240,76 @@ fresh({ ...editedTs, ...editedPy });
 await expect(
   "both checkers report, tsc first",
   run(repo),
-  2,
+  "blocks",
   `tsc error in ${repo}\n${tscFailed}\npyrefly error in ${repo}\n${pyreflyFailed}\n`,
 );
 await expect(
   "a checker that passes leaves the errors of the other",
   run(repo, {}, { FAKE_TSC: "pass" }),
-  2,
+  "blocks",
   `pyrefly error in ${repo}\n${pyreflyFailed}\n`,
 );
 await check("the checkers run in parallel", () => {
   const ran = run(repo, {}, { FAKE_TSC: "slow" });
-  assert.equal(ran.status, 2, ran.out);
+  assert.ok(ran.reason, ran.out);
   // Either checker can start first. In sequence, pyrefly would start after "tsc end".
   const lines = started().trim().split("\n");
   assert.deepEqual([lines.slice(0, 2).sort(), lines[2]], [["pyrefly", "tsc"], "tsc end"]);
 });
 
 // --- Skips ---
-await expect("stop_hook_active lets the stop pass", run(repo, { stop_hook_active: true }), 0);
+await expect(
+  "stop_hook_active lets the stop pass",
+  run(repo, { stop_hook_active: true }),
+  "passes",
+);
 await expect(
   "AGENT_HOOKS_DISABLE that names the hook lets the stop pass",
   run(repo, {}, { AGENT_HOOKS_DISABLE: "lint-code,type-check-code" }),
-  0,
+  "passes",
 );
 await expect(
   "AGENT_HOOKS_DISABLE that names one checker skips only that checker",
   run(repo, {}, { AGENT_HOOKS_DISABLE: "lint-code type-check-code.tsc" }),
-  2,
+  "blocks",
   `pyrefly error in ${repo}\n${pyreflyFailed}\n`,
 );
 await check("AGENT_HOOKS_DISABLE that names one checker: the other starts", () =>
   assert.equal(started(), "pyrefly\n"),
 );
 git(repo, "config", "agent-hook.type-check-code.enabled", "false");
-await expect("git config that turns the hook off lets the stop pass", run(repo), 0);
+await expect("git config that turns the hook off lets the stop pass", run(repo), "passes");
 git(repo, "config", "--unset", "agent-hook.type-check-code.enabled");
 git(repo, "config", "agent-hook.type-check-code.pyrefly", "false");
 await expect(
   "git config that turns one checker off skips only that checker",
   run(repo),
-  2,
+  "blocks",
   `tsc error in ${repo}\n${tscFailed}\n`,
 );
 git(repo, "config", "agent-hook.type-check-code.pyrefly", "banana");
-await expect("a value that is not a boolean keeps the checker on", run(repo), 2, pyreflyFailed);
+await expect(
+  "a value that is not a boolean keeps the checker on",
+  run(repo),
+  "blocks",
+  pyreflyFailed,
+);
 git(repo, "config", "--unset", "agent-hook.type-check-code.pyrefly");
 const gitDir = process.env.PATH?.split(":").find((dir) => fs.existsSync(`${dir}/git`));
-await expect("missing checkers are skipped", run(repo, {}, { PATH: `${gitDir}:/usr/bin:/bin` }), 0);
+await expect(
+  "missing checkers are skipped",
+  run(repo, {}, { PATH: `${gitDir}:/usr/bin:/bin` }),
+  "passes",
+);
 write(`${tmp}/plain/a.ts`, "");
 write(`${tmp}/plain/a.py`, "x = 1\n");
 write(`${tmp}/plain/tsconfig.json`, "{}\n");
-await expect("a folder outside git is skipped", run(`${tmp}/plain`), 0);
+await expect("a folder outside git is skipped", run(`${tmp}/plain`), "passes");
 const first = `${tmp}/first`;
 write(`${first}/a.ts`, "");
 write(`${first}/tsconfig.json`, "{}\n");
 git(first, "init", "-q");
-await expect("before the first commit, untracked files count", run(first), 2, tscFailed);
+await expect("before the first commit, untracked files count", run(first), "blocks", tscFailed);
 
 // --- pi.ts, with a stub ---
 

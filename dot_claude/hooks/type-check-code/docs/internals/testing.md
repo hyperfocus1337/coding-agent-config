@@ -32,13 +32,14 @@ The check writes its fixtures to a new folder under the temp folder, and removes
 
 The stand-in checkers log each start to the file in `FAKE_LOG`. `FAKE_TSC` and `FAKE_PYREFLY` set what they do:
 
-| Value     | `tsc`                                   | `pyrefly`                                   |
-| --------- | --------------------------------------- | ------------------------------------------- |
-| `fail`    | Prints `tsc error in <folder>`, exits 2 | Prints `pyrefly error in <folder>`, exits 1 |
-| `slow`    | Waits 1 s, logs `tsc end`, then fails   | Not used                                    |
-| `missing` | Not used                                | Prints two missing-import errors, exits 1   |
-| `nomatch` | Not used                                | Prints `No Python files matched`, exits 1   |
-| `pass`    | Exits 0                                 | Exits 0                                     |
+| Value         | `tsc`                                   | `pyrefly`                                               |
+| ------------- | --------------------------------------- | ------------------------------------------------------- |
+| `fail`        | Prints `tsc error in <folder>`, exits 2 | Prints `pyrefly error in <folder>`, exits 1             |
+| `slow`        | Waits 1 s, logs `tsc end`, then fails   | Not used                                                |
+| `missing`     | Not used                                | Prints two missing-import errors, exits 1               |
+| `nomatch`     | Not used                                | Prints `No Python files matched`, exits 1               |
+| `interpreter` | Not used                                | Fails as `fail`, and prints `No such file or directory` |
+| `pass`        | Exits 0                                 | Exits 0                                                 |
 
 The default of both is `fail`, so exit 0 with no output also means that no checker started.
 
@@ -47,7 +48,7 @@ The default of both is `fail`, so exit 0 with no output also means that no check
 | Group     | Cases                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `tsc`     | No change, or a change with no `.ts` or `.py` file, starts no checker. A `.ts` file with no `tsconfig.json` starts no `tsc`. A changed `.ts` file blocks with the errors and the advice, and starts `tsc` only. An untracked `.tsx`, `.mts`, `.cts`, and `.d.ts` file each start `tsc`. A path that git quotes counts. A `tsc` that passes does not block. A deleted `.ts` file starts no `tsc`. From `src/`, `tsc` runs at the root.      |
-| `pyrefly` | A changed `.py` file blocks with the errors and the advice, and starts `pyrefly` only. Missing-import errors stay whole. An untracked `.py` file and a path that git quotes count. A `pyrefly` that passes, or that matches no files, does not block. A deleted `.py` file starts no `pyrefly`. From `src/`, `pyrefly` runs at the root.                                                                                                   |
+| `pyrefly` | A changed `.py` file blocks with the errors and the advice, and starts `pyrefly` only. Missing-import errors stay whole. Errors with `No such file or directory` block with exit code 0 and JSON. An untracked `.py` file and a path that git quotes count. A `pyrefly` that passes, or that matches no files, does not block. A deleted `.py` file starts no `pyrefly`. From `src/`, `pyrefly` runs at the root.                          |
 | Both      | Both checkers report, `tsc` first. A checker that passes leaves the errors of the other. With a slow `tsc`, `pyrefly` starts before `tsc` ends, so the checkers run in parallel.                                                                                                                                                                                                                                                           |
 | Skips     | `stop_hook_active` lets the stop pass. `AGENT_HOOKS_DISABLE` that names the hook lets the stop pass, and `type-check-code.tsc` skips only `tsc`. `agent-hook.type-check-code.enabled false` lets the stop pass, `agent-hook.type-check-code.pyrefly false` skips only `pyrefly`, and a value that is not a boolean keeps it on. Missing checkers and a folder outside git are skipped. Before the first commit, the untracked files count. |
 | `pi.ts`   | A stub Pi keeps the `agent_before_settle` and `agent_settled` handlers. Findings preserve earlier entries, have the custom type `type-check-code`, and request one continuation. Correction boundaries skip checking. Settlement resets the guard. Aborted or failed runs start nothing.                                                                                                                                                   |
