@@ -26,7 +26,8 @@ node test/check.ts
   - A `false` in an included file, which stands in for `~/.config/git/config`, gets a `true` in the global file, and the included file stays as it is.
   - With both `~/.gitconfig` and `~/.config/git/config`, `--global` turns on a hook that the second file turns off.
   - A flip works both ways on a key that a file sets twice. A key in an included file of the repository or in the config of a worktree has the scope `(repo)`.
-  - A write that fails part way in `--repo all` returns the git config after it.
+  - `--global` starts from the global values, also when the environment or the repository hides them.
+  - A write that fails part way in `--repo all` returns the git config after it. A failed write of an explicit `true` prints `Not changed:`.
   - A global write that a repository key overrides says so.
   - `--repo` outside a repository prints `Not changed:`. A value that is not a boolean keeps the name on.
 

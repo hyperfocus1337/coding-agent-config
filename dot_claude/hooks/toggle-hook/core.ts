@@ -117,40 +117,33 @@ function names(value: string | undefined): string[] {
 }
 
 /**
- * The git config of the session folder for each name of NAMES. One
- * `git config --get` for each key, as the hooks read it, and one list of the
- * keys with their git scope. The git scopes `local` and `worktree`, also for a
- * file that they include, are the repository. A folder outside git has no
- * repository keys. With `--global`, only the file that
- * `git config --global` reads.
+ * The git config of the session folder for each name of NAMES: `config` as
+ * the hooks read it, and `global` with only the values outside the repository
+ * and the environment. One `git config --get-all` for each key gives its
+ * values with their git scopes, and the last value wins. The git scopes
+ * `local` and `worktree`, also for a file that they include, are the
+ * repository.
  */
-export async function readConfig(git: Git, only?: "--global"): Promise<Config> {
-  // A read of one file follows an include only with --includes. The hooks
-  // read all files, which follows each include.
-  const level = only ? [only, "--includes"] : [];
-  const [here, ...values] = await Promise.all([
-    only
-      ? undefined
-      : git(["config", "--show-scope", "--name-only", "--get-regexp", "^agent-hook\\."]),
-    ...NAMES.map((name) => git(["config", ...level, "--type=bool", "--get", key(name)])),
-  ]);
-  // One `<scope>\t<key>` line for each value. The last value of a key wins.
-  const scopes = new Map<string, string>();
-  for (const line of here?.exitCode === 0 ? here.stdout.split("\n") : []) {
-    const [scope = "", name = ""] = line.split("\t");
-    scopes.set(name, scope);
-  }
+async function readScopes(git: Git): Promise<{ config: Config; global: Config }> {
+  const values = await Promise.all(
+    NAMES.map((name) => git(["config", "--show-scope", "--type=bool", "--get-all", key(name)])),
+  );
   const config: Config = new Map();
+  const global: Config = new Map();
   NAMES.forEach((name, i) => {
-    const value = values[i]?.stdout.trim();
-    if (value === "true" || value === "false")
-      config.set(name, {
-        on: value === "true",
-        scope: /^(local|worktree)$/.test(scopes.get(key(name)) ?? "") ? "repo" : "global",
-      });
+    // One `<scope>\t<value>` line for each value.
+    for (const line of values[i]?.stdout.split("\n").filter(Boolean) ?? []) {
+      const [from = "", value] = line.split("\t");
+      const on = value === "true";
+      config.set(name, { on, scope: /^(local|worktree)$/.test(from) ? "repo" : "global" });
+      if (/^(system|global)$/.test(from)) global.set(name, { on, scope: "global" });
+    }
   });
-  return config;
+  return { config, global };
 }
+
+/** The git config of the session folder, as the hooks read it. */
+export const readConfig = async (git: Git): Promise<Config> => (await readScopes(git)).config;
 
 /** The text for a name that is not a guard and not in `known`. */
 function unknown(name: string, known: string[]): string | undefined {
@@ -296,7 +289,8 @@ export async function command(
   git: Git,
   global?: string,
 ): Promise<{ value: string | undefined; text: string; config: Config }> {
-  const before = await readConfig(git);
+  const read = await readScopes(git);
+  const before = read.config;
   const [option, ...rest] = args.trim().split(/\s+/);
   const scope: Scope | undefined =
     option === "--repo" ? "repo" : option === "--global" ? "global" : undefined;
@@ -304,17 +298,18 @@ export async function command(
   const name = rest.join(" ");
   // No name lists the state that the hooks see.
   if (!name) return { ...toggle(current, "", before), config: before };
-  // With both ~/.gitconfig and ~/.config/git/config, `git config --global`
-  // reads only the first. `before` has each global value that the hooks use.
-  const basis =
-    scope === "global"
-      ? new Map([
-          ...(await readConfig(git, "--global")),
-          ...[...before].filter(([, set]) => set.scope === "global"),
-        ])
-      : before;
-  const { writes, text } = toggleConfig(current, name, basis, scope);
+  // A global flip starts from the global values, also when the repository or
+  // the environment hides them.
+  const seen = (state: { config: Config; global: Config }) =>
+    scope === "global" ? state.global : state.config;
+  const { writes, text } = toggleConfig(current, name, seen(read), scope);
   const level = scope === "repo" ? ["--local"] : global ? ["--file", global] : ["--global"];
+  const failed = async (name: string) => ({
+    value: current,
+    text: `Not changed: git config failed for ${name}.${scope === "repo" ? " --repo needs a git repository." : ""}`,
+    // With `all`, the writes before this one stay.
+    config: await readConfig(git),
+  });
   for (const { name, on } of writes) {
     // A name back on loses its key, so that the git config stays clean.
     // The -all forms also change a key that the file sets more than once.
@@ -323,35 +318,29 @@ export async function command(
     // --local fails outside a git repository. --unset-all exits 5 when the scope
     // does not set the key.
     if (ran?.exitCode !== 0 && !(argv[0] === "--unset-all" && ran?.exitCode === 5))
-      return {
-        value: current,
-        text: `Not changed: git config failed for ${name}.${scope === "repo" ? " --repo needs a git repository." : ""}`,
-        // With `all`, the writes before this one stay.
-        config: await readConfig(git),
-      };
+      return failed(name);
   }
   // A key in another file, such as ~/.config/git/config or a file that the
   // repository includes, can still keep a name from the state it should have.
-  // A value written in the scope wins over it, but not a global value over
-  // the repository.
+  // A value written in the scope wins over it.
   const missed = (config: Config) => writes.filter(({ name, on }) => gitOn(name, config) !== on);
-  let after = await readConfig(git);
-  const outside = missed(after).filter(
-    ({ name }) => scope === "repo" || after.get(name)?.scope === "global",
-  );
+  let after = await readScopes(git);
+  const outside = missed(seen(after));
   if (outside.length) {
-    for (const { name, on } of outside)
-      await git(["config", ...level, "--replace-all", key(name), String(on)]);
-    after = await readConfig(git);
+    for (const { name, on } of outside) {
+      const ran = await git(["config", ...level, "--replace-all", key(name), String(on)]);
+      if (ran?.exitCode !== 0) return failed(name);
+    }
+    after = await readScopes(git);
   }
   // A global write cannot win over the repository.
-  const kept = missed(after).map(({ name }) => name);
+  const kept = missed(after.config).map(({ name }) => name);
   return {
     value: current,
     text: kept.length
       ? `${text} This repository overrides ${kept.join(", ")}: use /toggle-hook --repo.`
       : text,
-    config: after,
+    config: after.config,
   };
 }
 

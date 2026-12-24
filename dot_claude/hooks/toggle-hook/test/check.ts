@@ -333,6 +333,47 @@ await check("command: a worktree key is the repo scope", async () => {
   await git(["config", "--worktree", "agent-hook.lint-code.enabled", "false"]);
   assert.deepEqual((await command(undefined, "", git)).config, cfg(["lint-code", false, "repo"]));
 });
+await check("command: --global all ignores a value of the environment", async () => {
+  const git = await newRepo("environment");
+  await git(["config", "--global", "agent-hook.lint-code.enabled", "false"]);
+  const inEnvironment = gitIn(`${tmp}/environment`, {
+    ...env,
+    GIT_CONFIG_GLOBAL: `${tmp}/environment.gitconfig`,
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: "agent-hook.lint-code.enabled",
+    GIT_CONFIG_VALUE_0: "true",
+  });
+  const { text } = await command(undefined, "--global all", inEnvironment);
+  assert.equal(text, "All hooks are on in the global git config.");
+  assert.deepEqual(offIn((await command(undefined, "", git)).config), []);
+});
+/** A repository whose global config includes a file that turns lint-code off. */
+const newIncluding = async (name: string): Promise<Git> => {
+  const git = await newRepo(name);
+  const included = `${tmp}/${name}.included`;
+  fs.writeFileSync(included, '[agent-hook "lint-code"]\n\tenabled = false\n');
+  await git(["config", "--global", "include.path", included]);
+  return git;
+};
+await check("command: --global writes a value that the repository hides", async () => {
+  const git = await newIncluding("hidden");
+  await git(["config", "agent-hook.lint-code.enabled", "false"]);
+  const { text } = await command(undefined, "--global lint-code", git);
+  assert.equal(
+    text,
+    "lint-code is on in the global git config. This repository overrides lint-code: use /toggle-hook --repo.",
+  );
+  await git(["config", "--unset", "agent-hook.lint-code.enabled"]);
+  assert.deepEqual(offIn((await command(undefined, "", git)).config), []);
+});
+await check("command: a failed write of an explicit value says so", async () => {
+  const git = await newIncluding("locked");
+  const locked: Git = async (args) =>
+    args.at(-1) === "true" ? { exitCode: 255, stdout: "" } : git(args);
+  const { text, config } = await command(undefined, "--global lint-code", locked);
+  assert.equal(text, "Not changed: git config failed for lint-code.");
+  assert.deepEqual(offIn(config), ["lint-code"]);
+});
 await check("command: a write that fails part way gives the state after it", async () => {
   const git = await newRepo("part-way");
   const failing: Git = async (args) =>
