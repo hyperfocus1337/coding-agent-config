@@ -231,8 +231,12 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
   return files;
 }
 
-/** Output of a mise shim of any linter that has no version set. */
-const MISE_SHIM_VERSION_MISSING = /^mise ERROR No version is set for shim/m;
+/**
+ * Output of a mise shim of any linter that has no version set. The prefix is "mise ERROR", or "0:"
+ * with MISE_VERBOSE=1, and each can have color codes. A source line in a finding has no such prefix.
+ */
+const MISE_SHIM_VERSION_MISSING =
+  /^\s*(?:\p{Cc}\[[\d;]*m)*(?:mise\S* \S*ERROR\S*|0:) (?:\p{Cc}\[[\d;]*m)*No version is set for shim/mu;
 
 /**
  * Lints every target, so one Bash call reports every file it wrote. Returns

@@ -89,6 +89,9 @@ assert.equal(routed.dirs.at(-3), "/m");
 for (const output of [
   'Plugin missing. Did you run "tflint --init"?\n',
   "mise ERROR No version is set for shim: tflint\n",
+  // With CI=1, and with MISE_VERBOSE=1.
+  "\x1b[31mmise\x1b[0m \x1b[31mERROR\x1b[0m No version is set for shim: tflint\n",
+  "Error: \n   0: \x1b[91mNo version is set for shim: tflint\x1b[0m\n",
 ]) {
   assert.equal(
     await lint(
