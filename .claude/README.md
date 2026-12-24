@@ -10,4 +10,4 @@ Use `paths:` only for a rule that is safe to miss. Leave out `paths:` for a rule
 
 ## Stop hook
 
-`settings.json` runs `scripts/check/hooks/check-changed-hooks.sh` when the agent ends a turn. The script runs the tests of the hook folders with uncommitted changes, so a broken hook test reaches the agent in the same session. It takes 0.2 to 17 s for each folder. `just hooks-check` stays the full check, with tsc and `claude plugin validate`.
+`settings.json` runs `scripts/check/hooks/check-changed-hooks.sh` when the agent ends a turn. The script runs the tests of the hook folders with uncommitted changes, so a broken hook test reaches the agent in the same session. It runs the tests in parallel, so it takes as long as the slowest one, from 0.2 to 17 s. It runs nothing when the hook code is the same as at the last pass, or when only Markdown changed. `just hooks-check` stays the full check, with tsc and `claude plugin validate`.

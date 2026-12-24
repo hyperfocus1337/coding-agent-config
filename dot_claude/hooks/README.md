@@ -8,7 +8,7 @@ Each hook has one TypeScript core with an adapter for each agent: a Claude Code 
 
 `just check-changed` runs lint-code, Vale, and `oxfmt --check` over the changed and untracked files of this repository.
 
-In a Claude Code session in this repository, a Stop hook in [`.claude/settings.json`](../../.claude/settings.json) runs [`check-changed-hooks.sh`](../../scripts/check/hooks/check-changed-hooks.sh). It runs the `test/check.ts` of each hook folder with uncommitted changes, and of each hook whose test imports such a folder. A failure goes to the agent once. [`test/check-changed-hooks.sh`](../../scripts/check/hooks/test/check-changed-hooks.sh) is its self-check.
+In a Claude Code session in this repository, a Stop hook in [`.claude/settings.json`](../../.claude/settings.json) runs [`check-changed-hooks.sh`](../../scripts/check/hooks/check-changed-hooks.sh). It runs the `test/check.ts` of each hook folder with uncommitted code changes, and of each hook whose test imports such a folder. After a pass, it runs them again only when the code changes. A failure goes to the agent once. [`test/check-changed-hooks.sh`](../../scripts/check/hooks/test/check-changed-hooks.sh) is its self-check.
 
 ## Agent hooks
 
