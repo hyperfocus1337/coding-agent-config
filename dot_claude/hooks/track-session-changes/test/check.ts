@@ -738,6 +738,23 @@ await check("Bash: a new link gives the blob of git, and a named pipe does not h
   assert.equal(after.get("to-link.txt"), blobId("was.txt"));
 });
 
+await check("Bash: a link in place of a folder keeps the blobs of all links", () => {
+  const rd = repo("rd", { "a.txt": "a\n" });
+  sh(rd, "mkdir dir; echo d >dir/d.txt; ln -s a.txt changed");
+  bash(rd, () => sh(rd, "rm -r dir; ln -s a.txt dir; ln -s none new; ln -sf none changed"), {
+    session: "b12",
+  });
+  const after = new Map(
+    rows("b12").map((line) => {
+      const fields = line.split("\t");
+      return [path.relative(rd, fields[5]!), fields[8]];
+    }),
+  );
+  assert.equal(after.get("dir"), blobId("a.txt"));
+  assert.equal(after.get("new"), blobId("none"));
+  assert.equal(after.get("changed"), blobId("none"));
+});
+
 const rt = repo("rt", { "e.txt": "a\nb\n" });
 const edit = (session: string, file: string, response: object) =>
   post(session, "Edit", rt, { file_path: file }, { filePath: file, ...response });

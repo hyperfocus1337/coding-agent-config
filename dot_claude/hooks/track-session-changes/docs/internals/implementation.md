@@ -153,12 +153,12 @@ The mod has no zlib, and `$.fs.write` takes bytes only since Claude Code 2.1.333
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Edit, Write, pi edit or write | `hash-object -w --stdin --path=<file> <file>`: the before text on stdin, then the file on disk                                 |
 | Bash, `apply_patch`           | `hash-object -w --stdin-paths`, with the changed files on stdin                                                                |
-| A symbolic link, after Bash   | `update-index --add --remove -z --stdin` and `ls-files -s` on the index of the call, after the patch                           |
+| A symbolic link, after Bash   | `update-index --add --remove --replace -z --stdin` and `ls-files -s` on the index of the call, after the patch                 |
 | A file outside every repo     | `--git-dir=<state>/blobs.git hash-object -w --no-filters`. git writes no object outside a repo, so an empty bare repo takes it |
 
 git stops at the first file that it cannot read and writes no ID for the files after it, so the core starts git again for those files. A path with a newline cannot go through `--stdin-paths`, and gets no log line.
 
-`hash-object` follows a link, so it gives the blob of the target file, fails for a link to a folder, and waits forever for a link to a named pipe. So the end of a Bash call looks at the kind of each path: a file goes to `hash-object`, a link goes to `update-index`, and another kind gets no blob.
+`hash-object` follows a link, so it gives the blob of the target file, fails for a link to a folder, and waits forever for a link to a named pipe. So the end of a Bash call looks at the kind of each path: a file goes to `hash-object`, a link goes to `update-index`, and another kind gets no blob. `--replace` lets a link take the place of a folder that the index still holds.
 
 git makes `blobs.git` in steps, and two parallel calls can need it at the same time. So the core looks for its `HEAD`, not for the folder, and runs `git init` again when it is missing.
 

@@ -339,8 +339,12 @@ async function storeLinks(
 ): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   if (!links.length) return ids;
-  const update = ["git", "-C", top, "update-index", "--add", "--remove", "-z", "--stdin"];
-  await io.run(update, { env, stdin: links.map((link) => `${link}\0`).join("") });
+  // --replace: a link can take the place of a folder that the index still holds.
+  const flags = ["--add", "--remove", "--replace", "-z", "--stdin"];
+  const stdin = links.map((link) => `${link}\0`).join("");
+  const ran = await io.run(["git", "-C", top, "update-index", ...flags], { env, stdin });
+  // A failed update leaves the old index, which holds the blobs from before the call.
+  if (ran?.exitCode !== 0) return ids;
   const args = ["--literal-pathspecs", "ls-files", "-s", "-z", "--", ...links];
   for (const entry of (await git(io, top, args, env))?.stdout.split("\0") ?? []) {
     // `120000 <id> 0\t<path>`, where 120000 is the mode of a link.
