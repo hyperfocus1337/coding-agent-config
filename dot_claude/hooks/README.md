@@ -73,7 +73,9 @@ A mod on `tool.call` and a pi `tool_result` handler see every result, and so doe
 
 ### Failures and missing tools
 
-**Fail open or fail closed, on purpose.** The advisory formatting hooks swallow failures and exit 0, so a hiccup never blocks a tool call. The lint and type-check hooks exit 2 to surface the error or the block back to Claude. The git guards exit 1, which stops the commit and puts the block message in the output of `git commit`. `block-destructive-commands` fails closed: a missing or failed dcg blocks the command.
+**Fail open or fail closed, on purpose.** The advisory formatting hooks swallow failures and exit 0, so a hiccup never blocks a tool call. The command hook of `lint-prose` exits 2 to give its findings to the model. The git guards exit 1, which stops the commit and puts the block message in the output of `git commit`. `block-destructive-commands` fails closed: a missing or failed dcg blocks the command.
+
+**A stop is blocked with JSON, not with exit code 2.** `lint-code` and `type-check-code` print `decision: "block"` with the errors as the `reason`, and exit 0. Claude Code takes exit code 2 with `No such file or directory` on stderr for a missing hook script, and lets the stop pass.
 
 **Self-disable when a tool is missing.** A hook checks for its linter, formatter, or scanner and exits 0 when the tool is absent, so a fresh machine is never blocked on an uninstalled dependency.
 

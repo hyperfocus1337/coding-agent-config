@@ -6,18 +6,18 @@ The rules for a hook folder in [`dot_claude/hooks/`](../../dot_claude/hooks/READ
 
 Each hook is one folder in `dot_claude/hooks/<hook>/` and imports nothing from outside it. chezmoi deploys it to `~/.claude/hooks/<hook>/`.
 
-| File                            | Role                                                                                                                  | Deployed                             |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `core.ts`                       | The logic. No Node imports, no `$`, no environment reads.                                                             | Yes                                  |
-| `io.ts`                         | The Node side of the core inputs: file reads, `spawn`, `process.env`. For `pi.ts` and `command.ts`.                   | Yes                                  |
-| `hooks/register.ts`             | The Claude Code mod                                                                                                   | Yes                                  |
-| `hooks/hooks.json`              | `{"modules": ["./register.ts"]}`                                                                                      | Yes                                  |
-| `dot_claude-plugin/plugin.json` | The plugin manifest: `name`, `version`, `description`                                                                 | Yes, as `.claude-plugin/plugin.json` |
-| `pi.ts`                         | The pi extension. omp loads it too, unless the hook has an `omp.ts` that replaces it                                  | Yes                                  |
-| `omp.ts`                        | The omp code: what omp needs and pi does not. Only in a hook that has such code, see [omp code](#omp-code)            | Yes                                  |
-| `command.ts`                    | The command hook: stdin JSON in, exit code 2 and stderr out. For Codex, and for Claude Code where a mod does not fit. | Yes                                  |
-| Data files                      | `rules`, `config/`, `conf/`: read at run time, never imported                                                         | Yes                                  |
-| `README.md`, `docs/`, `test/`   | Kept in the repo by `.chezmoiignore`                                                                                  | No                                   |
+| File                            | Role                                                                                                                                                                | Deployed                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `core.ts`                       | The logic. No Node imports, no `$`, no environment reads.                                                                                                           | Yes                                  |
+| `io.ts`                         | The Node side of the core inputs: file reads, `spawn`, `process.env`. For `pi.ts` and `command.ts`.                                                                 | Yes                                  |
+| `hooks/register.ts`             | The Claude Code mod                                                                                                                                                 | Yes                                  |
+| `hooks/hooks.json`              | `{"modules": ["./register.ts"]}`                                                                                                                                    | Yes                                  |
+| `dot_claude-plugin/plugin.json` | The plugin manifest: `name`, `version`, `description`                                                                                                               | Yes, as `.claude-plugin/plugin.json` |
+| `pi.ts`                         | The pi extension. omp loads it too, unless the hook has an `omp.ts` that replaces it                                                                                | Yes                                  |
+| `omp.ts`                        | The omp code: what omp needs and pi does not. Only in a hook that has such code, see [omp code](#omp-code)                                                          | Yes                                  |
+| `command.ts`                    | The command hook: stdin JSON in, exit code 2 and stderr out, or on `Stop` a JSON block decision on stdout. For Codex, and for Claude Code where a mod does not fit. | Yes                                  |
+| Data files                      | `rules`, `config/`, `conf/`: read at run time, never imported                                                                                                       | Yes                                  |
+| `README.md`, `docs/`, `test/`   | Kept in the repo by `.chezmoiignore`                                                                                                                                | No                                   |
 
 A hook that has no Claude Code mod, such as `type-check-code`, has no `hooks/` folder and no `dot_claude-plugin/`.
 
@@ -42,11 +42,11 @@ The core takes values or an `Io` object. It never takes `$` and never reads an e
 
 ## The adapters
 
-| Adapter             | Reads the environment with     | Working directory        | Blocks with               | Feedback after a call                        |
-| ------------------- | ------------------------------ | ------------------------ | ------------------------- | -------------------------------------------- |
-| `hooks/register.ts` | `$.env.get("NAME")`, a literal | `$.session.cwd()`        | `{ deny }` before `next`  | `{ ...ran, context: [...] }` after `next`    |
-| `pi.ts`, `omp.ts`   | `process.env` through `io.ts`  | `ctx.cwd`                | `{ block: true, reason }` | `tool_result` returns `{ content, isError }` |
-| `command.ts`        | `process.env` through `io.ts`  | `payload.cwd \|\| cwd()` | Exit 2, message on stderr | Exit 2, output on stderr                     |
+| Adapter             | Reads the environment with     | Working directory        | Blocks with                                                                                | Feedback after a call                        |
+| ------------------- | ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `hooks/register.ts` | `$.env.get("NAME")`, a literal | `$.session.cwd()`        | `{ deny }` before `next`                                                                   | `{ ...ran, context: [...] }` after `next`    |
+| `pi.ts`, `omp.ts`   | `process.env` through `io.ts`  | `ctx.cwd`                | `{ block: true, reason }`                                                                  | `tool_result` returns `{ content, isError }` |
+| `command.ts`        | `process.env` through `io.ts`  | `payload.cwd \|\| cwd()` | Exit 2, message on stderr. On `Stop`, `{ decision: "block", reason }` on stdout and exit 0 | Exit 2, output on stderr                     |
 
 - **The guards use the project root,** not the working directory, so that they find the `.agent-allow-*` file of the repo from a subfolder: `$.session.root()` in the mod, and `CLAUDE_PROJECT_DIR || payload.cwd || cwd()` in `command.ts`. pi and omp give only `ctx.cwd`.
 - **The `$` call-site rule.** In `register.ts`, spell each `$` call where it is used. To give the core an `Io`, write an object literal whose methods spell `$.fs.stat(...)` and `$.process.run(...)` inside them. `claude plugin validate` refuses `$.fs` passed as a value.

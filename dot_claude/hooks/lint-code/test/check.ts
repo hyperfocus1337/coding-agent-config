@@ -373,7 +373,7 @@ git(
 for (const name of ["ruff", "shellcheck", "tsc", "pyrefly"]) {
   write(
     `${bin}/${name}`,
-    `#!/bin/sh\necho '${name}' >>"$FAKE_LOG"\nprintf '%s\\n' "${name} error in $PWD: $*"\nexit 1\n`,
+    `#!/bin/sh\necho '${name}' >>"$FAKE_LOG"\nprintf '%s\\n' "${name} error in $PWD: $*" "$FAKE_LINE"\nexit 1\n`,
   );
   fs.chmodSync(`${bin}/${name}`, 0o755);
 }
@@ -389,12 +389,26 @@ const env = {
   FAKE_LOG: log,
   CLAUDE_LINT_DISABLE: "",
 };
-const command = (extra: object = {}, vars: Record<string, string> = {}) =>
-  spawnSync(process.execPath, [`${hook}/command.ts`], {
+/** Runs command.ts on a Stop payload; reason is the text of a block, else "". */
+const command = (extra: object = {}, vars: Record<string, string> = {}) => {
+  const ran = spawnSync(process.execPath, [`${hook}/command.ts`], {
     input: JSON.stringify({ cwd: repo, stop_hook_active: false, ...extra }),
     encoding: "utf8",
     env: { ...env, ...vars },
   });
+  const { decision, reason } = ran.stdout ? JSON.parse(ran.stdout) : {};
+  return { ...ran, reason: decision === "block" ? (reason as string) : "" };
+};
+// Exit 0 also for a block: see the case "No such file or directory" below.
+const blocks = (ran: ReturnType<typeof command>) => {
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.equal(ran.stderr, "");
+  assert.ok(ran.reason, `no block: ${ran.stdout}`);
+};
+const passes = (ran: ReturnType<typeof command>) => {
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.equal(ran.reason, "");
+};
 const starts = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []);
 const clear = () => fs.rmSync(log, { force: true });
 try {
@@ -418,7 +432,7 @@ try {
   const stopped = await nodeIo(tmp, 500).run(["sh", "-c", "sleep 8 & wait"]);
   assert.deepEqual(stopped, { exitCode: -1, output: "timed out after 0.5 seconds" });
   assert.ok(Date.now() - wrapperStart < 5_000);
-  assert.equal(command().status, 0); // No changes.
+  passes(command()); // No changes.
   assert.deepEqual(starts(), []);
   const full = spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {
     encoding: "utf8",
@@ -456,41 +470,53 @@ try {
   fs.rmSync(`${repo}/delete.py`);
   fs.utimesSync(`${repo}/old.py`, new Date(2020, 0, 1), new Date(2020, 0, 1));
   const failed = command();
-  assert.equal(failed.status, 2, failed.stderr);
-  assert.ok(failed.stderr.includes("Lint errors:"));
+  blocks(failed);
+  assert.ok(failed.reason.includes("Lint errors:"));
   // The correction names the command for the same files, and that command finds the same errors.
-  assert.ok(failed.stderr.includes("lint-code/repository.ts --changed"));
+  assert.ok(failed.reason.includes("lint-code/repository.ts --changed"));
+  // Claude Code takes exit code 2 with this text on stderr for a hook script that does not exist,
+  // and lets the stop pass. A linter prints it when a source line of a finding holds it.
+  const quotedLine = command({}, { FAKE_LINE: "No such file or directory" });
+  blocks(quotedLine);
+  assert.ok(quotedLine.reason.includes("\nNo such file or directory\n"));
+  // A coverage notice goes with the errors in the reason.
+  write(`${repo}/locked.yaml`, "a: 1\n");
+  fs.chmodSync(`${repo}/locked.yaml`, 0o000);
+  const partial = command();
+  fs.rmSync(`${repo}/locked.yaml`);
+  blocks(partial);
+  assert.match(partial.reason, /^Lint errors:[^]*coverage incomplete: Error: EACCES/);
   const rerun = changedOnly(repo);
   assert.equal(rerun.status, 1);
   assert.ok(rerun.stderr.includes("space é.py"));
   // A spelling finding asks for one correction, also with lint errors. The next stop reports it.
   const typo = "README.md:1:1: error: `hel` should be `help`";
   const spelled = command({}, { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" });
-  assert.equal(spelled.status, 2);
-  assert.ok(spelled.stderr.includes(typo) && spelled.stderr.includes("Decide for each"));
-  assert.ok(!/lint errors/i.test(spelled.stderr));
+  blocks(spelled);
+  assert.ok(spelled.reason.includes(typo) && spelled.reason.includes("Decide for each"));
+  assert.ok(!/lint errors/i.test(spelled.reason));
   // With real git, a finding on line 1 of old.py counts, which changed, and one on line 2 does not.
   const oldLine = (line: number) => typo.replace("README.md:1", `old.py:${line}`);
   const filtered = command(
     {},
     { FAKE_TYPOS: `${oldLine(1)}\n${oldLine(2)}`, AGENT_HOOKS_DISABLE: "lint-code.ruff" },
   );
-  assert.ok(filtered.stderr.includes(oldLine(1)) && !filtered.stderr.includes(oldLine(2)));
+  assert.ok(filtered.reason.includes(oldLine(1)) && !filtered.reason.includes(oldLine(2)));
   const respelled = command(
     { stop_hook_active: true },
     { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" },
   );
-  assert.equal(respelled.status, 0, respelled.stderr);
+  passes(respelled);
   assert.ok(JSON.parse(respelled.stdout).systemMessage.includes(typo));
   assert.ok(!respelled.stdout.includes("Decide for each"));
   const both = command({}, { FAKE_TYPOS: typo });
-  assert.equal(both.status, 2);
-  assert.ok(both.stderr.startsWith("Lint errors:") && both.stderr.includes(typo));
+  blocks(both);
+  assert.ok(both.reason.startsWith("Lint errors:") && both.reason.includes(typo));
   for (const vars of [
     { AGENT_HOOKS_DISABLE: "lint-code.ruff,lint-code.typos" },
     { AGENT_HOOKS_DISABLE: "lint-code.ruff", CLAUDE_LINT_DISABLE: "spell" },
   ] as Record<string, string>[])
-    assert.equal(command({}, { FAKE_TYPOS: typo, ...vars }).status, 0);
+    passes(command({}, { FAKE_TYPOS: typo, ...vars }));
   // The explicit full check fails on a finding, and the repo key turns typos off.
   const fullTypo = (key: string) => {
     git("config", "agent-hook.lint-code.ruff", "false");
@@ -508,24 +534,24 @@ try {
   assert.equal(fullTypo("false").status, 0);
   clear();
   const final = command({ stop_hook_active: true });
-  assert.equal(final.status, 0);
+  passes(final);
   assert.ok(final.stdout.includes("Final lint verification"));
   assert.deepEqual(starts(), ["ruff", "ruff", "ruff"]);
   clear();
   command();
-  assert.ok(failed.stderr.includes("space é.py"));
-  assert.ok(failed.stderr.includes("new\nline.py"));
-  assert.ok(!failed.stderr.includes("ignored.py"));
-  assert.ok(!failed.stderr.includes("delete.py"));
+  assert.ok(failed.reason.includes("space é.py"));
+  assert.ok(failed.reason.includes("new\nline.py"));
+  assert.ok(!failed.reason.includes("ignored.py"));
+  assert.ok(!failed.reason.includes("delete.py"));
   assert.deepEqual(starts(), ["ruff", "ruff", "ruff"]);
   fs.mkdirSync(`${repo}/nested`);
-  assert.ok(command({ cwd: `${repo}/nested` }).stderr.includes(`error in ${repo}:`));
+  assert.ok(command({ cwd: `${repo}/nested` }).reason.includes(`error in ${repo}:`));
   for (const [extra, vars] of [
     [{}, { AGENT_HOOKS_DISABLE: "lint-code" }],
     [{}, { CLAUDE_LINT_DISABLE: "all" }],
   ] as const) {
     clear();
-    assert.equal(command(extra, vars).status, 0);
+    passes(command(extra, vars));
     assert.deepEqual(starts(), []);
   }
   // A session tool name turns off that linter only.
@@ -533,12 +559,12 @@ try {
   command({}, { AGENT_HOOKS_DISABLE: "lint-code.ruff" });
   assert.deepEqual(starts(), []);
   git("config", "agent-hook.lint-code.enabled", "false");
-  assert.equal(command().status, 0);
+  passes(command());
   git("config", "--unset", "agent-hook.lint-code.enabled");
   // A tool key turns off one linter, also in the explicit full check.
   git("config", "agent-hook.lint-code.ruff", "false");
   clear();
-  assert.equal(command().status, 0);
+  passes(command());
   const fullOff = spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {
     encoding: "utf8",
     env,
@@ -546,13 +572,13 @@ try {
   assert.equal(fullOff.status, 0, fullOff.stderr);
   assert.deepEqual(starts(), []);
   git("config", "agent-hook.lint-code.ruff", "banana"); // Not a boolean: ruff stays on.
-  assert.equal(command().status, 2);
+  blocks(command());
   git("config", "--unset", "agent-hook.lint-code.ruff");
-  assert.equal(command({ cwd: tmp }).status, 0); // Outside git.
+  passes(command({ cwd: tmp })); // Outside git.
   const first = `${tmp}/first`;
   write(`${first}/first.py`, "x = 1\n");
   assert.equal(spawnSync("git", ["-C", first, "init", "-q"]).status, 0);
-  assert.equal(command({ cwd: first }).status, 2); // Before the first commit.
+  blocks(command({ cwd: first })); // Before the first commit.
 
   Object.assign(process.env, env);
   type Handler = (event: unknown, ctx: unknown) => unknown | Promise<unknown>;

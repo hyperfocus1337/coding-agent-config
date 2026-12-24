@@ -4,11 +4,11 @@ The parts of the hook. [`implementation.md`](implementation.md) gives the design
 
 ## Adapters
 
-| Agent                 | Adapter                                                                                    | Loaded by                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Pi                    | `pi.ts`: `agent_before_settle` for correction, `agent_settled` for final verification      | `dot_pi/agent/modify_settings.json`                                              |
-| omp                   | `omp.ts`: `session_stop`, report-only when `stop_hook_active` is true, which omp drops     | `dot_omp/private_agent/private_config.yml`                                       |
-| Claude Code and Codex | `command.ts`: `Stop`, exit 2 for correction, exit 0 with `systemMessage` for final reports | `dot_claude/modify_private_settings.json.tmpl` and `dot_codex/modify_hooks.json` |
+| Agent                 | Adapter                                                                                     | Loaded by                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Pi                    | `pi.ts`: `agent_before_settle` for correction, `agent_settled` for final verification       | `dot_pi/agent/modify_settings.json`                                              |
+| omp                   | `omp.ts`: `session_stop`, report-only when `stop_hook_active` is true, which omp drops      | `dot_omp/private_agent/private_config.yml`                                       |
+| Claude Code and Codex | `command.ts`: `Stop`, `decision: "block"` for correction, `systemMessage` for final reports | `dot_claude/modify_private_settings.json.tmpl` and `dot_codex/modify_hooks.json` |
 
 ## Files and boundaries
 

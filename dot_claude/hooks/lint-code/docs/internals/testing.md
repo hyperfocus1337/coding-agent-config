@@ -12,7 +12,7 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 
 `test/typos.ts` checks that typos gets the paths on stdin, without a name that has a newline, that a finding gives the request, and that only findings on changed lines count. With typos installed, it also runs the real typos with the shared word list and with a `.typos.toml` that excludes a file and accepts a word.
 
-`test/check.ts` covers the entry points. For a finding, the first stop returns exit 2 with the request on stderr, and the next stop returns exit 0 with the finding in `systemMessage`. With real git, a finding on a changed line counts and one on an unchanged line does not. The `spell` key, the session tool name, and the repo key turn the check off. The explicit full check fails on a finding.
+`test/check.ts` covers the entry points. For a finding, the first stop returns a block decision with the request as the reason, and the next stop returns the finding in `systemMessage`. With real git, a finding on a changed line counts and one on an unchanged line does not. The `spell` key, the session tool name, and the repo key turn the check off. The explicit full check fails on a finding.
 
 ## Coverage
 
@@ -24,7 +24,7 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 - Real git selection includes staged, unstaged, untracked, old-mtime, space-containing, newline-containing, and non-ASCII filenames. Deleted and ignored files are excluded.
 - A clean repository starts no linter. A nested session directory still runs linters at the root. Outside git, nothing runs. Before the first commit, staged and untracked files count. The explicit full-repository command includes clean tracked files.
 - With `--changed`, the explicit command leaves out clean tracked files and finds the errors that the stop hook reports. The correction message names that command.
-- Stop payloads return exit 2 with initial findings. Guarded stops rerun checks and report remaining errors through `systemMessage` with exit 0. Disabled hooks, disabled linters, and repository disable keys still skip automatic checks.
+- Stop payloads return a block decision with initial findings and exit 0, also when a finding holds `No such file or directory`. A coverage notice goes with the errors in the reason. Guarded stops rerun checks and report remaining errors through `systemMessage`. Disabled hooks, disabled linters, and repository disable keys still skip automatic checks.
 - Pi registers only `agent_before_settle` and `agent_settled`, not per-tool events. The lint and type-check handlers compose their findings into one boundary result. The correction boundary does not repeat checks, including a check that passed initially. Settlement runs final verification without requesting continuation, then resets the guards.
 - Pi and omp skip aborted and failed runs. Omp registers only `session_stop` and uses `stop_hook_active` for report-only final verification.
 
