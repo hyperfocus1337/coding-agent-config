@@ -52,11 +52,12 @@ export const HEADER =
 
 const PROSE = /\.(md|markdown|org|html?|txt)$/;
 const BLANK = /^\s*$/;
-// Where a block or a section of an HTML page starts or ends. Each is a lookahead, so a split
-// keeps the length of the page.
+// A comment, or a tag with its name. A quoted attribute can hold a ">".
+const TAG = /<!--[\s\S]*?-->|<(\/?[a-z][a-z0-9-]*)(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+// The tags where a block, or a section, of an HTML page starts or ends.
 const BLOCK =
-  /(?=<\/?(?:p|[uod]l|li|d[dt]|blockquote|div|section|article|aside|main|header|footer|nav|h[1-6]|table|caption|t[rdh]|figure|figcaption|pre|title|body)\b)/i;
-const SECTION = /(?=<h[1-6]\b|<\/section\b)/i;
+  /^\/?(?:p|[uod]l|li|d[dt]|blockquote|div|section|article|aside|main|header|footer|nav|h[1-6]|table|caption|t[rdh]|figure|figcaption|pre|title|body)$/i;
+const SECTION = /^(?:h[1-6]|\/?section)$/i;
 const SESSION = /^[A-Za-z0-9_-]+$/;
 
 const dirname = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/";
@@ -111,36 +112,30 @@ function paragraph(lines: string[], start: number): string[] {
 }
 
 /**
- * The text that the once-per-session record keeps for an alert: its paragraph.
- * An HTML page often has no blank line, or is one line, so there it is the text
- * of the block or section that the alert is about, without tags. White space
- * does not count, because a formatter wraps the lines and the tags again.
+ * For each line of an HTML page, the text of the blocks that have text on it,
+ * without tags. An HTML page often has no blank line, so `paragraph` can run to
+ * the end of the page. White space does not count, because a formatter wraps the
+ * lines and the tags again.
+ * shortcut: blocks that share a line share their text, so on a page of one line
+ * each change blocks again. The upgrade is an HTML parser that gives positions.
  */
-function recordText(file: string, lines: string[], alert: string): string {
-  const [line = "", column = "", rule = ""] = alert.split(":");
-  const text = paragraph(lines, Number(line)).join("\n");
-  if (!/\.html?$/.test(file)) return text;
-  const page = lines.join("\n");
-  const start = lines.slice(0, Number(line) - 1).reduce((sum, { length }) => sum + length + 1, 0);
-  const end = start + (lines[Number(line) - 1] ?? "").length;
-  const at = start + Number(column) - 1;
-  // A word rule reports column 1 of the line where the text starts, and its count. Another
-  // rule reports the column of a match in the text.
-  const count = / of ([\d.]+) words/.exec(alert)?.[1];
-  let found: string | undefined;
-  let nearest = Infinity;
-  let from = 0;
-  for (const block of page.split(rule === "Writing.SectionWords" ? SECTION : BLOCK)) {
-    const first = from + (/^(?:\s|<[^>]*>)*/.exec(block)?.[0].length ?? 0);
-    const words = block.replace(/<[^>]*>/g, " ").trim();
-    let off = Infinity;
-    if (!count && at >= from && at < from + block.length) off = 0;
-    if (count && first >= start && first <= end)
-      off = Math.abs(words.split(/\s+/).length - Number(count));
-    if (off < nearest) [nearest, found] = [off, words];
-    from += block.length;
+function htmlTexts(lines: string[], boundary: RegExp): string[] {
+  // Each tag keeps its line breaks, so the line numbers stay the same.
+  const page = lines
+    .join("\n")
+    .replace(
+      TAG,
+      (tag, name = "") => (boundary.test(name) ? "\0" : "") + tag.replace(/[^\n]/g, ""),
+    );
+  const texts = lines.map(() => "");
+  let line = 0;
+  for (const block of page.split("\0")) {
+    const text = block.replace(/\s+/g, "");
+    const parts = block.split("\n");
+    for (const [i, part] of parts.entries()) if (!BLANK.test(part)) texts[line + i] += text;
+    line += parts.length - 1;
   }
-  return (found ?? text).replace(/\s+/g, "");
+  return texts;
 }
 
 /**
@@ -261,10 +256,16 @@ export async function check(
   const added: string[] = [];
   const report: string[] = [];
   const repeats: string[] = [];
+  const html = /\.html?$/.test(file);
+  const blocks = html ? htmlTexts(lines, BLOCK) : undefined;
+  const sections = html ? htmlTexts(lines, SECTION) : undefined;
   for (const alert of alerts) {
-    const place = alert.slice(alert.startsWith(prefix) ? prefix.length : 0);
-    const rule = place.split(":")[2] ?? "";
-    const key = JSON.stringify([file, rule, recordText(file, lines, place)]);
+    const [line = "", , rule = ""] = alert
+      .slice(alert.startsWith(prefix) ? prefix.length : 0)
+      .split(":");
+    const texts = rule === "Writing.SectionWords" ? sections : blocks;
+    const text = texts?.[Number(line) - 1] || paragraph(lines, Number(line)).join("\n");
+    const key = JSON.stringify([file, rule, text]);
     if (seen.has(key)) repeats.push(alert);
     else {
       report.push(alert);

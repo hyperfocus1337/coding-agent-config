@@ -479,8 +479,8 @@ await expect("HTML: a change in the long section blocks again", ran, 2, "Section
 await check("HTML: a change after a long paragraph does not block on it again", () =>
   assert.doesNotMatch(ran.out, /ParagraphLength/),
 );
-// The alert of a word rule has no column, and one line can hold many blocks.
-const big = `<p>${words(140)}</p>`.repeat(3);
+// Vale names a line of the text, which can be a later line of the block, and counts no code.
+const big = `<p>${words(140)}</p>\n`.repeat(3);
 for (const [what, before, after, status] of [
   [
     "a new first sentence blocks again",
@@ -495,9 +495,27 @@ for (const [what, before, after, status] of [
     2,
   ],
   [
-    "a change in the first of two long paragraphs on a line blocks again",
-    `<p>${words(151)}</p><p>${words(180)}</p>`,
-    `<p>${words(155)}</p><p>${words(180)}</p>`,
+    "a change in a long paragraph with code before another one blocks again",
+    `<p>${words(151)} <code>a b c</code></p><p>${words(150)}</p>`,
+    `<p>New ${words(150)} <code>a b c</code></p><p>${words(150)}</p>`,
+    2,
+  ],
+  [
+    "a change on a later line of a long paragraph blocks again",
+    `<p>This is\n${words(151)}</p>`,
+    `<p>This is\n${words(155)}</p>`,
+    2,
+  ],
+  [
+    "a change after a tag in a comment or an attribute blocks again",
+    `<p>One. Two. <!-- <p> --><a title="<p>">Three</a>. Four. Five. Six.</p>`,
+    `<p>One. Two. <!-- <p> --><a title="<p>">Three</a>. Four. Five. New.</p>`,
+    2,
+  ],
+  [
+    "a change after emoji on the line blocks again",
+    `<p>${"\u{1F600}".repeat(8)}</p><p>${long}</p>`,
+    `<p>${"\u{1F600}".repeat(8)}</p><p>${long} New.</p>`,
     2,
   ],
   [
@@ -507,22 +525,28 @@ for (const [what, before, after, status] of [
     1,
   ],
   [
-    "a change under the next heading on the same line is a repeat",
-    `<h2>A</h2>${big}<h2>B</h2><p>Last.</p>`,
-    `<h2>A</h2>${big}<h2>B</h2><p>Changed.</p>`,
+    "a change under the next heading is a repeat",
+    `<h2>A</h2>\n${big}<h2>B</h2>\n<p>Last.</p>`,
+    `<h2>A</h2>\n${big}<h2>B</h2>\n<p>Changed.</p>`,
+    1,
+  ],
+  [
+    "a change around a section without a heading is a repeat",
+    `<header>Top.</header>\n<section>\n${big}</section>\n<p>Last.</p>`,
+    `<header>New.</header>\n<section>\n${big}</section>\n<p>Changed.</p>`,
     1,
   ],
   [
     "a change after a section with bare text is a repeat",
-    `<section>${long}</section><p>Last.</p>`,
-    `<section>${long}</section><p>Changed.</p>`,
+    `<section>${long}</section>\n<p>Last.</p>`,
+    `<section>${long}</section>\n<p>Changed.</p>`,
     1,
   ],
 ] as const) {
   const compact = `${tmp}/compact-${what.replaceAll(" ", "-")}.html`;
   const again = (text: string) =>
     run(edit(write(compact, `${text}\n`), { session_id: "a" }), { TMPDIR: state });
-  await expect(`HTML: ${what}: first`, again(before), 2, ".html:1:");
+  await expect(`HTML: ${what}: first`, again(before), 2, ".html:");
   await expect(`HTML: ${what}`, again(after), status, ".html:");
 }
 await check("the record is in $TMPDIR, one file for each session", () =>
