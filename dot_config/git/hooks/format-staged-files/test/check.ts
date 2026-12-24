@@ -115,6 +115,22 @@ const newRepo = (name: string) => {
 git(["init", "-q"]);
 git(["commit", "-q", "--allow-empty", "-m", "init"]);
 
+/**
+ * Whether a `tail -f <file>` of a stub still runs after 5 s. Stops it then. The
+ * path is in the fixture folder, so no process of another program matches.
+ */
+const outlives = async (file: string) => {
+  const match = ["-f", `tail -f ${file}`];
+  for (let i = 0; i < 50; i += 1) {
+    const { status } = spawnSync("pgrep", match);
+    if (status === 1) return false;
+    assert.equal(status, 0, "pgrep failed");
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  spawnSync("pkill", ["-KILL", ...match]);
+  return true;
+};
+
 // Formatters that hang, each with a child process that keeps running. Together
 // they pass the limit of the hook: format-code stops each run by itself, after
 // 20 s for oxfmt and 10 s for each file of shfmt. This commit runs beside the
@@ -124,7 +140,7 @@ const slow = newRepo("slow");
 fs.writeFileSync(`${slow}/a.md`, "*   a\n");
 for (let i = 0; i < 10; i += 1) fs.writeFileSync(`${slow}/${i}.sh`, "echo  a\n");
 git(["add", "."], {}, slow);
-const hang = `sleep 120 &\necho $! >>'${tmp}/hung.pids'\nwait`;
+const hang = `touch '${tmp}/hung'\ntail -f '${tmp}/hung' &\nwait`;
 const hungStart = Date.now();
 const hung = spawn(
   "sh",
@@ -398,16 +414,10 @@ check("formatters that hang do not hold the commit", () => {
   const seconds = end! - hungStart / 1000;
   assert.ok(seconds < 60, `the commit took ${seconds} s`);
 });
+const hungOutlives = await outlives(`${tmp}/hung`);
 check("no child process of a formatter outlives the hook", () => {
-  const pids = fs.readFileSync(`${tmp}/hung.pids`, "utf8").trim().split("\n").map(Number);
-  const alive = pids.filter((pid) => {
-    try {
-      return process.kill(pid, "SIGKILL");
-    } catch {
-      return false;
-    }
-  });
-  assert.deepEqual(alive, []);
+  assert.ok(fs.existsSync(`${tmp}/hung`), "no formatter started");
+  assert.ok(!hungOutlives);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
