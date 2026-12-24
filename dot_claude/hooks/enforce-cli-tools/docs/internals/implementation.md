@@ -17,7 +17,7 @@ This file holds the internals of the hook. For what the hook does and how to use
 
 An unquoted `<<` with no closing line is not a heredoc, because `for ((i = 1 << n; ...))` has the same form.
 
-`((` can start arithmetic or a subshell in a subshell. `arithmetic` first looks for the `))` that closes it. Without that `))`, as in `((npm i); ls)`, `list` reads the text again as commands.
+`((` can start arithmetic or a subshell in a subshell. `arithmetic` first looks for the `))` that closes it. Without that `))`, as in `((npm i); ls)`, `list` reads the text again as commands. `dash` has no `((...))` command and runs it as two subshells. `sh` is `dash` on some systems, so in a script for either of them only `$((...))` is arithmetic.
 
 ## The suggestion
 

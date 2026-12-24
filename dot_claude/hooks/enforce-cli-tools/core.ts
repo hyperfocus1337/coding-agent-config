@@ -78,8 +78,9 @@ const PIPE = "|";
 /**
  * The names of the commands that `words`, one simple command, runs. `stdin`
  * is the heredoc text that reaches it, which a shell with no script runs.
+ * `bare` is that of commandsRun.
  */
-function namesOf(words: string[], stdin: string): string[] {
+function namesOf(words: string[], stdin: string, bare: boolean): string[] {
   let wrapper = "";
   for (let i = 0; i < words.length; i++) {
     const word = words[i] ?? "";
@@ -97,7 +98,7 @@ function namesOf(words: string[], stdin: string): string[] {
       continue;
     }
     const args = words.slice(i + 1);
-    if (name === "eval") return commandsRun(args.join(" "));
+    if (name === "eval") return commandsRun(args.join(" "), bare);
     if (!SHELLS.has(name)) return [name];
     // `bash script.sh -c x` gives -c to the script, so only flags may precede it.
     let next = 0;
@@ -112,9 +113,11 @@ function namesOf(words: string[], stdin: string): string[] {
       if (/^-\w/.test(flag)) flags += attached ? flag.replace(/o.*/, "") : flag;
       if ((attached ? ATTACHED_VALUES : SHELL_VALUES).test(flag)) next++;
     }
-    if (flags.includes("c")) return [name, ...commandsRun(args[next] ?? "")];
+    // dash has no ((...)) command, and sh is dash on some systems.
+    const math = name !== "dash" && name !== "sh";
+    if (flags.includes("c")) return [name, ...commandsRun(args[next] ?? "", math)];
     const readsStdin = flags.includes("s") || next >= args.length;
-    return readsStdin ? [name, ...commandsRun(stdin)] : [name];
+    return readsStdin ? [name, ...commandsRun(stdin, math)] : [name];
   }
   return [];
 }
@@ -124,9 +127,10 @@ function namesOf(words: string[], stdin: string): string[] {
  * checked, so `rg npm` and `git commit -m "drop npm"` stay clean. One pass reads
  * quotes, comments, heredocs and substitutions together, because each of them
  * can hold the marks of the others. shortcut: no expansion, so a name in a
- * variable or an alias is not seen; that needs a running shell.
+ * variable or an alias is not seen; that needs a running shell. Without `bare`,
+ * a ((...)) that is a command of its own is two subshells, not arithmetic.
  */
-export function commandsRun(text: string): string[] {
+export function commandsRun(text: string, bare = true): string[] {
   const found: string[] = [];
   let at = 0;
   let end = text.length;
@@ -264,7 +268,7 @@ export function commandsRun(text: string): string[] {
     const endCommand = (pipes = false) => {
       endWord();
       const stdin = fds.get("0") ?? "";
-      const names = data || pattern ? [] : namesOf(words, stdin);
+      const names = data || pattern ? [] : namesOf(words, stdin, bare);
       found.push(...names);
       // `cat <<EOF | bash` gives the heredoc to the shell, if cat has no file to read.
       const forwards =
@@ -337,7 +341,7 @@ export function commandsRun(text: string): string[] {
             at++;
             list(")", true);
             word = (word ?? "") + "()";
-          } else if (pattern || !arithmetic()) {
+          } else if (pattern || !bare || !arithmetic()) {
             at++;
             if (!pattern) list(")", data);
           }

@@ -129,6 +129,11 @@ for (const line of [
   "echo $((npm i); ls)",
   "((npm i); ls)",
   "echo $((echo '))'; npm i) )",
+  // dash has no ((...)) command, and sh can be dash: two subshells.
+  "dash -c '((npm ci))'",
+  "sh -c '((npm ci))'",
+  "dash <<'EOF'\n((npm ci))\nEOF",
+  "dash -c 'eval \"((npm ci))\"'",
 ])
   await blocks(line);
 
@@ -177,6 +182,8 @@ for (const line of [
   'echo "$((npm + (npm * 2)))"',
   "((npm > 0)) && ls",
   "if ((npm)); then ls; fi",
+  "bash -c '((npm > 0))'",
+  "dash -c 'exit $((npm != 0))'",
 ])
   await allows(line);
 
