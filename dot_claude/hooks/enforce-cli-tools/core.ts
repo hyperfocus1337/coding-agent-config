@@ -58,6 +58,7 @@ const WRAPPERS = new Map<string, RegExp | undefined>([
   ["xargs", /^-([0oprtx]*[aDdEIJLnPRSs]|-(arg-file|delimiter|max-args|max-procs|max-lines))$/],
   ["caffeinate", /^-[dimsu]*[tw]$/],
   ["corepack", undefined],
+  ["time", /^-([apv]*[of]|-(format|output))$/],
 ]);
 
 /** The words before a command that the shell itself reads. */
@@ -65,9 +66,12 @@ const KEYWORDS = new Set("if then elif else while until do ! { } time coproc".sp
 
 const SHELLS = new Set(["sh", "bash", "zsh", "dash", "fish"]);
 
+/** The shell flags that take the next word as a value: `bash -o errexit`. */
+const SHELL_VALUES = /^([-+]\w*[oO]\w*|--(rcfile|init-file))$/;
+
 /**
  * The names of the commands that `words`, one simple command, runs. `stdin`
- * is the text of its heredoc, which a shell with no script runs.
+ * is the heredoc text that reaches it, which a shell with no script runs.
  */
 function namesOf(words: string[], stdin: string): string[] {
   let wrapper = "";
@@ -90,11 +94,20 @@ function namesOf(words: string[], stdin: string): string[] {
     if (name === "eval") return commandsRun(args.join(" "));
     if (!SHELLS.has(name)) return [name];
     // `bash script.sh -c x` gives -c to the script, so only flags may precede it.
-    const flags = args.findIndex((arg) => !/^[-+]|^pipefail$/.test(arg));
-    const script = flags < 0 ? args.length : flags;
-    if (args.slice(0, script).some((arg) => /^-\w*c\w*$/.test(arg)))
-      return [name, ...commandsRun(args[script] ?? "")];
-    return flags < 0 ? [name, ...commandsRun(stdin)] : [name];
+    let next = 0;
+    let flags = "";
+    for (; /^[-+]/.test(args[next] ?? ""); next++) {
+      const flag = args[next] ?? "";
+      if (/^--?$/.test(flag)) {
+        next++;
+        break;
+      }
+      if (/^-\w/.test(flag)) flags += flag;
+      if (SHELL_VALUES.test(flag)) next++;
+    }
+    if (flags.includes("c")) return [name, ...commandsRun(args[next] ?? "")];
+    const readsStdin = flags.includes("s") || next >= args.length;
+    return readsStdin ? [name, ...commandsRun(stdin)] : [name];
   }
   return [];
 }
@@ -120,22 +133,27 @@ export function commandsRun(text: string): string[] {
     return match;
   };
 
-  /** Steps over a $(...), backticks or ${...} here, and returns its text. */
-  function substitution(): string {
+  /**
+   * Steps over a $(...), backticks or ${...} here, and returns its text. With
+   * `literal`, single quotes in a ${...} quote; in double quotes they do not.
+   */
+  function substitution(literal: boolean): string {
     const start = at;
     if (take(/\$\(/y)) list(")");
     else if (take(/`/y)) list("`");
-    else if (take(/\$\{/y)) quoted("}");
+    else if (take(/\$\{/y)) quoted("}", literal);
     return text.slice(start, at);
   }
 
   /** Text up to `close` in which only a substitution runs. */
-  function quoted(close: string): string {
+  function quoted(close: string, literal = false): string {
     let value = "";
     while (at < end) {
       const char = text[at] ?? "";
-      const nested = substitution();
+      const nested = substitution(literal);
+      const single = literal && take(/'[^']*'?/y);
       if (nested) value += nested;
+      else if (single) value += single[0];
       else if (char === "\\") {
         const next = text[at + 1] ?? "";
         value += next === "\n" ? "" : /["$`\\]/.test(next) ? next : char + next;
@@ -201,11 +219,12 @@ export function commandsRun(text: string): string[] {
       } else if (words[0] === "function" && word === "{") words = [];
       word = undefined;
     };
-    const endCommand = () => {
+    const endCommand = (piped = false) => {
       endWord();
       if (!data && !pattern) found.push(...namesOf(words, stdin));
+      // `cat <<EOF | bash` gives the heredoc to the shell.
+      if (!piped || words.join(" ") !== "cat") stdin = "";
       words = [];
-      stdin = "";
       target = false;
     };
 
@@ -233,16 +252,22 @@ export function commandsRun(text: string): string[] {
         list(")");
         word = (word ?? "") + "<()";
       } else if ((match = take(/<<<|<<-?|<>|&>>?|[<>]&|>>|>\||[<>]/y))) {
-        if (/^\d+$/.test(word ?? "")) word = undefined; // the 2 of 2>file
+        const fd = /^\d+$/.test(word ?? "") ? word : undefined; // the 2 of 2>file
+        if (fd) word = undefined;
         endWord();
-        if (/^<<-?$/.test(match[0])) stdin = heredoc(match[0] === "<<-");
-        else target = true;
+        const isHeredoc = /^<<-?$/.test(match[0]);
+        const body = isHeredoc ? heredoc(match[0] === "<<-") : "";
+        // The last redirection of descriptor 0 gives the stdin.
+        if (match[0].startsWith("<") && Number(fd ?? 0) === 0) stdin = body;
+        target = !isHeredoc;
       } else if (take(/;[;&|]&?/y)) {
         endCommand();
         pattern = true;
       } else if (char === "\n") {
         endCommand();
         at = Math.max(at + 1, bodyEnd);
+      } else if (take(/\|(?!\|)&?/y)) {
+        endCommand(true);
       } else if (/[;&|]/.test(char)) {
         endCommand();
         at++;
@@ -253,6 +278,9 @@ export function commandsRun(text: string): string[] {
           word = undefined;
         } else {
           at++;
+          // A subshell can touch a keyword, `if(`, and follow `time -p`.
+          if (!pattern && !words.length && KEYWORDS.has(word ?? "")) endWord();
+          if (word === undefined && words.join(" ") === "-p") words = [];
           // After a word, ( opens an array, a glob or a regex, not a subshell.
           if (word !== undefined || words.length) {
             list(")", true);
@@ -265,7 +293,7 @@ export function commandsRun(text: string): string[] {
       } else if (char === "#" && word === undefined) {
         take(/[^\n]*/y);
       } else {
-        const nested = substitution();
+        const nested = substitution(true);
         word = (word ?? "") + (nested || char);
         if (!nested) at++;
       }
