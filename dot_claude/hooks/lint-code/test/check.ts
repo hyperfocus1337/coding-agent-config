@@ -377,10 +377,11 @@ for (const name of ["ruff", "shellcheck", "tsc", "pyrefly"]) {
   );
   fs.chmodSync(`${bin}/${name}`, 0o755);
 }
-// The stand-in typos finds nothing, or gives the report in FAKE_TYPOS. It is not in the log.
+// The stand-in typos finds nothing, or gives the report in FAKE_TYPOS and exits with
+// FAKE_TYPOS_EXIT, else 2 for a finding. It is not in the log.
 write(
   `${bin}/typos`,
-  '#!/bin/sh\ncat >/dev/null\n[ -n "$FAKE_TYPOS" ] || exit 0\nprintf \'%s\\n\' "$FAKE_TYPOS"\nexit 2\n',
+  '#!/bin/sh\ncat >/dev/null\n[ -n "$FAKE_TYPOS" ] || exit 0\nprintf \'%s\\n\' "$FAKE_TYPOS"\nexit "${FAKE_TYPOS_EXIT:-2}"\n',
 );
 fs.chmodSync(`${bin}/typos`, 0o755);
 const env = {
@@ -480,12 +481,9 @@ try {
   blocks(quotedLine);
   assert.ok(quotedLine.reason.includes("\nNo such file or directory\n"));
   // A coverage notice goes with the errors in the reason.
-  write(`${repo}/locked.yaml`, "a: 1\n");
-  fs.chmodSync(`${repo}/locked.yaml`, 0o000);
-  const partial = command();
-  fs.rmSync(`${repo}/locked.yaml`);
+  const partial = command({}, { FAKE_TYPOS: "bad config", FAKE_TYPOS_EXIT: "78" });
   blocks(partial);
-  assert.match(partial.reason, /^Lint errors:[^]*coverage incomplete: Error: EACCES/);
+  assert.match(partial.reason, /^Lint errors:[^]*coverage incomplete: typos: bad config\n$/);
   const rerun = changedOnly(repo);
   assert.equal(rerun.status, 1);
   assert.ok(rerun.stderr.includes("space é.py"));
