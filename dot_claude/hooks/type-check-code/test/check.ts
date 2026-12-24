@@ -252,6 +252,12 @@ await expect(
   "blocks",
   `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
 );
+await expect(
+  "a tsc that git tracks does not run with GIT_LITERAL_PATHSPECS",
+  run(repo, {}, { GIT_LITERAL_PATHSPECS: "1" }),
+  "blocks",
+  `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
+);
 fresh({ ...nested, "apps/a/x.ts": "", "tools/.bin/tsc": "#!/bin/sh\nexit 0\n" });
 fs.chmodSync(`${repo}/tools/.bin/tsc`, 0o755);
 fs.symlinkSync("../../tools", `${repo}/apps/a/node_modules`);
@@ -569,6 +575,36 @@ await check("at most 4 projects run at once, and a notice names its project", as
   assert.equal(report.errors, undefined);
   assert.deepEqual(report.notices, [
     "Type check coverage incomplete: tsc on p6/tsconfig.json did not finish within its time limit, so it checked nothing.",
+  ]);
+});
+await check("one git process finds the tracked node_modules of all projects", async () => {
+  const done = { exitCode: 0, stdout: "", stderr: "" };
+  const queries: string[][] = [];
+  const programs: string[] = [];
+  await typeCheck(
+    "/repo",
+    {
+      isFile: async (path) => /\/p\d\/tsconfig\.json$/.test(path),
+      isProgram: async (path) => /^\/repo\/(p[12]\/)?node_modules\/\.bin\/tsc$/.test(path),
+      run: async ([program = "", ...args]) => {
+        if (args.includes("rev-parse")) return { ...done, stdout: "/repo\n" };
+        if (args.includes("diff")) return { ...done, stdout: "p1/a.ts\0p2/a.ts\0p3/a.ts\0" };
+        if (args.includes("config")) return { ...done, exitCode: 1 };
+        if (program !== "git") programs.push(program);
+        else if (!args.includes("--others")) {
+          queries.push(args);
+          return { ...done, stdout: "p1/Node_modules/.bin/tsc\0p2/node_modules_old/x\0" };
+        }
+        return done;
+      },
+    },
+    {},
+  );
+  assert.equal(queries.length, 1);
+  assert.deepEqual(programs, [
+    "/repo/node_modules/.bin/tsc",
+    "/repo/p2/node_modules/.bin/tsc",
+    "/repo/node_modules/.bin/tsc",
   ]);
 });
 
