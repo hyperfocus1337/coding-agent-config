@@ -51,8 +51,10 @@ export function lint(pi: ExtensionAPI, agent: string, shells: string[]) {
     const { path, paths } = event.input as { path?: unknown; paths?: unknown };
     const files = [path, ...(Array.isArray(paths) ? paths : [])]
       .filter((file): file is string => typeof file === "string")
-      // The file tools of pi remove a leading @ and expand ~ before they resolve a path.
-      .map((file) => file.replace(/^@/, "").replace(/^~(?=\/|$)/, () => homedir()))
+      // The file tools remove a leading @ and expand ~ before they resolve a path. omp
+      // removes the @ only before an absolute path or ~ (omp 19.6.1).
+      .map((file) => file.replace(agent === "omp" ? /^@(?=\/|~(?:\/|$))/ : /^@/, ""))
+      .map((file) => file.replace(/^~(?=\/|$)/, () => homedir()))
       .map((file) => resolve(ctx.cwd, file));
     return checkFiles(files, event, ctx);
   });

@@ -10,6 +10,7 @@ The hook skips these calls and files:
 
 - A denied call, and a failed Write or Edit, because the call wrote nothing. A failed shell command can have written files, so the hook checks it.
 - A file under `/tmp`, `/var/tmp`, or `$TMPDIR`.
+- A symlink to a file that the hook skips for its folder or for the git config of its repository.
 - A file with an extension that is not in the table of the README, and a path that is not a file.
 - A file that a shell command changed but does not name, for example through a glob such as `sed -i … *.md`. See [Shell calls](#shell-calls).
 

@@ -54,7 +54,7 @@ Before this filter, every old long paragraph in the file blocked each write agai
 
 The filter reads `git diff -U0` for the file and collects the changed line numbers from the `+start,count` part of each hunk header. A hunk with a count of 0 is a deletion, and it marks the line before it, so a paragraph that lost a sentence still counts as changed.
 
-The `git diff` has flags that turn off an external diff program, a text conversion, and colors, because each of them, when the git config of the user sets it, hides the hunk headers or changes their line numbers. For a symlink, the hook asks git about its target, because git stores a symlink as a path.
+The `git diff` has flags against an external diff program, a text conversion, a binary diff driver, colors, and context between hunks. Each of them, when the git config of the user sets it, hides the hunk headers or changes their line numbers. For a symlink, the hook asks git about its target, because git stores a symlink as a path.
 
 Vale reports a paragraph alert at the first line of the paragraph. The hook keeps an alert when a changed line falls between that line and the next blank line.
 

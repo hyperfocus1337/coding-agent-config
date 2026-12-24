@@ -65,15 +65,19 @@ function throwaway(file: string, tmpdir: string | undefined): boolean {
  * base to compare to: outside git, an untracked file, or a first commit. Then
  * every line is new. docs/internals/implementation.md "Only the changed paragraphs".
  */
-async function changedLines(path: string, io: Io): Promise<Set<number> | undefined> {
-  // git diffs a tracked symlink as the path it holds, not as the text of its target.
-  const file = (await io.realpath(path)) ?? path;
+async function changedLines(file: string, io: Io): Promise<Set<number> | undefined> {
   const dir = dirname(file);
   const git = (...args: string[]) => io.run(["git", "--literal-pathspecs", ...args], dir);
   if ((await git("ls-files", "--error-unmatch", "--", file))?.exitCode !== 0) return undefined;
   // Before the first commit there is no HEAD, and the diff fails.
   // The flags undo a git config that changes the form of the output.
-  const plain = ["--no-ext-diff", "--no-textconv", "--no-color"];
+  const plain = [
+    "--no-ext-diff",
+    "--no-textconv",
+    "--text",
+    "--no-color",
+    "--inter-hunk-context=0",
+  ];
   const diff = await git("diff", ...plain, "-U0", "HEAD", "--", file);
   if (diff?.exitCode !== 0) return undefined;
   const lines = new Set<number>();
@@ -156,10 +160,12 @@ export async function check(
     names(settings.disable).some((name) => name === "all" || name === "prose")
   )
     return {};
-  if (!file || !PROSE.test(file) || throwaway(file, settings.tmpdir) || !(await io.isFile(file)))
-    return {};
+  if (!file || !PROSE.test(file) || !(await io.isFile(file))) return {};
+  // The call changed the target of a link, so a skip of the target counts too.
+  const target = (await io.realpath(file)) ?? file;
+  for (const path of new Set([file, target]))
+    if (throwaway(path, settings.tmpdir) || (await repoOff(dirname(path), io))) return {};
   const dir = dirname(file);
-  if (await repoOff(dir, io)) return {};
   // Run it, not a PATH lookup: a mise shim with no version set for this
   // directory is on PATH but fails, and its error would block as an alert.
   if ((await io.run(["vale", "--version"], dir))?.exitCode !== 0) return {};
@@ -188,7 +194,8 @@ export async function check(
   // the next blank line, so a changed line anywhere in that span keeps it.
   // shortcut: a tight list is one span, so a change to one item keeps the
   // alerts of every long item in that list. The upgrade is item boundaries.
-  const changed = await changedLines(file, io);
+  // git diffs a tracked symlink as the path it holds, so ask it about the target.
+  const changed = await changedLines(target, io);
   if (changed)
     alerts = alerts.filter((alert) => {
       if (!alert.startsWith(prefix)) return false;

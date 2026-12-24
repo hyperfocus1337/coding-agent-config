@@ -103,6 +103,7 @@ for (const [config, programs] of [
     const ran: string[][] = [];
     const io = {
       isFile: async () => true,
+      realpath: async (path: string) => path,
       run: async (argv: string[]) => {
         ran.push(argv);
         // vale --version fails, so the hook stops there.
@@ -134,6 +135,14 @@ await check(
     assert.ok(Date.now() - start < 2000, "the run waited for the child");
   },
 );
+await check("io.ts: a timeout also stops the children of the program", async () => {
+  // The form of check.sh: a pipeline under bash. The limit leaves bash the time to start it.
+  const late = `${tmp}/late`;
+  const pipeline = `(sleep 2; echo late >'${late}') | cat; true`;
+  assert.equal(await nodeIo(1000).run(["bash", "-c", pipeline], tmp), undefined);
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  assert.ok(!fs.existsSync(late), "a child ran on after the timeout");
+});
 
 // --- Markdown ---
 const longMd = write(`${tmp}/long.md`, `# Title\n\n${long}\n\nOne. Two. Three. Four. Five.\n`);
@@ -352,6 +361,29 @@ for (const [key, value] of [
     2,
     "old.md:1:",
   );
+const config = (...pairs: [string, string][]) =>
+  Object.fromEntries([
+    ["GIT_CONFIG_COUNT", String(pairs.length)],
+    ...pairs.flatMap(([key, value], i) => [
+      [`GIT_CONFIG_KEY_${i}`, key],
+      [`GIT_CONFIG_VALUE_${i}`, value],
+    ]),
+  ]) as Record<string, string>;
+await expect(
+  "a binary diff driver still reports a changed paragraph",
+  run(edit(old), config(["diff.last.binary", "true"], ["diff.last.textconv", "cat"])),
+  2,
+  "old.md:1:",
+);
+const between = write(`${repo}/between.md`, `A.\n\n${long}\n\nB.\n`);
+git("add", "between.md");
+git("commit", "-q", "-m", "between", "--", "between.md");
+write(between, `A2.\n\n${long}\n\nB2.\n`);
+await expect(
+  "diff.interHunkContext does not report an old paragraph between two changes",
+  run(edit(between), config(["diff.interHunkContext", "5"])),
+  0,
+);
 
 fs.symlinkSync("old.md", `${repo}/link.md`);
 git("add", "link.md");
@@ -359,6 +391,27 @@ git("commit", "-q", "-m", "link", "--", "link.md");
 ran = run(edit(`${repo}/link.md`));
 await expect("an edit through a tracked symlink reports the target", ran, 2, "link.md:1:");
 git("checkout", "-q", "--", "old.md");
+
+// The hook skips a link when it skips the target.
+const scratch = `${tmp}/scratch`;
+const off = `${tmp}/off`;
+for (const dir of [scratch, off]) {
+  fs.mkdirSync(dir);
+  write(`${dir}/target.md`, `${long}\n`);
+  fs.symlinkSync(`${dir}/target.md`, `${repo}/${path.basename(dir)}.md`);
+}
+git("init", "-q", off);
+git("-C", off, "config", "agent-hook.lint-prose.enabled", "false");
+await expect(
+  "a link to a file under $TMPDIR is skipped",
+  run(edit(`${repo}/scratch.md`), { TMPDIR: scratch }),
+  0,
+);
+await expect(
+  "a link into a repository with the hook off is skipped",
+  run(edit(`${repo}/off.md`)),
+  0,
+);
 
 // As a glob, the name of the first file also matches the second one.
 const glob = write(`${repo}/a[b].md`, `${long}\n`);
@@ -565,6 +618,16 @@ await check("omp.ts: lints the one file of an edit once, and leaves a failed cal
   assert.equal(result?.content[1]?.text.match(/omp-one\.md:1:/g)?.length, 1);
   write(`${tmp}/omp-failed.md`, `${long}\n`);
   assert.equal(await ompCall("edit", { paths: ["omp-failed.md"] }, true), undefined);
+});
+await check("omp.ts: removes a leading @ only before an absolute path, as omp does", async () => {
+  write(`${tmp}/omp-at.md`, `${long}\n`);
+  write(`${tmp}/@omp-at.md`, "Short.\n");
+  assert.equal(await ompCall("write", { path: "@omp-at.md" }), undefined);
+  for (const input of [`@${tmp}/omp-at.md`, `@~/${path.basename(tmp)}/omp-at.md`]) {
+    write(`${tmp}/omp-at.md`, `${input} ${long}\n`);
+    const result = await ompCall("write", { path: input });
+    assert.ok(result?.content[1]?.text.includes("/omp-at.md:1:"), `no alert for ${input}`);
+  }
 });
 await check("omp.ts: an eval call lints the files of its log lines", async () => {
   const file = write(`${tmp}/omp-eval.md`, `${long}\n`);

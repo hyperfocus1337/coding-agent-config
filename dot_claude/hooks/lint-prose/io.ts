@@ -3,7 +3,7 @@
  * pi.ts. The mod defines the same functions over `$` in hooks/register.ts.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFile, realpath, stat, writeFile } from "node:fs/promises";
 import type { Io, Settings } from "./core.ts";
 
@@ -32,7 +32,10 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
         let stderr = "";
         // A program that runs too long counts as missing. A child of it, such as
         // the Vale of check.sh, can hold the pipes open, so do not wait for them.
+        // shortcut: only its direct children stop. The upgrade is a process group,
+        // which must then also stop when Codex stops the hook at its own timeout.
         const timer = setTimeout(() => {
+          spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
           child.kill("SIGKILL");
           child.stdout.destroy();
           child.stderr.destroy();
