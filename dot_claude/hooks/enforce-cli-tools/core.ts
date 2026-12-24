@@ -66,8 +66,14 @@ const KEYWORDS = new Set("if then elif else while until do ! { } time coproc".sp
 
 const SHELLS = new Set(["sh", "bash", "zsh", "dash", "fish"]);
 
-/** The shell flags that take the next word as a value: `bash -o errexit`. */
+/** The shell flags that take the next word as a value: `bash -oe errexit`. */
 const SHELL_VALUES = /^([-+]\w*[oO]\w*|--(rcfile|init-file))$/;
+
+/** The same in zsh and fish, where a value can touch its flag: `zsh -oerrexit`. */
+const ATTACHED_VALUES = /^[-+][^\Wo]*o$/;
+
+/** Marks a descriptor that writes to the pipe. A heredoc ends in a newline, so it differs. */
+const PIPE = "|";
 
 /**
  * The names of the commands that `words`, one simple command, runs. `stdin`
@@ -96,14 +102,15 @@ function namesOf(words: string[], stdin: string): string[] {
     // `bash script.sh -c x` gives -c to the script, so only flags may precede it.
     let next = 0;
     let flags = "";
+    const attached = name === "zsh" || name === "fish";
     for (; /^[-+]/.test(args[next] ?? ""); next++) {
       const flag = args[next] ?? "";
       if (/^--?$/.test(flag)) {
         next++;
         break;
       }
-      if (/^-\w/.test(flag)) flags += flag;
-      if (SHELL_VALUES.test(flag)) next++;
+      if (/^-\w/.test(flag)) flags += attached ? flag.replace(/o.*/, "") : flag;
+      if ((attached ? ATTACHED_VALUES : SHELL_VALUES).test(flag)) next++;
     }
     if (flags.includes("c")) return [name, ...commandsRun(args[next] ?? "")];
     const readsStdin = flags.includes("s") || next >= args.length;
@@ -202,14 +209,19 @@ export function commandsRun(text: string): string[] {
   function list(close: string, data = false) {
     let words: string[] = [];
     let word: string | undefined; // undefined between two words
-    let stdin = "";
-    let target = false; // the next word is the file of a redirection
+    // What each descriptor reads or writes: the text of a heredoc, or PIPE.
+    let fds = new Map([["1", PIPE]]);
+    let target: { fd: string; copies: boolean } | undefined; // the next word is its file
+    let piped = false; // the command before this one ends in a pipe
     let pattern = false; // in the pattern of a case arm
 
     const endWord = () => {
       if (word === undefined) return;
-      if (target) target = false;
-      else if (words.length || !KEYWORDS.has(word)) words.push(word);
+      if (target) {
+        // `<&3` copies descriptor 3, and `<&3-` moves it.
+        fds.set(target.fd, (target.copies && fds.get(word.replace(/-$/, ""))) || "");
+        target = undefined;
+      } else if (words.length || !KEYWORDS.has(word)) words.push(word);
       if (words[0] === "case" && words.length > 2 && word === "in") {
         pattern = true;
         words = [];
@@ -219,13 +231,19 @@ export function commandsRun(text: string): string[] {
       } else if (words[0] === "function" && word === "{") words = [];
       word = undefined;
     };
-    const endCommand = (piped = false) => {
+    const endCommand = (pipes = false) => {
       endWord();
-      if (!data && !pattern) found.push(...namesOf(words, stdin));
-      // `cat <<EOF | bash` gives the heredoc to the shell.
-      if (!piped || words.join(" ") !== "cat") stdin = "";
+      const stdin = fds.get("0") ?? "";
+      const names = data || pattern ? [] : namesOf(words, stdin);
+      found.push(...names);
+      // `cat <<EOF | bash` gives the heredoc to the shell, if cat has no file to read.
+      const forwards =
+        names.join(" ") === "cat" && /(^|\/)cat$/.test(words.at(-1) ?? "") && fds.get("1") === PIPE;
+      fds = new Map([["1", PIPE]]);
+      if (pipes && forwards) fds.set("0", stdin);
       words = [];
-      target = false;
+      target = undefined;
+      piped = pipes;
     };
 
     while (at < end) {
@@ -252,19 +270,23 @@ export function commandsRun(text: string): string[] {
         list(")");
         word = (word ?? "") + "<()";
       } else if ((match = take(/<<<|<<-?|<>|&>>?|[<>]&|>>|>\||[<>]/y))) {
-        const fd = /^\d+$/.test(word ?? "") ? word : undefined; // the 2 of 2>file
-        if (fd) word = undefined;
+        const operator = match[0];
+        let fd = operator.startsWith("<") ? "0" : "1";
+        // The 2 of 2>file. With a quote or a backslash, '2'>file, it is an argument.
+        const before = Math.max(0, match.index - (word?.length ?? 0) - 1);
+        if (word && /^[^'"\\]?\d+$/.test(text.slice(before, match.index))) {
+          fd = String(Number(word));
+          word = undefined;
+        }
         endWord();
-        const isHeredoc = /^<<-?$/.test(match[0]);
-        const body = isHeredoc ? heredoc(match[0] === "<<-") : "";
-        // The last redirection of descriptor 0 gives the stdin.
-        if (match[0].startsWith("<") && Number(fd ?? 0) === 0) stdin = body;
-        target = !isHeredoc;
+        if (/^<<-?$/.test(operator)) fds.set(fd, heredoc(operator === "<<-"));
+        else target = { fd, copies: /^[<>]&$/.test(operator) };
       } else if (take(/;[;&|]&?/y)) {
         endCommand();
         pattern = true;
       } else if (char === "\n") {
-        endCommand();
+        // The command after a pipe can start on a later line.
+        if (!piped || word !== undefined || words.length) endCommand();
         at = Math.max(at + 1, bodyEnd);
       } else if (take(/\|(?!\|)&?/y)) {
         endCommand(true);

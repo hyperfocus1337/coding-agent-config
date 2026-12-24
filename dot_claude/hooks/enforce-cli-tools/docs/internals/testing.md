@@ -24,7 +24,7 @@ A banned tool in command position must block:
 - Each way a second command can hide in one line: after `&&`, on the next line, in a subshell, in a `{ ...; }` group, in `$(...)`, `<(...)` or backticks, and in a string or heredoc that a shell runs, also through `cat <<EOF | bash`.
 - A command after text that looks like the start of a quote or a heredoc: an apostrophe in a comment, a here-string, `$((1 << n))`.
 
-A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch to npm'`, `npmrc-check`, and `command -v npm`. A separator in a quoted string, a comment or a heredoc body must pass too, and so must an array, a `case` pattern and a word on a continued line. In an unquoted heredoc, `$(...)` must block.
+A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch to npm'`, `npmrc-check`, and `command -v npm`. A separator in a quoted string, a comment or a heredoc body must pass too, and so must an array, a `case` pattern and a word on a continued line. A heredoc that does not reach a shell must pass: `cat <<'EOF' >out | bash`, `bash 3<<'EOF' </dev/null`. In an unquoted heredoc, `$(...)` must block.
 
 ## Guards
 
