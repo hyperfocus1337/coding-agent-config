@@ -227,6 +227,9 @@ async function scanContent(setup: Setup): Promise<string | undefined> {
       return `  - ${f.RuleID} in ${f.File}:${f.StartLine} (fingerprint: ${fingerprint})`;
     });
   if (!lines.length) return undefined;
+  // betterleaks finds no secret file name without the config of the hook.
+  const [flag, path] = setup.config;
+  const config = path ? ` ${flag} "${path}"` : "";
   return [
     "Blocked: betterleaks flagged the staged content:",
     ...lines,
@@ -234,10 +237,11 @@ async function scanContent(setup: Setup): Promise<string | undefined> {
     "A 'secret-filename' rule means the file name alone marks it as a secret.",
     "Any other rule means a secret value was found on that line.",
     "",
-    "Inspect with: betterleaks git --staged --redact --verbose",
+    `Inspect with: betterleaks git --staged --redact --verbose${config}`,
     "Fix one of:",
     "  * remove the secret, or add the file to .gitignore (recommended), or",
-    "  * mark a false positive with a 'betterleaks:allow' comment on the line, or",
+    "  * mark a false positive with a 'betterleaks:allow' comment on the line",
+    "    (no effect on a finding at line 0, which is about the file name), or",
     `  * add the fingerprint above to ${root}/.betterleaksignore, or`,
     `  * last resort, and not portable to anyone without this hook: list the file in ${root}/.agent-allow-secrets,`,
     `    and keep it out of git: ${excludeCommand()}`,

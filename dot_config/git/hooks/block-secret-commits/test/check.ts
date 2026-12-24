@@ -356,6 +356,19 @@ if (haveBetterleaks) {
     ),
   );
 
+  // Default betterleaks has no secret-filename rule, so without the config it finds nothing.
+  await check("the inspect command of the message shows a name finding", () => {
+    const repo = mkrepo("inspect", placeholders([".envrc"]));
+    const inspect = /^Inspect with: (.*)$/m.exec(commit(repo).stderr)?.[1] ?? "";
+    const ran = spawnSync("/bin/sh", ["-c", inspect], { cwd: repo, env: gitEnv, encoding: "utf8" });
+    assert.match(ran.stdout + ran.stderr, /secret-filename/);
+  });
+  await check("the message tells that a comment does not clear a name finding", () => {
+    const ran = commit(mkrepo("name-comment", { ".envrc": "example # betterleaks:allow\n" }));
+    assert.notEqual(ran.status, 0);
+    assert.match(ran.stderr, /no effect on a finding at line 0/);
+  });
+
   // A real keystore is binary, so only the binary scan sees its name.
   const namedBinary = commit(
     mkrepo("names-binary", Object.fromEntries(names.map((name) => [name, plainBin]))),

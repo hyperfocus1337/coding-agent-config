@@ -26,7 +26,7 @@ When the hook blocks, the commit does not occur. The output of `git commit` name
 ## When it blocks a file that you want to commit
 
 1. **A real secret:** remove it, or add the file to `.gitignore`.
-2. **A false finding in a text file:** put a `betterleaks:allow` comment on the line, or add the fingerprint to `.betterleaksignore`.
+2. **A false finding in a text file:** put a `betterleaks:allow` comment on the line, or add the fingerprint to `.betterleaksignore`. Only the fingerprint clears a `secret-filename` finding.
 3. **A binary file:** add its path to `.agent-allow-secrets` in the repository root.
 
 [Overrides](docs/usage/overrides.md) gives the format of each one. To turn the hook off for one repository, run `git config hook.block-secret-commits.enabled false` in it, see [Settings](docs/usage/settings.md).

@@ -66,6 +66,7 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 - Clean content, an empty commit, and an unstaged secret must allow.
 - The message must name the rule, file, and line, and give the fingerprint. It must keep the secret value out, offer `.betterleaksignore`, and mark `.agent-allow-secrets` as the last resort, with the command that adds it to the exclude file of the repo.
 - The fingerprint of a name finding must be `prod.env:secret-filename:0`, and that line in `.betterleaksignore` must clear the finding.
+- The inspect command of the message must show a name finding, and the message must tell that a `betterleaks:allow` comment does not clear one.
 
 ## Slow scans and signals
 

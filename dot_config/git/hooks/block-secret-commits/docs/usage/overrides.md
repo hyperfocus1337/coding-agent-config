@@ -17,7 +17,7 @@ git does not stage a gitignored file, so neither check sees it. This is almost a
 
 These overrides are features of betterleaks, so they are portable. A teammate who scans the same repo without this hook gets the same result. A repo that already has a gitleaks config continues to work with no change.
 
-- **Inline comment:** put a `betterleaks:allow` comment on the flagged line. `gitleaks:allow` also works. Use it for a value that looks like a secret but is not, such as a test fixture or a documented example key.
+- **Inline comment:** put a `betterleaks:allow` comment on the flagged line. `gitleaks:allow` also works. Use it for a value that looks like a secret but is not, such as a test fixture or a documented example key. It has no effect on a `secret-filename` finding, which is about the name and not about a line: use the ignore file for that.
 - **Ignore file:** add the fingerprint from the block message to `.betterleaksignore` in the repo root, one per line. `.gitleaksignore` also works.
 - **Custom rules:** put a `.betterleaks.toml` or `.gitleaks.toml` in the repo root, or set `BETTERLEAKS_CONFIG` to a shared config. See [Per-repo configs](settings.md#per-repo-configs) for what that turns off.
 
