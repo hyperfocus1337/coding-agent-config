@@ -56,7 +56,7 @@ These cases run `command.ts` with the real formatters and git.
 
 [`test/org-tables.ts`](../../test/org-tables.ts) runs these cases:
 
-- **A Write or Edit:** the named file, a file that no formatter takes, a path that does not exist, a second pass over an aligned file, no backup files, a file in a temp folder, a `|` line inside a block, a `#+TBLFM` formula, a link at its raw width, and a file after a read-only file.
+- **A Write or Edit:** the named file, a file that no formatter takes, a path that does not exist, a second pass over an aligned file, no backup files, a file in a temp folder, a `|` line inside a block, a `#+TBLFM` formula, a link at its raw width, a file after a read-only file, and a path with a newline.
 - **A Bash call:** a relative and two absolute paths in a command, a file after an absolute `cd` and after two relative ones, a changed file that the command does not name, a command that names no `.org` file, a path that does not exist, and a path that the command only read.
 - **The amend hint:** after a commit and after `git -C <dir> commit`, and none for a file that the run left as it was or without a commit.
 

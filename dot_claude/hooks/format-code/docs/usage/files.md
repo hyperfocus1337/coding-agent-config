@@ -27,6 +27,7 @@ The hook skips these paths, with no output:
 - A path under `/tmp`, `/var/tmp`, or `$TMPDIR`, because the scratchpad of the agent is there.
 - A file whose formatter the session or the repository turns off, see [Settings](settings.md).
 - An Org file with no line that starts with `|`, see [Files without tables](../formatters/org-tables.md#files-without-tables).
+- An Org file whose path holds a newline.
 - A file that `.prettierignore` lists, for oxfmt, and a Python file that the `exclude` list of the ruff config holds, see [ruff format](../formatters/ruff.md).
 
 ## Files that the hook misses

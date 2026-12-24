@@ -30,11 +30,16 @@ export const orgTables: Formatter = {
   wants: (text) => /^[ \t]*\|/m.test(text),
   // One Emacs for all files: the 1.4 s is the start of Emacs. --no-init-file keeps the user's
   // init out. docs/formatters/org-tables.md "One Emacs run for every file".
-  runs: async (files, cwd) => [
-    {
-      argv: ["emacs", "--batch", "--no-init-file", "--eval", ELISP],
-      cwd,
-      env: { ORG_TABLE_FILES: files.join("\n") },
-    },
-  ],
+  runs: async (files, cwd) => {
+    // A path with a newline would name two other files in the list.
+    const listed = files.filter((file) => !file.includes("\n"));
+    if (!listed.length) return [];
+    return [
+      {
+        argv: ["emacs", "--batch", "--no-init-file", "--eval", ELISP],
+        cwd,
+        env: { ORG_TABLE_FILES: listed.join("\n") },
+      },
+    ];
+  },
 };

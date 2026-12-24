@@ -34,6 +34,13 @@ async function cases() {
 
   await quiet("a file that does not exist", edit(`${tmp}/missing.org`));
 
+  // The list for Emacs has one path per line, so this path names two other files.
+  fs.mkdirSync(`${tmp}/line.org\n`);
+  unaligned(`${tmp}/line.org`);
+  unaligned(`${tmp}/line.org\n/a.org`);
+  edit(`${tmp}/line.org\n/a.org`);
+  await untouched("the file that a path with a newline seems to name", `${tmp}/line.org`);
+
   const once = read(`${tmp}/edit.org`);
   edit(`${tmp}/edit.org`);
   await check("align: a second pass changes nothing", () =>

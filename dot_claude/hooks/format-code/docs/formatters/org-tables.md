@@ -25,7 +25,7 @@ brew install emacs
 
 ## One Emacs run for every file
 
-The hook aligns all `.org` files of a call in one `emacs --batch --no-init-file` run, and stops Emacs after 10 s. It gives the files to Emacs in the `ORG_TABLE_FILES` environment variable, one path for each line. Command line arguments also work, because batch Emacs opens each file, but then the elisp must find the files again in the buffer list. The variable is the list, so the loop reads it directly.
+The hook aligns all `.org` files of a call in one `emacs --batch --no-init-file` run, and stops Emacs after 10 s. It gives the files to Emacs in the `ORG_TABLE_FILES` environment variable, one path for each line, and skips a file whose path holds a newline. Command line arguments also work, because batch Emacs opens each file, but then the elisp must find the files again in the buffer list. The variable is the list, so the loop reads it directly.
 
 `--no-init-file` keeps your Emacs init (Doom, in this setup) out of the run, so only the Org mode that comes with Emacs loads. Without it, each run takes much longer than the timeout. One Emacs run costs about 1.4 s, and almost all of it is the start of Emacs. Five files take 1.6 s in one run and 6.7 s in five runs, see [`research.md`](../internals/research.md#emacs).
 
