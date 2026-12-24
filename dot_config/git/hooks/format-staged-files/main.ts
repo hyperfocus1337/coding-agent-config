@@ -164,10 +164,12 @@ if (!changed.length) process.exit(0);
 // Fails when another process holds the lock of the index. A `git status` holds it
 // for a moment only, so try again for 2 s. After that, the commit takes the files
 // as staged.
+// shortcut: a git in another language than English does not try again, match the
+// translated message when such a git is in use.
 for (let tries = 1; ; tries += 1) {
   const added = git(["add", ...fromStdin], changed.join("\0"));
   if (added.status === 0) break;
-  if (tries > 20 || !added.stderr?.includes(".lock")) process.exit(0);
+  if (tries > 20 || !added.stderr?.includes(".lock': File exists")) process.exit(0);
   await new Promise((done) => setTimeout(done, 100));
   // A file that got a later edit, or a new staged version, stays as staged.
   changed = changed.filter(

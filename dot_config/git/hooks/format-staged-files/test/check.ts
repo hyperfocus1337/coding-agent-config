@@ -406,6 +406,26 @@ check("a change made during the wait for the lock is not restaged", () => {
 });
 git(["reset", "-q", "--hard"]);
 
+// A clean filter fails on a path that contains `.lock`. That is not a held lock.
+write(".git/info/attributes", "x.lock.md filter=once\n");
+git(["config", "filter.once.required", "true"]);
+git(["config", "filter.once.clean", `echo run >>'${tmp}/runs'; test ! -f '${tmp}/fail' && cat`]);
+write("x.lock.md", "*   a\n");
+git(["add", "x.lock.md"]);
+fs.rmSync(`${tmp}/runs`);
+git(["commit", "-q", "-m", "filter"], {
+  CLAUDECODE: "1",
+  PATH: stubPath("oxfmt", `touch '${tmp}/fail'; echo '- a' >x.lock.md`),
+});
+fs.rmSync(`${tmp}/fail`);
+check("a git add that fails for another reason is not repeated", () => {
+  assert.equal(committed("x.lock.md"), "*   a\n");
+  const runs = fs.readFileSync(`${tmp}/runs`, "utf8").split("\n").length - 1;
+  assert.ok(runs < 5, `the filter ran ${runs} times`);
+});
+fs.rmSync(`${work}/.git/info/attributes`);
+git(["reset", "-q", "--hard"]);
+
 // Another process keeps the lock of the index, so `git add` fails.
 write("new.md", "*   locked\n");
 git(["add", "new.md"]);
