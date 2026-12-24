@@ -181,9 +181,12 @@ async function scanBinary(setup: Setup): Promise<string[]> {
   return [...new Set(offenders)];
 }
 
+/** One literal shell argument: a folder name can hold `$`, a backtick or a quote. */
+const quote = (path: string) => `'${path.replaceAll("'", "'\\''")}'`;
+
 /** The exclude file is local to the user and shared by the repo's worktrees. */
 const excludeCommand = () =>
-  `echo '.agent-allow-*' >> "$(git -C "${root}" rev-parse --path-format=absolute --git-path info/exclude)"`;
+  `echo '.agent-allow-*' >> "$(git -C ${quote(root)} rev-parse --path-format=absolute --git-path info/exclude)"`;
 
 function binaryMessage(offenders: string[]): string {
   return [
@@ -229,7 +232,7 @@ async function scanContent(setup: Setup): Promise<string | undefined> {
   if (!lines.length) return undefined;
   // betterleaks finds no secret file name without the config of the hook.
   const [flag, path] = setup.config;
-  const config = path ? ` ${flag} "${path}"` : "";
+  const config = path ? ` ${flag} ${quote(path)}` : "";
   return [
     "Blocked: betterleaks flagged the staged content:",
     ...lines,

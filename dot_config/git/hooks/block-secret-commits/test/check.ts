@@ -18,6 +18,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   truncateSync,
@@ -502,6 +503,27 @@ if (haveBetterleaks) {
     assert.equal(entry, "prod.env:secret-filename:0");
     write(repo, { ".betterleaksignore": `${entry}\n` });
     allows(repo);
+  });
+  // An agent runs these commands as they are, so a folder name must not reach the shell as code.
+  await check("msg    gives commands that take the repo path literally", () => {
+    const repo = mkrepo("acme-$v1$(touch pwned)'s", {
+      ".betterleaks.toml": '[[rules]]\nid = "store-name"\ndescription = "x"\npath = "^a[.]txt$"\n',
+      "a.txt": "x\n",
+    });
+    const { stderr } = commit(repo);
+    const sh = (pattern: RegExp) => {
+      const script = pattern.exec(stderr)?.[1] ?? "";
+      const ran = spawnSync("/bin/sh", ["-c", script], {
+        cwd: repo,
+        env: gitEnv,
+        encoding: "utf8",
+      });
+      return ran.stdout + ran.stderr;
+    };
+    assert.match(sh(/^Inspect with: (.*)$/m), /store-name/);
+    assert.equal(sh(/keep it out of git: (.*)$/m), "");
+    assert.match(readFileSync(join(repo, ".git/info/exclude"), "utf8"), /^\.agent-allow-\*$/m);
+    assert.ok(!existsSync(join(repo, "pwned")), "the folder name ran as a command");
   });
   // The portable fix must be offered, and the local list marked as the last
   // resort. The fingerprint above comes from the finding line, not from the
