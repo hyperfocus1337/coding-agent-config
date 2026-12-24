@@ -43,3 +43,8 @@ dot_claude/hooks/lint-prose	failure	claude-opus-5-6	556b67a
 dot_claude/hooks/lint-prose	bypass	claude-opus-5-6	556b67a
 dot_claude/hooks/lint-prose	wiring	claude-opus-5-6	556b67a
 dot_claude/hooks/lint-prose	drift	claude-opus-5-6	556b67a
+dot_claude/hooks/format-code	bugs	claude-opus-5-6	478d480
+dot_claude/hooks/format-code	failure	claude-opus-5-6	478d480
+dot_claude/hooks/format-code	bypass	claude-opus-5-6	478d480
+dot_claude/hooks/format-code	wiring	claude-opus-5-6	478d480
+dot_claude/hooks/format-code	drift	claude-opus-5-6	478d480
