@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { allowList, parseRules, stripQuotedHeredocs, suggest, violation } from "../core.ts";
+import { allowList, parseRules, suggest, violation } from "../core.ts";
 import { register } from "../hooks/register.ts";
 import extension from "../pi.ts";
 
@@ -54,6 +54,52 @@ for (const line of [
   "echo `npm bin`",
   "PATH=$(npm bin):$PATH",
   "cd x\nnpm i",
+  // After a shell keyword, and in a function body.
+  "if npm i; then echo ok; fi",
+  "if true; then npm i; else yarn; fi",
+  "while ! npm ci; do sleep 1; done",
+  "for d in a b; do npm i; done",
+  "time -p npm ci",
+  "time (npm ci)",
+  "f() { npm i; }; f",
+  "function f { npm i; }; f",
+  'case "$x" in a) npm i ;; esac',
+  // The value of a wrapper flag is not the command.
+  "sudo -u root npm i",
+  "sudo -Eu root npm i",
+  "timeout -s KILL 30 npm ci",
+  "timeout --signal KILL 30 npm ci",
+  "ls | xargs -I {} npm view {}",
+  "/usr/bin/sudo npm i",
+  "corepack npm i",
+  "caffeinate -i npm ci",
+  // Quotes and backslashes in the name.
+  '"npm" i',
+  "n\\pm i",
+  "\\npm i",
+  "cd x && \\\nnpm i",
+  // Redirections before and after the name.
+  ">log npm i",
+  "2>/dev/null npm i",
+  "&>log npm i",
+  "npm>log",
+  // A substitution runs in double quotes, in ${...} and in <(...).
+  'echo "bin: $(npm bin)"',
+  'echo "bin: `npm bin`"',
+  "echo ${x:-$(npm bin)}",
+  "diff <(npm ls) old",
+  // A string or a heredoc that a shell runs.
+  "bash -c 'npm i'",
+  'bash -euo pipefail -c "cd web && npm i"',
+  "eval 'npm i'",
+  "bash <<'EOF'\nnpm i\nEOF",
+  // Text that a naive scan reads as the start of a quote or a heredoc.
+  "# don't\nnpm i # it's",
+  "cat <<<'x'\nnpm i",
+  "echo \"<<'EOF'\"\nnpm i",
+  "cat > f <<'END-1'\ntext\nEND-1\nnpm i",
+  "cat > f <<EOF\nit's\nEOF\nnpm i # it's",
+  "echo $((1 << n))\nnpm i",
 ])
   await blocks(line);
 
@@ -66,6 +112,20 @@ for (const line of [
   "npmrc-check",
   "git commit -m 'fix; npm bump'",
   'echo "a && npm i"',
+  'echo "a \\" && npm i"',
+  "echo a \\; npm",
+  "echo ok # then; npm i",
+  // A lookup runs nothing.
+  "command -v npm",
+  // A word on a continued line is an argument.
+  "brew uninstall \\\n  yarn",
+  "echo x >npm",
+  // Words in an array, a pattern of a case arm, and a regex.
+  "tools=(npm yarn); echo ok",
+  'case "$x" in npm | yarn) echo js ;; yarn) echo y ;; (npm) echo n ;; esac',
+  "[[ $x =~ ^(npm|yarn)$ ]] && echo js",
+  "bash run.sh -c npm",
+  "sudo -u npm ls",
 ])
   await allows(line);
 
@@ -76,9 +136,10 @@ await allows("cat > f <<\\EOF\n`npm i`\nEOF");
 await allows("cat > f <<-'EOF'\n\t`npm i`\n\tEOF");
 await blocks("cat > f <<'EOF'\ntext\nEOF\nnpm i");
 await blocks("cat > f <<EOF\n$(npm bin)\nEOF");
-await check("heredoc: the line after the body stays", () =>
-  assert.equal(stripQuotedHeredocs("a <<'X'\nb\nX\nc"), "a <<'X'\nc"),
-);
+await allows("cat > f <<EOF\nfirst; npm i\n(npm)\nEOF");
+await allows("cat > a <<'A' > b <<'B'\nnpm i\nA\nnpm i\nB\necho ok");
+await allows("git commit -m \"$(cat <<'EOF'\nfix: don't run (npm; a \"b\nnpm i\nEOF\n)\"");
+await blocks("git commit -m \"$(cat <<'EOF'\nit's (text\nEOF\n)\" && npm i");
 
 // The suggestion swaps a whole word only, and skips multi-line commands.
 for (const [line, expected] of [
@@ -169,9 +230,11 @@ await check("pi.ts: the allow file counts only in a project that pi trusts", () 
 // hooks/register.ts: a stub $ over the real files, and a next that passes.
 type Hook = (...args: unknown[]) => Promise<unknown>;
 let modHook: Hook | undefined;
+let modTools: unknown;
 register(
-  ((_event: string, _matcher: unknown, hook: Hook) => {
+  ((_event: string, matcher: { tool: unknown }, hook: Hook) => {
     modHook = hook;
+    modTools = matcher.tool;
   }) as never,
   {} as never,
 );
@@ -187,6 +250,10 @@ const modCall = (command: string) =>
 await check("register.ts: denies npm", async () => {
   const result = (await modCall("npm i")) as { deny: string };
   assert.match(result.deny, /use `pnpm` instead/);
+});
+await check("register.ts: hears Monitor, and passes a watch with no command", async () => {
+  assert.deepEqual(modTools, ["Bash", "Monitor"]);
+  assert.equal(await modHook?.(stub$, { tool: "Monitor" }, async () => passed), passed);
 });
 await check("register.ts: passes yarn through the repo allowlist", async () =>
   assert.equal(await modCall("yarn add x"), passed),

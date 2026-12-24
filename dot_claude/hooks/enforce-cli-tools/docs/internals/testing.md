@@ -17,11 +17,14 @@ It prints one `FAIL` line for each failed case, then `all pass` or the failure c
 A banned tool in command position must block:
 
 - The plain call.
-- Wrappers and their arguments: `sudo npm ci`, `CI=1 npm run build`, `timeout 30 npm ci`.
+- Wrappers and their arguments: `sudo npm ci`, `CI=1 npm run build`, `timeout -s KILL 30 npm ci`.
+- A redirection or a shell keyword before the name: `>log npm i`, `if npm i; then`.
+- A name with quotes or a backslash: `"npm" i`, `\npm i`.
 - A full path: `/usr/local/bin/npm i`.
-- Each way a second command can hide in one line: after `&&`, on the next line, in a subshell, in a `{ ...; }` group, and in `$(...)` or backticks.
+- Each way a second command can hide in one line: after `&&`, on the next line, in a subshell, in a `{ ...; }` group, in `$(...)`, `<(...)` or backticks, and in a string or heredoc that a shell runs.
+- A command after text that looks like the start of a quote or a heredoc: an apostrophe in a comment, a here-string, `$((1 << n))`.
 
-A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch to npm'`, `npmrc-check`. A separator in a quoted string must pass too. A quoted-delimiter heredoc body is text, and an unquoted one can run `$(...)`.
+A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch to npm'`, `npmrc-check`, and `command -v npm`. A separator in a quoted string, a comment or a heredoc body must pass too, and so must an array, a `case` pattern and a word on a continued line. In an unquoted heredoc, `$(...)` must block.
 
 ## Guards
 
@@ -37,4 +40,4 @@ Each adapter runs against a scratch repo whose `.agent-allow-cli-tools` file all
 
 - **`command.ts`:** runs as a child process. For `npm i`, it exits 2 with the message and the suggestion on stderr, and nothing on stdout. For `yarn add x`, it exits 0 with no output.
 - **`pi.ts`:** runs with a stub `pi`. For `npm i`, it blocks, and the message names the allow file and gives the command that adds it to the exclude file of the repo. It passes `yarn add x`, and a call to a tool other than bash. With a context that pi does not trust, it blocks `yarn add x`, and the message says that the allow file has no effect.
-- **`hooks/register.ts`:** runs with a stub `$` over the real files. It denies `npm i` and passes `yarn add x`.
+- **`hooks/register.ts`:** runs with a stub `$` over the real files. It denies `npm i` and passes `yarn add x`. It is registered for Bash and Monitor, and passes a Monitor call with no command.

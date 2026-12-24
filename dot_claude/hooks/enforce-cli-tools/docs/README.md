@@ -18,6 +18,6 @@ Technical details for an agent or a person who changes the hook. You do not need
 | Page                                          | Content                                                                     |
 | --------------------------------------------- | --------------------------------------------------------------------------- |
 | [Architecture](internals/architecture.md)     | Adapters and the role of each file                                          |
-| [Implementation](internals/implementation.md) | The order of the matcher passes, and why this is not a permissions rule     |
+| [Implementation](internals/implementation.md) | How the matcher reads the line, and why this is not a permissions rule      |
 | [Testing](internals/testing.md)               | How to run the tests and what they cover                                    |
 | [Research](internals/research.md)             | Time and tokens for each call, and why the hook blocks and does not rewrite |

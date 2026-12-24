@@ -1,14 +1,16 @@
 /**
- * Claude Code mod: denies a Bash call that runs a banned tool, with the block
- * message as the reason. Fails open: a hook that throws is skipped and the
- * call runs, as the command hook did.
+ * Claude Code mod: denies a Bash or Monitor call that runs a banned tool, with
+ * the block message as the reason. Fails open: a hook that throws is skipped
+ * and the call runs, as the command hook did.
  */
 
 import type { Register } from "claude-code";
 import { allowList, blockMessage, parseRules, violation } from "../core.ts";
 
 export const register: Register = (on) => {
-  on("tool.call", { tool: "Bash" }, async ($, e, next) => {
+  on("tool.call", { tool: ["Bash", "Monitor"] }, async ($, e, next) => {
+    // A Monitor call that watches a WebSocket has no command.
+    if (e.command === undefined) return next(e);
     const root = await $.session.root();
     // The engine only takes $ calls spelled at the call site, so each read is
     // inline. A missing file reads as "", which allows.

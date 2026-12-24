@@ -42,78 +42,239 @@ export function allowList(file: string, env = ""): Set<string> {
 }
 
 /**
- * The command line without the body of any heredoc whose delimiter is quoted
- * (<<'EOF', <<"EOF", <<\EOF). The shell runs nothing in such a body, so a
- * banned name there is text. shortcut: one heredoc per line; a second one on
- * the same line keeps its body, which can only over-block.
+ * The programs that run the command in their arguments, each with its flags
+ * that take the next word as a value: `sudo -u root npm i` runs npm.
  */
-export function stripQuotedHeredocs(line: string): string {
-  const opener = /<<(-?)\s*['"\\]+([A-Za-z_][A-Za-z0-9_]*)/;
-  const kept: string[] = [];
-  let delimiter = "";
-  let dash = false;
-  for (const row of line.split("\n")) {
-    if (delimiter) {
-      // <<- also strips leading tabs from the closing line.
-      if ((dash ? row.replace(/^\t+/, "") : row) === delimiter) delimiter = "";
-      continue;
-    }
-    kept.push(row);
-    const match = opener.exec(row);
-    if (match?.[2]) {
-      dash = match[1] === "-";
-      delimiter = match[2];
-    }
-  }
-  return kept.join("\n");
-}
-
-const WRAPPERS = new Set([
-  "sudo",
-  "env",
-  "command",
-  "builtin",
-  "exec",
-  "nohup",
-  "time",
-  "timeout",
-  "nice",
-  "stdbuf",
-  "xargs",
+const WRAPPERS = new Map<string, RegExp | undefined>([
+  ["sudo", /^-([AbEHiknPSs]*[CDghpRrTtUu]|-(user|group|host|prompt|chdir))$/],
+  ["env", /^-([0iv]*[CPSu]|-(unset|chdir))$/],
+  ["command", undefined],
+  ["builtin", undefined],
+  ["exec", /^-[cl]*a$/],
+  ["nohup", undefined],
+  ["timeout", /^-([fpv]*[ks]|-(signal|kill-after))$/],
+  ["nice", /^-(n|-adjustment)$/],
+  ["stdbuf", /^-([eio]|-(input|output|error))$/],
+  ["xargs", /^-([0oprtx]*[aDdEIJLnPRSs]|-(arg-file|delimiter|max-args|max-procs|max-lines))$/],
+  ["caffeinate", /^-[dimsu]*[tw]$/],
+  ["corepack", undefined],
 ]);
 
+/** The words before a command that the shell itself reads. */
+const KEYWORDS = new Set("if then elif else while until do ! { } time coproc".split(" "));
+
+const SHELLS = new Set(["sh", "bash", "zsh", "dash", "fish"]);
+
 /**
- * The command each segment of the line runs, in order. Only these positions
- * are checked, so `rg npm` and `git commit -m "drop npm"` stay clean.
+ * The names of the commands that `words`, one simple command, runs. `stdin`
+ * is the text of its heredoc, which a shell with no script runs.
  */
-export function commandsRun(line: string): string[] {
-  // Drop quoted-delimiter heredoc bodies before the quote pass: an apostrophe
-  // in the text would otherwise pair with a quote lines away. Then blank
-  // quoted spans, so a separator inside a string does not split. shortcut: an
-  // unquoted heredoc body is still split naively; it can run $(...), so
-  // dropping it would let a real call through.
-  const text = stripQuotedHeredocs(line).replace(/'[^']*'|"[^"]*"/g, "q");
-  const commands: string[] = [];
-  // Brackets split too: whatever runs inside $(...), backticks or { ...; } is
-  // its own command wherever it sits.
-  for (const segment of text.split(/[&|;(){}`\n]/)) {
-    let wrapped = false;
-    for (const word of segment.split(/[ \t]+/).filter(Boolean)) {
-      // Step over what precedes the real command: `sudo npm`, `CI=1 npm`.
-      if (word.includes("=") || WRAPPERS.has(word)) {
-        wrapped = true;
-        continue;
-      }
-      // Then the wrapper's own flags and values (`timeout 30 npm`). The first
-      // word of a real command is never a flag or a bare number.
-      if (wrapped && /^[-0-9]/.test(word)) continue;
-      const name = word.slice(word.lastIndexOf("/") + 1); // /usr/bin/npm -> npm
-      if (!name) continue; // a bare trailing slash is not a command
-      commands.push(name);
-      break;
+function namesOf(words: string[], stdin: string): string[] {
+  let wrapper = "";
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] ?? "";
+    // Step over what precedes the real command: `CI=1 npm`, `timeout -s KILL 30 npm`.
+    if (/^\w[\w-]*(\[.*\])?\+?=/.test(word)) continue;
+    if (word.startsWith("-")) {
+      if (wrapper === "command" && /^-p?[vV]/.test(word)) return []; // a lookup
+      if (WRAPPERS.get(wrapper)?.test(word)) i++;
+      continue;
     }
+    if (wrapper && /^[\d.]+[smhd]?$/.test(word)) continue;
+    const name = word.slice(word.lastIndexOf("/") + 1); // /usr/bin/npm -> npm
+    if (WRAPPERS.has(name)) {
+      wrapper = name;
+      continue;
+    }
+    const args = words.slice(i + 1);
+    if (name === "eval") return commandsRun(args.join(" "));
+    if (!SHELLS.has(name)) return [name];
+    // `bash script.sh -c x` gives -c to the script, so only flags may precede it.
+    const flags = args.findIndex((arg) => !/^[-+]|^pipefail$/.test(arg));
+    const script = flags < 0 ? args.length : flags;
+    if (args.slice(0, script).some((arg) => /^-\w*c\w*$/.test(arg)))
+      return [name, ...commandsRun(args[script] ?? "")];
+    return flags < 0 ? [name, ...commandsRun(stdin)] : [name];
   }
-  return commands;
+  return [];
+}
+
+/**
+ * The command that each part of the line runs. Only these positions are
+ * checked, so `rg npm` and `git commit -m "drop npm"` stay clean. One pass reads
+ * quotes, comments, heredocs and substitutions together, because each of them
+ * can hold the marks of the others. shortcut: no expansion, so a name in a
+ * variable or an alias is not seen; that needs a running shell.
+ */
+export function commandsRun(text: string): string[] {
+  const found: string[] = [];
+  let at = 0;
+  let end = text.length;
+  let bodyEnd = 0; // where the line after the heredocs of this line starts
+
+  /** The match of a sticky pattern here, stepped over. */
+  const take = (pattern: RegExp) => {
+    pattern.lastIndex = at;
+    const match = pattern.exec(text);
+    if (match) at = pattern.lastIndex;
+    return match;
+  };
+
+  /** Steps over a $(...), backticks or ${...} here, and returns its text. */
+  function substitution(): string {
+    const start = at;
+    if (take(/\$\(/y)) list(")");
+    else if (take(/`/y)) list("`");
+    else if (take(/\$\{/y)) quoted("}");
+    return text.slice(start, at);
+  }
+
+  /** Text up to `close` in which only a substitution runs. */
+  function quoted(close: string): string {
+    let value = "";
+    while (at < end) {
+      const char = text[at] ?? "";
+      const nested = substitution();
+      if (nested) value += nested;
+      else if (char === "\\") {
+        const next = text[at + 1] ?? "";
+        value += next === "\n" ? "" : /["$`\\]/.test(next) ? next : char + next;
+        at += 2;
+      } else {
+        at++;
+        if (char === close) break;
+        value += close === "}" && char === '"' ? quoted('"') : char;
+      }
+    }
+    return value;
+  }
+
+  /** Steps over the delimiter of a heredoc, and returns the body. */
+  function heredoc(dash: boolean): string {
+    const raw = take(/[ \t]*((?:\\.|'[^'\n]*'|"[^"\n]*"|[^\s;&|<>()'"\\])+)/y)?.[1];
+    if (!raw) return "";
+    const literal = /['"\\]/.test(raw);
+    const delimiter = raw.replace(/['"\\]/g, "");
+    const start = bodyEnd > at ? bodyEnd : text.indexOf("\n", at) + 1;
+    if (!start) return "";
+    for (let row = start; row < end;) {
+      const newline = text.indexOf("\n", row);
+      const next = newline < 0 ? end : newline;
+      const line = text.slice(row, next);
+      // <<- also strips leading tabs from the closing line.
+      if ((dash ? line.replace(/^\t+/, "") : line) === delimiter) {
+        // The shell runs nothing in the body of a quoted delimiter (<<'EOF').
+        if (!literal) {
+          const back = [at, end] as const;
+          [at, end] = [start, row];
+          quoted("");
+          [at, end] = back;
+        }
+        bodyEnd = next + 1;
+        return text.slice(start, row);
+      }
+      row = next + 1;
+    }
+    // No closing line: the << of $((1 << n)), or a literal body that is cut off.
+    if (literal) bodyEnd = end;
+    return "";
+  }
+
+  /** Reads commands up to `close`. With `data`, the words are not commands. */
+  function list(close: string, data = false) {
+    let words: string[] = [];
+    let word: string | undefined; // undefined between two words
+    let stdin = "";
+    let target = false; // the next word is the file of a redirection
+    let pattern = false; // in the pattern of a case arm
+
+    const endWord = () => {
+      if (word === undefined) return;
+      if (target) target = false;
+      else if (words.length || !KEYWORDS.has(word)) words.push(word);
+      if (words[0] === "case" && words.length > 2 && word === "in") {
+        pattern = true;
+        words = [];
+      } else if (words[0] === "esac") {
+        pattern = false;
+        words = [];
+      } else if (words[0] === "function" && word === "{") words = [];
+      word = undefined;
+    };
+    const endCommand = () => {
+      endWord();
+      if (!data && !pattern) found.push(...namesOf(words, stdin));
+      words = [];
+      stdin = "";
+      target = false;
+    };
+
+    while (at < end) {
+      const char = text[at] ?? "";
+      let match: RegExpExecArray | null;
+      if (char === close && char !== ")") {
+        at++;
+        break;
+      } else if (char === ")") {
+        endCommand();
+        at++;
+        if (pattern) pattern = false;
+        else if (close === ")") return;
+      } else if (take(/\\\n/y)) {
+        // A continued line.
+      } else if (char === "\\") {
+        word = (word ?? "") + (text[at + 1] ?? "");
+        at += 2;
+      } else if ((match = take(/\$'((?:\\[^]|[^'\\])*)'?|'([^']*)'?/y))) {
+        word = (word ?? "") + (match[1] ?? match[2] ?? "");
+      } else if (take(/"/y)) {
+        word = (word ?? "") + quoted('"');
+      } else if (take(/[<>]\(/y)) {
+        list(")");
+        word = (word ?? "") + "<()";
+      } else if ((match = take(/<<<|<<-?|<>|&>>?|[<>]&|>>|>\||[<>]/y))) {
+        if (/^\d+$/.test(word ?? "")) word = undefined; // the 2 of 2>file
+        endWord();
+        if (/^<<-?$/.test(match[0])) stdin = heredoc(match[0] === "<<-");
+        else target = true;
+      } else if (take(/;[;&|]&?/y)) {
+        endCommand();
+        pattern = true;
+      } else if (char === "\n") {
+        endCommand();
+        at = Math.max(at + 1, bodyEnd);
+      } else if (/[;&|]/.test(char)) {
+        endCommand();
+        at++;
+      } else if (char === "(") {
+        if (take(/\(\s*\)/y)) {
+          // The name of a function: its body comes next.
+          words = [];
+          word = undefined;
+        } else {
+          at++;
+          // After a word, ( opens an array, a glob or a regex, not a subshell.
+          if (word !== undefined || words.length) {
+            list(")", true);
+            word = (word ?? "") + "()";
+          } else if (!pattern) list(")", data);
+        }
+      } else if (/\s/.test(char)) {
+        endWord();
+        at++;
+      } else if (char === "#" && word === undefined) {
+        take(/[^\n]*/y);
+      } else {
+        const nested = substitution();
+        word = (word ?? "") + (nested || char);
+        if (!nested) at++;
+      }
+    }
+    endCommand();
+  }
+
+  list("");
+  return found;
 }
 
 /** The first banned, not allowlisted tool the line runs, or undefined. */

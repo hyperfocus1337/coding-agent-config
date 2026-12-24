@@ -1,11 +1,12 @@
 # What enforce-cli-tools blocks
 
-The hook checks only the **command position**: the first word of each command that the line runs. A banned name in an argument or in text does not count. For each Bash call, the hook does these steps:
+The hook checks only the **command position**: the first word of each command that the line runs. A banned name in an argument or in text does not count. For each shell call, the hook does these steps:
 
-1. It splits the line into commands at `&`, `|`, `;`, and newlines. It also splits at the brackets of a subshell `( )`, a group `{ ...; }`, a substitution `$( )`, and backticks, so the command inside them counts wherever it sits in the line. A separator inside a quoted string does not split.
-2. In each command, it steps over `VAR=value` assignments and these wrappers: `sudo`, `env`, `command`, `builtin`, `exec`, `nohup`, `time`, `timeout`, `nice`, `stdbuf`, `xargs`. After a wrapper, it also steps over each word that starts with `-` or a digit, such as `30` in `timeout 30`.
-3. It removes a leading path from the next word and compares the word with the rules.
-4. It reports only the **first** violation. One clear message is better than a list, and the fix runs the hook again.
+1. It splits the line into commands at `&`, `|`, `;`, and newlines. The commands in a subshell `( )`, a group `{ ...; }`, a substitution `$( )` or `<( )`, and backticks count wherever they sit in the line, also in a double-quoted string. Other quoted text, a comment, the words of an array, and the pattern of a `case` arm are not commands. A backslash at the end of a line continues the command.
+2. In each command, it steps over redirections such as `>log`, shell keywords such as `if`, `then`, `do`, `!` and `time`, `VAR=value` assignments, and these wrappers: `sudo`, `env`, `command`, `builtin`, `exec`, `nohup`, `timeout`, `nice`, `stdbuf`, `xargs`, `caffeinate`, `corepack`. After a wrapper, it also steps over the flags, the value of a flag such as `root` in `sudo -u root`, and a number such as `30` in `timeout 30`. `command -v npm` is a lookup and passes.
+3. It removes quotes, backslashes, and a leading path from the next word, and compares the word with the rules.
+4. When the command is `eval` or `sh`, `bash`, `zsh`, `dash` or `fish`, it reads the string after `-c`, or the heredoc, as a command line of its own.
+5. It reports only the **first** violation. One clear message is better than a list, and the fix runs the hook again.
 
 These commands block:
 
@@ -21,6 +22,9 @@ npm i                  # second line
 (cd web && npm i)      # subshell
 { npm i; }             # group
 echo $(npm bin)        # substitution, even as an argument
+if npm ci; then ls; fi # shell keyword skipped
+sudo -u root npm i     # flag value skipped
+bash -c 'npm i'        # string that a shell runs
 ```
 
 These commands pass, because the banned name is never in command position:
@@ -32,14 +36,18 @@ git commit -m "fix; npm bump"   # separator inside a quoted string
 echo "a && npm i"
 cat package-lock.json
 npmrc-check
+command -v npm                  # lookup
+tools=(npm yarn)                # array
 ```
+
+## Heredocs
+
+The body of a heredoc is text, except for a shell that reads it as its script. With an unquoted delimiter (`<<EOF`), the shell runs each `$( )` and backtick span in the body, so the hook checks those spans. With a quoted delimiter (`<<'EOF'`, `<<"EOF"`, `<<\EOF`), nothing in the body runs.
 
 ## Gaps
 
-A heredoc with a quoted delimiter (`<<'EOF'`, `<<"EOF"`, `<<\EOF`) runs nothing, so the hook ignores its body. Three gaps remain:
+The hook reads the text of the command and expands nothing. These calls pass:
 
-- An unquoted heredoc body can run `$(...)`, so the hook still splits it. A separator in its text can start a false command and block the call. The [overrides](settings.md#allow-a-tool-in-one-repo) clear that case.
-- A banned tool inside a quoted span is invisible, so `sh -c 'npm i'` passes.
-- A wrapper flag value that is a word counts as the command. `sudo -u root npm i` and `timeout -s KILL 30 npm ci` pass, because the hook reads `root` and `KILL` as the command.
-
-A real shell-word parser is the upgrade path. The heredoc gap and the quoted-span gap are not worth one yet.
+- A name in a variable, or behind an alias or a script: `x=npm; $x i`, `./install.sh`.
+- A program that runs another command and is not in the list of wrappers: `find . -exec npm i \;`, `mise exec -- npm i`, `ssh host 'npm i'`. The same applies to a command string for `env -S`.
+- A shell command that the agent runs through a tool that the hook is not registered for, such as PowerShell in Claude Code. Two routes are not tested: the `sh` helper of an eval cell in omp, and text that the model types into a shell that already runs in Codex.

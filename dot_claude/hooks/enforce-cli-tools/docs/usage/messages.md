@@ -27,4 +27,4 @@ Each adapter sends the message in its own way:
 - `1`: the payload is not valid JSON. The call runs, because only exit code 2 blocks.
 - `2`: the call is blocked. The message is on stderr.
 
-A clean command costs zero tokens, and a block costs about 120 tokens for the message. See [`docs/internals/research.md`](../internals/research.md) for the cost per call and why the hook blocks and does not rewrite the command.
+A clean command costs zero tokens, and a block costs about 135 tokens for the message. See [`docs/internals/research.md`](../internals/research.md) for the cost per call and why the hook blocks and does not rewrite the command.

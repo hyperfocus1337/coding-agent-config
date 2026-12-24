@@ -2,15 +2,19 @@
 
 This file holds the internals of the hook. For what the hook does and how to use it, see the [README](../../README.md).
 
-## The order of the passes
+## One pass over the line
 
-The matcher in `core.ts` reads the command line in three passes:
+`commandsRun` in `core.ts` reads the command line once, from left to right. Quotes, comments, heredocs and substitutions can each hold the marks of the others: an apostrophe in a comment, a `<<'EOF'` in a string, a `)` in a heredoc. Separate regular expression passes pair such a mark with the wrong partner, which hides a real command or blocks text.
 
-1. It drops the body of each heredoc with a quoted delimiter.
-2. It blanks quoted spans, so a separator in a string cannot split the command.
-3. It splits the rest into segments on `&`, `|`, `;`, newlines, and the brackets that open a subshell, a group or a substitution.
+| Function       | Reads                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| `list`         | Commands up to a closing mark. It splits them into words and gives each command to `namesOf`                    |
+| `quoted`       | A double-quoted string, a `${...}` or the body of an unquoted heredoc, where only a substitution runs           |
+| `substitution` | `$( )` and backticks through `list`, and `${...}` through `quoted`                                              |
+| `heredoc`      | The delimiter, and the body, which starts at the next line. `list` jumps over the body at the end of the line   |
+| `namesOf`      | The words of one command: it steps over assignments and wrappers, and reads the command string of a shell again |
 
-The heredoc pass must come before the quote pass. Else an apostrophe in the heredoc text pairs with a quote lines away, and the quote pass blanks the wrong span.
+An unquoted `<<` with no closing line is not a heredoc, because `$((1 << n))` has the same form.
 
 ## Why a hook and not a permissions rule
 

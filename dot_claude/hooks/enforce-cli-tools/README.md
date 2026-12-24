@@ -6,11 +6,11 @@ It works in Claude Code, pi, omp, and Codex.
 
 ## What it checks
 
-The hook runs before each shell call: Bash in Claude Code and Codex, and bash in pi and omp. It blocks the call when a banned tool is in command position. The shipped rules ban `npm` and `yarn`, with `pnpm` as the replacement.
+The hook runs before each shell call: Bash and Monitor in Claude Code, Bash in Codex, and bash in pi and omp. It blocks the call when a banned tool is in command position. The shipped rules ban `npm` and `yarn`, with `pnpm` as the replacement.
 
 The rules are data, not code. To ban another tool, add one line to [`rules`](rules). See [Rules](docs/usage/settings.md#rules).
 
-Only the first word of a command counts, also after a wrapper such as `sudo`. So `cd web && yarn add x` is blocked, and `rg npm` is not. [What the hook blocks](docs/usage/matching.md) gives the full rules and the known gaps.
+Only the first word of a command counts, also after a wrapper such as `sudo` or a keyword such as `then`, and in the string of `bash -c`. So `cd web && yarn add x` is blocked, and `rg npm` is not. [What the hook blocks](docs/usage/matching.md) gives the full rules and the known gaps.
 
 ## Requirements
 
