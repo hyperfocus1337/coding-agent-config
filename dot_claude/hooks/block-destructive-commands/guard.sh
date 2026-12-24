@@ -33,7 +33,7 @@ if (stdout) {
       parsed = JSON.parse(stdout);
       output = parsed.hookSpecificOutput;
       if (typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
-      if (output !== undefined && !["allow", "deny", "ask"].includes(output?.permissionDecision)) throw new Error();
+      if (output === undefined ? Object.keys(parsed).length : !["allow", "deny", "ask"].includes(output?.permissionDecision)) throw new Error();
     } catch {
       console.error("Blocked: dcg returned invalid JSON.");
       process.exit(2);

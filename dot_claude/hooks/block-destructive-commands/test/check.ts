@@ -213,10 +213,20 @@ for (const code of [0, 1, 2, 3, 127]) {
 }
 writeFileSync(binary, '#!/bin/sh\ncat >/dev/null\nprintf "not json"\n', { mode: 0o755 });
 assert.equal(shell().status, 2, "invalid JSON");
-for (const output of ["null", "[]", "1", '{"hookSpecificOutput":{}}']) {
+for (const output of [
+  "null",
+  "[]",
+  "1",
+  '{"hookSpecificOutput":{}}',
+  '{"permissionDecision":"deny"}',
+  '{"error":"failed"}',
+]) {
   writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${output}'\n`, { mode: 0o755 });
   assert.equal(shell().status, 2, `invalid response ${output}`);
+  assert.equal(await check("x", stub(0, output)), FAILURE, `core: invalid response ${output}`);
 }
+writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '{}'\n`, { mode: 0o755 });
+assert.equal(shell().status, 0, "an empty object allows");
 // dcg asks when it could not verify a command: guard.sh keeps the ask, core.ts blocks.
 const unverified = '{"hookSpecificOutput":{"permissionDecision":"ask"}}';
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${unverified}'\n`, { mode: 0o755 });

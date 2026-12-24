@@ -93,7 +93,11 @@ export async function verdict(command: string, io: Io): Promise<Verdict | undefi
     const parsed = JSON.parse(run.stdout);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return failure;
     const output = parsed.hookSpecificOutput;
-    if (output !== undefined && !["allow", "deny"].includes(output?.permissionDecision))
+    if (
+      output === undefined
+        ? Object.keys(parsed).length
+        : !["allow", "deny"].includes(output?.permissionDecision)
+    )
       return failure;
     if (output?.permissionDecision !== "deny") return fallback;
     let reason =
