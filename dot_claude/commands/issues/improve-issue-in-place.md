@@ -12,86 +12,15 @@ disable-model-invocation: true
 
 ## Your task
 
-You are a senior engineering lead doing a backlog grooming pass. Your job is to improve the issue description for the fetched issue so it is clear, complete, and immediately actionable for any engineer picking it up cold.
+Rewrite the description of the fetched issue so that an engineer who picks it up cold can act on it, then update the issue in place.
 
-### Step 1 — Analyse the issue
-
-Before rewriting, identify what is missing or unclear:
-
-- Is the problem statement unambiguous?
-- Are reproduction steps present and specific (for bugs)?
-- Are acceptance criteria defined (for features/tasks)?
-- Is there enough context (environment, version, affected component)?
-- Is the title accurate and specific enough?
-
-### Step 2 — Rewrite the body
-
-Produce an improved issue body in GitHub Flavored Markdown using this structure (adapt sections to the issue type):
-
-```
-## Problem
-
-<What is broken or missing. One short paragraph. State expected vs actual behaviour for bugs.>
-
-## Steps to reproduce        ← bugs only; replace with "## Goal" for features
-1.
-2.
-3.
-
-## Expected behaviour        ← bugs only
-<What should happen>
-
-## Actual behaviour          ← bugs only
-<What actually happens>
-
-## Acceptance criteria       ← features/tasks; remove for bugs
-- [ ]
-- [ ]
-
-## Context
-- Environment / OS:
-- Version / branch:
-- Relevant config or links:
-
-## Notes (optional)
-<Open questions, proposed approach, related issues>
-```
-
-Rules:
-
-- Preserve the author's original intent — improve clarity, not scope
-- Keep language concise; remove filler phrases
-- If information is genuinely missing, add a clearly marked placeholder: `<!-- TODO: add reproduction steps -->`
-- Do not invent specifics you cannot infer from the existing text or comments
-
-### Step 3 — Rewrite the title (if needed)
-
-If the title is vague (e.g. "Bug fix", "Issue with login"), propose a more specific one following the pattern:
-
-- Bug: `[Component] Short description of what breaks`
-- Feature: `[Component] Add/support/enable <capability>`
-
-### Step 4 — Update the issue in-place
-
-Once you have the improved body (and optionally a new title), run the appropriate `gh` command(s):
-
-**Body only:**
-
-```bash
-gh issue edit $ARGUMENTS --body "<improved body here>"
-```
-
-**Body + title:**
-
-```bash
-gh issue edit $ARGUMENTS --title "<improved title>" --body "<improved body here>"
-```
-
-After the edit, confirm success by running:
-
-```bash
-gh issue view $ARGUMENTS --json title,body,url
-```
+1. **Body.** Use the repository issue template that fits. Without one, use these sections:
+   - Bug: Problem, Steps to reproduce, Expected behaviour, Actual behaviour, Context.
+   - Feature or task: Problem, Goal, Acceptance criteria as a checklist, Context.
+   - Either: Notes for open questions, a proposed approach, and related issues.
+2. **Facts.** Keep the scope and intent of the author. Do not invent specifics that the text and comments do not give: mark each gap with a placeholder such as `<!-- TODO: add reproduction steps -->`.
+3. **Title.** Replace a vague title only. Bug: `[Component] Short description of what breaks`. Feature: `[Component] Add/support/enable <capability>`.
+4. **Update.** Write the body to a file outside the repository, and run `gh issue edit $ARGUMENTS --body-file <file>`, with `--title "<title>"` for a new title. Confirm with `gh issue view $ARGUMENTS --json title,body,url`.
 
 Then print a short summary:
 
