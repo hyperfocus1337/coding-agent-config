@@ -8,8 +8,17 @@ import { shebangOf, type Io, type Linter } from "../core.ts";
  * The interpreter must be the shell, not an argument such as sh in "uv run --with sh". Before it can
  * come env with options and variables, or busybox. After it can come options, as in #!/bin/bash -e.
  */
-const SHEBANG =
-  /^#!\s*\S*\/(?:env\s+(?:-\S+\s+|\w+=\S*\s+)*(?:\S*\/)?|busybox\s+)?(sh|bash|dash|ksh)(?:\s|$)/;
+const shebang = (shells: string) =>
+  new RegExp(
+    String.raw`^#!\s*\S*\/(?:env\s+(?:-\S+\s+|\w+=\S*\s+)*(?:\S*\/)?|busybox\s+)?(${shells})(?:\s|$)`,
+  );
+const SHEBANG = shebang("sh|bash|dash|ksh");
+
+/**
+ * The shells for which shellcheck gives only SC1071, which no edit of the script can fix, and
+ * newer shells with their own syntax. The name can have a version, as in zsh-5.9.
+ */
+const UNSUPPORTED = shebang(String.raw`(?:zsh|fish|t?csh|nu|elvish|xonsh|pwsh)[-\d.]*`);
 
 /** A chezmoi source: in another repository a .tmpl file can have a different template syntax. */
 async function chezmoiSource(root: string | undefined, io: Io): Promise<boolean> {
@@ -35,9 +44,10 @@ export const shellcheck: Linter = {
   tools: ["shellcheck"],
   shebang: SHEBANG,
   async command(file, io, settings) {
+    const text = await io.read(file);
+    if (UNSUPPORTED.test(shebangOf(text))) return undefined;
     if (!file.endsWith(".tmpl")) return { argv: ["shellcheck", "-S", "warning", file] };
     if (!(await chezmoiSource(settings.root, io))) return undefined;
-    const text = await io.read(file);
     // The shebang can be below an action, where shellcheck does not look for it.
     const dialect =
       SHEBANG.exec(shebangOf(text))?.[1] ?? (file.endsWith(".bash.tmpl") ? "bash" : "sh");

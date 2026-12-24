@@ -18,7 +18,7 @@ The hook finds the Git repository root and checks supported regular files from t
 | `.md`, `.markdown`                                           | `rumdl check --enable <17 rules>`                    | [rumdl](docs/linters/markdown.md)        |
 | `.org`                                                       | `awk` with the program of `linters/org-tables.ts`    | [Org tables](docs/linters/org-tables.md) |
 
-In a chezmoi source, shellcheck also takes shell templates (`.tmpl`). Other templates are not checked.
+A `.sh` or `.bash` script whose shebang names a shell that shellcheck does not support, such as zsh or fish, is not checked. In a chezmoi source, shellcheck also takes shell templates (`.tmpl`). Other templates are not checked.
 
 `.tfvars` and prose get no linter. [`lint-prose`](../lint-prose/README.md) remains separate.
 

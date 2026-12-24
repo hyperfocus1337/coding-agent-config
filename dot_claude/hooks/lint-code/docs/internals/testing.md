@@ -6,7 +6,7 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 
 `test/check.ts` imports the unit tests for each linter module that has its own logic: `test/yaml.ts`, `test/tflint.ts`, `test/org-tables.ts`, `test/doc-refs.ts`, and `test/typos.ts`. They call the `command` of the module with the stub `Io` of `test/stub.ts` and run first.
 
-`test/doc-refs.ts` uses a real git repository in the temporary folder, and checks headings only with rumdl installed. `test/org-tables.ts` also runs that command on a damaged table and on the rows that the check leaves. The routing case in `check.ts` covers the one-line commands of ruff, oxlint, shellcheck, rumdl, and awk. The case after it covers the shebang route and the chezmoi templates of shellcheck.
+`test/doc-refs.ts` uses a real git repository in the temporary folder, and checks headings only with rumdl installed. `test/org-tables.ts` also runs that command on a damaged table and on the rows that the check leaves. The routing case in `check.ts` covers the one-line commands of ruff, oxlint, shellcheck, rumdl, and awk. The case after it covers the shebang route and the chezmoi templates of shellcheck, and the next one covers the shells that shellcheck does not support.
 
 ## Spelling
 

@@ -6,9 +6,11 @@ The hook runs `shellcheck -S warning`, which reports errors and warnings. It lea
 
 | File                        | Condition                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------ |
-| `.sh`, `.bash`              | Always                                                                                     |
+| `.sh`, `.bash`              | Without a shebang, or with a shebang that does not name an unsupported shell               |
 | A file without an extension | Its first line is a `sh`, `bash`, `dash`, or `ksh` shebang, also with options such as `-e` |
 | `.tmpl`                     | In a chezmoi source, with the `.sh.tmpl` or `.bash.tmpl` ending or a shell shebang         |
+
+The hook does not check a script whose shebang names `zsh`, `fish`, `csh`, `tcsh`, `nu`, `elvish`, `xonsh`, or `pwsh`, whatever its extension. shellcheck has no support for these shells: for a zsh script it reports only SC1071, which no edit of the script can fix. A `# shellcheck shell=bash` line does not change this.
 
 A repository is a chezmoi source when its root has `.chezmoiscripts`, `.chezmoiignore`, or `.chezmoiroot`. Templates in other languages, and `.tmpl` files outside a chezmoi source, are not checked.
 

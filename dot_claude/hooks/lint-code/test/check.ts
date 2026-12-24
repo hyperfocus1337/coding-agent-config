@@ -169,6 +169,40 @@ assert.deepEqual(scripts.ran, [
   ["shellcheck", "-S", "warning", "/r/bin/busybox"],
 ]);
 assert.equal(scripts.inputs[1], ":\n#!/bin/bash\nx=__TMPL__\n\n:\n");
+// A shell that ShellCheck does not support is skipped, also with a shell extension. A file without
+// a shebang, with a supported shell, or with zsh only as an argument is checked.
+const dialects = stub(["/r/.chezmoiignore"], {
+  "/r/zsh.sh": "#!/bin/zsh\n",
+  "/r/env.sh": "#!/usr/bin/env -S zsh -f\n",
+  "/r/version.sh": "#! /opt/bin/zsh-5.9\n",
+  "/r/fish.bash": "#!/usr/bin/env fish\n",
+  "/r/tcsh.sh": "#!/bin/tcsh\n",
+  "/r/zsh.sh.tmpl": "{{ if .a -}}\n#!/bin/zsh\n{{ end }}\n",
+  "/r/none.sh": "echo\n#!/bin/zsh\n",
+  "/r/bash.sh": "#!/bin/bash\n",
+  "/r/ash.sh": "#!/bin/ash\n",
+  "/r/argument.sh": "#!/bin/bash /opt/bin/zsh\n",
+});
+await lint(
+  [
+    "/r/zsh.sh",
+    "/r/env.sh",
+    "/r/version.sh",
+    "/r/fish.bash",
+    "/r/tcsh.sh",
+    "/r/zsh.sh.tmpl",
+    "/r/none.sh",
+    "/r/bash.sh",
+    "/r/ash.sh",
+    "/r/argument.sh",
+  ],
+  dialects.io,
+  { ...settings, root: "/r" },
+);
+assert.deepEqual(
+  dialects.ran.map((argv) => argv.at(-1)),
+  ["/r/none.sh", "/r/bash.sh", "/r/ash.sh", "/r/argument.sh"],
+);
 const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
 await lint(["/o/run_a.sh.tmpl"], elsewhere.io, { ...settings, root: "/o" });
 assert.deepEqual(elsewhere.ran, []);
