@@ -296,8 +296,10 @@ const again = JSON.stringify({
 assert.equal(ask("default", again).stdout, guardrails, "guardrails keeps the denial");
 assert.equal(ask("default", again).stdout, guardrails, "guardrails keeps it on a retry");
 assert.equal(withApprovalHint("no code"), "no code", "no code, no hint");
-// The ! prefix gives dcg no terminal, and dcg then refuses an approval without --yes.
-assert.match(withApprovalHint("dcg allow-once 123456"), /dcg allow-once command with --yes added/);
+// The ! prefix gives dcg no terminal, and dcg then refuses an approval without --yes. In a
+// terminal, the user keeps the confirmation of dcg.
+assert.match(APPROVAL_HINT, /with a ! prefix and --yes added in Claude Code and pi/);
+assert.match(APPROVAL_HINT, /without --yes in a terminal/);
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${deny}'\n`, { mode: 0o755 });
 assert.equal(ask("default", "not json").status, 2, "a malformed payload blocks");
 const hangs = '#!/bin/sh\ntrap "" TERM\nwhile :; do :; done\n';

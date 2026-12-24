@@ -40,10 +40,11 @@ export const RETRY_HINT =
 
 /**
  * Added to a denial that the user approves with `dcg allow-once`. The `!` prefix gives dcg no
- * terminal for its confirmation, so dcg refuses the command without `--yes`.
+ * terminal for its confirmation, so dcg refuses the command without `--yes`. In a terminal, the user
+ * keeps that confirmation.
  */
 export const APPROVAL_HINT =
-  "Show the user the command, the reason, the rule ID, and the dcg allow-once command with --yes added, and offer only this one-run approval. The user runs it with a ! prefix in Claude Code and pi, and in a terminal in the same environment in other agents. After it succeeds, run the unchanged command again in the same directory. Leave every dcg approval, allowlist, and hook toggle to the user.";
+  "Show the user the command, the reason, the rule ID, and the dcg allow-once command, and offer only this one-run approval. The user runs it with a ! prefix and --yes added in Claude Code and pi, and without --yes in a terminal in the same environment in other agents. After it succeeds, run the unchanged command again in the same directory. Leave every dcg approval, allowlist, and hook toggle to the user.";
 
 /** Adds APPROVAL_HINT to a reason that holds a `dcg allow-once` code. */
 export const withApprovalHint = (reason: string) =>
