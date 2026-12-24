@@ -33,7 +33,7 @@ Check the commits that a commit command made, and report for each commit whether
    - Name the session that made the hunk, or `unknown`.
 4. **Completeness.** Find edits of the owner session in no audited commit. For each, run `git log --pretty=format:'%h %s' <oldest audited sha>^..HEAD -- <path>`. A commit there that is not in the audit took the change. When no commit took it, check `git diff HEAD -- <path>`: the change is still uncommitted.
 5. **Grouping.** Each commit must hold one logical unit, and its Conventional Commits subject must describe all of it. A body that needs "also" means two units.
-6. **Shared index.** For a `parallel` commit, a path from the context block "Staged in the shared index" that the commit touched means step 3.6 of `parallel` did not run. A later commit from the shared index reverts that commit.
+6. **Shared index.** For a `parallel` commit, a path from the context block "Staged in the shared index" that the commit touched means the index refresh in step 3.5 of `parallel` did not run or failed. A later commit from the shared index reverts that commit.
 
 Rules per command:
 
