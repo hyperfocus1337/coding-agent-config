@@ -6,7 +6,7 @@ It works in Claude Code, pi, omp, and Codex.
 
 ## What it checks
 
-The hook finds the Git repository root and checks supported regular files from the diff against HEAD and the untracked file list. This includes staged and unstaged work, including work from before the session. Before the first commit, staged and untracked files are checked. Deleted files, ignored untracked files, and files under `/tmp`, `/var/tmp`, or `$TMPDIR` are skipped. Outside Git, the stop hook does nothing.
+The hook finds the Git repository root and checks supported regular files from the diff against HEAD and the untracked file list. This includes staged and unstaged work, including work from before the session. Before the first commit, staged and untracked files are checked. Deleted files, ignored untracked files, untracked files in `node_modules`, and files under `/tmp`, `/var/tmp`, or `$TMPDIR` are skipped. Outside Git, the stop hook does nothing.
 
 | Extensions                                                   | Linter                                               | Page                                     |
 | ------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------- |

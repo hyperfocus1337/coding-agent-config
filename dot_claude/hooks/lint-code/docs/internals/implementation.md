@@ -4,6 +4,8 @@
 
 Git returns NUL-separated paths, preserving spaces, newlines, and non-ASCII names. The changed-file check combines the diff against HEAD with untracked files. Before HEAD exists, it uses tracked and untracked files, so staged initial files are included. The explicit full check uses tracked and untracked files regardless of HEAD.
 
+Both checks leave out untracked files in a `node_modules` folder, also when no `.gitignore` names it. In a new repository without a `.gitignore`, the check of each installed file reached the 60-second hook timeout, and the stop got no report. A tracked file in `node_modules` is still checked.
+
 A set removes duplicate paths. Each selected file must be a regular file. A linter then takes the files with its extension or shebang, and the spelling check takes all of them. Stop hooks exclude temporary directories, including macOS `/private/tmp` and `$TMPDIR`; the explicit full check permits them. Selection failures produce coverage notices in stop hooks and fail the explicit command.
 
 The diff includes pre-existing uncommitted work. A `shortcut:` comment names that limit and the upgrade to transcript-based tracking.

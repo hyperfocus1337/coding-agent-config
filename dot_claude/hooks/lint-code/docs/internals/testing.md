@@ -21,7 +21,7 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 - Terraform module configuration and per-linter disable keys remain covered.
 - The repo key of a tool skips that tool in the stop hook and in the full check, and a value that is not a boolean keeps it on. With `ansible-lint` off, Ansible YAML goes to yamllint.
 - Temporary paths are skipped, including macOS `/private/tmp` and custom `$TMPDIR` paths.
-- Real git selection includes staged, unstaged, untracked, old-mtime, space-containing, newline-containing, and non-ASCII filenames. Deleted and ignored files are excluded.
+- Real git selection includes staged, unstaged, untracked, old-mtime, space-containing, newline-containing, and non-ASCII filenames. Deleted files, ignored files, and untracked files in `node_modules` are excluded, and a staged file in `node_modules` is included.
 - A clean repository starts no linter. A nested session directory still runs linters at the root. Outside git, nothing runs. Before the first commit, staged and untracked files count. The explicit full-repository command includes clean tracked files.
 - With `--changed`, the explicit command leaves out clean tracked files and finds the errors that the stop hook reports. The correction message names that command.
 - Stop payloads return a block decision with initial findings and exit 0, also when a finding holds `No such file or directory`. A coverage notice goes with the errors in the reason. Guarded stops rerun checks and report remaining errors through `systemMessage`. Disabled hooks, disabled linters, and repository disable keys still skip automatic checks.

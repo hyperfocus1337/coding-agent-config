@@ -211,15 +211,18 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
     if (ran?.exitCode === 0) return ran.output.split("\0").filter(Boolean);
     throw new Error(`Cannot select lint targets: git ${args[0]} failed`);
   };
+  // Without a .gitignore, an install leaves thousands of untracked files here, and a check of each
+  // one passes the hook timeout with no report.
+  const others = ["--others", "--exclude-standard", "--exclude=node_modules/"];
   // shortcut: git includes edits from before this session. Track transcript
   // paths instead if checks must exclude pre-existing uncommitted work.
   const head = await io.run(["git", "rev-parse", "--verify", "HEAD"]);
   const changed = new Set(
     settings.all || head?.exitCode !== 0
-      ? await git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+      ? await git("ls-files", "-z", "--cached", ...others)
       : [
           ...(await git("diff", "--name-only", "-z", "--diff-filter=d", "HEAD")),
-          ...(await git("ls-files", "-z", "--others", "--exclude-standard")),
+          ...(await git("ls-files", "-z", ...others)),
         ],
   );
   const files: string[] = [];

@@ -449,6 +449,21 @@ try {
     });
   assert.equal(changedOnly(repo).status, 0); // --changed leaves out clean tracked files.
   assert.deepEqual(starts(), ["ruff", "ruff"]);
+  // Installed packages without a .gitignore: thousands of files would use up the hook timeout. The
+  // ignore file of the user can hold node_modules, so the repository turns it off.
+  git("config", "core.excludesFile", "/dev/null");
+  write(`${repo}/web/node_modules/example/a.py`, "x = 1\n");
+  passes(command());
+  assert.ok(
+    !spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {
+      encoding: "utf8",
+      env,
+    }).stderr.includes("node_modules"),
+  );
+  // A tracked file there is the work of the repository.
+  git("add", "web");
+  blocks(command());
+  git("rm", "-rqf", "web");
   const baseIo = nodeIo(repo);
   const unavailable: Io = {
     ...baseIo,
