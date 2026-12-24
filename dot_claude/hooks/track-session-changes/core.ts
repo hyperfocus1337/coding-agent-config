@@ -381,14 +381,19 @@ async function headOf(io: Io, repo: Repo): Promise<string | undefined> {
   return COMMIT.test(id) ? id : undefined;
 }
 
-/** The entries of `git status` for the work tree of `repo` against an index. */
+/**
+ * The entries of `git status` for the paths whose work tree differs from an
+ * index: `1 XY sub mH mI mW hH hI path`, where Y is the work tree against the
+ * index, and `? path` for an untracked one. An entry with only a staged change
+ * is left out.
+ */
 async function statusOf(io: Io, repo: Repo, env: Record<string, string>) {
   const args = "--no-optional-locks status --porcelain=v2 -z --untracked-files=all --no-renames";
   const status = await git(io, repo.top, [...args.split(" "), "--ignore-submodules=dirty"], env);
   const entries = status?.stdout.split("\0") ?? [];
   // The last entry of a cut output can be cut too.
   if (status?.truncated) entries.pop();
-  return entries;
+  return entries.filter((entry) => /^(1 .[^.]|\?) /.test(entry));
 }
 
 /**
@@ -568,7 +573,8 @@ async function diffCall(
     ...objectEnv(objectsDir(where), repo),
     GIT_INDEX_FILE: link,
   };
-  const entries = (await statusOf(io, repo, env)).filter((entry) => !skipped.includes(entry));
+  const before = new Set(skipped);
+  const entries = (await statusOf(io, repo, env)).filter((entry) => !before.has(entry));
   let changes: Change[] = [];
   const add = (status: Change["status"], file: string, before?: string) =>
     changes.push({
@@ -579,15 +585,13 @@ async function diffCall(
       before: before && !/^0+$/.test(before) ? before : undefined,
     });
   for (const entry of entries) {
-    // `1 XY sub mH mI mW hH hI path`: Y is the work tree against the index,
-    // and hI the blob of the file in the index of the call.
+    // hI, field 7, is the blob of the file in the index of the call.
     // T, a type change such as a file that became a symlink, counts as M.
     // A nested repo shows as an untracked directory, `? dir/`, and is left out.
     const fields = entry.split(" ");
-    const xy = fields[1] ?? "";
-    if (entry.startsWith("1 ") && xy[1] !== ".")
-      add(xy[1] === "D" ? "D" : "M", fields.slice(8).join(" "), fields[7]);
-    else if (entry.startsWith("? ") && !entry.endsWith("/")) add("A", entry.slice(2));
+    if (entry.startsWith("1 "))
+      add(fields[1]?.[1] === "D" ? "D" : "M", fields.slice(8).join(" "), fields[7]);
+    else if (!entry.endsWith("/")) add("A", entry.slice(2));
   }
   const added = changes.filter((change) => change.status === "A").map(({ path }) => path);
   const folders = added.length > MAX_ADDED ? await newFolders(io, top, env, added) : undefined;

@@ -16,7 +16,15 @@ import * as path from "node:path";
 // The unit cases of the agent parsers run first; a failed assert stops the run.
 import { hunk } from "./claude.ts";
 import "./codex.ts";
-import { BASH_PATHS, changedLine, commandDirs, headerPath, hunkLine, prune } from "../core.ts";
+import {
+  BASH_PATHS,
+  beginCall,
+  changedLine,
+  commandDirs,
+  headerPath,
+  hunkLine,
+  prune,
+} from "../core.ts";
 import { register } from "../hooks/register.ts";
 import { nodeIo } from "../io.ts";
 import ompExtension, { editFiles } from "../omp.ts";
@@ -558,6 +566,17 @@ await check("Bash: a path that git cannot add does not stop the snapshot of the 
   assert.deepEqual(logged("sn"), [`Bash\tM\t${rn}\t${rn}/a.txt\t3`]);
   sh(rn, "chmod 644 secret.txt locked.txt");
 });
+
+await check(
+  "Bash: a snapshot keeps only the paths that git cannot add, not the staged ones",
+  async () => {
+    const rq = repo("rq", {});
+    sh(rq, "git init -q nested; echo a >a.txt; echo b >b.txt; echo s >s.txt; chmod 000 s.txt");
+    const pending = await beginCall(nodeIo(), { home, agent: "claude", session: "sq" }, rq);
+    assert.deepEqual(pending?.repos[0]?.skipped, ["? nested/", "? s.txt"]);
+    sh(rq, "chmod 644 s.txt");
+  },
+);
 
 await check("Bash: a repo path with a colon", () => {
   const colon = repo("co:lon", { "a.txt": lines(2) });

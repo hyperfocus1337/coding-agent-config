@@ -93,7 +93,9 @@ git trusts the stat data of an entry only when the entry is older than the index
 
 ### Paths that git cannot add
 
-Without `--ignore-errors`, one path that git cannot add stops `git add -A`, and the hook then logged no shell change in that repo. Examples are a file that git cannot read and a nested repo with no commit. With it, git adds the other paths and exits 1. Such a path also differs from the index at the end of the call, so the start keeps its `git status` entry, and the end leaves out each entry that is the same. git also stops `diff-files` at a tracked file that it cannot read, so the patch then names only the other files.
+Without `--ignore-errors`, one path that git cannot add stops `git add -A`, and the hook then logged no shell change in that repo. Examples are a file that git cannot read and a nested repo with no commit. With it, git adds the other paths and exits 1. Such a path also differs from the index at the end of the call, so the start keeps its `git status` entry, and the end leaves out each entry that is the same. An entry with only a staged change is not kept, because the end does not use it.
+
+git also stops `diff-files` at a tracked file that it cannot read, so the patch then names only the other files.
 
 ### Stored blobs
 
