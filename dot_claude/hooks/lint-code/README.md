@@ -12,17 +12,17 @@ Checks changed and untracked source files when the agent is about to stop. Lint 
 
 The hook finds the Git repository root and checks supported regular files from the diff against HEAD and the untracked file list. This includes staged and unstaged work, including work from before the session. Before the first commit, staged and untracked files are checked. Deleted files, ignored untracked files, and files under `/tmp`, `/var/tmp`, or `$TMPDIR` are skipped. Outside Git, the stop hook does nothing.
 
-| Extensions                                                   | Linter                                               |
-| ------------------------------------------------------------ | ---------------------------------------------------- |
-| `.py`                                                        | `ruff check --quiet --no-cache`                      |
-| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts` | `oxlint --deny-warnings`                             |
-| `.sh`, `.bash`, or a shell shebang                           | `shellcheck -S warning`                              |
-| `.yml`, `.yaml`                                              | `yamllint --strict` or `ansible-lint -q`             |
-| `.tf`                                                        | `tflint --filter=<file> --format=compact --no-color` |
-| `.md`, `.markdown`                                           | `rumdl check --enable <17 rules>`                    |
-| `.org`                                                       | `awk` with the program of `linters/org-tables.ts`    |
+| Extensions                                                   | Linter                                               | Page                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------- |
+| `.py`                                                        | `ruff check --quiet --no-cache`                      | [ruff](docs/linters/ruff.md)             |
+| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts` | `oxlint --deny-warnings`                             | [oxlint](docs/linters/oxlint.md)         |
+| `.sh`, `.bash`, or a shell shebang                           | `shellcheck -S warning`                              | [shellcheck](docs/linters/shellcheck.md) |
+| `.yml`, `.yaml`                                              | `yamllint --strict` or `ansible-lint -q`             | [YAML](docs/linters/yaml.md)             |
+| `.tf`                                                        | `tflint --filter=<file> --format=compact --no-color` | [tflint](docs/linters/tflint.md)         |
+| `.md`, `.markdown`                                           | `rumdl check --enable <17 rules>`                    | [rumdl](docs/linters/markdown.md)        |
+| `.org`                                                       | `awk` with the program of `linters/org-tables.ts`    | [Org tables](docs/linters/org-tables.md) |
 
-A file without an extension goes to shellcheck when its first line is a `sh`, `bash`, `dash`, or `ksh` shebang. In a chezmoi source, shellcheck also takes a `.tmpl` file that has the `.sh.tmpl` or `.bash.tmpl` ending or a shell shebang. shellcheck cannot parse template actions, so the hook replaces each `{{ … }}` with a placeholder word on the same line, and shellcheck reads that text. It does not report a missing quote around an action. Templates in other languages, and `.tmpl` files outside a chezmoi source, are not checked.
+In a chezmoi source, shellcheck also takes shell templates (`.tmpl`). Other templates are not checked.
 
 `.tfvars` and prose get no linter. [`lint-prose`](../lint-prose/README.md) remains separate.
 
@@ -32,9 +32,7 @@ The hook also looks for paths such as `docs/setup.md#install` in the text of eve
 
 ### Spelling
 
-`typos --format brief --force-exclude` reads every selected file in one run, also a file that has no linter in the table, such as `.toml`, `.json`, or a `Justfile`. The hook sends the findings on changed lines to the model, which fixes a mistake or accepts a correct word. A word that is correct in any repository goes in `config/spelling.toml.tmpl`, and a word of one repository goes in its `.typos.toml`. See [Spelling](docs/linters/typos.md).
-
-Linters with their own configuration or routing have a page in `docs/linters/`, see [the list](docs/README.md#linters).
+typos reads every selected file, also a file that has no linter in the table. The hook sends the findings on changed lines to the model, which fixes a mistake or accepts a correct word. See [Spelling](docs/linters/typos.md) for where an accepted word goes.
 
 ## Full-repository check
 
