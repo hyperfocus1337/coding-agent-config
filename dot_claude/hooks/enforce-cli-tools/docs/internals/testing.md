@@ -31,7 +31,7 @@ A mention in an argument or in text must pass: `rg npm`, `git commit -m 'switch 
 - The suggestion swaps each place where a banned tool runs: after `;` and `&&`, in `$(...)` and backticks, and in the string of `bash -c`. One line can hold both banned tools.
 - An argument, a path, a quoted text, a comment and an allowlisted tool stay unchanged.
 - For each rule in `rules`, the hook allows its own suggestion.
-- A multi-line command, a name that is split by quotes, and a line that takes too long to check get no suggestion.
+- A multi-line command, a name that is split by quotes, a quoted name with a replacement of several words, and a line that takes too long to check get no suggestion.
 
 ## Guards
 

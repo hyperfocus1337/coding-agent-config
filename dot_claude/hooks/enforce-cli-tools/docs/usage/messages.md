@@ -19,6 +19,7 @@ These commands get no suggestion:
 
 - A multi-line command, because the model already has it.
 - A line that the hook would still block after the swap, such as `n"p"m i`.
+- A quoted name with a replacement of several words, such as `"npx" vite` with the rule `npx pnpm dlx`, because the quotes make the replacement one word.
 - A line that takes too long to check: the length of the line times the number of mentions of the banned tools is more than 1,000,000.
 
 Each adapter sends the message in its own way:

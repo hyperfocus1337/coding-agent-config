@@ -371,7 +371,8 @@ export function violation(line: string, rules: Rule[], allowed: Set<string>): Ru
  * The line with each banned tool that it runs swapped for its replacement, so
  * the model can retry in one turn. Empty for a multi-line command: the model
  * already has it, and a script-long hint only costs context. Empty too when the
- * hook would block the result, as for `n"p"m i`.
+ * hook would block the result, as for `n"p"m i`, or when a quoted name would
+ * become several words, as in `"pnpm dlx" vite`.
  */
 export function suggest(line: string, rules: Rule[], allowed: Set<string>): string {
   if (line.includes("\n")) return "";
@@ -394,6 +395,7 @@ export function suggest(line: string, rules: Rule[], allowed: Set<string>): stri
       const end = at + name.length;
       return runs(`${text.slice(0, end)}_${text.slice(end)}`) < before ? replacement : name;
     });
+    if (/\s/.test(replacement) && commandsRun(result).includes(replacement)) return "";
   }
   return violation(result, rules, allowed) ? "" : result;
 }

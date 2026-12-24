@@ -238,6 +238,9 @@ await check("suggest: nothing for a line that takes too long to read again", () 
 await check("suggest: leaves an allowlisted tool", () =>
   assert.equal(suggest("npm i && yarn", rules, new Set(["yarn"])), "pnpm i && yarn"),
 );
+await check("suggest: nothing for a quoted name with a multi-word replacement", () =>
+  assert.equal(suggest('"npx" a; npx b', parseRules("npx pnpm dlx"), none), ""),
+);
 await check("suggest: a multi-word replacement at each place", () =>
   assert.equal(
     suggest("sudo -u npx npx a; npx b", parseRules("npx pnpm dlx"), none),
