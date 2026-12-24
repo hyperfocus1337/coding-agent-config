@@ -4,18 +4,35 @@ on:
   push:
     branches: [main]
     paths: &bootstrap-paths
-      - ".github/workflows/bootstrap.yml"
+      - ".github/workflows/bootstrap.yml" # This workflow.
+      - "Justfile" # The recipes that this workflow runs.
+      # The bootstrap scripts, the tool pins, and the Docker check.
+      - "templates/bootstrap/**"
+      - "scripts/cloud/**"
+      # The startup hook of this repository, which must match the one that install-bootstrap adds.
       - ".claude/settings.json"
-      - ".chezmoi*"
-      - ".chezmoiscripts/**"
-      - "Justfile"
-      - "apm.yml"
       - "dot_claude/skills/install-bootstrap/**"
       - "dot_claude/settings-minimal.json"
-      - "dot_codex/**"
-      - "scripts/cloud/**"
+      # The APM skills and their installer.
+      - "apm.yml"
       - "scripts/extensions/apm/**"
-      - "templates/bootstrap/**"
+      # The Codex hooks and instructions, which verify-codex.sh checks.
+      - "dot_codex/**"
+      # The chezmoi ignore and remove lists, and the scripts that an apply runs.
+      - ".chezmoi*"
+      - ".chezmoiscripts/**"
+      # chezmoi executes these files, so an error in one can stop the apply.
+      - "dot_*/**/*.tmpl"
+      - "dot_*/**/modify_*"
+      - "private_dot_freehand/modify_*"
+      # The last match wins, so keep the exclusions below the other patterns.
+      # Documentation.
+      - "!**/*.md"
+      # The Herdr app config, which .chezmoiignore leaves out on Linux.
+      - "!dot_config/herdr-app/**"
+      # The Codex tests, except the one that `just bootstrap-check` runs.
+      - "!dot_codex/**/test/**"
+      - "dot_codex/hooks/test/modify-hooks-json.sh"
   pull_request:
     paths: *bootstrap-paths
   workflow_dispatch:
