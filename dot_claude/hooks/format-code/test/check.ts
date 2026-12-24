@@ -22,9 +22,40 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { register } from "../hooks/register.ts";
+import { nodeIo } from "../io.ts";
 import ompExtension from "../omp.ts";
-import extension from "../pi.ts";
+import extension, { starts } from "../pi.ts";
+import { shellFiles } from "../sweep.ts";
 import { bash, check, edit, finish, git, has, hookRun, quiet, read, tmp } from "./harness.ts";
+
+// --- io.ts, and the time of the sweep. Here and not in a unit file, because the imports above run
+// at the same time, and a timed case then waits for the others. ---
+
+await check("io: a character split across two chunks stays whole", async () => {
+  const print = 'process.stdout.write("é".repeat(200_000) + "a")';
+  const ran = await nodeIo.run([process.execPath, "-e", `process.stdout.write("a");${print}`], {
+    cwd: tmp,
+  });
+  assert.ok(ran?.stdout === `a${"é".repeat(200_000)}a`);
+});
+// Node throws for these two, and does not send an error event.
+await check("io: a cwd that is a file counts as a missing program", async () =>
+  assert.equal(await nodeIo.run(["git", "--version"], { cwd: `${tmp}/gitconfig` }), undefined),
+);
+await check("io: a too long argument counts as a missing program", async () =>
+  assert.equal(await nodeIo.run(["echo", "x".repeat(3_000_000)], { cwd: tmp }), undefined),
+);
+await check("io: a run ends at its limit, also when a child of it holds stdout", async () => {
+  const start = Date.now();
+  await nodeIo.run(["sh", "-c", "sleep 5; true"], { cwd: tmp, timeoutMs: 200 });
+  assert.ok(Date.now() - start < 3_000, `${Date.now() - start} ms`);
+});
+await check("sweep: a long word such as base64 text takes linear time", async () => {
+  const start = Date.now();
+  const none = { stat: async () => undefined, run: async () => undefined };
+  await shellFiles({ command: "A".repeat(40_000), cwd: tmp }, ["md"], none);
+  assert.ok(Date.now() - start < 1_000, `${Date.now() - start} ms`);
+});
 
 const missing = ["terraform", "shfmt", "ruff"].filter((program) => !has(program));
 if (missing.length) {
@@ -104,6 +135,11 @@ await formatted("a changed file that the command does not name", `${repo}/genera
 
 await quiet("a named path that does not exist", bash(repo, `rm ${repo}/gone.tf`));
 
+// A path below a file, such as a typo or a sed script, has no folder to start git in.
+unformatted(`${repo}/below.tf`);
+await quiet("a path below a file", bash(repo, `touch below.tf; ls ${repo}/one.tf/x`));
+await formatted("the other file of a command that names a path below a file", `${repo}/below.tf`);
+
 // Write and commit in one call: the commit holds the unformatted file, so
 // the hook names the file in the amend hint.
 unformatted(`${repo}/committed.tf`);
@@ -118,6 +154,14 @@ await check("hint: names the file", () => {
   assert.equal(out.hookSpecificOutput.hookEventName, "PostToolUse");
   assert.match(out.hookSpecificOutput.additionalContext, /committed\.tf/);
 });
+
+// The sweep must not write the index of the repository: its lock makes a `git commit` of another
+// session fail. A tracked file with a new mtime and the same text makes `git diff` write it.
+fs.utimesSync(`${repo}/one.tf`, 0, 0);
+const index = () => fs.statSync(`${repo}/.git/index`).ino;
+const inode = index();
+bash(repo, "echo x");
+await check("sweep: leaves the git index alone", () => assert.equal(index(), inode));
 
 // `git -C <dir> commit` also commits, so the hint comes.
 unformatted(`${repo}/dash-c.tf`);
@@ -307,6 +351,27 @@ await check("pi.ts: formats a parent-relative edit path", async () => {
   );
   assert.equal(read(`${repo}/pi-parent.tf`), FORMATTED);
 });
+await check("pi.ts: resolves a leading @ and ~ as pi does", async () => {
+  const home = path.relative(os.homedir(), repo);
+  for (const [name, input] of [
+    ["at.tf", "@at.tf"],
+    ["at-absolute.tf", `@${repo}/at-absolute.tf`],
+    ["tilde.tf", `~/${home}/tilde.tf`],
+    // omp keeps the @ of a relative path.
+    ["@scope.tf", "@scope.tf"],
+  ] as const) {
+    unformatted(`${repo}/${name}`);
+    await piHandler?.({ toolName: "write", input: { path: input }, content: [] }, { cwd: repo });
+    assert.equal(read(`${repo}/${name}`), FORMATTED, input);
+  }
+});
+await check("pi.ts: forgets the start time of a call that did not run", async () => {
+  let start: ReturnType<typeof starts> | undefined;
+  const events = handlers((api) => (start = starts(api, ["bash"])));
+  await events.tool_call?.({ toolName: "bash", toolCallId: "blocked" }, {});
+  await events.tool_execution_end?.({ toolName: "bash", toolCallId: "blocked" }, {});
+  assert.equal(start?.("blocked"), undefined);
+});
 await check("pi.ts: leaves other tools alone", async () => {
   unformatted(`${repo}/pi-read.tf`);
   await piHandler?.(
@@ -317,6 +382,7 @@ await check("pi.ts: leaves other tools alone", async () => {
 });
 await check("pi.ts: appends the amend hint to the result", async () => {
   const content = [{ type: "text", text: "committed" }];
+  const structuredContent = { output: "committed", exit_code: 0 };
   const input = { command: `touch pi-commit.tf && git commit -am pi` };
   await pi.tool_call?.({ toolName: "bash", toolCallId: "pi-1", input }, { cwd: repo });
   // The call itself writes and commits the file.
@@ -324,9 +390,10 @@ await check("pi.ts: appends the amend hint to the result", async () => {
   git(repo, "add", "-A");
   git(repo, "commit", "-qm", "pi");
   const result = (await piHandler?.(
-    { toolName: "bash", toolCallId: "pi-1", input, content },
+    { toolName: "bash", toolCallId: "pi-1", input, content, structuredContent },
     { cwd: repo },
-  )) as { content: { text: string }[] };
+  )) as { content: { text: string }[]; structuredContent: unknown };
+  assert.equal(result.structuredContent, structuredContent);
   assert.equal(result.content[0]?.text, "committed");
   assert.match(result.content[1]?.text ?? "", /pi-commit\.tf/);
 });
@@ -349,23 +416,32 @@ await check("omp.ts: formats each file of a multi-file edit", async () => {
   assert.equal(read(`${repo}/omp-a.tf`), FORMATTED);
   assert.equal(read(`${repo}/omp-b.tf`), FORMATTED);
 });
+/** The details of an omp `resolve` call that applied an `ast_edit` preview. */
+const resolved = (file: string, action = "apply") => ({
+  action,
+  sourceToolName: "ast_edit",
+  sourceResultDetails: { applied: true, files: [file] },
+});
 await check("omp.ts: formats the files of an applied ast_edit", async () => {
   unformatted(`${repo}/omp-ast.tf`);
+  await omp("resolve", { reason: "rename" }, resolved("omp-ast.tf"));
+  assert.equal(read(`${repo}/omp-ast.tf`), FORMATTED);
+});
+await check("omp.ts: formats an ast_edit that a bash resolve command applied", async () => {
+  for (const name of ["omp-cmd.tf", "omp-reject.tf"]) unformatted(`${repo}/${name}`);
+  const run = (tool: string, inner: object) => ({ tool, mode: "execute", exitCode: 0, inner });
   await omp(
-    "write",
-    { path: "xd://resolve" },
+    "bash",
+    { command: "resolve rename" },
     {
-      xdev: {
-        tool: "resolve",
-        inner: {
-          action: "apply",
-          sourceToolName: "ast_edit",
-          sourceResultDetails: { applied: true, files: ["omp-ast.tf"] },
-        },
-      },
+      toolCommands: [
+        run("resolve", resolved("omp-cmd.tf")),
+        run("reject", resolved("omp-reject.tf", "discard")),
+      ],
     },
   );
-  assert.equal(read(`${repo}/omp-ast.tf`), FORMATTED);
+  assert.equal(read(`${repo}/omp-cmd.tf`), FORMATTED);
+  assert.equal(read(`${repo}/omp-reject.tf`), RAW);
 });
 await check("omp.ts: an eval call leaves a file that changed before it", async () => {
   stale(`${repo}/omp-stale.tf`);

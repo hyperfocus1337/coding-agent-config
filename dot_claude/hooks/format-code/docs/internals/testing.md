@@ -30,6 +30,13 @@ It prints `all pass`, or one `FAIL` line for each failed case and exits 1. `just
 - [`test/ruff.ts`](../../test/ruff.ts): one run for each file, in its folder, with `--no-cache` and `--force-exclude`.
 - [`test/sweep.ts`](../../test/sweep.ts), `sweep.ts` with a stub `Io`: the start time rounded down to the second, the 120 s window without a start time, a named file that git does not list, the roots of absolute paths only, an untracked repository and a submodule as roots, and the last commit for a command that commits.
 
+## Process and time cases
+
+The first cases in the body of `test/check.ts` need no formatter. They are not in a unit file, because the imported files run at the same time, and a timed case then waits for the others.
+
+- **`io.ts`:** a character that is split across two chunks of stdout, a `cwd` that is a file, an argument that is too long, and a run that ends at its limit when a child process holds stdout.
+- **`sweep.ts`:** a command with a word of 40,000 characters takes less than 1 s.
+
 ## Integration cases
 
 These cases run `command.ts` with the real formatters and git.
@@ -49,7 +56,7 @@ These cases run `command.ts` with the real formatters and git.
 
 [`test/org-tables.ts`](../../test/org-tables.ts) runs these cases:
 
-- **A Write or Edit:** the named file, a file that no formatter takes, a path that does not exist, a second pass over an aligned file, no backup files, a file in a temp folder, a `|` line inside a block, a `#+TBLFM` formula, and a link at its raw width.
+- **A Write or Edit:** the named file, a file that no formatter takes, a path that does not exist, a second pass over an aligned file, no backup files, a file in a temp folder, a `|` line inside a block, a `#+TBLFM` formula, a link at its raw width, and a file after a read-only file.
 - **A Bash call:** a relative and two absolute paths in a command, a file after an absolute `cd` and after two relative ones, a changed file that the command does not name, a command that names no `.org` file, a path that does not exist, and a path that the command only read.
 - **The amend hint:** after a commit and after `git -C <dir> commit`, and none for a file that the run left as it was or without a commit.
 
@@ -57,7 +64,7 @@ These cases run `command.ts` with the real formatters and git.
 
 `test/check.ts` runs these cases:
 
-- **terraform fmt:** a `.tf` and a `.tfvars` file, a file that no formatter takes, a path that does not exist, a file that does not parse, and a file in a temp folder. On a Bash call: a relative and two absolute paths, a changed file that the command does not name, and a path the command only read. The amend hint after a commit and after `git -C <dir> commit`, and none for a file that the run left alone or without a commit.
+- **terraform fmt:** a `.tf` and a `.tfvars` file, a file that no formatter takes, a path that does not exist, a file that does not parse, and a file in a temp folder. On a Bash call: a relative and two absolute paths, a changed file that the command does not name, a path below a file, and a path the command only read. The sweep leaves the git index as it is. The amend hint after a commit and after `git -C <dir> commit`, and none for a file that the run left alone or without a commit.
 - **shfmt:** a 2-space indent and an indented `case` branch when no `.editorconfig` is above the fixture, the indent of an `.editorconfig` in the repo, a `.bash` path in a command, a file that does not parse, and the amend hint that names shfmt. An `.editorconfig` above `$HOME` changes the first case, so the check prints `SKIP` for it.
 - **ruff format:** a `.py` file that a Write names, a `.pyi` path in a command, a file that does not parse, a file that the `exclude` list of a `ruff.toml` holds, the amend hint that names ruff format, and no hint when ruff changed nothing.
 - **git config:** `agent-hook.format-code.shfmt false` in the repo keeps a shell file as it is and still formats a `.tf` file, a value that is not a boolean keeps shfmt on, and `agent-hook.format-code.enabled no` keeps a `.tf` file as it is.
@@ -66,8 +73,8 @@ These cases run `command.ts` with the real formatters and git.
 
 The last cases in `test/check.ts` run the adapters with stubs over the real files, with Terraform fixtures:
 
-- **`pi.ts`:** formats the file of an edit and of a parent-relative edit path, leaves other tools alone, appends the amend hint to the result, and leaves a file that changed before the bash call.
-- **`omp.ts`:** formats each file of an edit of more than one file and of an applied `ast_edit`, leaves the calls of `pi.ts` alone, and leaves a file that changed before an `eval` call.
+- **`pi.ts`:** formats the file of an edit and of a parent-relative edit path, resolves a leading `@` and `~`, leaves other tools alone, forgets the start time of a call that did not run, appends the amend hint to the result and keeps its `structuredContent`, and leaves a file that changed before the bash call.
+- **`omp.ts`:** formats each file of an edit of more than one file and of an `ast_edit` that `resolve` applied, as a tool and as a bash command, leaves the calls of `pi.ts` alone, and leaves a file that changed before an `eval` call.
 - **`hooks/register.ts`:** formats the file and passes the result, adds the amend hint as context, leaves a file that changed before the Bash call, and passes a deny through.
 - **Code mode, `deferred.ts`:** a REPL block call stays unformatted until the `REPL` hook of `command.ts` runs, the block end of an agent formats only the calls of that agent, a turn end formats only the calls of its own agent, the session end formats what is left and removes the folder, and the session start removes only the empty folders older than one day.
 

@@ -6,6 +6,7 @@
  * calls that this file does not see.
  */
 
+import { homedir } from "node:os";
 import type {
   ExtensionAPI,
   ToolResultEvent,
@@ -20,9 +21,13 @@ export default function (pi: ExtensionAPI) {
     const { command, path } = event.input;
     const since = start(event.toolCallId);
     if (event.toolName === "bash" && typeof command === "string")
-      return formatCalls([{ command, since, cwd }], event.content);
-    if (["write", "edit"].includes(event.toolName) && typeof path === "string")
-      return formatCalls([{ filePath: absolute(path, cwd), cwd }], event.content);
+      return formatCalls([{ command, since, cwd }], event);
+    if (["write", "edit"].includes(event.toolName) && typeof path === "string") {
+      // pi removes a leading @ from each path, omp only before an absolute one. A path with no file
+      // is skipped, so this names both.
+      const filePaths = [path, path.replace(/^@/, "")].map((file) => absolute(file, cwd));
+      return formatCalls([{ filePaths, cwd }], event);
+    }
   });
 }
 
@@ -36,6 +41,10 @@ export function starts(pi: ExtensionAPI, tools: string[]): (id: string) => numbe
   pi.on("tool_call", (event) => {
     if (tools.includes(event.toolName)) since.set(event.toolCallId, Date.now());
   });
+  // A blocked or aborted call gets no tool_result.
+  pi.on("tool_execution_end", (event) => {
+    since.delete(event.toolCallId);
+  });
   return (id) => {
     const time = since.get(id);
     since.delete(id);
@@ -43,17 +52,20 @@ export function starts(pi: ExtensionAPI, tools: string[]): (id: string) => numbe
   };
 }
 
-/** A tool path against the session folder. */
-export const absolute = (file: string, cwd: string) =>
-  file.startsWith("/") ? file : `${cwd}/${file}`;
+/** A tool path against the session folder, with ~ expanded. */
+export const absolute = (file: string, cwd: string) => {
+  const path = file.replace(/^~(?=\/)/, homedir);
+  return path.startsWith("/") ? path : `${cwd}/${path}`;
+};
 
 /**
- * Formats the files of `calls`. Returns `content` with the amend hints
- * appended, or undefined when there is no hint. ./omp.ts calls it too.
+ * Formats the files of `calls`. Returns the content of the result with the
+ * amend hints appended, or undefined when there is no hint. ./omp.ts calls it
+ * too.
  */
 export async function formatCalls(
   calls: Call[],
-  content: ToolResultEvent["content"],
+  { content, structuredContent }: Pick<ToolResultEvent, "content" | "structuredContent">,
 ): Promise<ToolResultEventResult | undefined> {
   try {
     const settings = nodeSettings();
@@ -65,6 +77,8 @@ export async function formatCalls(
     if (!hints.length) return;
     return {
       content: [...content, ...hints.map((text) => ({ type: "text" as const, text }))],
+      // pi drops the structured result when a handler returns only content.
+      structuredContent,
     };
   } catch {
     // Never blocks: a broken format run must not change the result.

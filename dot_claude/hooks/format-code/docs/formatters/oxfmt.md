@@ -24,10 +24,10 @@ So a non-Markdown file that a shell command writes, for example with a heredoc, 
 
 ## Requirements
 
-**oxfmt** on `PATH`, the npm package. The standalone binary from the GitHub release skips `.html` with exit `0`. oxfmt releases each week and has had breaking changes, so install a pinned version and read the release notes before an upgrade. With mise, as on this computer, `~/.config/mise/config.toml` holds `"npm:oxfmt" = "0.74.0"`. Without mise:
+**oxfmt** on `PATH`, the npm package. The standalone binary from the GitHub release skips `.html` with exit `0`. oxfmt releases each week and has had breaking changes, so install a pinned version and read the release notes before an upgrade. With mise, as on this computer, `~/.config/mise/config.toml` holds `"npm:oxfmt" = "0.83.0"`. Without mise:
 
 ```sh
-pnpm add -g oxfmt@0.74.0
+pnpm add -g oxfmt@0.83.0
 ```
 
 The hook starts the `oxfmt` binary directly, as `lint-code` starts its linters. It never installs oxfmt from the network.

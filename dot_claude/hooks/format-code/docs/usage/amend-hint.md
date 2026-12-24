@@ -16,11 +16,11 @@ The hint names the formatters and the files:
 oxfmt reformatted files after your commit, so the commit holds the unformatted version and the working tree is now dirty: <files>. Fold the formatting into that commit (amend, or a fixup commit if it is already pushed).
 ```
 
-| Adapter           | How the hint reaches the model                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Mod               | `context` on the result of the call                                                                                         |
-| `pi.ts`, `omp.ts` | A text block added after the content of the result                                                                          |
-| `command.ts`      | `hookSpecificOutput.additionalContext` on stdout. `hookEventName` is the `hook_event_name` of the payload, or `PostToolUse` |
+| Adapter           | How the hint reaches the model                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Mod               | `context` on the result of the call                                                                                                      |
+| `pi.ts`, `omp.ts` | A text block added after the content of the result. A pi codemode script that called `bash` gets the structured result, without the hint |
+| `command.ts`      | `hookSpecificOutput.additionalContext` on stdout. `hookEventName` is the `hook_event_name` of the payload, or `PostToolUse`              |
 
 In an agent session, `format-staged-files` formats the staged file before the commit. So the hint appears only when that hook skipped the file: a file with unstaged changes, a `git commit --no-verify`, or a computer where git has no `node`.
 

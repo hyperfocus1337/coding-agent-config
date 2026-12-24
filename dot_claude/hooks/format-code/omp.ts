@@ -1,15 +1,16 @@
 /**
  * omp extension: formats the files of the omp calls that ./pi.ts does not see,
  * through the same code. Loaded through `extensions` in the omp config,
- * after ./pi.ts. The calls, from omp 18.12.2:
+ * after ./pi.ts. The calls, from omp 19.6.1:
  *
  * - edit: the files in `paths` other than `path`. omp sets both for a
  *   hashline edit of one file, and only `paths` for more than one file
- *   (src/extensibility/tool-event-input.ts:70-91).
- * - write to `xd://resolve` that applies an `ast_edit` preview: the files
- *   that the apply changed, relative to the session folder
- *   (src/tools/resolve.ts:245-251, src/tools/ast-edit.ts:491-502). The
- *   preview itself changes no file.
+ *   (src/extensibility/tool-event-input.ts).
+ * - resolve that applies an `ast_edit` preview: the files that the apply
+ *   changed, relative to the session folder (src/tools/resolve.ts,
+ *   src/tools/ast-edit.ts). The preview itself changes no file. omp runs
+ *   resolve as a command of the bash tool, and as a tool of its own when
+ *   bash is off. Before omp 19.1.0 it was a write to `xd://resolve`.
  * - eval: the Python or JavaScript code, as the command of a bash call.
  */
 
@@ -22,21 +23,21 @@ export default function (omp: ExtensionAPI) {
   omp.on("tool_result", (event, ctx) =>
     formatCalls(
       ompCalls(event.toolName, event.input, event.details, ctx.cwd, start(event.toolCallId)),
-      event.content,
+      event,
     ),
   );
 }
 
-/** The details of a write to `xd://resolve` (src/tools/resolve.ts:110-127). */
+/** The details of a resolve call. */
 interface Resolve {
-  xdev?: {
-    tool?: unknown;
-    inner?: {
-      action?: unknown;
-      sourceToolName?: unknown;
-      sourceResultDetails?: { applied?: unknown; files?: unknown };
-    };
-  };
+  action?: unknown;
+  sourceToolName?: unknown;
+  sourceResultDetails?: { applied?: unknown; files?: unknown };
+}
+
+/** The details of a bash call: the omp tools that it ran as commands. */
+interface Bash {
+  toolCommands?: { tool?: unknown; inner?: Resolve }[];
 }
 
 const strings = (value: unknown) =>
@@ -57,15 +58,20 @@ function ompCalls(
     return strings(input.paths)
       .filter((path) => path !== input.path)
       .map(file);
-  if (tool !== "write" || input.path !== "xd://resolve") return [];
-  const xdev = (details as Resolve | undefined)?.xdev;
-  const inner = xdev?.inner;
-  if (
-    xdev?.tool !== "resolve" ||
-    inner?.action !== "apply" ||
-    inner.sourceToolName !== "ast_edit" ||
-    inner.sourceResultDetails?.applied !== true
-  )
-    return [];
-  return strings(inner.sourceResultDetails.files).map(file);
+  const resolves =
+    tool === "resolve"
+      ? [details as Resolve | undefined]
+      : tool === "bash"
+        ? ((details as Bash | undefined)?.toolCommands ?? [])
+            .filter((command) => command.tool === "resolve")
+            .map((command) => command.inner)
+        : [];
+  return resolves
+    .filter(
+      (resolve) =>
+        resolve?.action === "apply" &&
+        resolve.sourceToolName === "ast_edit" &&
+        resolve.sourceResultDetails?.applied === true,
+    )
+    .flatMap((resolve) => strings(resolve?.sourceResultDetails?.files).map(file));
 }

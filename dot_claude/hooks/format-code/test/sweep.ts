@@ -37,7 +37,7 @@ const repo = io(
   ["/r"],
   {
     "/r rev-parse": "/r\n",
-    "/r diff": "a.md\0old.md\0c.ts\0",
+    "/r diff-index": "a.md\0old.md\0c.ts\0",
     "/r ls-files": "b.md\0",
   },
 );
@@ -87,12 +87,12 @@ assert.deepEqual(
       ["md"],
       io({ "/r/n/n.md": NOW, "/r/s/s.md": NOW }, ["/r", "/r/s"], {
         "/r rev-parse": "/r\n",
-        "/r diff": "s\0",
+        "/r diff-index": "s\0",
         "/r ls-files": "n/\0",
         "/r/n rev-parse": "/r/n\n",
         "/r/n ls-files": "n.md\0",
         "/r/s rev-parse": "/r/s\n",
-        "/r/s diff": "s.md\0",
+        "/r/s diff-index": "s.md\0",
       }),
       NOW,
     )

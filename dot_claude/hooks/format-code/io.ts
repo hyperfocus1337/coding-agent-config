@@ -18,21 +18,33 @@ export const nodeIo: Io = {
     ),
   read: (path) => readFile(path, "utf8").catch(() => undefined),
   run: (argv, { cwd, env, timeoutMs = 30_000 }) =>
-    new Promise((resolve) => {
+    new Promise<{ exitCode: number; stdout: string } | undefined>((resolve) => {
       const [program = "", ...args] = argv;
       const child = spawn(program, args, {
         cwd,
         env: { ...process.env, ...env },
         stdio: ["ignore", "pipe", "ignore"],
-        timeout: timeoutMs,
       });
+      // The destroy ends the run also when a child of the program holds stdout.
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        child.stdout.destroy();
+      }, timeoutMs);
       let stdout = "";
-      child.stdout.on("data", (chunk) => (stdout += chunk));
+      // setEncoding keeps a character whole that is split across two chunks.
+      child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
       // A program that cannot start (not installed, or a cwd that does not
       // exist) counts as missing.
-      child.on("error", () => resolve(undefined));
-      child.on("close", (code) => resolve({ exitCode: code ?? 1, stdout }));
-    }),
+      child.on("error", () => {
+        clearTimeout(timer);
+        resolve(undefined);
+      });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        resolve({ exitCode: code ?? 1, stdout });
+      });
+      // spawn throws for a cwd that is a file, and for arguments that are too long.
+    }).catch(() => undefined),
 };
 
 export function nodeSettings(): Settings {

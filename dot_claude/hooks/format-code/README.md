@@ -18,9 +18,9 @@ The git pre-commit hook [`format-staged-files`](../../../dot_config/git/hooks/fo
 
 - **oxfmt** on `PATH`, for the oxfmt extensions: the npm package at a pinned version, see [`docs/formatters/oxfmt.md`](docs/formatters/oxfmt.md#requirements).
 - **Emacs** on `PATH`, for `.org`. Tested with GNU Emacs 30.1, 30.2, and 31.1.
-- **terraform** on `PATH`, for `.tf` and `.tfvars`. Tested with Terraform 1.16.5 and 1.16.6.
-- **shfmt** on `PATH`, for `.sh` and `.bash`. Tested with shfmt 3.14.1.
-- **ruff** on `PATH`, for `.py` and `.pyi`. Tested with ruff 0.17.0. [`lint-code`](../lint-code/README.md#requirements) tells how to install it.
+- **terraform** on `PATH`, for `.tf` and `.tfvars`. Tested with Terraform 1.16.5, 1.16.6, and 1.17.3.
+- **shfmt** on `PATH`, for `.sh` and `.bash`. Tested with shfmt 3.14.1 and 3.15.0.
+- **ruff** on `PATH`, for `.py` and `.pyi`. Tested with ruff 0.17.0 and 0.17.7. [`lint-code`](../lint-code/README.md#requirements) tells how to install it.
 
 Without a formatter, the hook leaves its files as they are. The hook never installs a formatter from the network.
 
@@ -32,7 +32,7 @@ brew install emacs hashicorp/tap/terraform shfmt ruff
 ```
 
 ```sh
-pnpm add -g oxfmt@0.74.0
+pnpm add -g oxfmt@0.83.0
 ```
 
 ## What you see

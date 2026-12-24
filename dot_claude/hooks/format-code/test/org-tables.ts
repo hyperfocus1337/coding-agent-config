@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
-import { bash, check, edit, git, has, quiet, read, tmp as root } from "./harness.ts";
+import { bash, check, edit, git, has, hookRun, quiet, read, tmp as root } from "./harness.ts";
 
 if (has("emacs")) await cases();
 else console.log("SKIP org-tables: no emacs on PATH");
@@ -87,6 +87,17 @@ async function cases() {
       .map((line) => line.length);
     assert.equal(new Set(widths).size, 1, read(`${tmp}/link.org`));
   });
+
+  // A file that Emacs cannot save stops only its own alignment.
+  unaligned(`${tmp}/locked.org`);
+  fs.chmodSync(`${tmp}/locked.org`, 0o444);
+  unaligned(`${tmp}/unlocked.org`);
+  hookRun({
+    cwd: tmp,
+    tool_input: { file_paths: [`${tmp}/locked.org`, `${tmp}/unlocked.org`] },
+  });
+  await untouched("a read-only file", `${tmp}/locked.org`);
+  await aligned("the file after a read-only file", `${tmp}/unlocked.org`);
 
   // --- A Bash call ---
 

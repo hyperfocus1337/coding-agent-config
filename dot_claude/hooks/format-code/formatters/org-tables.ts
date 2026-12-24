@@ -3,21 +3,23 @@ import type { Formatter } from "../core.ts";
 /**
  * Aligns each table in the files of ORG_TABLE_FILES, one per line. Alignment only: a #+TBLFM
  * formula is not evaluated. org-link-descriptive nil counts a link at its raw width, so the table
- * is straight in a diff too. docs/formatters/org-tables.md "Alignment only" and "Links count at
- * their raw width".
+ * is straight in a diff too. ignore-errors: a file that Emacs cannot save, such as a read-only
+ * one, does not stop the files after it. docs/formatters/org-tables.md "Alignment only" and "Links
+ * count at their raw width".
  */
 const ELISP = `
 (progn
   (setq make-backup-files nil create-lockfiles nil org-link-descriptive nil)
   (dolist (file (split-string (getenv "ORG_TABLE_FILES") "\\n" t))
-    (with-current-buffer (find-file-noselect file)
-      (org-mode)
-      (goto-char (point-min))
-      (while (re-search-forward "^[ \\t]*|" nil t)
-        (when (org-at-table-p)
-          (org-table-align)
-          (goto-char (org-table-end))))
-      (save-buffer))))`;
+    (ignore-errors
+      (with-current-buffer (find-file-noselect file)
+        (org-mode)
+        (goto-char (point-min))
+        (while (re-search-forward "^[ \\t]*|" nil t)
+          (when (org-at-table-p)
+            (org-table-align)
+            (goto-char (org-table-end))))
+        (save-buffer)))))`;
 
 export const orgTables: Formatter = {
   name: "Emacs org-table-align",

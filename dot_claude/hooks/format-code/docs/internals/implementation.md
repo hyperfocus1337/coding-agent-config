@@ -8,7 +8,7 @@ A Bash call has no `file_path`, but a shell command (`sed`, `perl`, `echo`, a re
 
 1. It takes each such path that the command names. See [Paths the command names](#paths-the-command-names).
 2. It finds the roots: the session folder and each absolute path in the command, each resolved to its git top level. See [Bash edits in other repositories](#bash-edits-in-other-repositories).
-3. In each root, it lists the files that changed against `HEAD` (`git diff --name-only --diff-filter=d HEAD`) and the untracked files (`git ls-files --others --exclude-standard`).
+3. In each root, it lists the files that changed against `HEAD` (`git diff-index --name-only --diff-filter=d HEAD`) and the untracked files (`git ls-files --others --exclude-standard`). `git diff` can write the index to refresh it, and its lock then makes a `git commit` of another session fail. `git diff-index` does not, but it also lists a file with a new mtime and the same text, so the hook formats a file that the command only touched.
 4. If the command commits, it also lists the files of the last commit. See [Write and commit in one command](#write-and-commit-in-one-command).
 5. A folder entry in a list is a repository inside the root, and becomes a root of its own. See [Nested repos and submodules](#nested-repos-and-submodules).
 6. It keeps a file only if the file changed after the call started. See [Only the files of the call](#only-the-files-of-the-call).
@@ -35,7 +35,7 @@ So the sweep has more than one root: the session folder, and each absolute path 
 - A path that does not exist drops out if its parent folder does not exist. If the parent folder is in a repository, that repository becomes a root.
 - A command that names no absolute path sweeps only the session folder.
 
-The hook follows only absolute paths. A relative path is ambiguous after a `cd`, and a wrong guess sweeps the wrong repository. So the hook misses an edit in a different repository after a relative `cd ../other-repo`: use an absolute path, or make the edit with a Write or an Edit. A `shortcut:` comment in `sweep.ts` marks this limit.
+The hook follows only paths that start with `/`, not `~/` or `$HOME/`. A relative path is ambiguous after a `cd`, and a wrong guess sweeps the wrong repository. So the hook misses an edit in a different repository after a relative `cd ../other-repo`: use an absolute path, or make the edit with a Write or an Edit. A `shortcut:` comment in `sweep.ts` marks this limit.
 
 The hook also sweeps a repository whose absolute path a command only reads from. It formats only the files there that changed during the call.
 
@@ -44,7 +44,7 @@ The hook also sweeps a repository whose absolute path a command only reads from.
 A git repository inside a repository is opaque to the parent repository, so the sweep of the parent cannot see its files.
 
 - **An embedded repository** shows in `git ls-files --others` as one `nested/` entry, not as the files in it.
-- **A submodule** shows in `git diff HEAD` as a gitlink path.
+- **A submodule** shows in `git diff-index HEAD` as a gitlink path.
 - **A worktree in the repository** (`git worktree add .worktrees/feat`) shows as one `.worktrees/feat/` entry, because the folder holds a `.git` file and no tracked content. This is the most frequent case here.
 
 The roots are a queue. The sweep lists the files of one root and adds each folder entry to the queue as a new root, with its own git top level. For a worktree, `git rev-parse --show-toplevel` gives the worktree path, so the hook sweeps the worktree as a root of its own.

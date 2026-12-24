@@ -4,7 +4,7 @@ The hook runs after each Write, Edit, and Bash call. It runs also after a call t
 
 - **Write and Edit:** the file that the call names.
 - **Bash:** each file with an extension of the [formatter table](../../README.md) that changed during the call, see [Files of a Bash call](#files-of-a-bash-call).
-- **omp:** `omp.ts` also formats each file of an edit of more than one file, and each file of an applied `ast_edit`. It treats the code of an `eval` call as a Bash command.
+- **omp:** `omp.ts` also formats each file of an edit of more than one file, and each file of an `ast_edit` that the omp command `resolve` applies. It treats the code of an `eval` call as a Bash command.
 - **Codex `apply_patch`:** `apply-patch.ts` runs `command.ts` once for each file in the patch, as a Write.
 
 ## Files of a Bash call
@@ -31,4 +31,4 @@ The hook skips these paths, with no output:
 
 ## Files that the hook misses
 
-The hook misses a file that git ignores and the command does not name, for example one that a script writes. It also misses a shell script with no extension, such as a file with only a `#!/bin/sh` line, and a file in another repository that the command reaches only by a relative path.
+The hook misses a file that git ignores and the command does not name, for example one that a script writes. It also misses a shell script with no extension, such as a file with only a `#!/bin/sh` line, and a file in another repository that the command reaches only by a relative path, or by a path that starts with `~` or a variable. A command that moves to the background can write a file after the sweep, and the hook misses that write.

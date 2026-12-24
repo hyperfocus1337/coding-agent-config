@@ -61,18 +61,20 @@ The hook gives this code to `emacs --batch --no-init-file --eval`:
 (progn
   (setq make-backup-files nil create-lockfiles nil org-link-descriptive nil)
   (dolist (file (split-string (getenv "ORG_TABLE_FILES") "\n" t))
-    (with-current-buffer (find-file-noselect file)
-      (org-mode)
-      (goto-char (point-min))
-      (while (re-search-forward "^[ \t]*|" nil t)
-        (when (org-at-table-p)
-          (org-table-align)
-          (goto-char (org-table-end))))
-      (save-buffer))))
+    (ignore-errors
+      (with-current-buffer (find-file-noselect file)
+        (org-mode)
+        (goto-char (point-min))
+        (while (re-search-forward "^[ \t]*|" nil t)
+          (when (org-at-table-p)
+            (org-table-align)
+            (goto-char (org-table-end))))
+        (save-buffer)))))
 ```
 
 - The regexp also finds `|` lines in `#+begin_example` and similar blocks. The `org-at-table-p` test skips them.
 - `(goto-char (org-table-end))` moves past each table, so the loop does not search its body rows again.
+- `ignore-errors` skips a file that Emacs cannot align or save, such as a read-only one. Without it, the error stops Emacs, and the files after it stay without alignment.
 - `make-backup-files` and `create-lockfiles` are on by default. With backups on, `save-buffer` writes a `file.org~` next to each Org file that the hook aligns, and a background hook must not leave such files.
 
 ### Why not `org-table-recalculate-buffer-tables`

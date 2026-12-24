@@ -70,7 +70,10 @@ export async function shellFiles(
   now = Date.now(),
 ): Promise<string[]> {
   const pattern = extensions.join("|");
-  const named = new RegExp(`[^\\s:;|&"'\`()<>=]+\\.(?:${pattern})\\b`, "g");
+  // The lookbehind starts each match at a word start: without it, a long word with no extension,
+  // such as base64 text, takes quadratic time.
+  const char = "[^\\s:;|&\"'`()<>=]";
+  const named = new RegExp(`(?<!${char})${char}+\\.(?:${pattern})\\b`, "g");
   const wanted = new RegExp(`\\.(?:${pattern})$`);
   // Named paths count also when git cannot see them: a file written and
   // ignored in the same call is already ignored when the hook runs.
@@ -91,7 +94,9 @@ export async function shellFiles(
     if (root) roots.add(root);
   }
   const lists = [
-    ["diff", "--name-only", "-z", "--diff-filter=d", "HEAD"],
+    // Not `git diff`, which writes the index to refresh it: its lock makes a `git commit` of
+    // another session fail. diff-index also lists a file with only a new mtime.
+    ["diff-index", "--name-only", "-z", "--diff-filter=d", "HEAD"],
     ["ls-files", "--others", "--exclude-standard", "-z"],
   ];
   // A command that writes and commits leaves a clean tree, so the sweep also
