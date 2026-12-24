@@ -158,6 +158,13 @@ async function readScopes(git: Git): Promise<{ config: Config; global: Config }>
 /** The git config of the session folder, as the hooks read it. */
 export const readConfig = async (git: Git): Promise<Config> => (await readScopes(git)).config;
 
+/** The name in an argument. A tool can follow its hook after a space: `format-code oxfmt`. */
+function nameIn(args: string): string {
+  const name = args.trim();
+  const dotted = name.replace(/\s+/, ".");
+  return NAMES.includes(dotted) ? dotted : name;
+}
+
 /** The text for a name that is not a guard and not in `known`. */
 function unknown(name: string, known: string[]): string | undefined {
   const guard = GUARDS.get(name);
@@ -201,7 +208,7 @@ export function toggle(
   config: Config = new Map(),
 ): { value: string | undefined; text: string } {
   const off = names(current);
-  const name = args.trim();
+  const name = nameIn(args);
   const value = (list: string[]) => list.join(" ") || undefined;
   const same = (text: string) => ({ value: current, text });
   if (!name) return same(list(current, config));
@@ -256,7 +263,7 @@ export function toggleConfig(
   config: Config,
   scope: Scope,
 ): { writes: Write[]; text: string } {
-  const name = args.trim();
+  const name = nameIn(args);
   const same = (text: string) => ({ writes: [], text });
   if (!name) return same(list(current, config));
   if (name === "all") {

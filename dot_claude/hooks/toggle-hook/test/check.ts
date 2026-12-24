@@ -124,6 +124,13 @@ await check("a hook that git config turns off stays off", () => {
     "lint-prose is off in the global git config. Use /toggle-hook --global lint-prose.",
   );
 });
+await check("a space can replace the dot of a tool name", () => {
+  assert.equal(toggle(undefined, "format-code  shfmt").value, "format-code.shfmt");
+  assert.deepEqual(toggleConfig(undefined, "format-code shfmt", new Map(), "repo").writes, [
+    { name: "format-code.shfmt", on: false },
+  ]);
+  assert.ok(toggle(undefined, "lint-code shfmt").text.startsWith("lint-code shfmt is not a hook."));
+});
 await check("a tool name flips the tool for the session", () => {
   assert.deepEqual(toggle("lint-code", "format-code.shfmt"), {
     value: "lint-code format-code.shfmt",

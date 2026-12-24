@@ -16,6 +16,8 @@ The hook checks nothing. It runs when you type `/toggle-hook`, and the argument 
 | A guard name                    | Changes nothing, and names the escape hatch of that guard                                         |
 | Any other text                  | Changes nothing, and lists the hook names                                                         |
 
+A space can replace the dot of a tool name: `format-code oxfmt` is the same as `format-code.oxfmt`.
+
 Completion matches any part of a hook name, without case sensitivity. For example, `--repo destructive` suggests `block-destructive-commands`, and `--repo shfmt` suggests `format-code.shfmt`. Selecting a suggestion preserves the scope flag.
 
 The first word suggests the flags, the hook and tool names, and `all`. After `--repo` or `--global`, it suggests the names and `all`. In Claude Code, the list shows only after you type one letter of the word, because the engine sends no completion request for an empty word.
