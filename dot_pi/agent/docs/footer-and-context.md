@@ -4,7 +4,13 @@
 
 ## Footer layout
 
-[`pi-footer`](https://github.com/wobondar/pi-footer) uses [`extensions/pi-footer.json.tmpl`](../extensions/pi-footer.json.tmpl) for three gray powerline rows: working directory/branch/diff totals, origin remote URL/model, and context bar with used/max tokens and percentage. Home paths use `~`. The built-in widgets do not show the remote as `owner/repo`. Use a Powerline-compatible font for the separators.
+[`pi-footer`](https://github.com/wobondar/pi-footer) uses [`extensions/pi-footer.json.tmpl`](../extensions/pi-footer.json.tmpl) for three gray Powerline rows, with colors similar to the Claude Code status line:
+
+1. Working directory in white on dark gray, branch in black on light gray, and diff totals in white on near-black.
+2. Origin remote URL in black on gray, followed by provider/model in white on dark gray.
+3. Context bar with used/max tokens and percentage in black on light gray, then `5h` quota usage in white on near-black and `7d` usage in black on gray.
+
+Text and backgrounds use fixed ANSI-256 grayscale values instead of named black/white colors, so a terminal's named palette cannot reverse the text contrast. The yellow `sbx` badge stays unchanged. Home paths use `~`. The built-in widgets do not show the remote as `owner/repo`. Use a Powerline-compatible font for the separators.
 
 ## Codex quotas
 

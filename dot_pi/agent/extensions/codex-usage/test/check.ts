@@ -212,6 +212,37 @@ for (const key of ["codex-session", "codex-weekly"]) {
   assert.equal(widget.options.externalStatusKey, key);
   assert.ok(config.extensionStatusRow.hiddenKeys.includes(key));
 }
+// Use fixed grayscale colors so the terminal's named palette cannot reverse the contrast.
+const luminance = (color) => {
+  assert.match(color, /^ansi256:(23[2-9]|24[0-9]|25[0-5])$/);
+  const value = (8 + 10 * (Number(color.slice(8)) - 232)) / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+for (const line of config.lines) {
+  for (const widget of line) {
+    if (widget.type === "separator" || widget.id === "sbx") continue;
+    const fg = luminance(widget.options.fg);
+    const bg = luminance(widget.options.bg);
+    assert.ok(
+      (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 4.5,
+      `${widget.id} needs readable text contrast`,
+    );
+  }
+  for (let i = 1; i < line.length - 1; i++) {
+    if (line[i].type !== "separator") continue;
+    assert.equal(line[i].options.fg, line[i - 1].options.bg);
+    assert.equal(line[i].options.bg, line[i + 1].options.bg);
+  }
+}
+assert.ok(config.lines[1].some((widget) => widget.id === "model-provider"));
+for (const [key, label] of [
+  ["codex-session", "5h "],
+  ["codex-weekly", "7d "],
+]) {
+  const widget = config.lines[2].find((item) => item.id === key);
+  assert.equal(widget.options.raw, false);
+  assert.equal(widget.options.icon, label);
+}
 console.log(
   "codex-usage: parsing, HTTP bounds, lifecycle, auth boundary, and footer checks passed",
 );

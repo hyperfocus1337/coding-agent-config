@@ -41,7 +41,7 @@
         "options": {
           "raw": true,
           "cwdDisplayStyle": "full-home",
-          "fg": "brightWhite",
+          "fg": "ansi256:255",
           "bg": "ansi256:240"
         }
       },
@@ -58,7 +58,7 @@
         "id": "branch",
         "type": "git-branch",
         "options": {
-          "fg": "black",
+          "fg": "ansi256:232",
           "bg": "ansi256:250"
         }
       },
@@ -77,7 +77,7 @@
         "options": {
           "raw": true,
           "gitDiffMode": "compact",
-          "fg": "brightWhite",
+          "fg": "ansi256:255",
           "bg": "ansi256:233"
         }
       }
@@ -89,8 +89,26 @@
         "options": {
           "raw": true,
           "hideWhenEmpty": false,
-          "fg": "black",
-          "bg": "ansi256:250"
+          "fg": "ansi256:232",
+          "bg": "ansi256:248"
+        }
+      },
+      {
+        "id": "remote-model-separator",
+        "type": "separator",
+        "options": {
+          "separator": "powerline-right-spaced",
+          "fg": "ansi256:248",
+          "bg": "ansi256:240"
+        }
+      },
+      {
+        "id": "model-provider",
+        "type": "model-provider",
+        "options": {
+          "raw": true,
+          "fg": "ansi256:255",
+          "bg": "ansi256:240"
         }
       }
     ],
@@ -102,7 +120,7 @@
           "raw": true,
           "contextBarMode": "medium",
           "tokenFormatStyle": "compact",
-          "fg": "black",
+          "fg": "ansi256:232",
           "bg": "ansi256:252"
         }
       },
@@ -112,19 +130,20 @@
         "options": {
           "separator": "powerline-right-spaced",
           "fg": "ansi256:252",
-          "bg": "ansi256:240"
+          "bg": "ansi256:233"
         }
       },
       {
         "id": "codex-session",
         "type": "external-status",
         "options": {
-          "raw": true,
+          "raw": false,
+          "icon": "5h ",
           "externalStatusKey": "codex-session",
           "hideWhenEmpty": true,
           "trimValue": 8,
-          "fg": "brightWhite",
-          "bg": "ansi256:240"
+          "fg": "ansi256:255",
+          "bg": "ansi256:233"
         }
       },
       {
@@ -132,38 +151,21 @@
         "type": "separator",
         "options": {
           "separator": "powerline-right-spaced",
-          "fg": "ansi256:240",
-          "bg": "ansi256:250"
+          "fg": "ansi256:233",
+          "bg": "ansi256:248"
         }
       },
       {
         "id": "codex-weekly",
         "type": "external-status",
         "options": {
-          "raw": true,
+          "raw": false,
+          "icon": "7d ",
           "externalStatusKey": "codex-weekly",
           "hideWhenEmpty": true,
           "trimValue": 7,
-          "fg": "black",
-          "bg": "ansi256:250"
-        }
-      },
-      {
-        "id": "weekly-model-separator",
-        "type": "separator",
-        "options": {
-          "separator": "powerline-right-spaced",
-          "fg": "ansi256:250",
-          "bg": "ansi256:240"
-        }
-      },
-      {
-        "id": "model-provider",
-        "type": "model-provider",
-        "options": {
-          "raw": true,
-          "fg": "brightWhite",
-          "bg": "ansi256:240"
+          "fg": "ansi256:232",
+          "bg": "ansi256:248"
         }
       }
     ]
