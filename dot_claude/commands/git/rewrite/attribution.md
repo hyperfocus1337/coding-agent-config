@@ -14,40 +14,31 @@ disable-model-invocation: true
 
 ## Your task
 
-Remove coding agent attribution from commits on the current branch. Set a new author, and remove the attribution lines from each message.
+Set a new author on commits of the current branch, and remove these lines from each message:
 
-GitHub shows "<user> and <agent> committed" because of a co-author trailer for the agent in the message. The author field alone does not cause it. Each agent uses its own name and address, so the rewrite removes every line that starts with `Co-authored-by:` in any letter case, for any co-author.
-
-The rewrite also removes these agent lines:
-
+- Every `Co-authored-by:` line, in any letter case and for any co-author, because each agent uses its own name and address. A human co-author also goes.
 - The trailers `Assisted-by:`, `Claude-Session:`, `Amp-Thread-ID:`, `Agent-Logs-Url:`, and `Made-with:`.
-- A "Generated with" line that starts with an emoji, such as `🤖 Generated with [Claude Code](…)` or `💘 Generated with Crush`. A line without an emoji, such as "Generated with protoc", stays.
+- A "Generated with" line that starts with an emoji. A line without an emoji, such as "Generated with protoc", stays.
 
-A human co-author also goes. When the user asks to keep the trailers, only the author changes.
-
-An agent that is the author, such as the Copilot cloud agent, goes with the author rewrite. The committer becomes the local git identity, so an agent committer such as `Jane Doe (aider)` also goes.
+When the user asks to keep the trailers, only the author changes. The committer becomes the local git identity in both cases.
 
 ### Arguments
 
-`$author` and `$count` below are slash-command arguments, declared in the `arguments:` frontmatter and substituted before the command runs. They are not shell variables.
-
 Arguments: `$ARGUMENTS`
 
-- `$author` (required): new author, formatted `"Firstname Lastname <firstname.lastname@company.com>"`.
-- `$count` (optional): number of commits back from HEAD to rewrite, or `all` to rewrite the entire branch from the root.
+- `$author` (required): new author, formatted `"Firstname Lastname <firstname.lastname@company.com>"`. If it is missing, ask for it.
+- `$count` (optional): number of commits back from HEAD to rewrite, or `all` for the entire branch from the root. If it is missing and the user did not clearly mean the whole branch, confirm the scope.
 
-You can pass these positionally, describe them in plain language, or run the command bare. If the author is missing, ask for it. If no count was given and it is not clear the user wants the whole branch, confirm the scope (entire branch vs last N) before running.
-
-An argument you do not pass expands to nothing, so `HEAD~\$count` becomes `HEAD~`, which git reads as `HEAD~1`. Never run a `HEAD~` with no number or with `all`.
+These values are substituted before the command runs, they are not shell variables. An empty value turns `HEAD~\$count` into `HEAD~`, which git reads as `HEAD~1`. Never run a `HEAD~` with no number or with `all`.
 
 ## Safety
 
-This rewrites history and changes every affected commit hash. Before running:
+Before running:
 
-- The working tree must be clean. If `git status --short --branch` shows changes, stop and tell the user to commit or stash first.
-- Tell the user that the rewrite also removes human co-authors. If Context shows a human co-author, name it.
-- Tell the user that the committer name and email of every rewritten commit become the local git identity. The committer date stays the same. This also replaces `GitHub <noreply@github.com>` on merge commits made on GitHub.
-- Warn the user: if these commits were already pushed, they will diverge from the remote and require a force-push. Anyone else who has the branch must reset.
+- If `git status --short --branch` shows changes, stop and tell the user to commit or stash first.
+- Tell the user that the rewrite also removes human co-authors, and name each one that Context shows.
+- Tell the user that the committer of every rewritten commit becomes the local git identity, also on merge commits made on GitHub. The committer date stays the same.
+- Warn that commits which are already pushed need a force-push, and that anyone else who has the branch must reset.
 - Proceed only after the user confirms.
 
 ## Commands to execute
@@ -58,7 +49,7 @@ This rewrites history and changes every affected commit hash. Before running:
 
 ### 2. Create a backup
 
-The timestamp keeps the name unique, so an earlier backup cannot block it. The name has no `/`, because git cannot create `backup/<name>` when a branch named `backup` exists:
+The name has no `/`, because git cannot create `backup/<name>` when a branch named `backup` exists:
 
 ```bash
 git branch "backup-$(git branch --show-current | tr / -)-$(date +%Y%m%d%H%M%S)" HEAD
@@ -78,19 +69,11 @@ Run it in one Bash call, with the text as written. The verify step repeats the p
 
 If the rebase stops on a conflict, run `git rebase --abort` and report the commit to the user. A merge that had a manual conflict resolution can cause this, because `--rebase-merges` merges again and does not keep the resolution.
 
-#### How the command works
+If you must change the command, keep these properties:
 
-- `GIT_SEQUENCE_EDITOR=true` keeps the rebase non-interactive (no editor opens).
-- `--rebase-merges` keeps merge commits such as "Merge pull request #1". Without it, the rebase flattens them away.
-- Git rejects an exec command that contains a newline, so the steps stay on one line, joined with `&&`. A failed step stops the rebase.
-- Each `exec` line runs right after its `pick` or `merge` line. So the second-to-last line of `done` holds the hash of the original commit. Rebase gives each new commit the current date, so the exec reads the committer date from the original commit.
-- `git commit -F` cleans up whitespace, so trailing blank lines and runs of blank lines left by a removed line collapse.
-- The message file is in the rebase state directory, so git deletes it when the rebase ends.
-
-#### Blocks that the command avoids
-
-- A hook blocks a command that holds the literal co-author trailer key, so the pattern matches `co-author[a-z-]*:` with the `i` flag.
-- dcg blocks `git filter-branch` and output piped into an interpreter such as `perl`. So the message goes through a file, and `perl -i` edits that file.
+- The exec stays on one line: git rejects a newline in it.
+- The second-to-last line of `done` holds the hash of the original commit, which gives the committer date.
+- The pattern has no literal co-author trailer key, because a hook blocks it. dcg blocks `git filter-branch` and output piped into `perl`, so the message goes through a file.
 
 ### 4. Verify
 

@@ -13,12 +13,9 @@ Delete two classes of dead local branch, after the user confirms them:
 
 ## Safety
 
-This command deletes local branches. A stale branch is deleted with `git branch -D`, which makes an unmerged commit unreachable.
-
-- The command changes local refs only. Never delete a branch on a remote.
-- The command does not delete a worktree. Use `/git:worktrees:cleanup` for a worktree.
-- To recover an unreachable commit, use `git reflog` or `git fsck --lost-found`. A branch that never had a remote has no other copy.
-- Show the overview first. Delete a branch only after the user confirms it.
+- Change local refs only. Never delete a branch on a remote.
+- Delete a branch only after the overview, and only when the user confirms it. If the user does not answer, delete nothing.
+- `git branch -D` makes the unmerged commits of a stale branch unreachable. Recover them with `git reflog` or `git fsck --lost-found`.
 
 ## Commands to execute
 
@@ -84,29 +81,19 @@ This command deletes local branches. A stale branch is deleted with `git branch 
 
 4. **Delete only the approved branches**
 
-   Take the literal branch names from the approved rows. The deletion then matches the overview exactly. Do not run the survey again to build this list. Omit a command that has no approved branch.
+   Take the literal branch names from the approved rows. Do not run the survey again. Omit a command that has no approved branch.
 
    ```bash
    git branch -D <approved stale branches>
    git branch -d <approved merged branches>
    ```
 
-   If the user chose `Cancel`, delete nothing and report that no branch changed.
+   Use `-d` for a merged branch, because it checks the survey result a second time. Both commands fail for a branch that has a worktree: direct the user to `/git:worktrees:cleanup`.
 
-## Expected behavior
+5. **Report**
 
-The survey changes no ref. A separate, later command deletes only the branches that the user named. If the user does not answer, delete nothing.
+   Report the two classes separately, with the `Deleted branch X (was <sha>)` line that git prints for each deletion. Then list the kept branches with the reason for each.
 
-Use `-D` for a stale branch: the remote branch is gone, so git cannot prove that the commits are merged. Use `-d` for a merged branch. `-d` refuses a branch that git does not consider merged, which checks the survey result a second time.
+## Detection limit
 
-Report the two classes separately. Include the `Deleted branch X (was <sha>)` line that git prints for each deletion. Then list the kept branches with the reason for each.
-
-The classification enforces these rules:
-
-- Never delete the current branch or the default branch.
-- Never delete a branch whose remote branch still exists. The stale class covers a branch whose remote branch was deleted, so an upstream that still exists means the branch is still published.
-- `git branch -d` and `git branch -D` both fail for a branch that has a worktree. Direct the user to `/git:worktrees:cleanup` for that branch.
-
-Detection limit: `--is-ancestor` finds a true merge and a fast-forward merge. A squash merge builds a new commit. A rebase merge writes new commit hashes. In both cases the commits of the branch are not ancestors of the base, and the test does not find them.
-
-Most hosting services, for example GitHub, delete the remote branch when they merge it. The branch then becomes `[gone]`, and the stale class deletes it. The survey reports a squash-merged branch that never had a remote as `not merged`. To delete that branch, use `-D` after the user decides.
+The survey reports a squash-merged or rebase-merged branch that never had a remote as `not merged`, because its commits are not ancestors of the base. To delete that branch, use `-D` after the user decides.

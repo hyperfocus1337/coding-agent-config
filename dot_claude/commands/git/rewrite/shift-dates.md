@@ -14,29 +14,27 @@ disable-model-invocation: true
 
 ## Your task
 
-Shift the committer and author dates of the last N commits by a fixed number of hours. Works on both GNU `date` (Debian/Linux) and BSD `date` (macOS) by detecting which is present.
-
-`$hours` and `$count` below are slash-command arguments, declared in the `arguments:` frontmatter and substituted before the command runs. They are not shell variables, unlike `$CURRENT_DATE` and `$NEW_DATE` in the script.
+Shift the committer and author dates of the last N commits by a fixed number of hours.
 
 Arguments: `$ARGUMENTS`
 
 - `$hours` (required): signed hours to shift. Must include the sign: `+1`, `-3`.
 - `$count` (required): how many commits back from HEAD to rewrite, e.g. `5`.
 
-If either is missing, ask before proceeding. An argument you do not pass expands to nothing, so `HEAD~\$count` becomes `HEAD~`, which git reads as `HEAD~1`, and an empty `\$hours` makes `date` fail. Never run the command with either value empty.
+These values are substituted before the command runs, they are not shell variables. If either is missing, ask, and never run the command with an empty value: `HEAD~\$count` becomes `HEAD~`, which git reads as `HEAD~1`.
 
 ## Safety
 
-This rewrites history and changes every affected commit hash. Before running:
+Before running:
 
-- The working tree must be clean. If `git status --short` shows changes, stop and tell the user to commit or stash first.
-- Recommend a backup ref so a bad rebase is one command to undo: `git branch backup/$(git branch --show-current) HEAD`. Recover with `git reset --hard backup/<branch>`.
+- If `git status --short` shows changes, stop and tell the user to commit or stash first.
+- Recommend a backup ref: `git branch backup/$(git branch --show-current) HEAD`. Recover with `git reset --hard backup/<branch>`.
 - If these commits were pushed, warn that a force-push (`git push --force-with-lease`) is needed.
 - Proceed only after the user confirms.
 
 ## Command to execute
 
-`date --version` succeeds only on GNU, so it distinguishes the two utilities. Keeping `%z` in the output preserves the original timezone offset, so dates shift without drifting into the local zone.
+The script supports GNU and BSD `date`, and `%z` keeps the original timezone offset.
 
 ```bash
 GIT_SEQUENCE_EDITOR=true git rebase -i --exec '
@@ -51,4 +49,4 @@ GIT_SEQUENCE_EDITOR=true git rebase -i --exec '
 ' HEAD~$count
 ```
 
-`$hours` carries its own sign: GNU reads `$CURRENT_DATE +2 hours` / `$CURRENT_DATE -3 hours`, BSD reads `-v+2H` / `-v-3H`. After the rebase, show `git log --pretty=format:'%h %ci %s' -10` to verify the shifted dates.
+After the rebase, show `git log --pretty=format:'%h %ci %s' -10`.
