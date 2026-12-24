@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: guard.sh [--ask]. Claude Code passes --ask, see README.md#claude-code.
+# Usage: guard.sh [--ask]. Claude Code passes --ask, see docs/usage/approval.md.
 # Check the session and git config toggles without consuming the hook payload.
 if printf '%s' "${AGENT_HOOKS_DISABLE:-}" | tr ',[:space:]' '\n' | grep -qx 'block-destructive-commands'; then
   exit 0

@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Io } from "./core.ts";
 
-// mise links dcg here, see README.md#install. A fixed path, not PATH, so the guard
+// mise links dcg here, see docs/usage/install.md. A fixed path, not PATH, so the guard
 // also runs when the PATH of the agent does not have ~/.local/bin.
 export const DCG = join(homedir(), ".local", "bin", "dcg");
 

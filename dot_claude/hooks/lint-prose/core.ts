@@ -7,7 +7,7 @@
  * because a mod reaches them only through `$`.
  *
  * Adapters: hooks/register.ts (Claude Code mod), pi.ts and omp.ts (pi and
- * omp), command.ts (Codex). Design notes and the rules: docs/implementation.md.
+ * omp), command.ts (Codex). Design notes and the rules: docs/internals/implementation.md.
  */
 
 export interface Io {
@@ -61,7 +61,7 @@ function throwaway(file: string, tmpdir: string | undefined): boolean {
 /**
  * The line numbers of a file that differ from HEAD. Undefined when there is no
  * base to compare to: outside git, an untracked file, or a first commit. Then
- * every line is new. docs/implementation.md "Only the changed paragraphs".
+ * every line is new. docs/internals/implementation.md "Only the changed paragraphs".
  */
 async function changedLines(file: string, io: Io): Promise<Set<number> | undefined> {
   const dir = dirname(file);
@@ -112,7 +112,7 @@ export interface Log {
  * or after `since`, in ms. The adapter makes sure that track-session-changes
  * wrote them before this runs. A file counts only when `text`, the command,
  * names its basename, because the snapshot also logs a file that another
- * process changed during the call. docs/implementation.md "Shell calls".
+ * process changed during the call. docs/internals/implementation.md "Shell calls".
  */
 export async function shellFiles(
   io: Io,
@@ -166,7 +166,7 @@ export async function check(
 
   // check.sh exits 1 on alerts and 2 when Vale fails, such as on a broken
   // rule. A failure is not the prose's fault, so it goes to the user and does
-  // not block. docs/implementation.md "Why it blocks".
+  // not block. docs/internals/implementation.md "Why it blocks".
   const ran = await io.run(["bash", script, file], dir);
   if (!ran || ran.exitCode === 0) return {};
   const output = (ran.stdout + ran.stderr).replace(/\n+$/, "");
@@ -193,7 +193,7 @@ export async function check(
   // An alert is a repeat when the record holds its file, rule, and paragraph
   // text. The text, not the line: an edit above the paragraph moves it, and an
   // edit that leaves it too long makes it new again. No valid session id, no
-  // record: every alert blocks. docs/implementation.md "Once per session".
+  // record: every alert blocks. docs/internals/implementation.md "Once per session".
   const record =
     session && SESSION.test(session)
       ? `${settings.tmpdir || "/tmp"}/lint-prose-${session}`

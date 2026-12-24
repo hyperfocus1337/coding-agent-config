@@ -1,7 +1,7 @@
 /**
  * pi and omp extension: blocks a bash call that dcg denies, with the dcg reason.
  * In the pi TUI, a confirmable denial asks the user when the agent runs the
- * same command again, see README.md.
+ * same command again, see docs/usage/approval.md.
  * Loaded through the `extensions` setting of each agent.
  */
 

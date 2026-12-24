@@ -5,7 +5,7 @@
  * keeps its own loop guard.
  *
  * Adapters: pi.ts (pi), omp.ts (omp), command.ts (Claude Code and Codex).
- * Why a stop and not each edit: README.md.
+ * Why a stop and not each edit: docs/internals/implementation.md.
  */
 
 import { pyrefly } from "./checkers/pyrefly.ts";

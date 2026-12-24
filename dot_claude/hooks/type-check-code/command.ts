@@ -7,7 +7,7 @@
  * one stop, and a check that still fails must not block every stop after it.
  *
  * Not a mod in Claude Code: for a Team organization, the built-in
- * cc-plugin-sec-default skips user mods on classic.* events. See README.md.
+ * cc-plugin-sec-default skips user mods on classic.* events. See docs/internals/implementation.md.
  *
  * Run: node command.ts
  */

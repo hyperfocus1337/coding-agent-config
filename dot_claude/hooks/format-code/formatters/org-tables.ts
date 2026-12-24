@@ -3,8 +3,8 @@ import type { Formatter } from "../core.ts";
 /**
  * Aligns each table in the files of ORG_TABLE_FILES, one per line. Alignment only: a #+TBLFM
  * formula is not evaluated. org-link-descriptive nil counts a link at its raw width, so the table
- * is straight in a diff too. docs/org-tables.md "Alignment only" and "Links count at their raw
- * width".
+ * is straight in a diff too. docs/formatters/org-tables.md "Alignment only" and "Links count at
+ * their raw width".
  */
 const ELISP = `
 (progn
@@ -24,10 +24,10 @@ export const orgTables: Formatter = {
   key: "org-tables",
   extensions: ["org"],
   // Only a file with a line that starts with `|` can hold a table, which keeps Emacs out of the
-  // common case. docs/org-tables.md "Files without tables".
+  // common case. docs/formatters/org-tables.md "Files without tables".
   wants: (text) => /^[ \t]*\|/m.test(text),
   // One Emacs for all files: the 1.4 s is the start of Emacs. --no-init-file keeps the user's
-  // init out. docs/org-tables.md "One Emacs run for every file".
+  // init out. docs/formatters/org-tables.md "One Emacs run for every file".
   runs: async (files, cwd) => [
     {
       argv: ["emacs", "--batch", "--no-init-file", "--eval", ELISP],

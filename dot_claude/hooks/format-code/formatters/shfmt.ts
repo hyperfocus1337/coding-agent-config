@@ -6,7 +6,7 @@ export const shfmt: Formatter = {
   key: "shfmt",
   extensions: ["sh", "bash"],
   // Any printer flag makes shfmt ignore .editorconfig. So the flags only where no .editorconfig
-  // applies, else shfmt indents with tabs. README "shfmt and .editorconfig".
+  // applies, else shfmt indents with tabs. docs/formatters/shfmt.md "Style and .editorconfig".
   runs: eachFile(async (file, io) => {
     for (let dir = parent(file); ; dir = parent(dir)) {
       if ((await io.stat(`${dir}/.editorconfig`))?.kind === "file")

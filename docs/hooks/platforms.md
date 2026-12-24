@@ -74,4 +74,4 @@ Freehand 0.1.5 runs command hooks from `hooks` in `~/.freehand/config.json` only
 | The `enforce-cli-tools` matcher               | 0.03 ms                                                    |
 | One `command.ts` run (Node start, warm cache) | About 18 ms                                                |
 
-A mod and a pi extension start no program, so their cost is the `$` calls and the programs that the hook runs. Each `command.ts` run costs one Node start, so a Codex `apply_patch` costs one start for each file and hook. `track-session-changes/docs/research.md` gives the measured cost of the largest mod.
+A mod and a pi extension start no program, so their cost is the `$` calls and the programs that the hook runs. Each `command.ts` run costs one Node start, so a Codex `apply_patch` costs one start for each file and hook. `track-session-changes/docs/internals/research.md` gives the measured cost of the largest mod.

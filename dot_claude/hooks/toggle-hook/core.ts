@@ -11,7 +11,7 @@
  *
  * Adapters: hooks/register.ts (Claude Code), pi.ts (pi and omp). Codex has no
  * extension commands, so set the variable when you start it, or run git
- * config yourself. README.md.
+ * config yourself. docs/usage/settings.md.
  */
 
 /** The hooks that read AGENT_HOOKS_DISABLE, in the order the list shows. */

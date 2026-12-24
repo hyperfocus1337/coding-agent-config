@@ -68,7 +68,7 @@ chezmoi writes `~/.claude`, `~/.config`, `~/.agents`, `~/.codex`, `~/.omp`, and 
 
 #### The destructive command guard is off
 
-The script sets `agent-hook.block-destructive-commands.enabled` to `false` in `~/.gitconfig` or the file named by `GIT_CONFIG_GLOBAL`. The [guard adapters](../../../dot_claude/hooks/block-destructive-commands/README.md#toggle) for Claude Code, Codex, pi, and omp read the key on each call. A repository setting overrides the global value.
+The script sets `agent-hook.block-destructive-commands.enabled` to `false` in `~/.gitconfig` or the file named by `GIT_CONFIG_GLOBAL`. The [guard adapters](../../../dot_claude/hooks/block-destructive-commands/docs/usage/settings.md#toggle) for Claude Code, Codex, pi, and omp read the key on each call. A repository setting overrides the global value.
 
 The guard can no longer prevent a command from changing other hook settings or skipping Git hooks with `git commit --no-verify`. See [hooks and permissions](environment.md#hooks-and-permissions) to turn it back on. The guard blocks every command when enabled without dcg, so dcg remains required.
 

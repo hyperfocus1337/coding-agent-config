@@ -8,7 +8,7 @@
 # Vale aborts on frontmatter that is not valid YAML, such as the unquoted
 # brackets of a command's argument-hint, so each file goes in on stdin with its
 # frontmatter lines blanked: the line numbers stay right.
-# dot_claude/hooks/lint-prose/docs/implementation.md "Frontmatter".
+# dot_claude/hooks/lint-prose/docs/internals/implementation.md "Frontmatter".
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 vale=(vale --no-global --config "${PROSE_VALE_CONFIG:-$HERE/../vale.ini}" --output=line)
@@ -17,6 +17,6 @@ for f; do
   awk 'NR == 1 && /^---$/ { fm = 1 } fm { if (NR > 1 && /^---$/) fm = 0; print ""; next } 1' "$f" |
     "${vale[@]}" --path="$f"
   rc=$?
-  (( rc > status )) && status=$rc
+  ((rc > status)) && status=$rc
 done
 exit "$status"

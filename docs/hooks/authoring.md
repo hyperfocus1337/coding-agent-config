@@ -21,6 +21,16 @@ Each hook is one folder in `dot_claude/hooks/<hook>/` and imports nothing from o
 
 A hook that has no Claude Code mod, such as `type-check-code`, has no `hooks/` folder and no `dot_claude-plugin/`.
 
+### Docs of a hook
+
+The README is an introduction: what the hook does, requirements, what you see, how to turn it off, and a link to `docs/README.md`. The other text goes in `docs/`, and `docs/README.md` lists each page. Leave out a page that has no content.
+
+| Place                                                 | Content                                                                                                                                            |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/usage/`                                         | Pages for a user: the files or commands that the hook checks, `messages.md`, `settings.md`, `failures.md`                                          |
+| `docs/linters/`, `docs/formatters/`, `docs/checkers/` | One page for each tool, in a hook that runs more than one tool                                                                                     |
+| `docs/internals/`                                     | Pages for a person or an agent that changes the hook: `architecture.md` (adapters, steps, files), `implementation.md`, `testing.md`, `research.md` |
+
 ## The core
 
 The core takes values or an `Io` object. It never takes `$` and never reads an environment variable.
@@ -85,7 +95,7 @@ To turn a hook off in one agent, remove its line from that agent's wiring.
 1. **Code:** write `core.ts`, and `io.ts` and the adapters that the hook needs. An advisory hook, which formats, lints, or checks, also gets a toggle: add `hooksOff` to its `Settings`, fill it from `AGENT_HOOKS_DISABLE` in each adapter, return early when the value names the hook, and add the hook name to `HOOKS` in `toggle-hook/core.ts`. Also skip a file whose repository sets `agent-hook.<hook>.enabled` to `false`: read it with `git config --type=bool --get` through the process function of `Io`, in the folder of the file, after the cheap checks, and once for each folder. A guard gets no toggle.
 2. **Tests:** write `test/check.ts`. Test the core with stub I/O, and each adapter with a stub `$`, a stub pi, or stdin for `command.ts`. `claude plugin test` cannot run a hook that reads a file, see [`platforms.md`](platforms.md#claude-code-mods). An advisory hook test deletes `AGENT_HOOKS_DISABLE` before its first case, so that a hook that `/toggle-hook` turned off in the agent still runs in the test.
 3. **Wire:** add the entries in the [wiring table](#wiring).
-4. **Docs:** write the hook README (agents table, failure behavior, dependencies, tests, files), and add its row to `dot_claude/hooks/README.md`.
+4. **Docs:** write the hook README and its pages, see [Docs of a hook](#docs-of-a-hook), and add its row to `dot_claude/hooks/README.md`.
 5. **Check:** run `just chezmoi`, start one interactive Claude Code session so that the engine writes the mod types, then run `just hooks-check`. Make one live call in Claude Code, pi, omp, and Codex.
 6. **Commit and apply** in the devcontainer and on the host.
 7. **Trust** each new or changed Codex entry in the Codex TUI, on both machines.

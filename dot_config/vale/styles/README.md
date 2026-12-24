@@ -15,7 +15,7 @@ The `Writing` style holds the Vale rules for the limits in [`writing.md`](../../
 
 `ParagraphWords` and `SectionWords` are Vale `metric` checks on the word count, and the alert shows the count with two decimals, such as `125.00`. Vale measures each list item on its own, and it counts the words of a heading as part of its section.
 
-Vale nests sections, so a section with subheadings holds the words of its subsections. For this reason `SectionWords` counts only a section that holds no other section, and a new subheading clears the alert. The text above the first subheading of a section is then not counted. The alert is on the heading line, which limits what the hook reports on an edit: see [Only the changed paragraphs](../../../dot_claude/hooks/lint-prose/docs/implementation.md#only-the-changed-paragraphs).
+Vale nests sections, so a section with subheadings holds the words of its subsections. For this reason `SectionWords` counts only a section that holds no other section, and a new subheading clears the alert. The text above the first subheading of a section is then not counted. The alert is on the heading line, which limits what the hook reports on an edit: see [Only the changed paragraphs](../../../dot_claude/hooks/lint-prose/docs/internals/implementation.md#only-the-changed-paragraphs).
 
 ## Add a rule
 
@@ -24,4 +24,4 @@ Vale nests sections, so a section with subheadings holds the words of its subsec
 3. Add a pass case and a fail case to [`test/check.ts`](../../../dot_claude/hooks/lint-prose/test/check.ts) of the hook.
 4. Run `check.sh` or `/prose-cleanup` on this repository's docs, and set the rule to `error` only when it gives few false positives. [`docs/research.md`](../docs/research.md) lists the rules that were tested and left out.
 
-Only an `error` alert reaches the model. Vale exits 0 on a `warning` or `suggestion` alert, and the hook then reports nothing. See [Why it blocks](../../../dot_claude/hooks/lint-prose/docs/implementation.md#why-it-blocks).
+Only an `error` alert reaches the model. Vale exits 0 on a `warning` or `suggestion` alert, and the hook then reports nothing. See [Why it blocks](../../../dot_claude/hooks/lint-prose/docs/internals/implementation.md#why-it-blocks).

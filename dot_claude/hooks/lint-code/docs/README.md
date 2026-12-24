@@ -2,6 +2,15 @@
 
 The [hook README](../README.md) tells what the hook does and how to set it up. These pages give the details.
 
+## Usage
+
+| Page                                               | Content                                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Correction and verification](usage/correction.md) | What the model gets at the first stop, and what you get after it                  |
+| [Repository check](usage/repository-check.md)      | How to check a whole repository, or only the changed files, from the command line |
+| [Settings](usage/settings.md)                      | How to turn off the hook, one tool, or one language                               |
+| [Failure behavior](usage/failures.md)              | The time limits of the hook                                                       |
+
 ## Linters
 
 What each linter reports, and how you configure it.
@@ -22,8 +31,9 @@ What each linter reports, and how you configure it.
 
 Technical details for an agent or a person who changes the hook. You do not need them to use it.
 
-| Page                                          | Content                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------ |
-| [Implementation](internals/implementation.md) | Module boundaries, file selection, correction flow, and process failures |
-| [Testing](internals/testing.md)               | How to run the tests and what they cover                                 |
-| [Research](internals/research.md)             | Tool choices and timings                                                 |
+| Page                                          | Content                                               |
+| --------------------------------------------- | ----------------------------------------------------- |
+| [Architecture](internals/architecture.md)     | Adapters, and the role of each file and module        |
+| [Implementation](internals/implementation.md) | File selection, correction flow, and process failures |
+| [Testing](internals/testing.md)               | How to run the tests and what they cover              |
+| [Research](internals/research.md)             | Tool choices and timings                              |

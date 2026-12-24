@@ -115,7 +115,7 @@ A formatter module returns its runs for the files of a call, so oxfmt and Emacs 
 
 **Why:** before, each hook had its own rule. `format-code` and `format-org-tables` took only the named paths with an mtime of at most 120 s, and `format-org-tables` also followed each `cd`. `format-oxfmt` formatted each changed Markdown file of the repository, also one that changed before the call. The one rule finds a file that a script wrote, works after any `cd` in the same repository, and leaves a file that changed before the call.
 
-**Rejected:** the log of `track-session-changes`, which `lint-prose` reads. It is exact, but a hook can read it only after `track-session-changes` wrote it. That hook must write its log after the formatters ran, so that the log holds the formatted text, see [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md). A `PreToolUse` entry in Codex that stores the start time of each call: one more process and a state file for each Bash call.
+**Rejected:** the log of `track-session-changes`, which `lint-prose` reads. It is exact, but a hook can read it only after `track-session-changes` wrote it. That hook must write its log after the formatters ran, so that the log holds the formatted text, see [`track-session-changes/docs/internals/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/internals/implementation.md). A `PreToolUse` entry in Codex that stores the start time of each call: one more process and a state file for each Bash call.
 
 **Cost:** `format-code` and `format-org-tables` now start 1 `git rev-parse` for each root and 2 git listings for each repository on each Bash call, as `format-oxfmt` did before. A file that another program changed during the call also counts. The 3 copies are an exception to [No shared library between hooks](#no-shared-library-between-hooks), with a check in place of the import.
 
@@ -159,7 +159,7 @@ A word that is correct in any repository goes in `config/spelling.toml.tmpl` of 
 
 ## track-session-changes runs as a mod
 
-**Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md).
+**Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/internals/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/internals/implementation.md).
 
 ## Messages for the user go to a notification
 
@@ -229,7 +229,7 @@ A word that is correct in any repository goes in `config/spelling.toml.tmpl` of 
 
 Replaced on 2026-10-25 by [format-oxfmt replaces format-prettier](#format-oxfmt-replaces-format-prettier).
 
-**Decision:** on 2026-10-23, `format-oxfmt`, now [oxfmt in `format-code`](../../dot_claude/hooks/format-code/docs/oxfmt.md), formats the files of `format-prettier` with oxfmt, as a second hook:
+**Decision:** on 2026-10-23, `format-oxfmt`, now [oxfmt in `format-code`](../../dot_claude/hooks/format-code/docs/formatters/oxfmt.md), formats the files of `format-prettier` with oxfmt, as a second hook:
 
 - It is off until `agent-hook.format-oxfmt.enabled` is `true`, in the repository or globally. Then `format-prettier` formats nothing for the same call.
 - Both hooks read the key once for each call, in the session folder.
@@ -244,7 +244,7 @@ Replaced on 2026-10-25 by [format-oxfmt replaces format-prettier](#format-oxfmt-
 
 ## format-oxfmt replaces format-prettier
 
-**Decision:** on 2026-10-25, `format-prettier` is removed, and `format-oxfmt`, now [oxfmt in `format-code`](../../dot_claude/hooks/format-code/docs/oxfmt.md), formats by default:
+**Decision:** on 2026-10-25, `format-prettier` is removed, and `format-oxfmt`, now [oxfmt in `format-code`](../../dot_claude/hooks/format-code/docs/formatters/oxfmt.md), formats by default:
 
 - `agent-hook.format-oxfmt.enabled false` turns it off in a repository or globally, as for each other advisory hook. There is no switch to Prettier.
 - The sweep and the amend hint moved from `shared.ts` into `format-oxfmt/core.ts`. No hook folder holds a copy of another.

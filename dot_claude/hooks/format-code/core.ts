@@ -8,7 +8,7 @@
  *
  * Adapters: hooks/register.ts (Claude Code mod), pi.ts (pi and omp), omp.ts
  * (omp only), command.ts (Codex, and the format-staged-files pre-commit hook).
- * Design notes: README.md.
+ * Design notes: docs/internals/architecture.md.
  */
 
 import { parent } from "./formatters/each-file.ts";
@@ -167,7 +167,7 @@ async function targets(call: Call, io: Io, settings: Settings): Promise<Map<Form
 /**
  * Formats the files a call changed. Returns the amend hint for the model
  * when the call committed a file that a formatter then changed, else
- * undefined. README "Write and commit in one command".
+ * undefined. docs/usage/amend-hint.md "Write and commit in one command".
  */
 export async function format(call: Call, io: Io, settings: Settings): Promise<string | undefined> {
   if (sessionOff(settings, "format-code")) return undefined;

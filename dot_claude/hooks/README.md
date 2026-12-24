@@ -61,11 +61,17 @@ These hooks are in [`dot_config/git/hooks/`](../../dot_config/git/hooks/). git r
 
 ## Shared conventions
 
-**A failed tool call still changed the disk.** `PostToolUse` fires only after a tool call succeeds; a shell command that exits non-zero raises `PostToolUseFailure`. A command that writes a file and then fails a check has still written the file, so a hook that acts on Bash must run on both. A mod on `tool.call` and a pi `tool_result` handler see every result, and so does Codex `PostToolUse`. A command hook in Claude Code needs entries on both events. A hook that reports through `hookSpecificOutput` must echo `.hook_event_name` back rather than hardcode it, because `hookEventName` is the discriminant of a per-event schema.
+### Calls and files
+
+**A failed tool call still changed the disk.** `PostToolUse` fires only after a tool call succeeds; a shell command that exits non-zero raises `PostToolUseFailure`. A command that writes a file and then fails a check has still written the file, so a hook that acts on Bash must run on both.
+
+A mod on `tool.call` and a pi `tool_result` handler see every result, and so does Codex `PostToolUse`. A command hook in Claude Code needs entries on both events. A hook that reports through `hookSpecificOutput` must echo `.hook_event_name` back rather than hardcode it, because `hookEventName` is the discriminant of a per-event schema.
 
 **A path a command names is not always a path it wrote.** Some formatters extract paths from Bash commands and use modification times to select recent files. Code linting does not parse shell commands: it selects changed files from git at stop time. `lint-prose` runs on Bash, but it takes the changed files from the snapshot log of `track-session-changes`, not from the command text or an mtime.
 
 **Formatting on edits, code checks at stop time.** Formatters act on tool results. Code lint and type checks wait until the agent is about to stop, then give one correction opportunity. `Stop` carries no file path, so these hooks ask git what changed and use `stop_hook_active` as a loop guard. Pi uses `agent_before_settle` to collect findings for one correction run, with guards reset at `agent_settled`.
+
+### Failures and missing tools
 
 **Fail open or fail closed, on purpose.** The advisory formatting hooks swallow failures and exit 0, so a hiccup never blocks a tool call. The lint and type-check hooks exit 2 to surface the error or the block back to Claude. The git guards exit 1, which stops the commit and puts the block message in the output of `git commit`.
 
@@ -77,6 +83,8 @@ These hooks are in [`dot_config/git/hooks/`](../../dot_config/git/hooks/). git r
 
 **A missing `node` blocks a commit.** The git guards `block-secret-commits` and `block-commit-attribution` fail closed. With no `node` on the `PATH` of git, their hook command blocks each commit with a message that names the problem.
 
+### Switches and overrides
+
 **One switch for the supported hooks.** `AGENT_HOOKS_DISABLE` lists the hooks that are off, separated by spaces or commas. The formatters, `lint-code`, `lint-prose`, the type checkers, and `block-destructive-commands` read it on each run, and do nothing when it names them. [`/toggle-hook`](toggle-hook/README.md) changes it in the running agent. In Codex, set it at launch.
 
 The other guards do not read the variable, and `format-staged-files` removes it before it runs the formatters. Turning off `block-destructive-commands`, including through `all`, skips all dcg checks. This includes the `--no-verify` block, so an agent can then skip the git guards.
@@ -84,6 +92,8 @@ The other guards do not read the variable, and `format-staged-files` removes it 
 **One switch for each repository.** The same hooks also do nothing when the git config of the repository of a file sets `agent-hook.<hook>.enabled` to `false`. `format-code` also reads `agent-hook.format-code.terraform`, `agent-hook.format-code.shfmt`, and `agent-hook.format-code.ruff`, and `type-check-code` reads `agent-hook.type-check-code.tsc` and `agent-hook.type-check-code.pyrefly`. `/toggle-hook --repo <hook>` writes the key, and the key applies across sessions and in `format-staged-files`. The dcg pack `local.agent_hook` blocks an agent command that writes the key.
 
 **Per-repo escape hatches.** `block-secret-commits` reads `.agent-allow-secrets` and `.betterleaksignore`; `enforce-cli-tools` reads `.agent-allow-cli-tools`. Both also accept an environment variable for a one-off override. See the hook README for the exact names. Keep an `.agent-allow-*` file out of git with `.git/info/exclude`, not `.gitignore`.
+
+### Tests and shortcuts
 
 **A test that commits turns off `format-staged-files`.** In an agent session, an agent variable such as `CLAUDECODE=1` is set, so `git commit` in a fixture repository under `$HOME` starts the global pre-commit hook. The hook formats the fixture before the commit, so the commit does not hold the text that the test wrote. Put these lines in each test that commits, before the first commit. They turn off only this hook and keep the other global settings:
 
