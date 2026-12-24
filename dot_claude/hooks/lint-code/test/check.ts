@@ -59,7 +59,7 @@ assert.deepEqual(routed.ran, [
   ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.cjs"],
   ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.mts"],
   ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.cts"],
-  ["shellcheck", "-S", "warning", "d.bash"],
+  ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", "d.bash"],
   ["yamllint", "--strict", "-c", "/cfg/.yamllint", "e.yml"],
   [
     "ansible-lint",
@@ -160,13 +160,13 @@ await lint(
   { ...settings, root: "/r" },
 );
 assert.deepEqual(scripts.ran, [
-  ["shellcheck", "-S", "warning", "/r/bin/tool"],
+  ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", "/r/bin/tool"],
   ["shellcheck", "-S", "warning", "-s", "bash", "-"],
   ["shellcheck", "-S", "warning", "-s", "sh", "-"],
-  ["shellcheck", "-S", "warning", "/r/bin/flags"],
+  ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", "/r/bin/flags"],
   ["shellcheck", "-S", "warning", "-s", "bash", "-"],
-  ["shellcheck", "-S", "warning", "/r/bin/env"],
-  ["shellcheck", "-S", "warning", "/r/bin/busybox"],
+  ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", "/r/bin/env"],
+  ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", "/r/bin/busybox"],
 ]);
 assert.equal(scripts.inputs[1], ":\n#!/bin/bash\nx=__TMPL__\n\n:\n");
 // A shell that ShellCheck does not support is skipped, also with a shell extension. A file without

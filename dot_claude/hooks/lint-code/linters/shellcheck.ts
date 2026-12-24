@@ -48,7 +48,9 @@ export const shellcheck: Linter = {
     if (template && !(await chezmoiSource(settings.root, io))) return undefined;
     const text = await io.read(file);
     if (UNSUPPORTED.test(shebangOf(text))) return undefined;
-    if (!template) return { argv: ["shellcheck", "-S", "warning", file] };
+    // -x reads the files that the script sources, from its own folder too, so a variable that one of
+    // them sets is not reported as unassigned (SC2154). It reports nothing in those files.
+    if (!template) return { argv: ["shellcheck", "-S", "warning", "-x", "-P", "SCRIPTDIR", file] };
     // The shebang can be below an action, where shellcheck does not look for it.
     const dialect =
       SHEBANG.exec(shebangOf(text))?.[1] ?? (file.endsWith(".bash.tmpl") ? "bash" : "sh");

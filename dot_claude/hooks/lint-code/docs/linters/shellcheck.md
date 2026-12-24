@@ -2,6 +2,8 @@
 
 The hook runs `shellcheck -S warning`, which reports errors and warnings. It leaves out the `info` and `style` levels.
 
+For a script file, the options `-x -P SCRIPTDIR` make shellcheck read the files that the script sources, relative to the repository root or to the folder of the script. A variable that a sourced file sets then gives no SC2154. The findings are only about the script itself. A sourced file that shellcheck cannot find, or whose path is in a variable, can still give SC2154: name it with `# shellcheck source=<path>`. A chezmoi template does not get these options.
+
 ## Files
 
 | File                        | Condition                                                                                  |
