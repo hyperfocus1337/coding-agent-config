@@ -90,6 +90,14 @@ unformatted(`${tmp}/edit.tftest.hcl`);
 edit(`${tmp}/edit.tftest.hcl`);
 await formatted("a .tftest.hcl file", `${tmp}/edit.tftest.hcl`);
 
+if (has("tofu")) {
+  for (const extension of ["tofu", "tofutest.hcl"]) {
+    unformatted(`${tmp}/edit.${extension}`);
+    edit(`${tmp}/edit.${extension}`);
+    await formatted(`a .${extension} file`, `${tmp}/edit.${extension}`);
+  }
+} else console.log("SKIP tofu fmt: no tofu on PATH");
+
 unformatted(`${tmp}/not-tf.txt`);
 edit(`${tmp}/not-tf.txt`);
 await untouched("a file that no formatter takes", `${tmp}/not-tf.txt`);

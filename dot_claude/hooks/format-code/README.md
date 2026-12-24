@@ -7,6 +7,7 @@ Formats the files that a Write, an Edit, or a Bash call changed, with the format
 | `.md` `.ts` `.json` `.css` `.html` `.yaml` `.toml` and more | [oxfmt](docs/formatters/oxfmt.md), all files in one run                             | `oxfmt <files>`                                 | `oxfmt`      |
 | `.org`                                                      | [Org table alignment](docs/formatters/org-tables.md) in Emacs, all files in one run | `emacs --batch --no-init-file --eval <el>`      | `org-tables` |
 | `.tf` `.tfvars` `.tftest.hcl`                               | [terraform fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt)         | `terraform fmt -no-color <file>`                | `terraform`  |
+| `.tofu` `.tofutest.hcl`                                     | [tofu fmt](https://opentofu.org/docs/cli/commands/fmt/)                             | `tofu fmt -no-color <file>`                     | `terraform`  |
 | `.sh` `.bash`                                               | [shfmt](docs/formatters/shfmt.md)                                                   | `shfmt -l -w [-i 2 -ci] <file>`                 | `shfmt`      |
 | `.py` `.pyi`                                                | [ruff format](docs/formatters/ruff.md)                                              | `ruff format --no-cache --force-exclude <file>` | `ruff`       |
 
@@ -19,6 +20,7 @@ The git pre-commit hook [`format-staged-files`](../../../dot_config/git/hooks/fo
 - **oxfmt** on `PATH`, for the oxfmt extensions: the npm package at a pinned version, see [`docs/formatters/oxfmt.md`](docs/formatters/oxfmt.md#requirements).
 - **Emacs** on `PATH`, for `.org`. Tested with GNU Emacs 30.1, 30.2, and 31.1.
 - **terraform** on `PATH`, for `.tf`, `.tfvars`, and `.tftest.hcl`. Tested with Terraform 1.16.5, 1.16.6, and 1.17.3.
+- **tofu** on `PATH`, for `.tofu` and `.tofutest.hcl`. Tested with OpenTofu 1.13.11.
 - **shfmt** on `PATH`, for `.sh` and `.bash`. Tested with shfmt 3.14.1 and 3.15.0.
 - **ruff** on `PATH`, for `.py` and `.pyi`. Tested with ruff 0.17.0 and 0.17.7. [`lint-code`](../lint-code/README.md#requirements) tells how to install it.
 
@@ -28,7 +30,7 @@ Without a formatter, the hook leaves its files as they are. The hook never insta
 - **Node 23.6 or later** for `command.ts`, which Codex and `format-staged-files` run. The mod, `pi.ts`, and `omp.ts` run in the process of the agent and need no `node` of their own.
 
 ```sh
-brew install emacs hashicorp/tap/terraform shfmt ruff
+brew install emacs hashicorp/tap/terraform opentofu shfmt ruff
 ```
 
 ```sh

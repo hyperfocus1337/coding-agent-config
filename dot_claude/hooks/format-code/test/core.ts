@@ -66,6 +66,12 @@ assert.deepEqual(await programs({ filePath: "/x/a.tftest.hcl", cwd: "/x" }), ["t
 assert.deepEqual(await programs({ command: "touch /x/a.tftest.hcl", cwd: "/x" }), ["terraform"]);
 assert.deepEqual(await programs({ filePath: "/x/a.hcl", cwd: "/x" }), []);
 
+// terraform fmt refuses the OpenTofu files, so they go to tofu fmt, with the same key.
+const tofu = { filePaths: ["/x/a.tofu", "/x/a.tofutest.hcl", "/x/a.tf"], cwd: "/x" };
+assert.deepEqual(await programs(tofu), ["tofu", "tofu", "terraform"]);
+assert.deepEqual(await programs({ command: "touch /x/a.tofu", cwd: "/x" }), ["tofu"]);
+assert.deepEqual(await programs(tofu, { "agent-hook.format-code.terraform": "false" }), []);
+
 // oxfmt takes all its files in one run, and each path only once, without dot segments, which
 // oxfmt rejects.
 assert.deepEqual(

@@ -12,7 +12,7 @@ It prints `all pass`, or one `FAIL` line for each failed case and exits 1. `just
 
 - **Node 23.6 or later**, which runs a `.ts` file.
 - **git** on `PATH`. Without it, the check prints `SKIP no git on PATH` and exits 0.
-- **oxfmt**, **Emacs**, **terraform**, **shfmt**, and **ruff** on `PATH`. A formatter that is missing does nothing, so the check prints `SKIP` for its cases instead of a false pass. The cases of terraform fmt, shfmt, ruff, and the adapters need all three of those programs, and the two `omp.ts` cases for the `ast_edit` of a bash call also need oxfmt.
+- **oxfmt**, **Emacs**, **terraform**, **shfmt**, and **ruff** on `PATH`. A formatter that is missing does nothing, so the check prints `SKIP` for its cases instead of a false pass. The two cases of tofu fmt need **tofu**. The cases of terraform fmt, shfmt, ruff, and the adapters need all three of those programs, and the two `omp.ts` cases for the `ast_edit` of a bash call also need oxfmt.
 
 [`test/harness.ts`](../../test/harness.ts) holds the parts that the integration cases share:
 
@@ -25,7 +25,7 @@ It prints `all pass`, or one `FAIL` line for each failed case and exits 1. `just
 
 `test/check.ts` first imports the unit cases. They need no formatter on `PATH`, and a failed assert stops the run:
 
-- [`test/core.ts`](../../test/core.ts), the core with a stub `Io`: the formatter for each extension, `format-code` and `format-code.<key>` in `AGENT_HOOKS_DISABLE`, the `enabled` key and a formatter key in git config, an Org file with no table, the Markdown-only sweep of oxfmt, `.tftest.hcl` but no plain `.hcl` file for terraform fmt, and the paths: one oxfmt run for all files, each path once with no dot segments, and the dot segments removed before the scratch-file filter.
+- [`test/core.ts`](../../test/core.ts), the core with a stub `Io`: the formatter for each extension, `format-code` and `format-code.<key>` in `AGENT_HOOKS_DISABLE`, the `enabled` key and a formatter key in git config, an Org file with no table, the Markdown-only sweep of oxfmt, `.tftest.hcl` but no plain `.hcl` file for terraform fmt, tofu fmt for `.tofu` and `.tofutest.hcl` with the key `terraform`, and the paths: one oxfmt run for all files, each path once with no dot segments, and the dot segments removed before the scratch-file filter.
 - [`test/shfmt.ts`](../../test/shfmt.ts): an `.editorconfig` in a folder above gives no printer flags. No `.editorconfig`, or a folder with that name, gives `-i 2 -ci`.
 - [`test/ruff.ts`](../../test/ruff.ts): one run for each file, in its folder, with `--no-cache` and `--force-exclude`.
 - [`test/sweep.ts`](../../test/sweep.ts), `sweep.ts` with a stub `Io`: the start time rounded down to the second, the 120 s window without a start time, a named file that git does not list, the roots of absolute paths only, an untracked repository and a submodule as roots, and the last commit for a command that commits.
@@ -65,6 +65,7 @@ These cases run `command.ts` with the real formatters and git.
 `test/check.ts` runs these cases:
 
 - **terraform fmt:** a `.tf`, a `.tfvars`, and a `.tftest.hcl` file, a file that no formatter takes, a path that does not exist, a file that does not parse, and a file in a temp folder. On a Bash call: a relative and two absolute paths, a changed file that the command does not name, a path below a file, and a path the command only read. The sweep leaves the git index as it is. The amend hint after a commit and after `git -C <dir> commit`, and none for a file that the run left alone, without a commit, or after a refused commit.
+- **tofu fmt:** a `.tofu` and a `.tofutest.hcl` file.
 - **shfmt:** a 2-space indent and an indented `case` branch when no `.editorconfig` is above the fixture, the indent of an `.editorconfig` in the repo, a `.bash` path in a command, a file that does not parse, and the amend hint that names shfmt. An `.editorconfig` above `$HOME` changes the first case, so the check prints `SKIP` for it.
 - **ruff format:** a `.py` file that a Write names, a `.pyi` path in a command, a file that does not parse, a file that the `exclude` list of a `ruff.toml` holds, the amend hint that names ruff format, and no hint when ruff changed nothing.
 - **git config:** `agent-hook.format-code.shfmt false` in the repo keeps a shell file as it is and still formats a `.tf` file, a value that is not a boolean keeps shfmt on, and `agent-hook.format-code.enabled no` keeps a `.tf` file as it is.
