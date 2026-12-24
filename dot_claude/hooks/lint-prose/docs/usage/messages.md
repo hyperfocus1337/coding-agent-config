@@ -34,4 +34,4 @@ Some messages are for you and not for the model, because they are not about text
 
 Each alert goes to the model once per session. After that, the same rule on the same paragraph text goes to you only, so a later edit to the same file does not report that paragraph again.
 
-An edit that leaves the paragraph too long reports it again. [`docs/internals/implementation.md`](../internals/implementation.md#once-per-session) gives the details.
+An edit that leaves the paragraph too long reports it again. For a section that is too long, that is an edit to its heading line, or in HTML an edit anywhere in the section. [`docs/internals/implementation.md`](../internals/implementation.md#once-per-session) gives the details.

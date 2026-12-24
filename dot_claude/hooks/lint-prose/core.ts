@@ -52,6 +52,7 @@ export const HEADER =
 
 const PROSE = /\.(md|markdown|org|html?|txt)$/;
 const BLANK = /^\s*$/;
+const CLOSE = /<\/(?:p|li|blockquote|div|td|th|dd|dt|title)\b/i;
 const SESSION = /^[A-Za-z0-9_-]+$/;
 
 const dirname = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/";
@@ -103,6 +104,24 @@ async function changedLines(file: string, io: Io): Promise<Set<number> | undefin
 function paragraph(lines: string[], start: number): string[] {
   const end = lines.findIndex((line, i) => i >= start && BLANK.test(line));
   return lines.slice(start - 1, end < 0 ? undefined : end);
+}
+
+/**
+ * The text that the once-per-session record keeps for an alert: its paragraph.
+ * An HTML page often has no blank line, and then the paragraph runs to the end
+ * of the page. So in HTML the text of a section ends before the next heading,
+ * and other text ends at the tag that closes its block. White space does not
+ * count, because a formatter wraps the lines and the tags of a page again.
+ */
+function recordText(file: string, lines: string[], line: number, column: number, rule: string) {
+  const text = paragraph(lines, line).join("\n");
+  if (!/\.html?$/.test(file)) return text;
+  const section = rule === "Writing.SectionWords";
+  // The heading of the section itself is on the first line.
+  const rest = section ? text.replace(/^.*/, "") : text.slice(column - 1);
+  const end = rest.search(section ? /<h[1-6]\b|<\/section\b/i : CLOSE);
+  const block = end < 0 ? rest : rest.slice(0, end);
+  return (section ? lines[line - 1] + block : block).replace(/\s+/g, "");
 }
 
 /**
@@ -224,10 +243,11 @@ export async function check(
   const report: string[] = [];
   const repeats: string[] = [];
   for (const alert of alerts) {
-    const [line = "", , rule = ""] = alert
+    const [line = "", column = "", rule = ""] = alert
       .slice(alert.startsWith(prefix) ? prefix.length : 0)
       .split(":");
-    const key = JSON.stringify([file, rule, paragraph(lines, Number(line)).join("\n")]);
+    const text = recordText(file, lines, Number(line), Number(column), rule);
+    const key = JSON.stringify([file, rule, text]);
     if (seen.has(key)) repeats.push(alert);
     else {
       report.push(alert);

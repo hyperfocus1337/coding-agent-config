@@ -448,6 +448,37 @@ await expect(
   2,
   "repeat.md:2:",
 );
+// An HTML page often has no blank line, so the text of an alert ends at a tag.
+const page = `${tmp}/page.html`;
+const html = (first: string, item: string, last: string) =>
+  write(
+    page,
+    `<section>\n<h2>A</h2>\n<p>${first}</p>\n<table>\n<tr><td>${words(401)}</td></tr>\n<tr><td>${item}</td></tr>\n</table>\n</section>\n<section>\n<h2>B</h2>\n<p>${last}</p>\n</section>\n`,
+  );
+const pageRun = () => run(edit(page, { session_id: "a" }), { TMPDIR: state });
+html(long, "Item.", "Last.");
+ran = pageRun();
+await expect("HTML: a long section is blocked the first time", ran, 2, "SectionWords");
+await check("HTML: a long paragraph is blocked the first time", () =>
+  assert.match(ran.out, /page\.html:3:.*ParagraphLength/),
+);
+html(long, "Item.", "Last, and changed.");
+await expect("HTML: a change in another section is still a repeat", pageRun(), 1, "SectionWords");
+write(
+  page,
+  fs
+    .readFileSync(page, "utf8")
+    .replace("<td>Item.</td>", "\n  <td\n    >Item.</td\n  >\n")
+    .replace(/<p>(One.*)<\/p>/, "<p>\n  $1</p\n>"),
+);
+ran = pageRun();
+await expect("HTML: a formatter that wraps the lines is still a repeat", ran, 1, "SectionWords");
+html(long, "Item, and changed.", "Last, and changed.");
+ran = pageRun();
+await expect("HTML: a change in the long section blocks again", ran, 2, "SectionWords");
+await check("HTML: a change after a long paragraph does not block on it again", () =>
+  assert.doesNotMatch(ran.out, /ParagraphLength/),
+);
 await check("the record is in $TMPDIR, one file for each session", () =>
   assert.deepEqual(fs.readdirSync(state).sort(), ["lint-prose-a", "lint-prose-b"]),
 );
