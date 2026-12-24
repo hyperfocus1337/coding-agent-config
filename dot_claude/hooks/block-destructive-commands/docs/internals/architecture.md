@@ -15,7 +15,7 @@ This folder holds the pi and omp adapter, a shell wrapper for Claude Code and Co
 
 `pi.ts` runs `dcg hook` in the session directory and sends a `Bash` tool payload through stdin. This selects the POSIX dialect, uses the live hook approval flow, and returns the denial reason, rule ID, and a real `dcg allow-once <code>` command. `dcg test` is a diagnostic interface: its denial output does not provide an approval code. The adapter preserves the hook's permission reason and adds structured rule and approval details if they are missing from that reason.
 
-In pi, enter `!dcg allow-once <actual-code>` in the conversation to approve one run, then let the agent retry the unchanged command in the original directory. The `!` command is a user shell action, not an agent tool call. A conversational approval or a confirmation dialog alone does not register a dcg exception. No extra terminal or custom approval UI is needed.
+In pi, enter `!dcg allow-once <actual-code> --yes` in the conversation to approve one run, then let the agent retry the unchanged command in the original directory. The `!` command is a user shell action, not an agent tool call. A conversational approval or a confirmation dialog alone does not register a dcg exception. No extra terminal or custom approval UI is needed.
 
 omp loads the same `pi.ts`, not the extension that `dcg install --omp` writes. That generated file holds the absolute path of the binary, which is different on the host and in the devcontainer, and it changes with each dcg release. Two consequences:
 

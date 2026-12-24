@@ -38,9 +38,12 @@ export function confirmable(output: { packId?: unknown } | undefined): boolean {
 export const RETRY_HINT =
   "First look for a safer command that reaches the same goal, and use it. Only if no such command exists, tell the user why you need this command, then run it again unchanged in the same directory. The user then gets a prompt to approve it once.";
 
-/** Added to a denial that the user approves with `dcg allow-once`. */
+/**
+ * Added to a denial that the user approves with `dcg allow-once`. The `!` prefix gives dcg no
+ * terminal for its confirmation, so dcg refuses the command without `--yes`.
+ */
 export const APPROVAL_HINT =
-  "Show the user the command, the reason, the rule ID, and the dcg allow-once command, and offer only this one-run approval. The user runs it with a ! prefix in Claude Code and pi, and in a terminal in the same environment in other agents. After it succeeds, run the unchanged command again in the same directory. Leave every dcg approval, allowlist, and hook toggle to the user.";
+  "Show the user the command, the reason, the rule ID, and the dcg allow-once command with --yes added, and offer only this one-run approval. The user runs it with a ! prefix in Claude Code and pi, and in a terminal in the same environment in other agents. After it succeeds, run the unchanged command again in the same directory. Leave every dcg approval, allowlist, and hook toggle to the user.";
 
 /** Adds APPROVAL_HINT to a reason that holds a `dcg allow-once` code. */
 export const withApprovalHint = (reason: string) =>
