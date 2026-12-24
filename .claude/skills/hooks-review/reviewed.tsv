@@ -33,3 +33,8 @@ dot_claude/hooks/type-check-code	failure	claude-opus-5-6	c958df6
 dot_claude/hooks/type-check-code	bypass	claude-opus-5-6	c958df6
 dot_claude/hooks/type-check-code	wiring	claude-opus-5-6	c958df6
 dot_claude/hooks/type-check-code	drift	claude-opus-5-6	c958df6
+dot_claude/hooks/track-session-changes	bugs	claude-opus-5-6	eaff560
+dot_claude/hooks/track-session-changes	failure	claude-opus-5-6	eaff560
+dot_claude/hooks/track-session-changes	bypass	claude-opus-5-6	eaff560
+dot_claude/hooks/track-session-changes	wiring	claude-opus-5-6	eaff560
+dot_claude/hooks/track-session-changes	drift	claude-opus-5-6	eaff560
