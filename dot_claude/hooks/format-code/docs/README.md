@@ -13,7 +13,7 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 
 ## Formatters
 
-What is different for each formatter, and how you configure it. `terraform fmt` has no page, because the hook runs it with no configuration.
+What is different for each formatter, and how you configure it. `terraform fmt` and `gofmt` have no page, because the hook runs them with no configuration.
 
 | Page                                   | Content                                                            |
 | -------------------------------------- | ------------------------------------------------------------------ |

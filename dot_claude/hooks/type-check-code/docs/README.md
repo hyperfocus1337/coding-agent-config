@@ -17,6 +17,7 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 | ------------------------------ | ----------------------------------------------------- |
 | [tsc](checkers/tsc.md)         | The projects that it checks, and the `tsc` binary     |
 | [pyrefly](checkers/pyrefly.md) | The Python environment and import roots that it needs |
+| [go vet](checkers/go-vet.md)   | The modules that it checks, and the slow first run    |
 
 ## Internals
 

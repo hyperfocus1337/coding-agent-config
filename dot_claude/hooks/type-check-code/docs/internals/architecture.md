@@ -23,7 +23,7 @@ Each checker is one module in [`checkers/`](../../checkers), listed in `CHECKERS
 3. `git rev-parse --show-toplevel` finds the repository root. The session folder can be a subdirectory.
 4. The core does nothing when the repository sets `agent-hook.type-check-code.enabled` to `false` in git config.
 5. `git diff --name-only HEAD` plus the untracked files, without deleted files, gives the changed-file list. Before the first commit, only the untracked files count.
-6. For each checker, in parallel: if the list holds a file of the checker and no toggle turns the checker off, its commands run at the root, one for each project and at most 4 at once. `tsc` has one [project](../checkers/tsc.md#projects) for each nearest `tsconfig.json`, and `pyrefly` has one for the repository. The changed-file list covers the whole repository, and from a subdirectory, a checker would see only that subdirectory.
+6. For each checker, in parallel: if the list holds a file of the checker and no toggle turns the checker off, its commands run at the root, one for each project and at most 4 at once. `tsc` has one [project](../checkers/tsc.md#projects) for each nearest `tsconfig.json`, `go vet` has one [module](../checkers/go-vet.md#modules) for each nearest `go.mod`, and `pyrefly` has one project for the repository. The changed-file list covers the whole repository, and from a subdirectory, a checker would see only that subdirectory.
 7. The output of each command that exits with a code other than 0 goes to the model, `tsc` first, with one advice line for each checker.
 
 ## The loop guard

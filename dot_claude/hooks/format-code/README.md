@@ -10,6 +10,7 @@ Formats the files that a Write, an Edit, or a Bash call changed, with the format
 | `.tofu` `.tofutest.hcl`                                     | [tofu fmt](https://opentofu.org/docs/cli/commands/fmt/)                             | `tofu fmt -no-color <file>`                     | `terraform`  |
 | `.sh` `.bash`                                               | [shfmt](docs/formatters/shfmt.md)                                                   | `shfmt -l -w [-i 2 -ci] <file>`                 | `shfmt`      |
 | `.py` `.pyi`                                                | [ruff format](docs/formatters/ruff.md)                                              | `ruff format --no-cache --force-exclude <file>` | `ruff`       |
+| `.go`                                                       | [gofmt](https://pkg.go.dev/cmd/gofmt)                                               | `gofmt -w <file>`                               | `gofmt`      |
 
 A Bash call formats only the files that changed during the call, and gives oxfmt only Markdown. The hook skips temporary folders. [Files](docs/usage/files.md) gives the full rules.
 
@@ -23,6 +24,7 @@ The git pre-commit hook [`format-staged-files`](../../../dot_config/git/hooks/fo
 - **tofu** on `PATH`, for `.tofu` and `.tofutest.hcl`. Tested with OpenTofu 1.13.11.
 - **shfmt** on `PATH`, for `.sh` and `.bash`. Tested with shfmt 3.14.1 and 3.15.0.
 - **ruff** on `PATH`, for `.py` and `.pyi`. Tested with ruff 0.17.0 and 0.17.7. [`lint-code`](../lint-code/README.md#requirements) tells how to install it.
+- **gofmt** on `PATH`, for `.go`. It is part of Go. Tested with Go 1.27.5.
 
 Without a formatter, the hook leaves its files as they are. The hook never installs a formatter from the network.
 
@@ -30,7 +32,7 @@ Without a formatter, the hook leaves its files as they are. The hook never insta
 - **Node 23.6 or later** for `command.ts`, which Codex and `format-staged-files` run. The mod, `pi.ts`, and `omp.ts` run in the process of the agent and need no `node` of their own.
 
 ```sh
-brew install emacs hashicorp/tap/terraform opentofu shfmt ruff
+brew install emacs hashicorp/tap/terraform opentofu shfmt ruff go
 ```
 
 ```sh

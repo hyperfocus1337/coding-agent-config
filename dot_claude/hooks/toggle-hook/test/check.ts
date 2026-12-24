@@ -554,6 +554,7 @@ await check("mod: completes the word at the cursor, after the command", async ()
     "type-check-code",
     "type-check-code.tsc",
     "type-check-code.pyrefly",
+    "type-check-code.go-vet",
   ]);
   assert.deepEqual(await complete("/toggle-hook --repo pyre"), ["type-check-code.pyrefly"]);
   assert.deepEqual(await complete("/toggle-hook --r"), ["--repo"]);
@@ -629,6 +630,7 @@ await check("pi.ts: completes --repo, the hook names, and all", () => {
     "type-check-code",
     "type-check-code.tsc",
     "type-check-code.pyrefly",
+    "type-check-code.go-vet",
   ]);
   assert.ok(complete(" a")?.includes("all"));
   assert.deepEqual(complete(""), ["--repo", "--global", ...NAMES, "all"]);
@@ -650,6 +652,7 @@ await check("pi.ts: completes --repo, the hook names, and all", () => {
     "--repo format-code.terraform",
     "--repo format-code.shfmt",
     "--repo format-code.ruff",
+    "--repo format-code.gofmt",
   ]);
 });
 

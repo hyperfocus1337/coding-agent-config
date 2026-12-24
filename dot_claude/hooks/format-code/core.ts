@@ -1,7 +1,7 @@
 /**
  * The format-code logic: finds the files a tool call changed and formats each
  * one with the formatter for its extension, from FORMATTERS: oxfmt, Org table
- * alignment in Emacs, terraform fmt, tofu fmt, shfmt, and ruff format, from the modules in
+ * alignment in Emacs, terraform fmt, tofu fmt, shfmt, ruff format, and gofmt, from the modules in
  * formatters/. Never blocks: a missing formatter or a file that does not parse
  * stays as it is. The adapters pass in the file and process functions, because
  * a mod reaches them only through `$`.
@@ -12,6 +12,7 @@
  */
 
 import { parent } from "./formatters/each-file.ts";
+import { gofmt } from "./formatters/gofmt.ts";
 import { orgTables } from "./formatters/org-tables.ts";
 import { oxfmt } from "./formatters/oxfmt.ts";
 import { ruff } from "./formatters/ruff.ts";
@@ -79,7 +80,7 @@ export interface Formatter {
 }
 
 /** From the modules in formatters/. toggle-hook PARTS holds the same keys. */
-export const FORMATTERS: Formatter[] = [oxfmt, orgTables, terraform, tofu, shfmt, ruff];
+export const FORMATTERS: Formatter[] = [oxfmt, orgTables, terraform, tofu, shfmt, ruff, gofmt];
 
 const plain = (path: string) => path.replace(/^\/private/, "");
 const formatterOf = (file: string, swept: boolean) =>

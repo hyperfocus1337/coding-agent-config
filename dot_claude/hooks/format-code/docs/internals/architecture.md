@@ -22,7 +22,7 @@ The git pre-commit hook [`format-staged-files`](../../../../../dot_config/git/ho
 3. It skips each file whose formatter `AGENT_HOOKS_DISABLE` names as `format-code.<key>`.
 4. For each file, it reads `agent-hook.format-code.enabled` and the key of the formatter with `git config --type=bool --get`, in the folder of the file. It skips the file when either key is `false`. It runs git once for each folder and key, and only for a file that passed the checks before.
 5. When the call is a Bash command that commits, it keeps the text of each file.
-6. It runs each formatter on its files. oxfmt and Emacs take all their files in one run. terraform fmt, shfmt, and ruff take one file for each run, in the folder of the file. Each run stops after 10 s, oxfmt after 20 s.
+6. It runs each formatter on its files. oxfmt and Emacs take all their files in one run. terraform fmt, shfmt, ruff, and gofmt take one file for each run, in the folder of the file. Each run stops after 10 s, oxfmt after 20 s.
 7. When it kept the text in step 5, it sends the amend hint for each file that a formatter changed and that the last commit holds with the text from before the run.
 
 ## Add a formatter
@@ -35,7 +35,7 @@ The hook started as `format-terraform`, a copy of the design of `format-org-tabl
 
 ## One run, or one run for each file
 
-A formatter module returns its runs for the files of a call. oxfmt and Emacs take all files in one run, because a run of Emacs takes about 1.4 s to start. terraform fmt, shfmt, and ruff take one file for each run, through `eachFile` in [`formatters/each-file.ts`](../../formatters/each-file.ts): when one file does not parse, `terraform fmt` exits 2 and does not format the files after it. A `terraform fmt` run takes about 15 ms, and a shfmt run about 1 ms, see [`docs/internals/research.md`](research.md#run-time).
+A formatter module returns its runs for the files of a call. oxfmt and Emacs take all files in one run, because a run of Emacs takes about 1.4 s to start. terraform fmt, shfmt, ruff, and gofmt take one file for each run, through `eachFile` in [`formatters/each-file.ts`](../../formatters/each-file.ts): when one file does not parse, `terraform fmt` exits 2 and does not format the files after it. A `terraform fmt` run takes about 15 ms, and a shfmt run about 1 ms, see [`docs/internals/research.md`](research.md#run-time).
 
 ## Files
 

@@ -29,6 +29,7 @@ The hook skips these paths, with no output:
 - An Org file with no line that starts with `|`, see [Files without tables](../formatters/org-tables.md#files-without-tables).
 - An Org file whose path holds a newline.
 - A file that `.prettierignore` lists, for oxfmt, and a Python file that the `exclude` list of the ruff config holds, see [ruff format](../formatters/ruff.md).
+- A Go file below a `vendor` or `testdata` folder, as `go fmt ./...` does.
 
 ## Files that the hook misses
 

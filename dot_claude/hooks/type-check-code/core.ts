@@ -1,13 +1,14 @@
 /**
  * The type-check-code logic: when the agent stops, runs each checker of CHECKERS once on each
- * project that it finds for the changed files that git reports. tsc and pyrefly run in parallel, one
- * module each in checkers/. The adapters pass in the file and process functions, and each adapter
- * keeps its own loop guard.
+ * project that it finds for the changed files that git reports. tsc, pyrefly, and go vet run in
+ * parallel, one module each in checkers/. The adapters pass in the file and process functions, and
+ * each adapter keeps its own loop guard.
  *
  * Adapters: pi.ts (pi), omp.ts (omp), command.ts (Claude Code and Codex).
  * Why a stop and not each edit: docs/internals/implementation.md.
  */
 
+import { goVet } from "./checkers/go-vet.ts";
 import { pyrefly } from "./checkers/pyrefly.ts";
 import { tsc } from "./checkers/tsc.ts";
 
@@ -58,7 +59,7 @@ export interface Checker {
   advice: string;
 }
 
-export const CHECKERS: Checker[] = [tsc, pyrefly];
+export const CHECKERS: Checker[] = [tsc, pyrefly, goVet];
 
 /** How many projects of one checker run at once, because each run loads a whole project. */
 const MAX_RUNS = 4;

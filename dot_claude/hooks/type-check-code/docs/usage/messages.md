@@ -14,6 +14,12 @@ After `pyrefly`:
 Type check failed. For missing imports, first verify the project configuration, import roots, and Python environment used by Pyrefly before changing imports. Use the project's existing dependency and environment setup. Do not suppress diagnostics or weaken checking to obtain a pass. Fix the cause, rerun the check, then stop. Report any remaining failures.
 ```
 
+After `go vet`:
+
+```text
+Go check failed. The paths above are relative to the folder of the go.mod file. Fix the errors, run go vet ./... in that folder again, then stop. Report any remaining failures.
+```
+
 `command.ts` uses these exit codes:
 
 - **0 with a block:** a checker found errors. The hook prints `{"decision":"block","reason":"<errors>"}` on stdout, and the stop is blocked. [Why not exit code 2](../internals/implementation.md#why-a-json-block-and-not-exit-code-2) gives the reason.

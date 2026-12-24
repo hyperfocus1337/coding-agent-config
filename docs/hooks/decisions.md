@@ -67,6 +67,10 @@ The 2 cores were the same except for the command, one file filter, and the advic
 
 **Cost:** the 2 checkers share 1 limit of 60 s, not 60 s each. In parallel, the hook takes as long as the slower checker, and a checker that runs past 50 s drops only its own result. In a repository with TypeScript and Python changes, the 2 checkers compete for the CPU. The Codex hook entries change, so you trust them again in the Codex TUI.
 
+## go vet runs in type-check-code, and gofmt in format-code
+
+**Decision:** on 2026-12-24, `gofmt` became a formatter of `format-code`, and `go vet` a checker of `type-check-code` with the key `go-vet`. **Why:** `gofmt` works on one file, as the other formatters. `go vet` compiles whole packages, and [`lint-code`](#one-module-for-each-tool-in-lint-code-and-format-code) gives each linter one file. **Cost:** the first run in a module downloads and compiles its dependencies, and can pass the 50 s limit. **Rejected:** `golangci-lint`, because it needs a configuration for each repository.
+
 ## Each hook name says what it covers
 
 **Decision:** `format-prettier` replaces `format-all-languages`, and `lint-code` replaces `lint-all-languages` and stays one hook. **Why:** neither hook covered all languages. Prettier formats only its own languages, not Python, shell, or Terraform. The lint hook runs 5 tools on Python, JS/TS, shell, and YAML, so a name after one tool does not fit, and `lint-code` pairs with `lint-prose`. A split by language would make about 4 copies of the adapters and the test setup, as the type-check split did.

@@ -30,7 +30,7 @@ export const HOOKS = [
  * CHECKERS in type-check-code/core.ts, and test/check.ts keeps them the same.
  */
 export const PARTS = new Map([
-  ["format-code", ["oxfmt", "org-tables", "terraform", "shfmt", "ruff"]],
+  ["format-code", ["oxfmt", "org-tables", "terraform", "shfmt", "ruff", "gofmt"]],
   [
     "lint-code",
     [
@@ -46,7 +46,7 @@ export const PARTS = new Map([
       "typos",
     ],
   ],
-  ["type-check-code", ["tsc", "pyrefly"]],
+  ["type-check-code", ["tsc", "pyrefly", "go-vet"]],
 ]);
 
 /** The names that a toggle takes: each hook, then its tools. */

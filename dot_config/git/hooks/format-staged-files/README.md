@@ -28,7 +28,7 @@ The hook runs no linters. [Limits](docs/internals/implementation.md#limits) give
 
 - **git** with config-based hooks: `hook.<name>.command` and `hook.<name>.event`. These need a recent git. An older git ignores the `hook.*` entries and shows no error.
 - **Node 23.6 or later** on `PATH`, which runs a `.ts` file.
-- **`format-code`** in `~/.claude/hooks/`, and its tools: `oxfmt`, `emacs`, `terraform`, `shfmt`, and `ruff`. Its README tells how to install them.
+- **`format-code`** in `~/.claude/hooks/`, and its tools: `oxfmt`, `emacs`, `terraform`, `shfmt`, `ruff`, and `gofmt`. Its README tells how to install them.
 
 ## What the model sees
 

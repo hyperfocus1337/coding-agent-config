@@ -1,7 +1,7 @@
 /**
  * Self-check for ../core.ts, the checkers, and the adapters: the cases through command.ts in a
- * real git repository, and pi.ts and omp.ts with stubs. A stand-in tsc and pyrefly on PATH pass
- * or fail, as FAKE_TSC and FAKE_PYREFLY say, and log each start to FAKE_LOG.
+ * real git repository, and pi.ts and omp.ts with stubs. A stand-in tsc, pyrefly, and go on
+ * PATH pass or fail, as FAKE_TSC, FAKE_PYREFLY, and FAKE_GO say, and log each start to FAKE_LOG.
  *
  * Run: node test/check.ts, from the hook directory. Needs git.
  */
@@ -69,6 +69,18 @@ esac
 exit 0
 `,
 );
+write(
+  `${bin}/go`,
+  `#!/bin/sh
+echo "go $*" >>"$FAKE_LOG"
+case "\${FAKE_GO:-pass}" in
+fail) echo "go error in $PWD: $*" >&2; exit 1 ;;
+nomatch) echo "no packages to vet" >&2; exit 1 ;;
+esac
+exit 0
+`,
+);
+fs.chmodSync(`${bin}/go`, 0o755);
 fs.chmodSync(`${bin}/tsc`, 0o755);
 fs.chmodSync(`${bin}/pyrefly`, 0o755);
 const log = `${tmp}/log`;
@@ -81,6 +93,7 @@ const env = {
   FAKE_MISSING_IMPORTS: `${tmp}/missing-imports.txt`,
   FAKE_TSC: "fail",
   FAKE_PYREFLY: "fail",
+  FAKE_GO: "fail",
 };
 
 /** Runs command.ts on a Stop payload; returns the exit code, the output, and the block reason. */
@@ -147,7 +160,7 @@ const tscFailed =
 const pyreflyFailed =
   "Type check failed. For missing imports, first verify the project configuration, import roots, and Python environment used by Pyrefly before changing imports. Use the project's existing dependency and environment setup. Do not suppress diagnostics or weaken checking to obtain a pass. Fix the cause, rerun the check, then stop. Report any remaining failures.";
 
-// Both stand-ins fail by default, so exit 0 with no output also means that no checker started.
+// The stand-ins fail by default, so exit 0 with no output also means that no checker started.
 
 // --- tsc ---
 fresh();
@@ -320,7 +333,34 @@ await expect(
   `pyrefly error in ${repo}\n`,
 );
 
-// --- Both ---
+// --- go vet ---
+const goFailed =
+  "Go check failed. The paths above are relative to the folder of the go.mod file. Fix the errors, run go vet ./... in that folder again, then stop. Report any remaining failures.";
+fresh({ "src/a.go": "package a\n" });
+await expect("a .go file without go.mod starts no go vet", run(repo), "passes");
+fresh({ "go.mod": "module example.com/a\n", "src/a.go": "package a\n" });
+await expect(
+  "a .go file with errors blocks",
+  run(repo),
+  "blocks",
+  `go error in ${repo}: vet ./...\n${goFailed}\n`,
+);
+await check("a changed .go file starts go vet only", () =>
+  assert.equal(started(), "go vet ./...\n"),
+);
+await expect("go vet that passes does not block", run(repo, {}, { FAKE_GO: "pass" }), "passes");
+await expect(
+  "go vet that finds no packages does not block",
+  run(repo, {}, { FAKE_GO: "nomatch" }),
+  "passes",
+);
+fresh({ "go.mod": "module example.com/a\n", "b/go.mod": "module example.com/b\n", "b/c/x.go": "" });
+run(repo);
+await check("a nested go.mod starts go vet on that module only", () =>
+  assert.equal(started(), "go vet -C b ./...\n"),
+);
+
+// --- More than one checker ---
 fresh({ ...editedTs, ...editedPy });
 await expect(
   "both checkers report, tsc first",

@@ -1,20 +1,7 @@
 /** tsc: `tsc --noEmit` on each project with a changed file, for TypeScript. */
 
 import type { Checker, Io } from "../core.ts";
-
-/** The first folder that passes `test`, from `folder` up to the repository root, which is "". */
-async function nearest(
-  folder: string,
-  test: (folder: string) => Promise<boolean>,
-): Promise<string | undefined> {
-  for (let at = folder; ; at = parent(at)) {
-    if (await test(at)) return at;
-    if (!at) return undefined;
-  }
-}
-
-const parent = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
-const join = (...parts: string[]) => parts.filter(Boolean).join("/");
+import { join, nearest, projectsOf } from "./nearest.ts";
 
 /**
  * Tells whether a folder holds an installed tsc. Not one in a node_modules with files that git
@@ -47,11 +34,7 @@ export const tsc: Checker = {
   // tsc with no tsconfig.json prints its whole help text and exits 1, so a file without one starts
   // nothing. Only the projects of the changed files run: an old error in another one does not block.
   runs: async (root, files, io) => {
-    const folders = [...new Set(files.map(parent))];
-    const found = await Promise.all(
-      folders.map((at) => nearest(at, (folder) => io.isFile(join(root, folder, "tsconfig.json")))),
-    );
-    const projects = [...new Set(found.filter((at) => at !== undefined))].sort();
+    const projects = await projectsOf(files, "tsconfig.json", root, io);
     const hasTsc = tscFinder(root, io);
     return Promise.all(
       projects.map(async (project) => {

@@ -6,6 +6,7 @@ Runs the type checkers once on each project with a changed file, when the agent 
 | --------- | ----------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `tsc`     | [`tsc.ts`](checkers/tsc.ts)         | `.ts`, `.tsx`, `.mts`, or `.cts` file with a `tsconfig.json` in its folder or a parent folder | `tsc --noEmit` on each such project |
 | `pyrefly` | [`pyrefly.ts`](checkers/pyrefly.ts) | `.py` file                                                                                    | `pyrefly check`                     |
+| `go-vet`  | [`go-vet.ts`](checkers/go-vet.ts)   | `.go` file with a `go.mod` in its folder or a parent folder                                   | `go vet ./...` on each such module  |
 
 A checker starts only when git reports a changed file with one of its extensions, but it then checks the whole project. So an error from before the session also counts. [When the hook checks](docs/usage/checks.md) gives the full rules.
 
@@ -13,6 +14,7 @@ A checker starts only when git reports a changed file with one of its extensions
 
 - **`tsc`:** it usually comes from the `typescript` dev dependency of each project. The hook runs the `tsc` in the nearest `node_modules`, or else the one on `PATH`, and skips the check when there is none. See [tsc](docs/checkers/tsc.md).
 - **`pyrefly`:** install it with `uv tool install pyrefly`. The hook skips it when `pyrefly` is not on `PATH`. See [Python environment](docs/checkers/pyrefly.md#python-environment).
+- **`go-vet`:** it needs `go` on `PATH`, 1.20 or later. The hook skips it when there is none. See [go vet](docs/checkers/go-vet.md).
 - **`git`:** the hook asks git which files changed.
 - **Node 23.6 or later:** `command.ts` needs it, because it runs `.ts` files without a flag. The Claude Code and Codex entries start with `command -v node || exit 0`, so a machine without Node is not blocked. pi and omp load `pi.ts` and `omp.ts` in their own runtime.
 - **Codex trust:** Codex runs a hook only after you trust its entry. After a hook entry changes, trust the hooks again in the Codex TUI, on the host and in the devcontainer. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).

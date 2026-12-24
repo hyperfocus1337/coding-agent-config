@@ -508,7 +508,7 @@ interface Trace {
 }
 
 /** The programs that write the files they name. ruff only as `ruff format`. */
-const WRITERS = new Set(["oxfmt", "emacs", "terraform", "shfmt"]);
+const WRITERS = new Set(["oxfmt", "emacs", "terraform", "shfmt", "gofmt"]);
 /** The Io functions that change the disk. */
 const MUTATORS = new Set(["write", "append", "copy", "link", "rename", "remove", "mkdir"]);
 
@@ -620,7 +620,7 @@ const formatter = (name: string, fn: string, tools: string[]): Hook => ({
 });
 
 const HOOK_LIST: Hook[] = [
-  formatter("format-code", "format", ["oxfmt", "emacs", "terraform", "shfmt", "ruff"]),
+  formatter("format-code", "format", ["oxfmt", "emacs", "terraform", "shfmt", "ruff", "gofmt"]),
   {
     name: "lint-code",
     on: { Stop: ["post"] },
@@ -717,7 +717,7 @@ const HOOK_LIST: Hook[] = [
   {
     name: "type-check-code",
     on: { Stop: ["post"] },
-    tools: ["tsc", "pyrefly"],
+    tools: ["tsc", "pyrefly", "go"],
     state: true,
     args: [],
     work: "blocked the stop with errors",

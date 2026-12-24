@@ -12,6 +12,7 @@
  */
 
 import "./core.ts";
+import "./gofmt.ts";
 import "./ruff.ts";
 import "./shfmt.ts";
 import "./sweep.ts";
@@ -274,6 +275,29 @@ await check("shfmt: the hint names the file and shfmt", () =>
   assert.match(shCommit.stdout, /shfmt reformatted.*committed\.sh/),
 );
 fs.rmSync(`${repo}/.editorconfig`);
+
+// --- gofmt ---
+
+/** Go that gofmt changes: a double space and no tab indent. */
+const RAW_GO = "package a\n\nfunc  F() {\nprintln(1)\n}\n";
+if (has("gofmt")) {
+  const goFile = (what: string, file: string, want: string) =>
+    check(`gofmt: ${what}`, () => assert.equal(read(file), want));
+  const FORMATTED_GO = "package a\n\nfunc F() {\n\tprintln(1)\n}\n";
+  fs.writeFileSync(`${tmp}/edit.go`, RAW_GO);
+  await quiet("gofmt: edit prints nothing", edit(`${tmp}/edit.go`));
+  await goFile("a .go file the payload names", `${tmp}/edit.go`, FORMATTED_GO);
+
+  fs.mkdirSync(`${repo}/vendor/b`, { recursive: true });
+  for (const name of ["swept.go", "vendor/b/b.go"]) fs.writeFileSync(`${repo}/${name}`, RAW_GO);
+  bash(repo, "./generate.sh");
+  await goFile("a changed file that the command does not name", `${repo}/swept.go`, FORMATTED_GO);
+  await goFile("skip a file below vendor", `${repo}/vendor/b/b.go`, RAW_GO);
+
+  fs.writeFileSync(`${repo}/bad.go`, "package a\nfunc F() {\n");
+  await quiet("gofmt: a file that does not parse", edit(`${repo}/bad.go`));
+  await goFile("skip a file that does not parse", `${repo}/bad.go`, "package a\nfunc F() {\n");
+} else console.log("SKIP gofmt: no gofmt on PATH");
 
 // --- ruff format ---
 

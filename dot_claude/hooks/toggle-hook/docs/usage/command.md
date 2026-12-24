@@ -39,11 +39,13 @@ format-code                 on
   terraform                 on
   shfmt                     off  repo
   ruff                      on
+  gofmt                     on
 lint-code                   on
 lint-prose                  off  session
 type-check-code             on
   tsc                       on
   pyrefly                   on
+  go-vet                    on
 block-destructive-commands  on
 
 > /toggle-hook format-code.oxfmt

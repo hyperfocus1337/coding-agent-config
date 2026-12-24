@@ -2,11 +2,11 @@
 
 The hook has no config file. The 50 s limit for all programs of one check is fixed in [`io.ts`](../../io.ts), below the 60 s `timeout` of the Claude Code and Codex entries.
 
-| Scope          | The whole hook                             | One checker                                                                        |
-| -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Until you quit | `/toggle-hook type-check-code`             | `/toggle-hook type-check-code.tsc` or `type-check-code.pyrefly`                    |
-| One repository | `/toggle-hook --repo type-check-code`      | `/toggle-hook --repo type-check-code.tsc`                                          |
-| Git config key | `agent-hook.type-check-code.enabled false` | `agent-hook.type-check-code.tsc false`, `agent-hook.type-check-code.pyrefly false` |
+| Scope          | The whole hook                             | One checker                                                                                                                   |
+| -------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Until you quit | `/toggle-hook type-check-code`             | `/toggle-hook type-check-code.tsc`, `type-check-code.pyrefly`, or `type-check-code.go-vet`                                    |
+| One repository | `/toggle-hook --repo type-check-code`      | `/toggle-hook --repo type-check-code.tsc`                                                                                     |
+| Git config key | `agent-hook.type-check-code.enabled false` | `agent-hook.type-check-code.tsc false`, `agent-hook.type-check-code.pyrefly false`, `agent-hook.type-check-code.go-vet false` |
 
 [`/toggle-hook`](../../../toggle-hook/README.md) changes `AGENT_HOOKS_DISABLE` in the running agent of Claude Code, pi, and omp. In Codex, set the variable at launch, or run the `git config` command in your own terminal. Outside git, or with a value that is not a boolean, the hook and each checker stay on. The dcg pack `local.agent_hook` blocks an agent command that writes these keys.
 
