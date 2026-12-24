@@ -14,6 +14,8 @@ import { tsc } from "./checkers/tsc.ts";
 export interface Io {
   /** Whether a path is a regular file. */
   isFile(path: string): Promise<boolean>;
+  /** Whether a path is a regular file that this user may execute. */
+  isProgram(path: string): Promise<boolean>;
   /**
    * The exit code, stdout, and stderr; undefined when the program cannot start. `timedOut` when
    * the time limit stopped it, with an exit code other than 0.

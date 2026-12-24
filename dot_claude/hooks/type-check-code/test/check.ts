@@ -235,6 +235,33 @@ await expect(
   `local tsc of apps/a/\nlocal tsc of root\n${tscFailed}\n`,
 );
 await check("a local tsc replaces the one on PATH", () => assert.equal(started(), ""));
+fs.chmodSync(`${repo}/apps/a/node_modules/.bin/tsc`, 0o644);
+await expect(
+  "a local tsc that is not executable leaves the search to the parent folders",
+  run(repo),
+  "blocks",
+  `local tsc of root\nlocal tsc of root\n${tscFailed}\n`,
+);
+// A clone brings tracked files only, so a tracked tsc is a program that nobody installed.
+fresh({ ...nested, "apps/a/x.ts": "" });
+localTsc("apps/a/");
+git(repo, "add", "-f", "apps/a/node_modules");
+await expect(
+  "a tsc that git tracks does not run",
+  run(repo),
+  "blocks",
+  `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
+);
+fresh({ ...nested, "apps/a/x.ts": "", "tools/.bin/tsc": "#!/bin/sh\nexit 0\n" });
+fs.chmodSync(`${repo}/tools/.bin/tsc`, 0o755);
+fs.symlinkSync("../../tools", `${repo}/apps/a/node_modules`);
+git(repo, "add", "-f", "apps/a/node_modules", "tools");
+await expect(
+  "a tsc behind a node_modules link that git tracks does not run",
+  run(repo),
+  "blocks",
+  `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
+);
 
 // --- pyrefly ---
 fresh(editedPy);
@@ -499,6 +526,7 @@ await check("a checker that runs past its time gives a notice, not an error", as
     "/repo",
     {
       isFile: async (path) => path.endsWith("/tsconfig.json"),
+      isProgram: async () => false,
       run: async ([program, ...args]) => {
         if (program === "tsc") return { exitCode: 1, stdout: "", stderr: "", timedOut: true };
         if (args[0] === "rev-parse") return { ...done, stdout: "/repo\n" };
@@ -522,6 +550,7 @@ await check("at most 4 projects run at once, and a notice names its project", as
     "/repo",
     {
       isFile: async (path) => /\/p\d\/tsconfig\.json$/.test(path),
+      isProgram: async () => false,
       run: async ([program, ...args]) => {
         if (args[0] === "rev-parse") return { ...done, stdout: "/repo\n" };
         if (args[0] === "diff")

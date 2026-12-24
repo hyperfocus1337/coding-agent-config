@@ -20,6 +20,8 @@ A `tsconfig.json` with `"files": []` that only lists `references` checks nothing
 
 The hook runs `node_modules/.bin/tsc` from the nearest folder that holds one, from the folder of the project up to the repository root. When there is none, it runs `tsc` from `PATH`. So each project gets its own TypeScript version when its dependencies are installed.
 
+The search skips a `tsc` that is not executable, and a `node_modules` folder with files that git tracks. A clone brings tracked files, so such a `tsc` is a program of the repository that you did not install, and the hook must not run it without a question.
+
 ## Time limit
 
 At most 4 projects run at once, because each run loads a whole project. All programs of one check share the limit of 50 s, so a project that waits for its turn has less time, and after 50 s no project starts. Each project that does not finish gives its own [coverage notice](../usage/failures.md).

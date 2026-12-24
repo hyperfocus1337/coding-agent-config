@@ -4,7 +4,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { stat } from "node:fs/promises";
+import { access, constants, stat } from "node:fs/promises";
 import type { Io, Settings } from "./core.ts";
 
 /**
@@ -17,10 +17,16 @@ const TIMEOUT_MS = 50_000;
 /** `timeoutMs` is a parameter for the self-check only. */
 export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
   const deadline = Date.now() + timeoutMs;
+  const isFile = (path: string) =>
+    stat(path).then(
+      (found) => found.isFile(),
+      () => false,
+    );
   return {
-    isFile: (path) =>
-      stat(path).then(
-        (found) => found.isFile(),
+    isFile,
+    isProgram: (path) =>
+      access(path, constants.X_OK).then(
+        () => isFile(path),
         () => false,
       ),
     run: (argv, cwd) =>
