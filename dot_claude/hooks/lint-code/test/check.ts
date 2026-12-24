@@ -220,6 +220,21 @@ for (const start of [
   await lint(["/r/zsh.sh.tmpl", "/r/bash.sh.tmpl"], after.io, { ...settings, root: "/r" });
   assert.deepEqual(after.ran, [["shellcheck", "-S", "warning", "-s", "bash", "-"]]);
 }
+// A file that no linter checks is not read, so it gives no coverage notice when it is unreadable.
+await lint(
+  ["/o/run_a.sh.tmpl"],
+  { ...stub().io, read: () => assert.fail("read a template outside a chezmoi source") },
+  { ...settings, root: "/o", notice: assert.fail },
+);
+await lint(
+  ["/o/a.sh", "/o/a.yaml"],
+  { ...stub().io, read: () => assert.fail("read a file whose linter is off") },
+  {
+    ...settings,
+    toolsOff: new Set(["shellcheck", "yamllint", "ansible-lint"]),
+    notice: assert.fail,
+  },
+);
 const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
 await lint(["/o/run_a.sh.tmpl"], elsewhere.io, { ...settings, root: "/o" });
 assert.deepEqual(elsewhere.ran, []);

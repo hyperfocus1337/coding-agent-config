@@ -44,10 +44,11 @@ export const shellcheck: Linter = {
   tools: ["shellcheck"],
   shebang: SHEBANG,
   async command(file, io, settings) {
+    const template = file.endsWith(".tmpl");
+    if (template && !(await chezmoiSource(settings.root, io))) return undefined;
     const text = await io.read(file);
     if (UNSUPPORTED.test(shebangOf(text))) return undefined;
-    if (!file.endsWith(".tmpl")) return { argv: ["shellcheck", "-S", "warning", file] };
-    if (!(await chezmoiSource(settings.root, io))) return undefined;
+    if (!template) return { argv: ["shellcheck", "-S", "warning", file] };
     // The shebang can be below an action, where shellcheck does not look for it.
     const dialect =
       SHEBANG.exec(shebangOf(text))?.[1] ?? (file.endsWith(".bash.tmpl") ? "bash" : "sh");

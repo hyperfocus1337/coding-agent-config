@@ -259,6 +259,7 @@ export async function lint(
   for (const file of files) {
     const linter = await linterOf(file, io);
     if (!linter || off.includes("all") || off.includes(linter.key)) continue;
+    if (linter.tools.every((tool) => settings.toolsOff?.has(tool))) continue;
     let found: Awaited<ReturnType<Linter["command"]>>;
     try {
       found = await linter.command(file, io, settings);
