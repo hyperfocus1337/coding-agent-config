@@ -2,7 +2,7 @@
 
 ## What the model sees
 
-For each checker that failed, the model gets its output (stdout, then stderr) and then the advice line of the checker. After `tsc`:
+For each checker that failed, the model gets its output (stdout, then stderr) and then the advice line of the checker. When `tsc` fails in more than one project, the outputs come one after the other, with one advice line. After `tsc`:
 
 ```text
 Type check failed. Fix the errors above, rerun the relevant checks, then stop. Report any remaining failures.

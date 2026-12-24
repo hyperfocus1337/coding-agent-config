@@ -23,8 +23,8 @@ Each checker is one module in [`checkers/`](../../checkers), listed in `CHECKERS
 3. `git rev-parse --show-toplevel` finds the repository root. The session folder can be a subdirectory.
 4. The core does nothing when the repository sets `agent-hook.type-check-code.enabled` to `false` in git config.
 5. `git diff --name-only HEAD` plus the untracked files, without deleted files, gives the changed-file list. Before the first commit, only the untracked files count.
-6. For each checker, in parallel: if the list holds a file of the checker and no toggle turns the checker off, its command runs at the root. The changed-file list covers the whole repository, and from a subdirectory, a checker would see only that subdirectory.
-7. The output of each checker that exits with a code other than 0 goes to the model, `tsc` first.
+6. For each checker, in parallel: if the list holds a file of the checker and no toggle turns the checker off, its commands run at the root, one for each project and at most 4 at once. `tsc` has one [project](../checkers/tsc.md#projects) for each nearest `tsconfig.json`, and `pyrefly` has one for the repository. The changed-file list covers the whole repository, and from a subdirectory, a checker would see only that subdirectory.
+7. The output of each command that exits with a code other than 0 goes to the model, `tsc` first, with one advice line for each checker.
 
 ## The loop guard
 
@@ -40,12 +40,12 @@ One automatic correction does not guarantee a pass. The model must rerun the rel
 
 ## Files
 
-| File                          | Deployed to `~/.claude/hooks/type-check-code/` | Role                                                             |
-| ----------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
-| `core.ts`                     | Yes                                            | Finds the changed files and runs each checker that they start    |
-| `checkers/`                   | Yes                                            | One module for each checker: its extensions, command, and advice |
-| `pi.ts`                       | Yes                                            | The pi extension                                                 |
-| `omp.ts`                      | Yes                                            | The omp extension, in place of `pi.ts`                           |
-| `command.ts`                  | Yes                                            | Claude Code and Codex command hook                               |
-| `io.ts`                       | Yes                                            | The `Io` under Node, with the 50 s limit, for the 3 adapters     |
-| `README.md`, `docs/`, `test/` | No                                             | Kept in the repo by `.chezmoiignore`                             |
+| File                          | Deployed to `~/.claude/hooks/type-check-code/` | Role                                                                       |
+| ----------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `core.ts`                     | Yes                                            | Finds the changed files and runs each checker that they start              |
+| `checkers/`                   | Yes                                            | One module for each checker: its extensions, commands, and advice          |
+| `pi.ts`                       | Yes                                            | The pi extension                                                           |
+| `omp.ts`                      | Yes                                            | The omp extension, in place of `pi.ts`                                     |
+| `command.ts`                  | Yes                                            | Claude Code and Codex command hook                                         |
+| `io.ts`                       | Yes                                            | The `Io` under Node, with the 50 s limit for one check, for the 3 adapters |
+| `README.md`, `docs/`, `test/` | No                                             | Kept in the repo by `.chezmoiignore`                                       |

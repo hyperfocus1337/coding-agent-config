@@ -8,13 +8,15 @@ import { stat } from "node:fs/promises";
 import type { Io, Settings } from "./core.ts";
 
 /**
- * How long one program may run: a type checker can take long. Below the 60 s timeout of the
- * Claude Code and Codex Stop entry, so a slow checker does not take the result of the other with it.
+ * How long the programs of one check may run together, from the call of `nodeIo`: a type checker can
+ * take long, and projects can wait for each other. Below the 60 s timeout of the Claude Code and
+ * Codex Stop entry, so a slow checker does not take the result of the other with it.
  */
 const TIMEOUT_MS = 50_000;
 
 /** `timeoutMs` is a parameter for the self-check only. */
 export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
+  const deadline = Date.now() + timeoutMs;
   return {
     isFile: (path) =>
       stat(path).then(
@@ -38,13 +40,16 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
         // ends, and then the hook would run into the 60 s timeout of its entry.
         // shortcut: SIGTERM reaches only the program itself, so such a child runs on until its
         // work is done. The upgrade is a process group, which must then also end with the hook.
-        const timer = setTimeout(() => {
-          child.kill();
-          child.stdout.destroy();
-          child.stderr.destroy();
-          child.unref();
-          resolve({ exitCode: 1, stdout, stderr, timedOut: true });
-        }, timeoutMs);
+        const timer = setTimeout(
+          () => {
+            child.kill();
+            child.stdout.destroy();
+            child.stderr.destroy();
+            child.unref();
+            resolve({ exitCode: 1, stdout, stderr, timedOut: true });
+          },
+          Math.max(1, deadline - Date.now()),
+        );
         // A program that cannot start (not installed) counts as missing.
         child.on("error", () => {
           clearTimeout(timer);

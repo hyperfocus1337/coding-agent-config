@@ -1,17 +1,17 @@
 # type-check-code
 
-Runs the type checkers on the whole project once, when the agent stops, and gives the errors to the model, so that the model fixes them. It works in Claude Code, pi, omp, and Codex.
+Runs the type checkers once on each project with a changed file, when the agent stops, and gives the errors to the model, so that the model fixes them. It works in Claude Code, pi, omp, and Codex.
 
-| Checker   | Module                              | Starts when git reports a changed                                           | Runs at the root |
-| --------- | ----------------------------------- | --------------------------------------------------------------------------- | ---------------- |
-| `tsc`     | [`tsc.ts`](checkers/tsc.ts)         | `.ts`, `.tsx`, `.mts`, or `.cts` file, and the root holds a `tsconfig.json` | `tsc --noEmit`   |
-| `pyrefly` | [`pyrefly.ts`](checkers/pyrefly.ts) | `.py` file                                                                  | `pyrefly check`  |
+| Checker   | Module                              | Starts when git reports a changed                                                             | Runs from the root                  |
+| --------- | ----------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `tsc`     | [`tsc.ts`](checkers/tsc.ts)         | `.ts`, `.tsx`, `.mts`, or `.cts` file with a `tsconfig.json` in its folder or a parent folder | `tsc --noEmit` on each such project |
+| `pyrefly` | [`pyrefly.ts`](checkers/pyrefly.ts) | `.py` file                                                                                    | `pyrefly check`                     |
 
 A checker starts only when git reports a changed file with one of its extensions, but it then checks the whole project. So an error from before the session also counts. [When the hook checks](docs/usage/checks.md) gives the full rules.
 
 ## Requirements
 
-- **`tsc`:** it usually comes from the `typescript` dev dependency of each project. The hook runs `tsc` from `PATH`, and skips it when `tsc` is not there.
+- **`tsc`:** it usually comes from the `typescript` dev dependency of each project. The hook runs the `tsc` in the nearest `node_modules`, or else the one on `PATH`, and skips the check when there is none. See [tsc](docs/checkers/tsc.md).
 - **`pyrefly`:** install it with `uv tool install pyrefly`. The hook skips it when `pyrefly` is not on `PATH`. See [Python environment](docs/checkers/pyrefly.md#python-environment).
 - **`git`:** the hook asks git which files changed.
 - **Node 23.6 or later:** `command.ts` needs it, because it runs `.ts` files without a flag. The Claude Code and Codex entries start with `command -v node || exit 0`, so a machine without Node is not blocked. pi and omp load `pi.ts` and `omp.ts` in their own runtime.
@@ -34,4 +34,4 @@ Codex has no `/toggle-hook` command. [Settings](docs/usage/settings.md) gives th
 
 ## Docs
 
-[`docs/README.md`](docs/README.md) lists all pages: usage, the pyrefly checker, and the technical pages for a person or an agent that changes the hook. Run the tests with `node test/check.ts`, see [testing](docs/internals/testing.md).
+[`docs/README.md`](docs/README.md) lists all pages: usage, the checkers, and the technical pages for a person or an agent that changes the hook. Run the tests with `node test/check.ts`, see [testing](docs/internals/testing.md).

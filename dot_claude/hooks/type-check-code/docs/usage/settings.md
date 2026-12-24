@@ -1,6 +1,6 @@
 # Settings
 
-The hook has no config file. The 50 s limit for each program is fixed in [`io.ts`](../../io.ts), below the 60 s `timeout` of the Claude Code and Codex entries.
+The hook has no config file. The 50 s limit for all programs of one check is fixed in [`io.ts`](../../io.ts), below the 60 s `timeout` of the Claude Code and Codex entries.
 
 | Scope          | The whole hook                             | One checker                                                                        |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
@@ -10,4 +10,4 @@ The hook has no config file. The 50 s limit for each program is fixed in [`io.ts
 
 [`/toggle-hook`](../../../toggle-hook/README.md) changes `AGENT_HOOKS_DISABLE` in the running agent of Claude Code, pi, and omp. In Codex, set the variable at launch, or run the `git config` command in your own terminal. Outside git, or with a value that is not a boolean, the hook and each checker stay on. The dcg pack `local.agent_hook` blocks an agent command that writes these keys.
 
-To turn the hook off for good, remove its entry from the file in the "Loaded by" column of the [adapter table](../internals/architecture.md#adapters). The pyrefly configuration at the repository root sets which files pyrefly checks, and the `tsconfig.json` sets the files of `tsc`.
+To turn the hook off for good, remove its entry from the file in the "Loaded by" column of the [adapter table](../internals/architecture.md#adapters). The pyrefly configuration at the repository root sets which files pyrefly checks, and each `tsconfig.json` sets the files of `tsc` in its project.

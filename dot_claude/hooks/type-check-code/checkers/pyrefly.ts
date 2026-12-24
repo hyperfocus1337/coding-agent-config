@@ -9,7 +9,7 @@ import type { Checker } from "../core.ts";
 export const pyrefly: Checker = {
   key: "pyrefly",
   extensions: ["py"],
-  command: async () => ["pyrefly", "check"],
+  runs: async () => [{ argv: ["pyrefly", "check"] }],
   // pyrefly exits 1 when its config matches no files, which is nothing to check, not a type error.
   noErrors: /No Python files matched/,
   advice:

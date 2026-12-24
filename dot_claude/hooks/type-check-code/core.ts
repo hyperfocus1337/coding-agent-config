@@ -1,6 +1,6 @@
 /**
- * The type-check-code logic: when the agent stops, runs each checker of CHECKERS on the whole
- * project once, if git reports a changed file of that checker. tsc and pyrefly run in parallel, one
+ * The type-check-code logic: when the agent stops, runs each checker of CHECKERS once on each
+ * project that it finds for the changed files that git reports. tsc and pyrefly run in parallel, one
  * module each in checkers/. The adapters pass in the file and process functions, and each adapter
  * keeps its own loop guard.
  *
@@ -32,7 +32,14 @@ export interface Settings {
   hooksOff?: string;
 }
 
-/** A type checker: the files that start it, and its command at the repository root. */
+/** One command of a checker, which runs at the repository root. */
+export interface Run {
+  argv: string[];
+  /** The config file of a project below the root, for the notice. */
+  project?: string;
+}
+
+/** A type checker: the files that start it, and its commands. */
 export interface Checker {
   /**
    * The key that turns it off: agent-hook.type-check-code.<key> in git config, or
@@ -41,8 +48,8 @@ export interface Checker {
   key: string;
   /** The file extensions without the dot. A changed file with one of them starts the checker. */
   extensions: string[];
-  /** The command to run at `root`; undefined skips the checker. */
-  command(root: string, io: Io): Promise<string[] | undefined>;
+  /** The commands for the changed `files`, relative to `root`; none skips the checker. */
+  runs(root: string, files: string[], io: Io): Promise<Run[]>;
   /** Output of a failed run that is not a type error, so it does not block. */
   noErrors?: RegExp;
   /** The line after the errors, which tells the model what to do. */
@@ -50,6 +57,9 @@ export interface Checker {
 }
 
 export const CHECKERS: Checker[] = [tsc, pyrefly];
+
+/** How many projects of one checker run at once, because each run loads a whole project. */
+const MAX_RUNS = 4;
 
 /** The name of this hook in AGENT_HOOKS_DISABLE and in git config. */
 const HOOK = "type-check-code";
@@ -89,28 +99,39 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<Re
   const changed = [
     ...(await git("diff", "--name-only", "-z", "--diff-filter=d", "HEAD")),
     ...(await git("ls-files", "-z", "--others", "--exclude-standard")),
-  ].map((path) => /\.([^./]+)$/.exec(path)?.[1]);
+  ];
 
   // In parallel, so the hook takes as long as the slowest checker, not their sum. A missing
   // checker is a skip.
   const found = await Promise.all(
     CHECKERS.map(async (checker) => {
       if (sessionOff.has(`${HOOK}.${checker.key}`)) return "";
-      if (!changed.some((extension) => extension && checker.extensions.includes(extension)))
-        return "";
+      const files = changed.filter((path) =>
+        checker.extensions.includes(/\.([^./]+)$/.exec(path)?.[1] ?? ""),
+      );
+      if (!files.length) return "";
       if (await repoOff(checker.key)) return "";
-      const argv = await checker.command(root, io);
-      const ran = argv && (await io.run(argv, root));
-      if (ran?.timedOut) {
-        notices.push(
-          `Type check coverage incomplete: ${checker.key} did not finish within its time limit, so it checked nothing.`,
-        );
-        return "";
-      }
-      if (!ran || ran.exitCode === 0) return "";
-      const output = (ran.stdout + ran.stderr).replace(/\n+$/, "");
-      if (checker.noErrors?.test(output)) return "";
-      return `${output}\n${checker.advice}\n`;
+      const runs = await checker.runs(root, files, io);
+      const outputs = runs.map(() => "");
+      const queue = [...runs.entries()];
+      const work = async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          const [index, { argv, project }] = next;
+          const ran = await io.run(argv, root);
+          if (ran?.timedOut) {
+            const name = checker.key + (project ? ` on ${project}` : "");
+            notices.push(
+              `Type check coverage incomplete: ${name} did not finish within its time limit, so it checked nothing.`,
+            );
+          } else if (ran && ran.exitCode !== 0) {
+            const output = (ran.stdout + ran.stderr).replace(/\n+$/, "");
+            if (!checker.noErrors?.test(output)) outputs[index] = `${output}\n`;
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: MAX_RUNS }, work));
+      const output = outputs.join("");
+      return output && `${output}${checker.advice}\n`;
     }),
   );
   return { errors: found.join("") || undefined, notices };

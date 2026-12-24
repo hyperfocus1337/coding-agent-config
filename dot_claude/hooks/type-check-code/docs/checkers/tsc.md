@@ -1,0 +1,25 @@
+# tsc
+
+How the hook finds the TypeScript projects to check and the `tsc` to run.
+
+## Projects
+
+For each changed TypeScript file, the hook takes the nearest `tsconfig.json`, from the folder of the file up to the repository root. It runs each project that it finds once, from the repository root:
+
+| Nearest `tsconfig.json` | Command                                  |
+| ----------------------- | ---------------------------------------- |
+| At the root             | `tsc --noEmit`                           |
+| In a subfolder          | `tsc --noEmit -p <folder>/tsconfig.json` |
+| None, up to the root    | None: the file starts no check           |
+
+So the paths in the errors are always relative to the root. A project with no changed file does not run, so its old errors do not block the stop. An old error in a project that does run still blocks, also when it is in a file that the project imports from another folder.
+
+A `tsconfig.json` with `"files": []` that only lists `references` checks nothing with `tsc --noEmit`. The hook does not follow the references.
+
+## The tsc binary
+
+The hook runs `node_modules/.bin/tsc` from the nearest folder that holds one, from the folder of the project up to the repository root. When there is none, it runs `tsc` from `PATH`. So each project gets its own TypeScript version when its dependencies are installed.
+
+## Time limit
+
+At most 4 projects run at once, because each run loads a whole project. All programs of one check share the limit of 50 s, so a project that waits for its turn has less time. Each project that does not finish gives its own [coverage notice](../usage/failures.md).

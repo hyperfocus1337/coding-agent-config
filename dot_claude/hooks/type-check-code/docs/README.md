@@ -13,10 +13,9 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 
 ## Checkers
 
-`tsc` has no page: its only rule is that the root holds a `tsconfig.json`.
-
 | Page                           | Content                                               |
 | ------------------------------ | ----------------------------------------------------- |
+| [tsc](checkers/tsc.md)         | The projects that it checks, and the `tsc` binary     |
 | [pyrefly](checkers/pyrefly.md) | The Python environment and import roots that it needs |
 
 ## Internals

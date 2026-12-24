@@ -46,9 +46,9 @@ write(`${tmp}/missing-imports.txt`, missingImports);
 write(
   `${bin}/tsc`,
   `#!/bin/sh
-echo tsc >>"$FAKE_LOG"
+echo "tsc\${3:+ $3}" >>"$FAKE_LOG"
 case "\${FAKE_TSC:-pass}" in
-fail) echo "tsc error in $PWD"; exit 2 ;;
+fail) echo "tsc error in $PWD\${3:+ $3}"; exit 2 ;;
 slow) sleep 1; echo "tsc end" >>"$FAKE_LOG"; echo "tsc error in $PWD"; exit 2 ;;
 esac
 exit 0
@@ -183,6 +183,58 @@ await expect(
   "blocks",
   `tsc error in ${repo}\n`,
 );
+
+// The arguments of tsc in a nested project are --noEmit -p <config>, and the stand-in shows <config>.
+const nested = { "apps/a/tsconfig.json": "{}\n", "apps/b/tsconfig.json": "{}\n" };
+fresh({ ...nested, "apps/a/src/deep/x.ts": "" });
+await expect(
+  "a nested tsconfig.json starts tsc on it, from the root",
+  run(repo),
+  "blocks",
+  `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
+);
+await check("a nested project without a changed file is not checked", () =>
+  assert.equal(started(), "tsc apps/a/tsconfig.json\n"),
+);
+fresh({ ...nested, "apps/a/x.ts": "", "apps/a/y.ts": "", "apps/b/z.tsx": "" });
+await check("each project with a changed file runs once, and the advice comes once", () => {
+  const ran = run(repo);
+  assert.equal(
+    ran.reason,
+    `tsc error in ${repo} apps/a/tsconfig.json\n` +
+      `tsc error in ${repo} apps/b/tsconfig.json\n${tscFailed}\n`,
+  );
+  assert.deepEqual(started().trim().split("\n").sort(), [
+    "tsc apps/a/tsconfig.json",
+    "tsc apps/b/tsconfig.json",
+  ]);
+});
+fresh({ ...tsconfig, ...nested, "apps/a/x.ts": "" });
+run(repo);
+await check("the nearest tsconfig.json wins over the root one", () =>
+  assert.equal(started(), "tsc apps/a/tsconfig.json\n"),
+);
+fresh({ ...tsconfig, ...nested, "src/old.ts": "let x = 2;\n" });
+run(repo);
+await check("a file with no nearer tsconfig.json uses the root one", () =>
+  assert.equal(started(), "tsc\n"),
+);
+/** Writes a stand-in tsc of a project, which fails and names itself. */
+const localTsc = (folder: string) => {
+  const file = `${repo}/${folder}node_modules/.bin/tsc`;
+  write(file, `#!/bin/sh\necho "local tsc of ${folder || "root"}"\nexit 2\n`);
+  fs.chmodSync(file, 0o755);
+};
+fresh({ ".gitignore": "node_modules\n", ...nested, "apps/a/x.ts": "", "apps/b/z.ts": "" });
+localTsc("");
+localTsc("apps/a/");
+await expect(
+  "tsc comes from the nearest node_modules, also of a parent folder",
+  run(repo),
+  "blocks",
+  `local tsc of apps/a/\nlocal tsc of root\n${tscFailed}\n`,
+);
+await check("a local tsc replaces the one on PATH", () => assert.equal(started(), ""));
 
 // --- pyrefly ---
 fresh(editedPy);
@@ -410,6 +462,14 @@ await check("io.ts: a program that runs past its time is timedOut", async () => 
   assert.equal(ran?.timedOut, true);
   assert.notEqual(ran?.exitCode, 0);
 });
+await check("io.ts: the programs of one check share one time limit", async () => {
+  const io = nodeIo(1000);
+  const sleeper = [process.execPath, "-e", "setTimeout(() => {}, 5000)"];
+  await io.run(sleeper, tmp);
+  const start = Date.now();
+  assert.equal((await io.run(sleeper, tmp))?.timedOut, true);
+  assert.ok(Date.now() - start < 500, "the second program got a time limit of its own");
+});
 await check("io.ts: a child that keeps the pipes open does not hold the time limit", () => {
   // sh ignores SIGTERM and so does its child sleep, which holds stdout for 10 s. In a program of
   // its own, because command.ts must also end while the checker still runs.
@@ -432,7 +492,7 @@ await check("a checker that runs past its time gives a notice, not an error", as
   const report = await typeCheck(
     "/repo",
     {
-      isFile: async () => true,
+      isFile: async (path) => path.endsWith("/tsconfig.json"),
       run: async ([program, ...args]) => {
         if (program === "tsc") return { exitCode: 1, stdout: "", stderr: "", timedOut: true };
         if (args[0] === "rev-parse") return { ...done, stdout: "/repo\n" };
@@ -445,6 +505,35 @@ await check("a checker that runs past its time gives a notice, not an error", as
   assert.equal(report.errors, undefined);
   assert.deepEqual(report.notices, [
     "Type check coverage incomplete: tsc did not finish within its time limit, so it checked nothing.",
+  ]);
+});
+await check("at most 4 projects run at once, and a notice names its project", async () => {
+  const done = { exitCode: 0, stdout: "", stderr: "" };
+  let running = 0;
+  let most = 0;
+  let runs = 0;
+  const report = await typeCheck(
+    "/repo",
+    {
+      isFile: async (path) => /\/p\d\/tsconfig\.json$/.test(path),
+      run: async ([program, ...args]) => {
+        if (args[0] === "rev-parse") return { ...done, stdout: "/repo\n" };
+        if (args[0] === "diff")
+          return { ...done, stdout: [1, 2, 3, 4, 5, 6].map((n) => `p${n}/a.ts\0`).join("") };
+        if (program !== "tsc") return { ...done, exitCode: 1 };
+        runs += 1;
+        most = Math.max(most, ++running);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        running -= 1;
+        return args[2] === "p6/tsconfig.json" ? { ...done, exitCode: 1, timedOut: true } : done;
+      },
+    },
+    {},
+  );
+  assert.deepEqual([runs, most], [6, 4]);
+  assert.equal(report.errors, undefined);
+  assert.deepEqual(report.notices, [
+    "Type check coverage incomplete: tsc on p6/tsconfig.json did not finish within its time limit, so it checked nothing.",
   ]);
 });
 
