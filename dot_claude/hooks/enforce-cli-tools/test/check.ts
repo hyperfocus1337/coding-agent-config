@@ -123,6 +123,12 @@ for (const line of [
   "cat > f <<'END-1'\ntext\nEND-1\nnpm i",
   "cat > f <<EOF\nit's\nEOF\nnpm i # it's",
   "echo $((1 << n))\nnpm i",
+  // A substitution in arithmetic, and a subshell that only looks like arithmetic.
+  "echo $((1 + $(npm root | wc -l)))",
+  "((n++)); npm i",
+  "echo $((npm i); ls)",
+  "((npm i); ls)",
+  "echo $((echo '))'; npm i) )",
 ])
   await blocks(line);
 
@@ -166,6 +172,11 @@ for (const line of [
   "cat <<'EOF' |\nnpm i\nEOF\necho x\nbash",
   "echo ${x:-'$(npm bin)'}",
   "sudo -u npm ls",
+  // A variable in arithmetic.
+  "exit $((npm != 0))",
+  'echo "$((npm + (npm * 2)))"',
+  "((npm > 0)) && ls",
+  "if ((npm)); then ls; fi",
 ])
   await allows(line);
 
@@ -197,6 +208,7 @@ for (const [line, expected] of [
   [`bash -c "echo \\"npm\\"; npm i" && 'npm' ci`, `bash -c "echo \\"npm\\"; pnpm i" && 'pnpm' ci`],
   // An argument, a path, a quoted text and a comment stay.
   ["cd npm && npm i", "cd npm && pnpm i"],
+  ["npm test; npm=$?; exit $((npm != 0))", "pnpm test; npm=$?; exit $((npm != 0))"],
   ["sudo -u npm npm i npm", "sudo -u npm pnpm i npm"],
   ["/opt/npm/bin/npm i ./npm", "/opt/npm/bin/pnpm i ./npm"],
   [

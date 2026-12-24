@@ -11,10 +11,13 @@ This file holds the internals of the hook. For what the hook does and how to use
 | `list`         | Commands up to a closing mark. It splits them into words and gives each command to `namesOf`                    |
 | `quoted`       | A double-quoted string, a `${...}` or the body of an unquoted heredoc, where only a substitution runs           |
 | `substitution` | `$( )` and backticks through `list`, and `${...}` through `quoted`                                              |
+| `arithmetic`   | `((...))` and `$((...))`, where only a substitution runs                                                        |
 | `heredoc`      | The delimiter, and the body, which starts at the next line. `list` jumps over the body at the end of the line   |
 | `namesOf`      | The words of one command: it steps over assignments and wrappers, and reads the command string of a shell again |
 
-An unquoted `<<` with no closing line is not a heredoc, because `$((1 << n))` has the same form.
+An unquoted `<<` with no closing line is not a heredoc, because `for ((i = 1 << n; ...))` has the same form.
+
+`((` can start arithmetic or a subshell in a subshell. `arithmetic` first looks for the `))` that closes it. Without that `))`, as in `((npm i); ls)`, `list` reads the text again as commands.
 
 ## The suggestion
 

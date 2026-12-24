@@ -146,10 +146,40 @@ export function commandsRun(text: string): string[] {
    */
   function substitution(literal: boolean): string {
     const start = at;
-    if (take(/\$\(/y)) list(")");
-    else if (take(/`/y)) list("`");
+    if (take(/\$(?=\()/y)) {
+      if (!arithmetic()) {
+        at++;
+        list(")");
+      }
+    } else if (take(/`/y)) list("`");
     else if (take(/\$\{/y)) quoted("}", literal);
     return text.slice(start, at);
+  }
+
+  const notArithmetic = new Set<number>(); // so nested (( are not tried again and again
+
+  /**
+   * Steps over a ((...)) here, in which only a substitution runs. False when it
+   * does not end in )), as `((npm i); ls)`: then it is a subshell.
+   */
+  function arithmetic(): boolean {
+    if (!text.startsWith("((", at) || notArithmetic.has(at)) return false;
+    const back = [at, bodyEnd, found.length] as const;
+    at += 2;
+    for (let depth = 0; at < end;) {
+      if (substitution(true) || take(/\\[^]|'[^']*'?/y)) continue;
+      const char = text[at++];
+      if (char === '"') quoted('"');
+      else if (char === "(") depth++;
+      else if (char === ")" && depth-- === 0) {
+        if (text[at] !== ")") break;
+        at++;
+        return true;
+      }
+    }
+    [at, bodyEnd, found.length] = back;
+    notArithmetic.add(at);
+    return false;
   }
 
   /** Text up to `close` in which only a substitution runs. */
@@ -200,7 +230,7 @@ export function commandsRun(text: string): string[] {
       }
       row = next + 1;
     }
-    // No closing line: the << of $((1 << n)), or a literal body that is cut off.
+    // No closing line: the << of for ((i = 1 << n; ...)), or a literal body that is cut off.
     if (literal) bodyEnd = end;
     return "";
   }
@@ -299,15 +329,18 @@ export function commandsRun(text: string): string[] {
           words = [];
           word = undefined;
         } else {
-          at++;
           // A subshell can touch a keyword, `if(`, and follow `time -p`.
           if (!pattern && !words.length && KEYWORDS.has(word ?? "")) endWord();
           if (word === undefined && words.join(" ") === "-p") words = [];
           // After a word, ( opens an array, a glob or a regex, not a subshell.
           if (word !== undefined || words.length) {
+            at++;
             list(")", true);
             word = (word ?? "") + "()";
-          } else if (!pattern) list(")", data);
+          } else if (pattern || !arithmetic()) {
+            at++;
+            if (!pattern) list(")", data);
+          }
         }
       } else if (/\s/.test(char)) {
         endWord();
