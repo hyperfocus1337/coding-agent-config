@@ -42,18 +42,22 @@ A unit is one child directory of `dot_claude/hooks` or `dot_config/git/hooks`, o
    - Include list: the paths that the agents returned and your outside edits.
    - Units: one per unit, with the outside hunks that belong to it.
 6. **Check.** Run `just hooks-check`, `just pi-check` and `just check-changed`. Other sessions edit this working tree at the same time, so fix only a failure that a change of this run caused, and list each other new failure as open. If you cannot fix one, undo the changes of its unit by edits and list it as open. Commit both the same way as step 5.
-7. **Record.** Make these edits, then commit them the same way as step 5, as one unit.
+7. **Second model.** For each unit commit, follow `dot_claude/commands/code/review/codex.md` with the arguments `astra --commit <sha>`, then `dot_claude/commands/code/review/validate.md`. Commit the fixes the same way as step 5. Do this once more for each fix commit that changes over 30 source lines, tests and docs excluded, then stop: list later findings as open. After the last fix, run step 6 again.
+8. **Record.** Make these edits after the last fix, then commit them the same way as step 5, as one unit.
    - `reviewed.tsv`: a tab-separated line `<unit> <focus> <model id> <commit>` for every unit that an agent completed, changed or not, and with `all` one line for each of the five rows. `<commit>` is the last commit of this run that changed the unit, or `HEAD` at the start if there is none.
    - `docs/hooks/platforms.md`: when this run did `drift` for every unit and dropped none, write in the first paragraph up to which version of each agent the release notes are checked. When several sessions split the units, the session that started them does this after the last one.
-8. **Apply.** Apply the changes as `.claude/rules/apply.md` says. When the user named units, do not apply: an apply installs the whole working tree, with the unfinished edits of other sessions. Report that the apply is open.
-9. **Report.** Give the count of commits per unit and the open items, each with file, line and the reason it was not fixed.
+9. **Apply.** Apply the changes as `.claude/rules/apply.md` says. When the user named units, do not apply: an apply installs the whole working tree, with the unfinished edits of other sessions. Report that the apply is open.
+10. **Report.** Give per unit the count of commits, the findings of the second model with their verdicts, the transcript counts, and the open items, each with file, line and the reason it was not fixed. Put the open items that a transcript shows first.
 
 ## Subagent rules
 
 - Read every source file, test, README and doc of the unit in full before the first finding. Read also each file of another unit that the unit imports or runs.
-- Read the unit in use too: the transcripts in `~/.claude/projects`, `~/.codex/sessions`, `~/.pi/agent/sessions` and `~/.omp/agent/sessions` show what it did to real work. A correct action that it blocked, a workaround, an error, a slow call or a message that the agent misread is a lead for the focus. Sessions after the last change of the unit ran the current code. A lead still needs its "Confirmed when", and a test takes placeholders, not names, paths or secrets from a transcript.
+- Start from the unit in use: the transcripts in `.claude/projects`, `.codex/sessions`, `.pi/agent/sessions` and `.omp/agent/sessions`, below `~` for the host and below `~/.local/state/coding-agent-sandbox/home` for the sandbox, show what it did to real work. Search both homes, with `rg --follow` because the sandbox folders are links. Without that folder, `just sbx home` in the coding-agent-sandbox repository makes it.
+- Take as a lead for the focus each correct action that the unit blocked, workaround, error, slow call and message that the agent misread. Sessions after the last change of the unit ran the current code. A lead still needs its "Confirmed when", and a test takes placeholders, not names, paths or secrets from a transcript.
+- Fix a case that no transcript shows only when it gets through a guard, loses data or hangs. Return each other one as an open item, in one line.
+- Before you change an exit code, an output format or a file name, find each caller with `rg` in the whole repository, `scripts/` and the `Justfile` included. A caller outside your units is an outside edit.
 - Edit only inside your own units. Return each change to a file outside them as an exact old text and new text: other sessions edit those files at the same time.
 - Put each documentation change in the page that "Docs of a hook" in `docs/hooks/authoring.md` gives for it, and list a new page in `docs/README.md` of the unit.
 - Run only the tests of your own units, and the tests of each unit that imports yours. A unit with no test gets one in `test/`, in the form of its sibling units.
 - Fix a finding only when it meets the "Confirmed when" column. Return the others as open items, and also each fix that the user would notice in use: a changed message, exit code, default, config key or command.
-- Do not commit. Return per unit: the paths you changed, the fixes made, the open items, and `complete` or the files not read.
+- Do not commit. Return per unit: the paths you changed, the fixes made, the open items, the count of transcripts searched and of those that hold output of the unit, per agent and per home, and `complete` or the files not read.
