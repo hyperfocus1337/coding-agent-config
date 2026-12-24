@@ -25,6 +25,8 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
       ),
     run: (argv, cwd) =>
       new Promise((resolve) => {
+        const left = deadline - Date.now();
+        if (left <= 0) return resolve({ exitCode: 1, stdout: "", stderr: "", timedOut: true });
         const [program = "", ...args] = argv;
         const child = spawn(program, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
         let stdout = "";
@@ -40,16 +42,13 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
         // ends, and then the hook would run into the 60 s timeout of its entry.
         // shortcut: SIGTERM reaches only the program itself, so such a child runs on until its
         // work is done. The upgrade is a process group, which must then also end with the hook.
-        const timer = setTimeout(
-          () => {
-            child.kill();
-            child.stdout.destroy();
-            child.stderr.destroy();
-            child.unref();
-            resolve({ exitCode: 1, stdout, stderr, timedOut: true });
-          },
-          Math.max(1, deadline - Date.now()),
-        );
+        const timer = setTimeout(() => {
+          child.kill();
+          child.stdout.destroy();
+          child.stderr.destroy();
+          child.unref();
+          resolve({ exitCode: 1, stdout, stderr, timedOut: true });
+        }, left);
         // A program that cannot start (not installed) counts as missing.
         child.on("error", () => {
           clearTimeout(timer);

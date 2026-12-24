@@ -22,4 +22,4 @@ The hook runs `node_modules/.bin/tsc` from the nearest folder that holds one, fr
 
 ## Time limit
 
-At most 4 projects run at once, because each run loads a whole project. All programs of one check share the limit of 50 s, so a project that waits for its turn has less time. Each project that does not finish gives its own [coverage notice](../usage/failures.md).
+At most 4 projects run at once, because each run loads a whole project. All programs of one check share the limit of 50 s, so a project that waits for its turn has less time, and after 50 s no project starts. Each project that does not finish gives its own [coverage notice](../usage/failures.md).

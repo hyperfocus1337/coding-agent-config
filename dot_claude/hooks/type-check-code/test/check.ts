@@ -470,6 +470,12 @@ await check("io.ts: the programs of one check share one time limit", async () =>
   assert.equal((await io.run(sleeper, tmp))?.timedOut, true);
   assert.ok(Date.now() - start < 500, "the second program got a time limit of its own");
 });
+await check("io.ts: no program starts after the time limit", async () => {
+  const io = nodeIo(1);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  // A start of a program that does not exist gives undefined.
+  assert.equal((await io.run([`${tmp}/no-program`], tmp))?.timedOut, true);
+});
 await check("io.ts: a child that keeps the pipes open does not hold the time limit", () => {
   // sh ignores SIGTERM and so does its child sleep, which holds stdout for 10 s. In a program of
   // its own, because command.ts must also end while the checker still runs.
