@@ -208,7 +208,8 @@ await check("--global: a name flips its key", () =>
 );
 await check("PARTS holds the keys of FORMATTERS in format-code", () => {
   assert.deepEqual(
-    FORMATTERS.map(({ key }) => key),
+    // terraform fmt and tofu fmt share a key.
+    [...new Set(FORMATTERS.map(({ key }) => key))],
     PARTS.get("format-code"),
   );
 });
