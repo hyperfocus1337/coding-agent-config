@@ -1,6 +1,6 @@
 # Hook platforms
 
-What the hook API of each agent can and cannot do, as the hooks use it. Tested from 2026-10-18 to 2026-10-19 with Claude Code 2.1.302 and 2.1.303, pi 1.1.0, omp 18.10.3, Codex 0.162.1, and Node 26.11.1.
+What the hook API of each agent can and cannot do, as the hooks use it. Tested from 2026-10-18 to 2026-10-19 with Claude Code 2.1.302 and 2.1.303, pi 1.1.0, omp 18.10.3, Codex 0.162.1, and Node 26.11.1. The release notes are checked up to Claude Code 2.1.357, pi 1.10.0, omp 19.6.1, and Codex 0.177.4, without new live tests.
 
 ## Claude Code mods
 
