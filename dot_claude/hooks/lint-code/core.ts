@@ -21,11 +21,11 @@ export interface Io {
   read(path: string): Promise<string>;
   /**
    * The exit code and output; undefined when the program cannot start. Runs
-   * in `cwd` when given, else in the session folder.
+   * in `cwd` when given, else in the session folder, with `env` added to the environment.
    */
   run(
     argv: string[],
-    options?: { cwd?: string; stdin?: string },
+    options?: { cwd?: string; stdin?: string; env?: Record<string, string> },
   ): Promise<{ exitCode: number; output: string } | undefined>;
 }
 
@@ -77,7 +77,13 @@ export interface Linter {
     io: Io,
     settings: Settings,
   ): Promise<
-    | { argv: string[]; cwd?: string; stdin?: string; rewrite?: (output: string) => string }
+    | {
+        argv: string[];
+        cwd?: string;
+        stdin?: string;
+        env?: Record<string, string>;
+        rewrite?: (output: string) => string;
+      }
     | undefined
   >;
   /** Output that tells the linter could not check the file, not a lint finding. */
@@ -226,7 +232,7 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
 }
 
 /** Output of a mise shim of any linter that has no version set. */
-const MISE_SHIM_VERSION_MISSING = /No version is set for shim/;
+const MISE_SHIM_VERSION_MISSING = /^mise ERROR No version is set for shim/m;
 
 /**
  * Lints every target, so one Bash call reports every file it wrote. Returns
@@ -249,10 +255,17 @@ export async function lint(
   for (const file of files) {
     const linter = await linterOf(file, io);
     if (!linter || off.includes("all") || off.includes(linter.key)) continue;
-    const found = await linter.command(file, io, settings);
+    let found: Awaited<ReturnType<Linter["command"]>>;
+    try {
+      found = await linter.command(file, io, settings);
+    } catch (error) {
+      // A file that cannot be read must not hide the findings of the other files.
+      notice(`Lint coverage incomplete: ${String(error)}`);
+      continue;
+    }
     if (!found || settings.toolsOff?.has(found.argv[0] ?? "")) continue;
     const program = found.argv[0];
-    const ran = await io.run(found.argv, { cwd: found.cwd, stdin: found.stdin });
+    const ran = await io.run(found.argv, { cwd: found.cwd, stdin: found.stdin, env: found.env });
     if (
       !ran ||
       ran.exitCode < 0 ||

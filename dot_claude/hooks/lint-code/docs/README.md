@@ -9,7 +9,7 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 | [Correction and verification](usage/correction.md) | What the model gets at the first stop, and what you get after it                  |
 | [Repository check](usage/repository-check.md)      | How to check a whole repository, or only the changed files, from the command line |
 | [Settings](usage/settings.md)                      | How to turn off the hook, one tool, or one language                               |
-| [Failure behavior](usage/failures.md)              | The time limits of the hook                                                       |
+| [Failure behavior](usage/failures.md)              | Time limits, missing tools, and what omp does not show                            |
 
 ## Linters
 

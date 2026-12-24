@@ -23,6 +23,8 @@ export default function (omp: OmpApi) {
       verify: final,
     });
     if (!errors && !notices.length) return;
+    // omp 19.6.1 drops a result with `continue: false`, so nobody sees the final report or a notice
+    // without errors.
     return {
       continue: !final && Boolean(errors),
       additionalContext: [...notices, ...(errors ? [errors] : [])].join("\n"),

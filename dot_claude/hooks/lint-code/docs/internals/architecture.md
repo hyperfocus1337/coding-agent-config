@@ -7,14 +7,14 @@ The parts of the hook. [`implementation.md`](implementation.md) gives the design
 | Agent                 | Adapter                                                                                    | Loaded by                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | Pi                    | `pi.ts`: `agent_before_settle` for correction, `agent_settled` for final verification      | `dot_pi/agent/modify_settings.json`                                              |
-| omp                   | `omp.ts`: `session_stop`, report-only when `stop_hook_active` is true                      | `dot_omp/private_agent/private_config.yml`                                       |
+| omp                   | `omp.ts`: `session_stop`, report-only when `stop_hook_active` is true, which omp drops     | `dot_omp/private_agent/private_config.yml`                                       |
 | Claude Code and Codex | `command.ts`: `Stop`, exit 2 for correction, exit 0 with `systemMessage` for final reports | `dot_claude/modify_private_settings.json.tmpl` and `dot_codex/modify_hooks.json` |
 
 ## Files and boundaries
 
 `core.ts` selects files, routes each file to a linter by its extension or shebang, runs the linter, and collects coverage notices. `io.ts` supplies file reads and process execution. `command.ts`, `pi.ts`, and `omp.ts` handle agent boundaries. `repository.ts` is the noninteractive full-repository entry point, and with `--changed` it checks the files that the stop hook selects. The core has no Node imports.
 
-Each module in `linters/` holds one linter: its `CLAUDE_LINT_DISABLE` key, its extensions, how it builds its command and finds its configuration, and the output that means it could not check the file. `linters/yaml.ts` holds both yamllint and ansible-lint, because each YAML file goes to exactly one of them. `linters/find-config.ts` holds the configuration search that the YAML and Terraform modules share. The modules import only types from `core.ts`, so the imports have no cycle at run time.
+Each module in `linters/` holds one linter: its `CLAUDE_LINT_DISABLE` key, its extensions, how it builds its command and finds its configuration, and the output that means it could not check the file. `linters/yaml.ts` holds both yamllint and ansible-lint, because each YAML file goes to exactly one of them. `linters/find-config.ts` holds the configuration search that the YAML and Terraform modules share. The modules import only types from `core.ts`, except `linters/shellcheck.ts`. It imports `shebangOf` and calls it only inside a function, so the import cycle does no harm at run time.
 
 `linters/typos.ts` is not in `LINTERS`, because it has no extensions: `core.ts` gives it every selected file after the linters ran, and its findings go in the same correction request as the lint errors. It runs `git diff` for each file with a finding and keeps the findings on lines that differ from HEAD, except in the full check. `TOOLS` in `core.ts` holds the programs of the linters, `doc-refs`, and `typos`, which are the repo keys.
 

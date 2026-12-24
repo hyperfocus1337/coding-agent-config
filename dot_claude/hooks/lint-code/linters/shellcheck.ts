@@ -4,7 +4,8 @@
  */
 import { shebangOf, type Io, type Linter } from "../core.ts";
 
-const SHEBANG = /^#!.*[/ ](sh|bash|dash|ksh)\s*$/;
+/** The shell can have options after it, such as #!/bin/bash -e. */
+const SHEBANG = /^#!.*?[/ ](sh|bash|dash|ksh)(?:\s|$)/;
 
 /** A chezmoi source: in another repository a .tmpl file can have a different template syntax. */
 async function chezmoiSource(root: string | undefined, io: Io): Promise<boolean> {

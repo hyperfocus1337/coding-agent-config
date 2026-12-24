@@ -5,7 +5,8 @@ import type { Linter } from "../core.ts";
  * with no text, and a row that lost its first pipe. A stray insert in an editor gives both: the
  * text goes into the middle of a row, the pipe stays with the new line, and the other part of the
  * row is no longer a table line. docs/linters/org-tables.md gives the rows that the check leaves.
- * POSIX awk, so the check needs no install.
+ * POSIX awk, so the check needs no install. In the C locale, because the awk of macOS stops on a
+ * byte that is not valid in a UTF-8 locale.
  */
 export const PROGRAM = String.raw`
 function report(text) { printf "%s:%d: %s\n", FILENAME, FNR, text; bad = 1 }
@@ -30,5 +31,5 @@ export const orgTables: Linter = {
   key: "org",
   extensions: ["org"],
   tools: ["awk"],
-  command: async (file) => ({ argv: ["awk", PROGRAM, file] }),
+  command: async (file) => ({ argv: ["awk", PROGRAM, file], env: { LC_ALL: "C" } }),
 };

@@ -51,7 +51,9 @@ export const yaml: Linter = {
     );
     const fallback = await bundledConfig(ansible ? ".ansible-lint" : ".yamllint", io, settings);
     const cwd = own?.dir ?? settings.root;
-    const target = cwd && file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file;
+    const relative = cwd && file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file;
+    // A name such as -a.yaml must not read as an option.
+    const target = relative.startsWith("-") ? `./${relative}` : relative;
     if (!ansible)
       return { argv: ["yamllint", "--strict", "-c", own?.config ?? fallback, target], cwd };
     // ansible-lint looks for a yamllint config itself, down to ~/.config/yamllint/config.

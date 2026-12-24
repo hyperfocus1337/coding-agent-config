@@ -34,6 +34,8 @@ assert.deepEqual(await command("/r/a.yaml", stub(["/.yamllint"]).io, { root: "/r
   argv: ["yamllint", "--strict", "-c", "/cfg/.yamllint", "a.yaml"],
   cwd: "/r",
 });
+// A name that starts with a dash is not an option.
+assert.equal((await command("/r/-a.yaml", stub().io, { root: "/r" }))?.argv.at(-1), "./-a.yaml");
 
 // A project .ansible-lint does not stop the pinned yamllint fallback; a project .yamllint wins.
 assert.deepEqual(await command("/r/roles/a.yaml", stub(["/r/.ansible-lint"]).io, { root: "/r" }), {

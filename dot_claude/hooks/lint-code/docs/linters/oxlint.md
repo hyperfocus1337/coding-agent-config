@@ -1,6 +1,6 @@
 # JavaScript and TypeScript: oxlint
 
-The hook runs `oxlint --deny-warnings` on each `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` file. `--deny-warnings` makes a warning fail the check, so a rule with the level `warn` also gives a finding.
+The hook runs `oxlint --deny-warnings --no-error-on-unmatched-pattern` on each `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, and `.cts` file. `--deny-warnings` makes a warning fail the check, so a rule with the level `warn` also gives a finding. Without `--no-error-on-unmatched-pattern`, oxlint fails on a file that `ignorePatterns` leaves out, and on a `.min.js` file.
 
 ## Configuration
 

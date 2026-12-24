@@ -55,10 +55,10 @@ const routed = stub();
 await lint(files, routed.io, settings);
 assert.deepEqual(routed.ran, [
   ["ruff", "check", "--quiet", "--no-cache", "a.py"],
-  ["oxlint", "--deny-warnings", "b.tsx"],
-  ["oxlint", "--deny-warnings", "c.cjs"],
-  ["oxlint", "--deny-warnings", "c.mts"],
-  ["oxlint", "--deny-warnings", "c.cts"],
+  ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "b.tsx"],
+  ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.cjs"],
+  ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.mts"],
+  ["oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern", "c.cts"],
   ["shellcheck", "-S", "warning", "d.bash"],
   ["yamllint", "--strict", "-c", "/cfg/.yamllint", "e.yml"],
   [
@@ -102,18 +102,50 @@ for (const output of [
     undefined,
   );
 }
+// The text of the mise error in a source line of a finding is not a missing linter.
+const quoted = '1 | x = "No version is set for shim"\n';
+assert.equal(
+  await lint(
+    ["a.py"],
+    { ...stub().io, run: async () => ({ exitCode: 1, output: quoted }) },
+    settings,
+  ),
+  quoted,
+);
+// A file that the hook cannot read is a coverage gap, and the other files keep their findings.
+const denied: string[] = [];
+const locked = stub();
+assert.equal(
+  await lint(
+    ["locked.yaml", "a.py"],
+    { ...locked.io, read: () => Promise.reject(new Error("EACCES: locked.yaml")) },
+    { ...settings, notice: (message) => denied.push(message) },
+  ),
+  "ruff says no\n",
+);
+assert.deepEqual(denied, ["Lint coverage incomplete: Error: EACCES: locked.yaml"]);
 // A file without an extension goes by its shebang. A .tmpl goes to shellcheck only, with its
 // actions replaced, and only in a chezmoi source.
 const scripts = stub(["/r/.chezmoiignore"], {
   "/r/bin/tool": "#!/usr/bin/env bash\necho\n",
+  "/r/bin/flags": "#!/bin/bash -e\n",
   "/r/bin/fishy": "#!/usr/bin/env fish\n",
+  "/r/flags.sh.tmpl": "#!/usr/bin/env -S bash -eu\n",
   "/r/run_a.sh.tmpl":
     '{{ if eq .chezmoi.os "linux" -}}\n#!/bin/bash\nx={{ .a |\n quote }}\n{{ end }}\n',
   "/r/executable_b.tmpl": "#!/bin/sh\n",
   "/r/c.yaml.tmpl": "a: {{ .b }}\n",
 });
 await lint(
-  ["/r/bin/tool", "/r/bin/fishy", "/r/run_a.sh.tmpl", "/r/executable_b.tmpl", "/r/c.yaml.tmpl"],
+  [
+    "/r/bin/tool",
+    "/r/bin/fishy",
+    "/r/run_a.sh.tmpl",
+    "/r/executable_b.tmpl",
+    "/r/c.yaml.tmpl",
+    "/r/bin/flags",
+    "/r/flags.sh.tmpl",
+  ],
   scripts.io,
   { ...settings, root: "/r" },
 );
@@ -121,6 +153,8 @@ assert.deepEqual(scripts.ran, [
   ["shellcheck", "-S", "warning", "/r/bin/tool"],
   ["shellcheck", "-S", "warning", "-s", "bash", "-"],
   ["shellcheck", "-S", "warning", "-s", "sh", "-"],
+  ["shellcheck", "-S", "warning", "/r/bin/flags"],
+  ["shellcheck", "-S", "warning", "-s", "bash", "-"],
 ]);
 assert.equal(scripts.inputs[1], ":\n#!/bin/bash\nx=__TMPL__\n\n:\n");
 const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
@@ -298,6 +332,14 @@ try {
     { stdin: "from stdin" },
   );
   assert.equal(piped?.output, "from stdin");
+  // A program that spawn refuses to start is missing too, such as a link to itself.
+  fs.symlinkSync("loop", `${tmp}/loop`);
+  assert.equal(await nodeIo(tmp).run([`${tmp}/loop`]), undefined);
+  // The time limit holds when a child of a wrapper script keeps the pipes open.
+  const wrapperStart = Date.now();
+  const stopped = await nodeIo(tmp, 500).run(["sh", "-c", "sleep 8 & wait"]);
+  assert.deepEqual(stopped, { exitCode: -1, output: "timed out after 0.5 seconds" });
+  assert.ok(Date.now() - wrapperStart < 5_000);
   assert.equal(command().status, 0); // No changes.
   assert.deepEqual(starts(), []);
   const full = spawnSync(process.execPath, [`${hook}/repository.ts`, repo], {
@@ -508,6 +550,13 @@ try {
   };
   assert.equal(verified.continue, false);
   assert.ok(verified.additionalContext.includes("Final lint verification"));
+  // Optional real-oxlint check: a file that the project config ignores gives no finding.
+  if (spawnSync("oxlint", ["--version"]).status === 0) {
+    write(`${repo}/.oxlintrc.json`, '{"ignorePatterns":["gen/**"]}\n');
+    write(`${repo}/gen/a.js`, "let x = 1;\n");
+    assert.equal(await lint([`${repo}/gen/a.js`], nodeIo(repo), settings), undefined);
+    fs.rmSync(`${repo}/.oxlintrc.json`);
+  }
   // Optional real-yamllint check: source fallback, strict warnings, and anchored ignores.
   if (spawnSync("yamllint", ["--version"]).status === 0) {
     const yaml = `${repo}/nested/policy.yaml`;

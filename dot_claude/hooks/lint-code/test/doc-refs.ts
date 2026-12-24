@@ -62,6 +62,13 @@ try {
   fs.rmSync(`${repo}/docs/gone.md`);
   git("mv", "docs/moved.md", "docs/new.md");
   assert.equal(await refs(), gone + moved);
+  // A git setting of the user that changes the output or the options of git grep has no effect.
+  for (const key of ["grep.column", "submodule.recurse"]) {
+    git("config", key, "true");
+    assert.equal(await refs(), gone + moved, key);
+    assert.deepEqual(notices, []);
+    git("config", "--unset", key);
+  }
   // A heading counts only for a selected document.
   const rumdl = spawnSync("rumdl", ["--version"]).status === 0;
   if (rumdl) assert.equal(await refs(["docs/kept.md"]), gone + lost + moved);
@@ -101,6 +108,10 @@ try {
     assert.match(notices.pop()!, /coverage incomplete: doc-refs: .*timed out$/);
     assert.deepEqual(notices, []);
   }
+  // The same for a document that the hook cannot read.
+  const unreadable = { ...nodeIo(repo), read: () => Promise.reject(new Error("EACCES")) };
+  assert.equal(await refs(["docs/kept.md"], { all: true }, unreadable), moved);
+  assert.match(notices.pop()!, /coverage incomplete: doc-refs: .*docs\/kept\.md.*EACCES/);
 } finally {
   fs.rmSync(repo, { recursive: true });
 }

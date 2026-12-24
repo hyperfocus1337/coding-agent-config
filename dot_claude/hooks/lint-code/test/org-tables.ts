@@ -10,11 +10,12 @@ import { settings, stub } from "./stub.ts";
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-org-tables-"));
 try {
   const file = path.join(dir, "a.org");
-  const check = async (text: string) => {
+  const check = async (text: string | Buffer) => {
     fs.writeFileSync(file, text);
     const found = await orgTables.command(file, stub().io, settings);
     const [program = "", ...args] = found?.argv ?? [];
-    const ran = spawnSync(program, args, { encoding: "utf8" });
+    const env = { ...process.env, LC_ALL: "en_US.UTF-8", ...found?.env };
+    const ran = spawnSync(program, args, { encoding: "utf8", env });
     return { status: ran.status, lines: ran.stdout.split("\n").filter(Boolean) };
   };
   // A stray insert: the empty row keeps the pipe, and the other part of the row has none. The
@@ -43,6 +44,11 @@ try {
     ),
     { status: 0, lines: [] },
   );
+  // The awk of macOS stops on a byte that is not valid in the locale, such as Latin-1 text.
+  assert.deepEqual(await check(Buffer.from("| a |\n|---|\n| caf\xe9 |\n", "latin1")), {
+    status: 0,
+    lines: [],
+  });
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

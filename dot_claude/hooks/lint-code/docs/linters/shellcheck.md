@@ -4,11 +4,11 @@ The hook runs `shellcheck -S warning`, which reports errors and warnings. It lea
 
 ## Files
 
-| File                        | Condition                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| `.sh`, `.bash`              | Always                                                                             |
-| A file without an extension | Its first line is a `sh`, `bash`, `dash`, or `ksh` shebang                         |
-| `.tmpl`                     | In a chezmoi source, with the `.sh.tmpl` or `.bash.tmpl` ending or a shell shebang |
+| File                        | Condition                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `.sh`, `.bash`              | Always                                                                                     |
+| A file without an extension | Its first line is a `sh`, `bash`, `dash`, or `ksh` shebang, also with options such as `-e` |
+| `.tmpl`                     | In a chezmoi source, with the `.sh.tmpl` or `.bash.tmpl` ending or a shell shebang         |
 
 A repository is a chezmoi source when its root has `.chezmoiscripts`, `.chezmoiignore`, or `.chezmoiroot`. Templates in other languages, and `.tmpl` files outside a chezmoi source, are not checked.
 

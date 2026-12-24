@@ -32,7 +32,7 @@ typos reads every selected file, also a file that has no linter in the table. Th
 
 ## What you see
 
-The model gets the lint errors and the spelling findings one time, and fixes them. At the next stop, you get a report of the failures that remain. See [Correction and verification](docs/usage/correction.md). A missing linter gives a notice and does not block. A check that takes too long is stopped, see [Failure behavior](docs/usage/failures.md).
+The model gets the lint errors and the spelling findings one time, and fixes them. At the next stop, you get a report of the failures that remain, but not in omp. See [Correction and verification](docs/usage/correction.md). A missing linter gives a notice and does not block. A check that takes too long is stopped, see [Failure behavior](docs/usage/failures.md).
 
 ## Check a whole repository
 

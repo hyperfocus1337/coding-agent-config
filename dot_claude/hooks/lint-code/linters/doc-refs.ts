@@ -50,10 +50,20 @@ export async function docRefs(
   const present = new Set(files.map((file) => file.slice(root.length + 1)).filter(isDoc));
   if (!present.size && ![...deleted].some(isDoc)) return;
 
-  // --untracked leaves out a tracked file that .gitignore matches, so one more run reads those.
+  // --untracked leaves out a tracked file that .gitignore matches, so one more run reads those. The
+  // --no- options cancel the git settings grep.column, which changes the output, and
+  // submodule.recurse, which --untracked refuses.
   const lines = new Set<string>();
   for (const untracked of [[], ["--untracked"]]) {
-    const options = ["--no-color", "-z", "-n", "-I", "-E"];
+    const options = [
+      "--no-color",
+      "--no-column",
+      "--no-recurse-submodules",
+      "-z",
+      "-n",
+      "-I",
+      "-E",
+    ];
     const pattern = "docs/[A-Za-z0-9_./-]+\\.md";
     const found = await io.run(["git", "grep", ...untracked, ...options, pattern]);
     if (found?.exitCode === 0) for (const line of found.output.split("\n")) lines.add(line);
@@ -85,7 +95,13 @@ export async function docRefs(
   const missing = new Set<string>();
   for (const target of new Set(refs.flatMap((ref) => ref.target ?? []))) {
     const anchors = refs.flatMap((ref) => (ref.target === target ? (ref.anchor ?? []) : []));
-    const text = `${await io.read(`${root}/${target}`)}\n\n`;
+    let text: string;
+    try {
+      text = `${await io.read(`${root}/${target}`)}\n\n`;
+    } catch (error) {
+      notice(`${target}: ${String(error)}`);
+      continue;
+    }
     const ran = await io.run(
       ["rumdl", "check", "--no-config", "--no-cache", "--enable", "MD051", "--color", "never", "-"],
       { stdin: text + anchors.map((anchor) => `[x](#${anchor})\n`).join("") },

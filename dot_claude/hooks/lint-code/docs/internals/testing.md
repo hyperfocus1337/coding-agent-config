@@ -28,4 +28,10 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 - Pi registers only `agent_before_settle` and `agent_settled`, not per-tool events. The lint and type-check handlers compose their findings into one boundary result. The correction boundary does not repeat checks, including a check that passed initially. Settlement runs final verification without requesting continuation, then resets the guards.
 - Pi and omp skip aborted and failed runs. Omp registers only `session_stop` and uses `stop_hook_active` for report-only final verification.
 
+## Failures and settings
+
+- A process stops at its time limit, also when a child of a wrapper script keeps the pipes open. A program that `spawn` refuses to start counts as missing.
+- A file or document that cannot be read gives a notice, and the other findings stay. A source line with the text of the mise shim error does not hide a finding.
+- With oxlint installed, a file that the project configuration ignores gives no finding. The Org case also reads a Latin-1 file. `grep.column` and `submodule.recurse` in the git configuration do not change the document path check.
+
 `type-check-code` also has its own adapter and command tests. `just hooks-check` type-checks the adapters against the installed Pi declarations.

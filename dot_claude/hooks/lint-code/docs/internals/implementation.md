@@ -20,11 +20,13 @@ Ansible detection uses directory names or content markers, not generic entry-poi
 
 Pi checks once at `agent_before_settle`. Errors request one continuation; notices alone do not. The handler preserves entries and continuation decisions from earlier handlers. `agent_settled` then runs report-only verification and resets state; `sendMessage` displays the report without triggering a new turn.
 
-Claude Code and Codex use exit 2 for initial lint findings. On `stop_hook_active`, they rerun checks and exit 0, putting remaining findings in `systemMessage`. Omp similarly returns `continue: false` for report-only verification. No final report requests another correction. Other stop hooks can cause additional guarded stop events, each of which remains report-only.
+Claude Code and Codex use exit 2 for initial lint findings. On `stop_hook_active`, they rerun checks and exit 0, putting remaining findings in `systemMessage`. Omp similarly returns `continue: false` for report-only verification, but omp 19.6.1 drops a `session_stop` result without `continue: true`, so nobody sees that report or a notice without errors. No final report requests another correction. Other stop hooks can cause additional guarded stop events, each of which remains report-only.
 
 ## Process and coverage failures
 
-Processes have a 30-second timeout. A missing executable returns no result. A timeout or signal returns a negative status, which the core treats as unavailable coverage, not as lint findings. Missing tflint plugins and mise version configuration also produce notices. Notices are deduplicated by tool and reason within each check.
+Processes have a 30-second timeout. At the limit, `io.ts` closes the pipes and does not wait for a child of a wrapper script that holds them open. A missing executable returns no result, also when `spawn` throws, such as for a link that points to itself.
+
+A file that a linter module cannot read gives a notice, and the check goes on with the next file. A timeout or signal returns a negative status, which the core treats as unavailable coverage, not as lint findings. Missing tflint plugins and mise version configuration also produce notices. Notices are deduplicated by tool and reason within each check.
 
 typos exits with 2 for a finding, which gives the correction request. Each other nonzero status of typos is unavailable coverage.
 
