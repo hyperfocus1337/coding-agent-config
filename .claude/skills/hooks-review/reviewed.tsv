@@ -28,3 +28,8 @@ dot_config/git/hooks/block-secret-commits	failure	claude-opus-5-6	f0ef872
 dot_config/git/hooks/block-secret-commits	bypass	claude-opus-5-6	f0ef872
 dot_config/git/hooks/block-secret-commits	wiring	claude-opus-5-6	f0ef872
 dot_config/git/hooks/block-secret-commits	drift	claude-opus-5-6	f0ef872
+dot_claude/hooks/type-check-code	bugs	claude-opus-5-6	c958df6
+dot_claude/hooks/type-check-code	failure	claude-opus-5-6	c958df6
+dot_claude/hooks/type-check-code	bypass	claude-opus-5-6	c958df6
+dot_claude/hooks/type-check-code	wiring	claude-opus-5-6	c958df6
+dot_claude/hooks/type-check-code	drift	claude-opus-5-6	c958df6
