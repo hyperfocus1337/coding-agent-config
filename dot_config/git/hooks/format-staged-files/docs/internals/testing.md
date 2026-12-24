@@ -30,7 +30,8 @@ node test/check.ts
 - **Other types:** oxfmt formats a staged `.toml` file.
 - **Stale record:** after a commit that a `commit-msg` hook stopped, a `git commit --no-verify` of another file does not unstage the first file.
 - **Later hook:** after `git commit <path>`, the index is clean also when the `pre-commit` hook of the repository restages the same file.
-- **Failed restage:** with `index.lock` held by another process, the commit takes the file as staged and prints no line.
+- **Short lock:** when another process holds `index.lock` for 0.5 s, the commit still takes the formatted file.
+- **Failed restage:** when another process keeps `index.lock`, the commit takes the file as staged and prints no line.
 - **Relative `GIT_DIR`:** the repository key applies to a file in a subfolder with `git --git-dir=.git`.
 - **Folder name:** a repository whose folder name ends in a space is formatted.
 - **Large lists:** a partly staged file is committed as staged when git lists more than 1 MB of unstaged paths.

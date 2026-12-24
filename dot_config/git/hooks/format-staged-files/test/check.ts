@@ -351,7 +351,28 @@ check("a restage by a later hook leaves the index clean", () => {
 });
 git(["reset", "-q", "--hard"]);
 
-// Another process holds the lock of the index, so `git add` fails.
+// Another process, such as a `git status`, holds the lock of the index for a moment.
+write("new.md", "*   moment\n");
+git(["add", "new.md"]);
+const lock = `${work}/.git/index.lock`;
+const release = spawn(
+  "sh",
+  ["-c", 'until [ -f "$0" ]; do sleep 0.05; done; sleep 0.5; rm -f "$0"', lock],
+  { stdio: "ignore" },
+);
+git(["commit", "-q", "-m", "moment"], {
+  CLAUDECODE: "1",
+  PATH: stubPath("oxfmt", `touch '${lock}'; echo '- moment' >new.md`),
+});
+release.kill();
+fs.rmSync(lock, { force: true });
+check("a restage waits for a short lock of the index", () => {
+  assert.equal(committed("new.md"), "- moment\n");
+  assert.equal(dirty(), "");
+});
+git(["reset", "-q", "--hard"]);
+
+// Another process keeps the lock of the index, so `git add` fails.
 write("new.md", "*   locked\n");
 git(["add", "new.md"]);
 ran = git(["commit", "-q", "-m", "locked"], {

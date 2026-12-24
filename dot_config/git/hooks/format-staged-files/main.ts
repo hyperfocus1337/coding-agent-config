@@ -160,9 +160,15 @@ if (code !== 0) process.exit(0);
 
 const changed = files.filter((rel, i) => read(`${root}/${rel}`) !== before[i]);
 if (!changed.length) process.exit(0);
-// Fails when another process holds the lock of the index. The commit then
-// takes the files as staged.
-if (git(["add", ...fromStdin], changed.join("\0")).status !== 0) process.exit(0);
+// Fails when another process holds the lock of the index. A `git status` holds it
+// for a moment only, so try again for 2 s. After that, the commit takes the files
+// as staged.
+for (let tries = 1; ; tries += 1) {
+  const added = git(["add", ...fromStdin], changed.join("\0"));
+  if (added.status === 0) break;
+  if (tries > 20 || !added.stderr?.includes(".lock")) process.exit(0);
+  await new Promise((done) => setTimeout(done, 100));
+}
 writeFileSync(record, `${commit}\0${changed.map((rel) => `${blobs.get(rel)}\0${rel}\0`).join("")}`);
 // Git passes pre-commit stderr through, also with `commit -q`. Without these
 // lines, a changed file size is the only trace of the restage.
