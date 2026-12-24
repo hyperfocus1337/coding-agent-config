@@ -24,6 +24,12 @@ Git writes the real index before `post-commit`, and runs that hook with `GIT_IND
 
 A commit that a `commit-msg` hook stopped leaves a stale record, and a later `git commit --no-verify` starts only the `post-commit` run. The process ID keeps that run from unstaging your file. A comparison with the blob in `HEAD` does not work here, because the `pre-commit` hook of the repository can change and restage the same file after this hook. The hook command gives the process ID as `$PPID`, and it is the same for each hook of one `git commit`.
 
+## The guard process
+
+The format run has its own process group, so a signal to the group of git, for example SIGKILL from a job runner, does not reach the formatters. The hook cannot handle SIGKILL. A formatter that runs on could overwrite a later edit.
+
+So the hook starts a small `sh` process, the guard, that waits on a pipe from the hook. When the hook ends in any way, the pipe closes, and the guard stops the group of the format run. After a normal run the hook stops the guard first. The guard has its own process group too, so that the signal does not stop it.
+
 ## Limits
 
 - The linters do not run here. `lint-code` and `lint-prose` check whole files, so a linter at `pre-commit` would stop commits because of problems that were in the file before.

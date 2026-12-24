@@ -420,6 +420,32 @@ check("no child process of a formatter outlives the hook", () => {
   assert.ok(!hungOutlives);
 });
 
+// A signal to the process group of git, as a job runner or a terminal sends it.
+for (const signal of ["SIGTERM", "SIGQUIT", "SIGKILL"] as const) {
+  const dir = newRepo(signal);
+  const held = `${tmp}/${signal}.held`;
+  fs.writeFileSync(`${dir}/a.md`, "*   a\n");
+  git(["add", "."], {}, dir);
+  const stopped = spawn("git", ["commit", "-q", "-m", "stopped"], {
+    cwd: dir,
+    detached: true,
+    env: {
+      ...base,
+      CLAUDECODE: "1",
+      PATH: stubPath("oxfmt", `touch '${held}'\ntail -f '${held}' &\nwait`),
+    },
+    stdio: "ignore",
+  });
+  for (let i = 0; i < 100 && !fs.existsSync(held); i += 1)
+    await new Promise((done) => setTimeout(done, 100));
+  process.kill(-stopped.pid!, signal);
+  const runs = await outlives(held);
+  check(`${signal} to the group of git stops the formatters`, () => {
+    assert.ok(fs.existsSync(held), "no formatter started");
+    assert.ok(!runs);
+  });
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failures) {
   console.error(`${failures} failed`);

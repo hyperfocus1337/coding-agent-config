@@ -134,12 +134,14 @@ const stop = () => {
     // No process of the group runs.
   }
 };
-// A signal to the group of git does not reach the group of the formatters.
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
-  process.on(signal, () => {
-    stop();
-    process.exit(0);
-  });
+// A signal to the group of git does not reach the group of the formatters, and
+// this process cannot handle SIGKILL. The guard stops the formatters when this
+// process ends first: its read then ends. It has a group of its own too.
+const guard = spawn("sh", ["-c", `read -r _; kill -KILL -${ran.pid}`], {
+  detached: true,
+  stdio: ["pipe", "ignore", "ignore"],
+});
+guard.on("error", () => {});
 // The limit of the Codex entry of format-code.
 const timer = setTimeout(stop, 30_000);
 const code = await new Promise<number | null>((done) => {
@@ -151,6 +153,7 @@ const code = await new Promise<number | null>((done) => {
 });
 clearTimeout(timer);
 stop();
+guard.kill("SIGKILL");
 // null: stopped at the limit, or not started.
 if (code === null) process.exit(0);
 

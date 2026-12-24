@@ -35,6 +35,7 @@ node test/check.ts
 - **Folder name:** a repository whose folder name ends in a space is formatted.
 - **Large lists:** a partly staged file is committed as staged when git lists more than 1 MB of unstaged paths.
 - **Formatters that hang:** the commit ends in less than 60 s and takes the file as staged, and no child process of a formatter runs on. This commit runs beside the other cases.
+- **Stopped commit:** no formatter runs on after SIGTERM, SIGQUIT, or SIGKILL to the process group of git.
 - **No `node`:** a commit with no `node` on `PATH` continues, with no output.
 
 ## Requirements
