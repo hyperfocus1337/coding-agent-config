@@ -8,7 +8,8 @@ A Bash call can write a file and commit it. Formatting the file after the call f
 
 - The call is a Bash command that commits: `git`, optional global options such as `-C <dir>`, then `commit`.
 - A formatter changed the file in this run. The hook compares the text before and after the run.
-- The last commit holds the file: `git diff-tree --no-commit-id --name-only -r --root HEAD`.
+- The last commit changed the file: `git diff-tree --no-commit-id --name-only -r --root HEAD`.
+- The last commit holds the text from before the run: `git cat-file --filters HEAD:./<file>`. So a refused commit gives no hint, and neither does a file that the command changed again after the commit.
 
 The hint names the formatters and the files:
 

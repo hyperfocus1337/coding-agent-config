@@ -81,6 +81,8 @@ An earlier version of `format-org-tables` used `git diff --quiet` on the working
 
 `format-code` read the stdout of each formatter before 2026-11-08: `terraform fmt` and `shfmt -l` print the name of a changed file, and ruff prints `reformatted`. The text compare works for each formatter, also for oxfmt and Emacs, which print nothing useful, so a formatter module needs no change test of its own.
 
+The text of the command does not show that the commit succeeded: git refuses a commit with nothing staged, and a pre-commit hook can stop one. So the hook also compares the text from before the run with the file in `HEAD`. When they differ, an amend would put new work into an earlier commit, and the hook sends no hint. This test needs no start time, which a Codex hook does not have.
+
 ## Why after each call, and not Stop
 
 [`type-check-code`](../../../type-check-code/README.md) runs on `Stop` because they are loud and project-wide: on each edit they reran the whole project and printed the same unrelated errors again. That argument does not carry over to this hook, for two reasons.

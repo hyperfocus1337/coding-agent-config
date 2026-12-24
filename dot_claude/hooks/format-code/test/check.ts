@@ -170,6 +170,18 @@ git(repo, "commit", "-qm", "dash-c");
 const dashC = bash(repo, `touch ${repo}/dash-c.tf && git -C ${repo} commit -am infra`);
 await check("hint: also after git -C <dir> commit", () => assert.match(dashC.stdout, /dash-c\.tf/));
 
+// A refused commit leaves the new text out of HEAD, also when HEAD changed the same file: an amend
+// would put the new text into that earlier commit.
+fs.writeFileSync(`${repo}/refused.tf`, FORMATTED);
+git(repo, "add", "-A");
+git(repo, "commit", "-qm", "earlier");
+unformatted(`${repo}/refused.tf`);
+await quiet(
+  "hint: none after a refused commit",
+  bash(repo, "touch refused.tf; git commit -m infra"),
+);
+await formatted("a file whose commit was refused", `${repo}/refused.tf`);
+
 // A path the command only read stays as it is: its old mtime says so.
 unformatted(`${repo}/read-only.tf`);
 fs.utimesSync(`${repo}/read-only.tf`, 0, 0);

@@ -23,7 +23,7 @@ The git pre-commit hook [`format-staged-files`](../../../../../dot_config/git/ho
 4. For each file, it reads `agent-hook.format-code.enabled` and the key of the formatter with `git config --type=bool --get`, in the folder of the file. It skips the file when either key is `false`. It runs git once for each folder and key, and only for a file that passed the checks before.
 5. When the call is a Bash command that commits, it keeps the text of each file.
 6. It runs each formatter on its files. oxfmt and Emacs take all their files in one run. terraform fmt, shfmt, and ruff take one file for each run, in the folder of the file. Each run stops after 10 s, oxfmt after 20 s.
-7. When it kept the text in step 5, it sends the amend hint for each file that a formatter changed and that the last commit holds.
+7. When it kept the text in step 5, it sends the amend hint for each file that a formatter changed and that the last commit holds with the text from before the run.
 
 ## Add a formatter
 

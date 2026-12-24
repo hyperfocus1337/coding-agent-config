@@ -183,11 +183,19 @@ export async function format(call: Call, io: Io, settings: Settings): Promise<st
       await io.run(run.argv, { cwd: run.cwd, env: run.env, timeoutMs: run.timeoutMs ?? 10_000 });
     for (const [i, file] of commits ? files.entries() : []) {
       if ((await io.read(file)) === before[i]) continue;
-      // Only a file that the last commit holds needs an amend.
+      // Only a file that the last commit changed needs an amend.
       const held = await io.run(["git", ...LAST_COMMIT, "HEAD", "--", file], {
         cwd: parent(file),
       });
       if (!held?.stdout.trim()) continue;
+      // The commit must hold the text from before the run. After a refused commit it does not, and
+      // an amend then puts new work into an earlier commit. --filters gives the text as a checkout
+      // writes it, for example with CRLF.
+      const name = file.slice(file.lastIndexOf("/") + 1);
+      const committed = await io.run(["git", "cat-file", "--filters", `HEAD:./${name}`], {
+        cwd: parent(file),
+      });
+      if (committed?.stdout !== before[i]) continue;
       dirty.push(file);
       names.add(formatter.name);
     }
