@@ -5,13 +5,14 @@
 # Source: coding-agent-config, dot_config/git/hooks/format-staged-files/
 [hook "format-staged-files"]
 	event = pre-commit
-	command = "command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" || true"
+	command = "command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" pre-commit \"$PPID\" || true"
 # `git commit <path>` commits a temporary index, so the restage above
 # misses the real index. This hook puts the committed version back in it.
-# It starts node only when the pre-commit run left its record file.
+# It starts node only when the pre-commit run left its record file. $PPID is the
+# process ID of git, which tells the record of this commit from an older one.
 [hook "format-staged-files-post"]
 	event = post-commit
-	command = "[ -f \"$(git rev-parse --git-path format-staged-files)\" ] || exit 0; command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" post-commit || true"
+	command = "[ -f \"$(git rev-parse --git-path format-staged-files)\" ] || exit 0; command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" post-commit \"$PPID\" || true"
 # Every git commit, yours too: block a commit that would add a secret. It runs
 # after format-staged-files, so it scans the index that git commits. Unlike
 # that hook, it fails closed: with no node, or a node that cannot run a .ts

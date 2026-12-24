@@ -29,6 +29,7 @@ node test/check.ts
 - **Repository key:** a Markdown file is not formatted when `agent-hook.format-code.oxfmt` is `false` in the repository.
 - **Other types:** oxfmt formats a staged `.toml` file.
 - **Stale record:** after a commit that a `commit-msg` hook stopped, a `git commit --no-verify` of another file does not unstage the first file.
+- **Later hook:** after `git commit <path>`, the index is clean also when the `pre-commit` hook of the repository restages the same file.
 - **Failed restage:** with `index.lock` held by another process, the commit takes the file as staged and prints no line.
 - **Relative `GIT_DIR`:** the repository key applies to a file in a subfolder with `git --git-dir=.git`.
 - **Folder name:** a repository whose folder name ends in a space is formatted.

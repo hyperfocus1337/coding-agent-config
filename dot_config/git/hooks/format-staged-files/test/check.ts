@@ -290,6 +290,24 @@ check("a stale record does not unstage a file", () =>
 );
 git(["reset", "-q", "--hard"]);
 
+// The own pre-commit hook of the repository runs after this one, and changes
+// and restages the same file.
+write("new.md", "*   path\n");
+fs.writeFileSync(
+  `${work}/.git/hooks/pre-commit`,
+  "#!/bin/sh\necho more >>new.md\ngit add new.md\n",
+  {
+    mode: 0o755,
+  },
+);
+git(["commit", "-q", "-m", "restaged", "new.md"]);
+fs.rmSync(`${work}/.git/hooks/pre-commit`);
+check("a restage by a later hook leaves the index clean", () => {
+  assert.equal(committed("new.md"), "- path\nmore\n");
+  assert.equal(dirty(), "");
+});
+git(["reset", "-q", "--hard"]);
+
 // Another process holds the lock of the index, so `git add` fails.
 write("new.md", "*   locked\n");
 git(["add", "new.md"]);

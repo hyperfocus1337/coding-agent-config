@@ -9,10 +9,10 @@ How git starts the hook, and what each run does. [`implementation.md`](implement
 ```ini
 [hook "format-staged-files"]
 	event = pre-commit
-	command = "command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" || true"
+	command = "command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" pre-commit \"$PPID\" || true"
 [hook "format-staged-files-post"]
 	event = post-commit
-	command = "[ -f \"$(git rev-parse --git-path format-staged-files)\" ] || exit 0; command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" post-commit || true"
+	command = "[ -f \"$(git rev-parse --git-path format-staged-files)\" ] || exit 0; command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" post-commit \"$PPID\" || true"
 ```
 
 The `post-commit` hook starts `node` only when the `pre-commit` run left its record file, see [`git commit <path>`](implementation.md#git-commit-path).
@@ -27,7 +27,7 @@ A repository's own `.git/hooks/pre-commit` or `core.hooksPath` hook still runs. 
 2. It lists the staged files with `git diff --cached --raw`. For `git commit -a` and `git commit <path>`, git builds a temporary index and sets `GIT_INDEX_FILE`, so the list holds the files that this commit takes.
 3. It runs the `command.ts` of `format-code` once. The run gets a `PostToolUse` payload that names all regular files without unstaged changes in `tool_input.file_paths`. The run has a limit of 30 s.
 4. It runs `git add` on the files that a formatter changed. Git reads the index again after the `pre-commit` hook, so the commit takes the formatted version.
-5. It writes the path, the old blob ID, and the new blob ID of each staged file to `format-staged-files` in the git folder, and prints one line to stderr for each file.
-6. After the commit, the `post-commit` run reads that record and deletes it. When the real index still holds the old blob of a file and `HEAD` holds the new blob, it copies the committed version into the index with `git reset`.
+5. It writes the process ID of git, and the old blob ID and the path of each staged file, to `format-staged-files` in the git folder, and prints one line to stderr for each file.
+6. After the commit, the `post-commit` run reads that record and deletes it. When the record has the process ID of this git and the real index still holds the old blob of a file, it copies the committed version into the index with `git reset`.
 
 Each git call uses `--literal-pathspecs`, so a file named `[a].md` does not also stage `a.md`.

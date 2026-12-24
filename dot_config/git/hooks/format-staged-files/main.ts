@@ -7,8 +7,8 @@
  * limits it to agent sessions. Never stops a commit: always exits 0. Design
  * notes: docs/internals/implementation.md.
  *
- * Run: node main.ts, from git as a pre-commit hook, and
- * node main.ts post-commit, from git as a post-commit hook.
+ * Run: node main.ts pre-commit <git process ID>, from git as a pre-commit hook,
+ * and node main.ts post-commit <git process ID>, from git as a post-commit hook.
  */
 
 import { spawnSync } from "node:child_process";
@@ -45,14 +45,6 @@ const line = (out: string) => out.replace(/\n$/, "");
 root = line(top.stdout);
 const fields = (out: string) => out.split("\0").filter(Boolean);
 const fromStdin = ["--pathspec-from-file=-", "--pathspec-file-nul"];
-// The blob ID of each `<revision>:<path>`, in one git run.
-const blobIds = (names: string[]) =>
-  fields(
-    git(
-      ["cat-file", "--batch-check=%(objectname)", "-Z"],
-      names.map((name) => `${name}\0`).join(""),
-    ).stdout,
-  );
 
 const read = (file: string) => {
   try {
@@ -62,25 +54,28 @@ const read = (file: string) => {
   }
 };
 
-// The files the pre-commit run restaged, as `<blob before>\0<blob after>\0<path>\0`.
-// In the git folder, so each worktree has its own.
+// The process ID of git, the same in both runs of one commit.
+const commit = process.argv[3] ?? "";
+// The files the pre-commit run restaged: `<commit>\0`, then
+// `<blob before>\0<path>\0` for each. In the git folder, so each worktree has
+// its own.
 const record = resolve(root, line(git(["rev-parse", "--git-path", "format-staged-files"]).stdout));
 
 // `git commit <path>` commits a temporary index, so the restage misses the
 // real index, and `git status` shows the file as MM. Git writes the real
 // index before post-commit, and gives this run that index. Put back the
 // HEAD version of each restaged file whose entry still holds the blob from
-// before the format. HEAD must hold the formatted blob: the record can come
-// from a commit that a later hook stopped.
+// before the format. A record of another git process comes from a commit that
+// a later hook stopped.
 if (process.argv[2] === "post-commit") {
-  const entries = fields(read(record) ?? "");
+  const [owner, ...entries] = fields(read(record) ?? "");
   rmSync(record, { force: true });
-  const paths = entries.filter((_, i) => i % 3 === 2);
-  const index = blobIds(paths.map((rel) => `:0:${rel}`));
-  const head = blobIds(paths.map((rel) => `HEAD:${rel}`));
-  const stale = paths.filter(
-    (_, i) => index[i] === entries[i * 3] && head[i] === entries[i * 3 + 1],
-  );
+  if (owner !== commit) process.exit(0);
+  const stale: string[] = [];
+  for (let i = 0; i + 1 < entries.length; i += 2) {
+    const [blob, rel] = [entries[i]!, entries[i + 1]!];
+    if (git(["rev-parse", "-q", "--verify", `:0:${rel}`]).stdout.trim() === blob) stale.push(rel);
+  }
   if (stale.length) git(["reset", "-q", ...fromStdin], stale.join("\0"));
   process.exit(0);
 }
@@ -141,8 +136,7 @@ if (!changed.length) process.exit(0);
 // Fails when another process holds the lock of the index. The commit then
 // takes the files as staged.
 if (git(["add", ...fromStdin], changed.join("\0")).status !== 0) process.exit(0);
-const after = blobIds(changed.map((rel) => `:0:${rel}`));
-writeFileSync(record, changed.map((rel, i) => `${blobs.get(rel)}\0${after[i]}\0${rel}\0`).join(""));
+writeFileSync(record, `${commit}\0${changed.map((rel) => `${blobs.get(rel)}\0${rel}\0`).join("")}`);
 // Git passes pre-commit stderr through, also with `commit -q`. Without these
 // lines, a changed file size is the only trace of the restage.
 for (const rel of changed)
