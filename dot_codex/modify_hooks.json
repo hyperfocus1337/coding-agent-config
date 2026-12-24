@@ -13,7 +13,7 @@ ours=$(cat <<'EOF'
         "hooks": [
           {
             "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" idle",
-            "timeout": 5,
+            "timeout": 3,
             "type": "command"
           }
         ]
@@ -94,7 +94,7 @@ ours=$(cat <<'EOF'
         "hooks": [
           {
             "command": "sh \"$HOME/.codex/hooks/agent-state.sh\" end",
-            "timeout": 5,
+            "timeout": 3,
             "type": "command"
           }
         ]
