@@ -108,6 +108,14 @@ await check("all turns every hook off, then on, and keeps other names", () => {
     value: "typo",
     text: "All hooks are on.",
   });
+  assert.equal(
+    off.text,
+    "All hooks are off until you quit the agent. This does not change how a commit is formatted: use --repo for that.",
+  );
+  assert.equal(
+    toggle(undefined, "all", cfg(["format-code", false, "repo"])).text,
+    "All hooks are off until you quit the agent.",
+  );
   assert.equal(toggle("lint-code", "all").value, undefined);
   assert.match(
     toggle("lint-code", "all", cfg(["lint-prose", false, "repo"])).text,
@@ -134,7 +142,7 @@ await check("a space can replace the dot of a tool name", () => {
 await check("a tool name flips the tool for the session", () => {
   assert.deepEqual(toggle("lint-code", "format-code.shfmt"), {
     value: "lint-code format-code.shfmt",
-    text: "format-code.shfmt is off until you quit the agent. A commit is still formatted: use --repo to stop that too.",
+    text: "format-code.shfmt is off until you quit the agent. This does not change how a commit is formatted: use --repo for that.",
   });
   assert.equal(
     toggle(undefined, "format-code.shfmt", cfg(["format-code", false, "repo"])).text,

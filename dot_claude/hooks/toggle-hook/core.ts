@@ -212,6 +212,10 @@ export function toggle(
   const value = (list: string[]) => list.join(" ") || undefined;
   const same = (text: string) => ({ value: current, text });
   if (!name) return same(list(current, config));
+  // format-staged-files drops the session state, so only git config reaches it.
+  const commit = gitOn("format-code", config)
+    ? " This does not change how a commit is formatted: use --repo for that."
+    : "";
   if (name === "all") {
     const others = off.filter((hook) => !HOOKS.includes(hook));
     const still = HOOKS.filter((hook) => moved(hook, config));
@@ -224,7 +228,7 @@ export function toggle(
         }
       : {
           value: value([...others, ...HOOKS]),
-          text: "All hooks are off until you quit the agent.",
+          text: `All hooks are off until you quit the agent.${commit}`,
         };
   }
   const wrong = unknown(name, NAMES);
@@ -232,11 +236,6 @@ export function toggle(
   const scope = moved(name, config);
   if (scope)
     return same(`${name} is off ${where(scope)}. Use /toggle-hook ${flag(scope)} ${name}.`);
-  // format-staged-files drops the session state, so a commit still formats.
-  const commit =
-    name.startsWith("format-code") && gitOn("format-code", config)
-      ? " A commit is still formatted: use --repo to stop that too."
-      : "";
   return off.includes(name)
     ? {
         value: value(off.filter((hook) => hook !== name)),
@@ -244,7 +243,7 @@ export function toggle(
       }
     : {
         value: value([...off, name]),
-        text: `${name} is off until you quit the agent.${commit}`,
+        text: `${name} is off until you quit the agent.${name.startsWith("format-code") ? commit : ""}`,
       };
 }
 

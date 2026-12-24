@@ -15,7 +15,7 @@ node test/check.ts
 - **`core.ts`:**
   - A name flips a hook, `all` flips all hooks, and no argument lists them with their formatters and the scope that turns each off.
   - A value set at launch can use commas and hold names that are not hooks, and the command keeps those names.
-  - A guard name or an unknown name changes nothing. A hook that git config turns off stays off without a flag, and the text names `--repo` or `--global`. A tool name flips the tool for the session, also with a space in place of the dot, and the text for a formatter says that a commit is still formatted.
+  - A guard name or an unknown name changes nothing. A hook that git config turns off stays off without a flag, and the text names `--repo` or `--global`. A tool name flips the tool for the session, also with a space in place of the dot, and the text for a formatter and for `all` says that the format of a commit does not change.
   - `--repo` and `--global` flip one name, and `--repo all` flips the hooks and leaves the formatter keys.
   - `PARTS` holds the same keys as `FORMATTERS` in `format-code/core.ts` and `TOOLS` in `lint-code/core.ts`, and the keys of `CHECKERS` in `type-check-code/core.ts`. The status text names the hooks that are off, with `(repo)` or `(global)` for git config.
   - `globalFile` gives `GIT_CONFIG_GLOBAL`, else `~/.gitconfig`.
