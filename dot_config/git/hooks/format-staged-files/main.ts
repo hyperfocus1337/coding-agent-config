@@ -158,7 +158,8 @@ guard.kill("SIGKILL");
 // formatter, which can leave a file that is written in part.
 if (code !== 0) process.exit(0);
 
-const changed = files.filter((rel, i) => read(`${root}/${rel}`) !== before[i]);
+const formatted = new Map(files.map((rel) => [rel, read(`${root}/${rel}`)]));
+let changed = files.filter((rel, i) => formatted.get(rel) !== before[i]);
 if (!changed.length) process.exit(0);
 // Fails when another process holds the lock of the index. A `git status` holds it
 // for a moment only, so try again for 2 s. After that, the commit takes the files
@@ -168,6 +169,13 @@ for (let tries = 1; ; tries += 1) {
   if (added.status === 0) break;
   if (tries > 20 || !added.stderr?.includes(".lock")) process.exit(0);
   await new Promise((done) => setTimeout(done, 100));
+  // A file that got a later edit, or a new staged version, stays as staged.
+  changed = changed.filter(
+    (rel) =>
+      read(`${root}/${rel}`) === formatted.get(rel) &&
+      git(["rev-parse", "-q", "--verify", `:0:${rel}`]).stdout.trim() === blobs.get(rel),
+  );
+  if (!changed.length) process.exit(0);
 }
 writeFileSync(record, `${commit}\0${changed.map((rel) => `${blobs.get(rel)}\0${rel}\0`).join("")}`);
 // Git passes pre-commit stderr through, also with `commit -q`. Without these

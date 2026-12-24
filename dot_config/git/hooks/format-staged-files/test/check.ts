@@ -372,6 +372,40 @@ check("a restage waits for a short lock of the index", () => {
 });
 git(["reset", "-q", "--hard"]);
 
+// While the lock is held, one file gets a later edit and another a new staged version.
+for (const name of ["edited.md", "staged.md", "same.md"]) write(name, "*   a\n");
+git(["add", "edited.md", "staged.md", "same.md"]);
+const during = spawn(
+  "sh",
+  [
+    "-c",
+    `until [ -f "$0" ]; do sleep 0.05; done; sleep 0.5; echo later >>edited.md
+blob=$(echo other | git hash-object -w --stdin)
+cp .git/index .git/other
+GIT_INDEX_FILE=.git/other git update-index --cacheinfo "100644,$blob,staged.md"
+mv .git/other .git/index; rm -f "$0"`,
+    lock,
+  ],
+  { cwd: work, env: base, stdio: "ignore" },
+);
+ran = git(["commit", "-q", "-m", "during"], {
+  CLAUDECODE: "1",
+  PATH: stubPath(
+    "oxfmt",
+    `touch '${lock}'; for f in edited staged same; do echo '- a' >$f.md; done`,
+  ),
+});
+during.kill();
+fs.rmSync(lock, { force: true });
+check("a change made during the wait for the lock is not restaged", () => {
+  assert.equal(committed("edited.md"), "*   a\n");
+  assert.equal(fs.readFileSync(`${work}/edited.md`, "utf8"), "- a\nlater\n");
+  assert.equal(committed("staged.md"), "other\n");
+  assert.equal(committed("same.md"), "- a\n");
+  assert.equal(ran.stderr, "format-staged-files: reformatted and restaged same.md\n");
+});
+git(["reset", "-q", "--hard"]);
+
 // Another process keeps the lock of the index, so `git add` fails.
 write("new.md", "*   locked\n");
 git(["add", "new.md"]);

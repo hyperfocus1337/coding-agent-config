@@ -31,6 +31,7 @@ node test/check.ts
 - **Stale record:** after a commit that a `commit-msg` hook stopped, a `git commit --no-verify` of another file does not unstage the first file.
 - **Later hook:** after `git commit <path>`, the index is clean also when the `pre-commit` hook of the repository restages the same file.
 - **Short lock:** when another process holds `index.lock` for 0.5 s, the commit still takes the formatted file.
+- **Change during the lock:** a file that gets a later edit or a new staged version is not staged again, and another file in the commit is.
 - **Failed restage:** when another process keeps `index.lock`, the commit takes the file as staged and prints no line.
 - **Relative `GIT_DIR`:** the repository key applies to a file in a subfolder with `git --git-dir=.git`.
 - **Folder name:** a repository whose folder name ends in a space is formatted.
