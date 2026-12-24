@@ -374,6 +374,17 @@ await check("command: a failed write of an explicit value says so", async () => 
   assert.equal(text, "Not changed: git config failed for lint-code.");
   assert.deepEqual(offIn(config), ["lint-code"]);
 });
+await check(
+  "command: --global all reads past a repository value that is not a boolean",
+  async () => {
+    const git = await newRepo("not-boolean");
+    await git(["config", "--global", "agent-hook.lint-code.enabled", "FALSE"]);
+    await git(["config", "agent-hook.lint-code.enabled", "banana"]);
+    const { text, config } = await command(undefined, "--global all", git);
+    assert.equal(text, "All hooks are on in the global git config.");
+    assert.deepEqual(offIn(config), []);
+  },
+);
 await check("command: a value that still wins over the write is not a success", async () => {
   const text = "Not changed: another git config value still decides lint-code.";
   // git writes in the first section of the hook, and the include comes after it.

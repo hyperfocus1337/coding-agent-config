@@ -28,6 +28,7 @@ node test/check.ts
   - A flip works both ways on a key that a file sets twice. A key in an included file of the repository or in the config of a worktree has the scope `(repo)`.
   - `--global` starts from the global values, also when the environment or the repository hides them.
   - A write that fails part way in `--repo all` returns the git config after it. A failed write of an explicit `true`, or another value that still wins, prints `Not changed:`.
+  - `--global all` reads past a repository value that is not a boolean.
   - A global write that a repository key overrides says so.
   - `--repo` outside a repository prints `Not changed:`. A value that is not a boolean keeps the name on.
 

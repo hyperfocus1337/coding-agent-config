@@ -116,6 +116,9 @@ function names(value: string | undefined): string[] {
   return (value ?? "").split(/[\s,]+/).filter(Boolean);
 }
 
+/** An extended regular expression that matches each value git reads as a boolean. */
+const BOOLEAN = `^(${"true|yes|on|false|no|off".replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`)}|[-+]?[0-9]+[kKmMgG]?)?$`;
+
 /**
  * The git config of the session folder for each name of NAMES: `config` as
  * the hooks read it, and `global` with only the values outside the repository
@@ -126,16 +129,26 @@ function names(value: string | undefined): string[] {
  */
 async function readScopes(git: Git): Promise<{ config: Config; global: Config }> {
   const values = await Promise.all(
-    NAMES.map((name) => git(["config", "--show-scope", "--type=bool", "--get-all", key(name)])),
+    NAMES.map(async (name) => {
+      const argv = ["config", "--show-scope", "--type=bool", "--get-all", key(name)];
+      const all = await git(argv);
+      // Git exits 128 when one value is not a boolean. The hooks then keep
+      // their default, but the other values still decide a global flip.
+      return all?.exitCode === 128
+        ? { valid: false, ran: await git([...argv, BOOLEAN]) }
+        : { valid: true, ran: all };
+    }),
   );
   const config: Config = new Map();
   const global: Config = new Map();
   NAMES.forEach((name, i) => {
     // One `<scope>\t<value>` line for each value.
-    for (const line of values[i]?.stdout.split("\n").filter(Boolean) ?? []) {
+    const { valid, ran } = values[i] ?? {};
+    for (const line of ran?.stdout.split("\n").filter(Boolean) ?? []) {
       const [from = "", value] = line.split("\t");
       const on = value === "true";
-      config.set(name, { on, scope: /^(local|worktree)$/.test(from) ? "repo" : "global" });
+      if (valid)
+        config.set(name, { on, scope: /^(local|worktree)$/.test(from) ? "repo" : "global" });
       if (/^(system|global)$/.test(from)) global.set(name, { on, scope: "global" });
     }
   });
