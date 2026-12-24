@@ -347,6 +347,13 @@ try {
   assert.equal(spelled.status, 2);
   assert.ok(spelled.stderr.includes(typo) && spelled.stderr.includes("Decide for each"));
   assert.ok(!/lint errors/i.test(spelled.stderr));
+  // With real git, a finding on line 1 of old.py counts, which changed, and one on line 2 does not.
+  const oldLine = (line: number) => typo.replace("README.md:1", `old.py:${line}`);
+  const filtered = command(
+    {},
+    { FAKE_TYPOS: `${oldLine(1)}\n${oldLine(2)}`, AGENT_HOOKS_DISABLE: "lint-code.ruff" },
+  );
+  assert.ok(filtered.stderr.includes(oldLine(1)) && !filtered.stderr.includes(oldLine(2)));
   const respelled = command(
     { stop_hook_active: true },
     { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" },

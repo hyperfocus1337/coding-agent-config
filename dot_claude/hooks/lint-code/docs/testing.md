@@ -10,7 +10,7 @@ Fixtures live under `$HOME` because lint-code skips scratch directories. Fixture
 
 `test/typos.ts` checks that typos gets the paths on stdin, without a name that has a newline, that a finding gives the request, and that only findings on changed lines count. With typos installed, it also runs the real typos with the shared word list and with a `.typos.toml` that excludes a file and accepts a word.
 
-`test/check.ts` covers the entry points. For a finding, the first stop returns exit 2 with the request on stderr, and the next stop returns exit 0 with the finding in `systemMessage`. The `spell` key, the session tool name, and the repo key turn the check off. The explicit full check fails on a finding.
+`test/check.ts` covers the entry points. For a finding, the first stop returns exit 2 with the request on stderr, and the next stop returns exit 0 with the finding in `systemMessage`. With real git, a finding on a changed line counts and one on an unchanged line does not. The `spell` key, the session tool name, and the repo key turn the check off. The explicit full check fails on a finding.
 
 ## Coverage
 
