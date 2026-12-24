@@ -34,7 +34,7 @@ node test/check.ts
 - **Relative `GIT_DIR`:** the repository key applies to a file in a subfolder with `git --git-dir=.git`.
 - **Folder name:** a repository whose folder name ends in a space is formatted.
 - **Large lists:** a partly staged file is committed as staged when git lists more than 1 MB of unstaged paths.
-- **A formatter that hangs:** the commit ends after the limit of 30 s and takes the file as staged. This commit runs beside the other cases.
+- **Formatters that hang:** the commit ends in less than 60 s and takes the file as staged, and no child process of a formatter runs on. This commit runs beside the other cases.
 - **No `node`:** a commit with no `node` on `PATH` continues, with no output.
 
 ## Requirements

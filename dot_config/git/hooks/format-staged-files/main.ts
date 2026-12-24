@@ -11,7 +11,7 @@
  * and node main.ts post-commit <git process ID>, from git as a post-commit hook.
  */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
@@ -110,7 +110,7 @@ const payload = JSON.stringify({
   cwd: root,
   tool_input: { file_paths: files.map((rel) => `${root}/${rel}`) },
 });
-const ran = spawnSync(process.execPath, [`${homedir()}/.claude/hooks/format-code/command.ts`], {
+const ran = spawn(process.execPath, [`${homedir()}/.claude/hooks/format-code/command.ts`], {
   cwd: root,
   // The session toggle of /toggle-hook turns off the agent hooks only, not
   // this commit-time format. Node leaves an undefined variable out. The
@@ -122,14 +122,37 @@ const ran = spawnSync(process.execPath, [`${homedir()}/.claude/hooks/format-code
     AGENT_HOOKS_DISABLE: undefined,
     GIT_DIR: env.GIT_DIR && resolve(env.GIT_DIR),
   },
-  input: payload,
   stdio: ["pipe", "ignore", "ignore"],
-  // The limit of the Codex entry of format-code. Its own limits do not stop
-  // the child process of a formatter.
-  timeout: 30_000,
+  // A process group of its own, so that stop() reaches each child process of a
+  // formatter. One that runs on could overwrite a later edit.
+  detached: true,
 });
-// A formatter that still runs can be in the middle of a write.
-if (ran.error) process.exit(0);
+const stop = () => {
+  try {
+    process.kill(-ran.pid!, "SIGKILL");
+  } catch {
+    // No process of the group runs.
+  }
+};
+// A signal to the group of git does not reach the group of the formatters.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
+  process.on(signal, () => {
+    stop();
+    process.exit(0);
+  });
+// The limit of the Codex entry of format-code.
+const timer = setTimeout(stop, 30_000);
+const code = await new Promise<number | null>((done) => {
+  ran.on("exit", done);
+  ran.on("error", () => done(null));
+  // command.ts can end before it reads the payload.
+  ran.stdin.on("error", () => {});
+  ran.stdin.end(payload);
+});
+clearTimeout(timer);
+stop();
+// null: stopped at the limit, or not started.
+if (code === null) process.exit(0);
 
 const changed = files.filter((rel, i) => read(`${root}/${rel}`) !== before[i]);
 if (!changed.length) process.exit(0);

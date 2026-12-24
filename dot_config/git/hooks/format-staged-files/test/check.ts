@@ -115,19 +115,31 @@ const newRepo = (name: string) => {
 git(["init", "-q"]);
 git(["commit", "-q", "--allow-empty", "-m", "init"]);
 
-// A formatter whose child process keeps running: the time limit of format-code
-// stops only the script. This commit runs beside the other cases, and the last
-// case checks it. In its own process group, so that case can stop the child.
+// Formatters that hang, each with a child process that keeps running. Together
+// they pass the limit of the hook: format-code stops each run by itself, after
+// 20 s for oxfmt and 10 s for each file of shfmt. This commit runs beside the
+// other cases, and the last cases check it. The shell writes down the end,
+// because the other cases block the event loop.
 const slow = newRepo("slow");
 fs.writeFileSync(`${slow}/a.md`, "*   a\n");
-git(["add", "a.md"], {}, slow);
-const hung = spawn("git", ["commit", "-q", "-m", "slow"], {
-  cwd: slow,
-  detached: true,
-  env: { ...base, CLAUDECODE: "1", PATH: stubPath("oxfmt", "sleep 120\nexit 0") },
-  stdio: "ignore",
-});
-const hungExit = new Promise<number | null>((done) => hung.on("exit", done));
+for (let i = 0; i < 10; i += 1) fs.writeFileSync(`${slow}/${i}.sh`, "echo  a\n");
+git(["add", "."], {}, slow);
+const hang = `sleep 120 &\necho $! >>'${tmp}/hung.pids'\nwait`;
+const hungStart = Date.now();
+const hung = spawn(
+  "sh",
+  ["-c", 'git commit -q -m slow; echo "$? $(date +%s)" >"$0"', `${tmp}/hung.end`],
+  {
+    cwd: slow,
+    env: {
+      ...base,
+      CLAUDECODE: "1",
+      PATH: `${stubPath("shfmt", hang).split(":")[0]}:${stubPath("oxfmt", hang)}`,
+    },
+    stdio: "ignore",
+  },
+);
+const hungExit = new Promise((done) => hung.on("exit", done));
 
 // oxfmt rewrites a `*` bullet to `-`.
 write("new.md", "*   one\n");
@@ -378,21 +390,24 @@ check("a commit with no node on PATH goes on, with no output", () => {
   assert.equal(ran.stderr, "");
 });
 
-const late = Symbol("late");
-const ended = await Promise.race([
-  hungExit,
-  new Promise((done) => setTimeout(done, 40_000, late).unref()),
-]);
-// The commit can end before the child of the formatter does.
-try {
-  process.kill(-hung.pid!, "SIGKILL");
-} catch {
-  // The process group is empty.
-}
 await hungExit;
-check("a formatter that hangs does not hold the commit", () => {
-  assert.equal(ended, 0);
+const [status, end] = fs.readFileSync(`${tmp}/hung.end`, "utf8").trim().split(" ").map(Number);
+check("formatters that hang do not hold the commit", () => {
+  assert.equal(status, 0);
   assert.equal(git(["show", "HEAD:a.md"], {}, slow).stdout, "*   a\n");
+  const seconds = end! - hungStart / 1000;
+  assert.ok(seconds < 60, `the commit took ${seconds} s`);
+});
+check("no child process of a formatter outlives the hook", () => {
+  const pids = fs.readFileSync(`${tmp}/hung.pids`, "utf8").trim().split("\n").map(Number);
+  const alive = pids.filter((pid) => {
+    try {
+      return process.kill(pid, "SIGKILL");
+    } catch {
+      return false;
+    }
+  });
+  assert.deepEqual(alive, []);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
