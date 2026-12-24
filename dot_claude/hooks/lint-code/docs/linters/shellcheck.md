@@ -16,7 +16,7 @@ A repository is a chezmoi source when its root has `.chezmoiscripts`, `.chezmoii
 
 ## chezmoi templates
 
-shellcheck cannot parse template actions, so the hook replaces each `{{ … }}` with a placeholder word on the same line. shellcheck reads that text on stdin, and the line numbers stay correct. The shebang selects the shell dialect, also when it is below a template action. Without a shebang, the ending selects it.
+shellcheck cannot parse template actions, so the hook replaces each `{{ … }}` with a placeholder word on the same line. shellcheck reads that text on stdin, and the line numbers stay correct. The shebang selects the shell dialect, also when it comes after template actions. Without a shebang, the ending selects it.
 
 It does not report a missing quote around an action, because the placeholder is one word and the value can have spaces.
 

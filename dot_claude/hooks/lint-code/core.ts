@@ -112,9 +112,9 @@ const linterOf = async (file: string, io: Io) => {
   return LINTERS.find(({ shebang }) => shebang?.test(first));
 };
 
-/** The first line that is not a template action, so a shebang below {{ if }} counts. */
+/** The first line after the template actions at the start, so a shebang below {{ if }} counts. */
 export const shebangOf = (text: string) =>
-  text.split("\n", 3).find((line) => !line.startsWith("{{")) ?? "";
+  text.replace(/^(?:\s*\{\{[\s\S]*?\}\})+\s*/, "").split("\n", 1)[0] ?? "";
 
 /**
  * check for the agent adapters: the lint errors, and the coverage notices with an exception as

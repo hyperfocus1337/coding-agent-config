@@ -207,6 +207,19 @@ assert.deepEqual(
   dialects.ran.map((argv) => argv.at(-1)),
   ["/r/none.sh", "/r/bash.sh", "/r/ash.sh", "/r/argument.sh"],
 );
+// The shebang counts after any number of template actions, also on the line of the last one.
+for (const start of [
+  "{{ $a := 1 }}\n{{ $b := 2 }}\n{{ if .a -}}\n",
+  "{{ if .a -}}",
+  "{{- /*\ncomment\n*/ -}}\n",
+]) {
+  const after = stub(["/r/.chezmoiignore"], {
+    "/r/zsh.sh.tmpl": `${start}#!/bin/zsh\n`,
+    "/r/bash.sh.tmpl": `${start}#!/bin/bash\n`,
+  });
+  await lint(["/r/zsh.sh.tmpl", "/r/bash.sh.tmpl"], after.io, { ...settings, root: "/r" });
+  assert.deepEqual(after.ran, [["shellcheck", "-S", "warning", "-s", "bash", "-"]]);
+}
 const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
 await lint(["/o/run_a.sh.tmpl"], elsewhere.io, { ...settings, root: "/o" });
 assert.deepEqual(elsewhere.ran, []);
