@@ -1,6 +1,6 @@
 # Testing block-commit-attribution
 
-[`test/check.ts`](../test/check.ts) makes real commits in a temporary repository. It reads the hook command from [`dot_config/git/config`](../../../config) and sets it through `GIT_CONFIG_*` variables, with `GIT_CONFIG_GLOBAL=/dev/null`. `HOME` is a temporary folder that links to this hook folder, so the check runs this source and not the deployed copy. It needs git with config-based hooks, and Node 23.6 or later on `PATH`.
+[`test/check.ts`](../../test/check.ts) makes real commits in a temporary repository. It reads the hook command from [`dot_config/git/config`](../../../../config) and sets it through `GIT_CONFIG_*` variables, with `GIT_CONFIG_GLOBAL=/dev/null`. `HOME` is a temporary folder that links to this hook folder, so the check runs this source and not the deployed copy. It needs git with config-based hooks, and Node 23.6 or later on `PATH`.
 
 ## Run the tests
 

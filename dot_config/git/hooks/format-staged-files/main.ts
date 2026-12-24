@@ -5,7 +5,7 @@
  * call gets past the PostToolUse formatters, which run after the commit.
  * ~/.config/git/config sets this hook for every commit, and the gate below
  * limits it to agent sessions. Never stops a commit: always exits 0. Design
- * notes: README.md.
+ * notes: docs/internals/implementation.md.
  *
  * Run: node main.ts, from git as a pre-commit hook, and
  * node main.ts post-commit, from git as a post-commit hook.

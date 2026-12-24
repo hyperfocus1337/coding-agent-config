@@ -10,7 +10,7 @@ node test/check.ts
 
 ## Setup
 
-[`test/check.ts`](../test/check.ts) makes real commits in a temporary repository under `$HOME`, because the formatters skip `/tmp` and `$TMPDIR`.
+[`test/check.ts`](../../test/check.ts) makes real commits in a temporary repository under `$HOME`, because the formatters skip `/tmp` and `$TMPDIR`.
 
 - **The hook commands:** the check reads the `pre-commit` and `post-commit` commands from `dot_config/git/config` and sets them through `GIT_CONFIG_*` variables, so it does not depend on `~/.config/git/config`.
 - **`HOME`:** a temporary folder that links to the hook folders of this repository, so the check runs this source and not the deployed copy.

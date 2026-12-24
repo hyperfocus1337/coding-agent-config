@@ -23,7 +23,7 @@ A hook that has no Claude Code mod, such as `type-check-code`, has no `hooks/` f
 
 ### Docs of a hook
 
-The README is an introduction: what the hook does, requirements, what you see, how to turn it off, and a link to `docs/README.md`. The other text goes in `docs/`, and `docs/README.md` lists each page. Leave out a page that has no content.
+The README is an introduction: what the hook does, requirements, what you see, how to turn it off, and a link to `docs/README.md`. The other text goes in `docs/`, and `docs/README.md` lists each page. Leave out a page that has no content. The git hooks in `dot_config/git/hooks/` use the same layout.
 
 | Place                                                 | Content                                                                                                                                            |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

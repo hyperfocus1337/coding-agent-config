@@ -3,7 +3,7 @@
  * `Co-Authored-By:` trailer. ~/.config/git/config sets this hook for every
  * commit, and the gate below limits it to agent sessions. Git reads the
  * message from a heredoc, `-m`, `-F <file>`, or the editor into one file, so
- * each form is checked. Design notes: README.md.
+ * each form is checked. Design notes: docs/internals/implementation.md.
  *
  * Run: node main.ts <message file>, from git as a commit-msg hook.
  */

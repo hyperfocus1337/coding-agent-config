@@ -1,6 +1,6 @@
 # Testing
 
-[`test/check.ts`](../test/check.ts) is the end-to-end check for `main.ts` and the hook command. Run it from the hook folder:
+[`test/check.ts`](../../test/check.ts) is the end-to-end check for `main.ts` and the hook command. Run it from the hook folder:
 
 ```sh
 node test/check.ts
@@ -18,7 +18,7 @@ Run the check after each change to the hook, and after each edit to `conf/better
 
 ## How it runs
 
-The check reads the hook command from [`dot_config/git/config`](../../../config) and sets it through `GIT_CONFIG_*` variables, with `GIT_CONFIG_GLOBAL=/dev/null`. `HOME` is a temporary folder that links to this hook folder, so the check runs this source and not the deployed copy.
+The check reads the hook command from [`dot_config/git/config`](../../../../config) and sets it through `GIT_CONFIG_*` variables, with `GIT_CONFIG_GLOBAL=/dev/null`. `HOME` is a temporary folder that links to this hook folder, so the check runs this source and not the deployed copy.
 
 Each case builds a throwaway git repo in a temporary folder and runs a real `git commit`. Then it checks whether the commit blocked, and for some cases the block message on stderr.
 

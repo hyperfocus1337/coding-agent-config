@@ -2,7 +2,7 @@
  * Git pre-commit hook: scans staged content and newly added binary blobs.
  * A block exits 1; warnings go to stderr without blocking. Git supplies the
  * worktree root and GIT_INDEX_FILE, including for commits that stage files.
- * Design notes: docs/implementation.md. Run: node main.ts.
+ * Design notes: docs/internals/implementation.md. Run: node main.ts.
  */
 
 import { spawn } from "node:child_process";

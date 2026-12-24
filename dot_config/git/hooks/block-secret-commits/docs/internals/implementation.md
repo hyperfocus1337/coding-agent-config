@@ -1,12 +1,24 @@
 # Implementation notes
 
-[`main.ts`](../main.ts) holds both scans and the git entry point. This file gives the reasons for the scanner design. The [README](../README.md) covers execution, overrides, and failure behavior; [research.md](research.md) records measurements and rejected alternatives.
+[`main.ts`](../../main.ts) holds both scans and the git entry point. This file gives the reasons for the scanner design. [Architecture](architecture.md) covers execution, and the [usage pages](../README.md#usage) cover overrides and failure behavior; [research.md](research.md) records measurements and rejected alternatives.
+
+## Why a git hook
+
+Before, the hook was an agent hook that read the shell command before it ran. It had these gaps, which a `pre-commit` hook does not have:
+
+- **One call that stages and commits.** In `git add .env && git commit -m x`, the hook scanned the index before `git add` ran, so it did not see the secret.
+- **`git commit -a` and `git commit <path>`.** The hook had to parse the flags from the command and scan the working tree. It missed a flag after the message, as in `git commit -m wip -a`, and did not handle `git commit <path>`.
+- **Commits from a script, a `just` recipe, or a git alias.** The hook saw only the outer command.
+- **Cost.** Claude Code and Codex started Node on each shell call, about 25 ms, also when the call did not commit.
+- **Four agents, three adapters.** Claude Code, Codex, pi, and omp each loaded the hook in their own way.
+
+The git hook also scans your own commits. A secret in your commit does the same damage as one in an agent's commit.
 
 ## Git contract
 
 Git supplies the worktree root and `GIT_INDEX_FILE`, including the temporary index used by `git commit -a`, `git commit <path>`, and `git commit --only`. The hook needs no command parser, repository discovery, agent adapter, or working-tree scan. Each child inherits that index selection.
 
-Git blocks on any nonzero hook exit, so Node errors already block. The command in `dot_config/git/config` adds a specific message when Node is missing. Before the migration, agent hooks needed a wrapper to translate unexpected exit codes into a block. The migration reasons are in [Why a git hook](../README.md#why-a-git-hook).
+Git blocks on any nonzero hook exit, so Node errors already block. The command in `dot_config/git/config` adds a specific message when Node is missing. Before the migration, agent hooks needed a wrapper to translate unexpected exit codes into a block. The migration reasons are in [Why a git hook](#why-a-git-hook).
 
 ## Allowlist overrides
 
@@ -62,7 +74,7 @@ betterleaks has no XDG config lookup ([verified](research.md#where-betterleaks-l
 
 ### Precedence
 
-The hook asks `betterleaks config path` whether `--config` or an environment variable selects a config. When the answer is `default`, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else the shipped config. The betterleaks installed before 2026-11-06 loaded a config from the target path by itself. 1.10.0 does that only with `--unsafe-auto-load-config`, and the binary scan has a temporary folder as its target, so the hook looks for the repo config itself and both scans use it. Environment and repository configs lose the shipped name rules unless they extend this file, see [Per-repo configs](../README.md#per-repo-configs).
+The hook asks `betterleaks config path` whether `--config` or an environment variable selects a config. When the answer is `default`, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else the shipped config. The betterleaks installed before 2026-11-06 loaded a config from the target path by itself. 1.10.0 does that only with `--unsafe-auto-load-config`, and the binary scan has a temporary folder as its target, so the hook looks for the repo config itself and both scans use it. Environment and repository configs lose the shipped name rules unless they extend this file, see [Per-repo configs](../usage/settings.md#per-repo-configs).
 
 ### Rule dialect
 
