@@ -1410,13 +1410,11 @@ await check("omp eval and ast_edit apply: a git snapshot around the call", async
   await call("eval", { language: "py", code: "x" }, () =>
     fs.writeFileSync(path.join(pr, "eval.txt"), "e\n"),
   );
-  await call("write", { path: "xd://resolve" }, () =>
-    fs.writeFileSync(path.join(pr, "f.txt"), "R\n"),
-  );
-  await call("write", { path: "xd://lsp" });
+  // omp 19.6.1 with bash off. With bash on, resolve is the command of a bash call.
+  await call("resolve", { reason: "x" }, () => fs.writeFileSync(path.join(pr, "f.txt"), "R\n"));
   assert.deepEqual(logged("p5", "omp"), [
     `eval\tA\t${pr}\t${pr}/eval.txt\t1`,
-    `write\tM\t${pr}\t${pr}/f.txt\t1`,
+    `resolve\tM\t${pr}\t${pr}/f.txt\t1`,
   ]);
 });
 process.env.HOME = realHome;

@@ -2,19 +2,19 @@
 
 ## Tools and events
 
-| Agent and tool                              | Events                                                            | Files                                                    | Line                                                                             |
-| ------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Claude Code Edit, Write                     | `tool.call`, after `next`                                         | `file_path` of the input                                 | First hunk of `structuredPatch` in the result. A new file has no hunks: line 1   |
-| Claude Code NotebookEdit                    | `tool.call`, after `next`                                         | `notebook_path` of the input                             | First line that differs between `original_file` and `updated_file` of the result |
-| Claude Code Bash                            | `tool.call`, before and after `next`                              | Snapshot difference                                      | First hunk of `git diff-files -p -U0`                                            |
-| Codex Bash                                  | `PreToolUse`, `PostToolUse`, also after a failed command          | Snapshot difference                                      | The same                                                                         |
-| Codex `apply_patch`                         | `PreToolUse`, `PostToolUse`                                       | `*** Add/Update/Delete File`, `Move to`                  | From the snapshot. A new file outside it: 1                                      |
-| pi and omp `bash`                           | `tool_call`, `tool_result`                                        | Snapshot difference                                      | The same as Bash                                                                 |
-| omp `eval`, and a `write` to `xd://resolve` | `tool_call`, `tool_result`                                        | Snapshot difference                                      | The same as Bash                                                                 |
-| pi and omp `edit`                           | `tool_call`, `tool_result`                                        | pi: the input `path`. omp: each file of the tool details | `firstChangedLine` of the details. An omp file it creates: 1                     |
-| pi and omp `write`                          | `tool_call`, `tool_result`                                        | The input `path`                                         | The old file, read at the call, against the file after it                        |
-| Claude Code format after a REPL block       | `PostToolUse` `REPL` command hook, `turn.complete`, `session.end` | Files of the block that changed after their last line    | First hunk of the blob diff                                                      |
-| Each agent                                  | Session start                                                     | None: deletes logs and state after 30 days               | None                                                                             |
+| Agent and tool                        | Events                                                            | Files                                                    | Line                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Claude Code Edit, Write               | `tool.call`, after `next`                                         | `file_path` of the input                                 | First hunk of `structuredPatch` in the result. A new file has no hunks: line 1   |
+| Claude Code NotebookEdit              | `tool.call`, after `next`                                         | `notebook_path` of the input                             | First line that differs between `original_file` and `updated_file` of the result |
+| Claude Code Bash                      | `tool.call`, before and after `next`                              | Snapshot difference                                      | First hunk of `git diff-files -p -U0`                                            |
+| Codex Bash                            | `PreToolUse`, `PostToolUse`, also after a failed command          | Snapshot difference                                      | The same                                                                         |
+| Codex `apply_patch`                   | `PreToolUse`, `PostToolUse`                                       | `*** Add/Update/Delete File`, `Move to`                  | From the snapshot. A new file outside it: 1                                      |
+| pi and omp `bash`                     | `tool_call`, `tool_result`                                        | Snapshot difference                                      | The same as Bash                                                                 |
+| omp `eval` and `resolve`              | `tool_call`, `tool_result`                                        | Snapshot difference                                      | The same as Bash                                                                 |
+| pi and omp `edit`                     | `tool_call`, `tool_result`                                        | pi: the input `path`. omp: each file of the tool details | `firstChangedLine` of the details. An omp file it creates: 1                     |
+| pi and omp `write`                    | `tool_call`, `tool_result`                                        | The input `path`                                         | The old file, read at the call, against the file after it                        |
+| Claude Code format after a REPL block | `PostToolUse` `REPL` command hook, `turn.complete`, `session.end` | Files of the block that changed after their last line    | First hunk of the blob diff                                                      |
+| Each agent                            | Session start                                                     | None: deletes logs and state after 30 days               | None                                                                             |
 
 A snapshot difference is the set of files that differ between the work tree after the call and a git index of the work tree before it, see [Snapshots](../internals/architecture.md#snapshots).
 
@@ -32,7 +32,9 @@ A tool that names its files also logs a file outside every repo and a git-ignore
 
 ## omp edits and other tools
 
-An omp edit can change several files, delete a file, or move one. A delete logs `D`, and a move logs the old path as `D` and the new path as `A`. An omp `ast_edit` changes files only when a `write` to `xd://resolve` applies its preview, and the snapshot of that write logs them.
+An omp edit can change several files, delete a file, or move one. A delete logs `D`, and a move logs the old path as `D` and the new path as `A`.
+
+An omp `ast_edit` changes files only when `resolve` applies its preview. omp runs `resolve` as a command of the `bash` tool, so the snapshot of that Bash call logs the files with the tool `bash`. When `bash` is off, `resolve` is a tool of its own, and its snapshot logs them with the tool `resolve`. This is the behavior of omp 19.1.0 and later.
 
 The hook does not log other tools that write files, for example a tool of another extension.
 

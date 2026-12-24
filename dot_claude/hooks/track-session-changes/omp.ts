@@ -4,10 +4,12 @@
  * omp config, in place of ./pi.ts: the omp edit result names its files
  * differently, and one edit must give one record.
  *
- * bash, eval, and a write to `xd://resolve`: a git snapshot of the repos
- * before and after the call. `eval` runs Python or JavaScript that can write
- * any file. A write to `xd://resolve` applies an `ast_edit` preview, and the
- * preview itself changes no file (omp 18.12.2, src/tools/resolve.ts:245-251).
+ * bash, eval, and resolve: a git snapshot of the repos before and after the
+ * call. `eval` runs Python or JavaScript that can write any file. `resolve`
+ * applies an `ast_edit` preview, and the preview itself changes no file. omp
+ * runs it as a command of the bash tool, and as a tool of its own when bash is
+ * off (omp 19.6.1, src/tools/resolve.ts). Before omp 19.1.0 it was a write to
+ * `xd://resolve`.
  * edit: the files of the tool details, and the files that `path` or `paths`
  * of the input name, read at the call, as the before blobs.
  * write: as in ./pi.ts.
@@ -52,10 +54,7 @@ export function editFiles(details: unknown, input: Record<string, unknown>, cwd:
 
 export const ompTools: Tools = {
   agent: "omp",
-  snapshots: (toolName, input) =>
-    toolName === "bash" ||
-    toolName === "eval" ||
-    (toolName === "write" && input.path === "xd://resolve"),
+  snapshots: (toolName) => toolName === "bash" || toolName === "eval" || toolName === "resolve",
   // A hashline edit of one file sets `path` and `paths`, of more files only
   // `paths` (src/extensibility/tool-event-input.ts:70-91).
   named: ({ path, paths }) => [

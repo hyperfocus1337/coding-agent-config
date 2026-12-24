@@ -254,7 +254,7 @@ The log directory needs the agent name, which `Tools` gives. `omp.ts` reads the 
 
 | Tool    | Line                                                                                                                                                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bash`  | `beginCall` at `tool_call` and `endCall` at `tool_result`, as for a Claude Code Bash call. omp does the same for `eval`, and for a `write` to `xd://resolve`, which applies an `ast_edit` preview                        |
+| `bash`  | `beginCall` at `tool_call` and `endCall` at `tool_result`, as for a Claude Code Bash call. omp does the same for `eval`, and for `resolve`, which applies an `ast_edit` preview when `bash` is off                       |
 | `edit`  | `firstChangedLine` of the details. pi has no path in the details, so the input `path` resolves against `ctx.cwd`, with `toolPath`: Unicode spaces as spaces, `@` stripped, `~` expanded, and a `file://` URL as its path |
 | `write` | `tool_call` reads the old file into memory. `tool_result` reads the new file, and `changedLine` of `core.ts` gives the first line that differs                                                                           |
 
