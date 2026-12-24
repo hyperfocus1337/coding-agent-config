@@ -1,5 +1,5 @@
 /**
- * The process function of ./core.ts under Node, for pi.ts.
+ * The process function of ./core.ts under Node, for pi.ts and freehand.ts.
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -38,7 +38,8 @@ export function nodeIo(cwd: string, bin = DCG): Io {
         try {
           child = spawn(bin, ["hook"], {
             cwd,
-            env: { ...process.env, DCG_NO_SELF_HEAL: "1" },
+            // Without DCG_FAIL_CLOSED, dcg allows a payload over its size limit.
+            env: { ...process.env, DCG_NO_SELF_HEAL: "1", DCG_FAIL_CLOSED: "1" },
             stdio: ["pipe", "pipe", "ignore"],
             timeout: 5000,
             killSignal: "SIGKILL",

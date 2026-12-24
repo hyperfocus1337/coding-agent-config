@@ -12,7 +12,7 @@ The command has three scopes:
 
 A repository key wins over a global key. A hook does nothing when a scope turns it off. Each of the 5 hooks reads the variable and the git config on each run. File hooks read the git config in the repository of each file, with `git config --type=bool --get`, so a session can edit files in more than one repository.
 
-`block-destructive-commands` reads it in the hook process directory for Claude Code and Codex, and in the session directory for pi and omp. A value that is not a boolean, such as `banana`, keeps the hook on.
+`block-destructive-commands` reads it in the hook process directory for Claude Code and Codex, and in the session directory for pi, omp, and Freehand. A value that is not a boolean, such as `banana`, keeps the hook on.
 
 The session scope changes the variable in the process of the agent itself. Nothing goes to disk, so the change does not reach another session, and chezmoi sees no drift. In Claude Code, `lint-code` and `type-check-code` are command hooks, which Claude Code starts as a new process: each one gets the variable as Claude Code has it when Claude Code starts the hook.
 

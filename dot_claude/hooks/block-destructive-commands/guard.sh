@@ -8,9 +8,10 @@ if [ "$(git config --type=bool --get agent-hook.block-destructive-commands.enabl
   exit 0
 fi
 # Use an internal timeout before the agent's 10 s timeout. Codex can fail open
-# on its own timeout. Node is also used by the other command hooks.
+# on its own timeout. Node is also used by the other command hooks. Without
+# DCG_FAIL_CLOSED, dcg allows a payload that is too large or not JSON.
 # shellcheck disable=SC2016 # The single quotes hold JavaScript, not shell.
-GUARD_CORE="$(dirname "$0")/core.ts" GUARD_ASK="${1:-}" DCG_NO_SELF_HEAL=1 \
+GUARD_CORE="$(dirname "$0")/core.ts" GUARD_ASK="${1:-}" DCG_NO_SELF_HEAL=1 DCG_FAIL_CLOSED=1 \
   node --input-type=module -e '
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -28,8 +29,12 @@ let stdout = run.stdout;
 if (stdout) {
   if (run.status === 0) {
     let parsed, output;
-    try { parsed = JSON.parse(stdout); output = parsed.hookSpecificOutput; }
-    catch {
+    try {
+      parsed = JSON.parse(stdout);
+      output = parsed.hookSpecificOutput;
+      if (typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+      if (output !== undefined && !["allow", "deny", "ask"].includes(output?.permissionDecision)) throw new Error();
+    } catch {
       console.error("Blocked: dcg returned invalid JSON.");
       process.exit(2);
     }

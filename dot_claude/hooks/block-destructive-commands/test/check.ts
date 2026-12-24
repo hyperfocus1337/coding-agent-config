@@ -127,12 +127,12 @@ const script = (name: string, body: string) => {
 };
 const echo = script(
   "echo",
-  `printf '%s|' "$@" "$DCG_NO_SELF_HEAL"; IFS= read -r payload; printf '%s' "$payload"`,
+  `printf '%s|' "$@" "$DCG_NO_SELF_HEAL" "$DCG_FAIL_CLOSED"; IFS= read -r payload; printf '%s' "$payload"`,
 );
 const command = 'git -C "a b" rev-parse --show-toplevel';
 assert.deepEqual(await nodeIo(tmp, echo).dcg(command), {
   exitCode: 0,
-  stdout: "hook|1|" + JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: tmp }),
+  stdout: "hook|1|1|" + JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: tmp }),
 });
 assert.equal(await nodeIo(tmp, join(tmp, "missing")).dcg("ls"), undefined);
 assert.equal(await nodeIo(join(tmp, "missing"), echo).dcg("ls"), undefined);
@@ -168,7 +168,7 @@ const home = join(tmp, "home");
 mkdirSync(join(home, ".local", "bin"), { recursive: true });
 writeFileSync(
   join(home, ".local", "bin", "dcg"),
-  '#!/bin/sh\nprintf "%s|" "$DCG_NO_SELF_HEAL"\ncat\nexit 1\n',
+  '#!/bin/sh\nprintf "%s|" "$DCG_NO_SELF_HEAL" "$DCG_FAIL_CLOSED"\ncat\nexit 1\n',
   { mode: 0o755 },
 );
 const payload = JSON.stringify({ tool_name: "PowerShell", tool_input: { command }, cwd: repo });
@@ -181,7 +181,7 @@ const shell = (off = "") =>
   });
 let result = shell();
 assert.equal(result.status, 2);
-assert.equal(result.stdout, `1|${payload}`);
+assert.equal(result.stdout, `1|1|${payload}`);
 for (const off of ["block-destructive-commands", "lint-code,block-destructive-commands\ttypo"]) {
   result = shell(off);
   assert.equal(result.status, 0);
@@ -213,6 +213,16 @@ for (const code of [0, 1, 2, 3, 127]) {
 }
 writeFileSync(binary, '#!/bin/sh\ncat >/dev/null\nprintf "not json"\n', { mode: 0o755 });
 assert.equal(shell().status, 2, "invalid JSON");
+for (const output of ["null", "[]", "1", '{"hookSpecificOutput":{}}']) {
+  writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${output}'\n`, { mode: 0o755 });
+  assert.equal(shell().status, 2, `invalid response ${output}`);
+}
+// dcg asks when it could not verify a command: guard.sh keeps the ask, core.ts blocks.
+const unverified = '{"hookSpecificOutput":{"permissionDecision":"ask"}}';
+writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${unverified}'\n`, { mode: 0o755 });
+assert.equal(shell().status, 0);
+assert.equal(shell().stdout, unverified, "keep the ask of dcg");
+assert.equal(await check("x", stub(0, unverified)), FAILURE);
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${deny}'\n`, { mode: 0o755 });
 assert.equal(shell().stdout, deny, "keep JSON denials; no code in the reason, no hint");
 writeFileSync(binary, `#!/bin/sh\ncat >/dev/null\nprintf '%s' '${complete}'\n`, { mode: 0o755 });
@@ -349,6 +359,20 @@ if (existsSync(DCG)) {
     await check("git -C /any/repository rev-parse --show-toplevel", nodeIo(tmp)),
     undefined,
   );
+  // dcg allows a payload over its 256 KiB limit unless DCG_FAIL_CLOSED is set.
+  const oversized = `echo ${"a".repeat(300_000)}`;
+  assert.ok(await check(oversized, nodeIo(tmp)), "an oversized command blocks");
+  for (const input of [
+    JSON.stringify({ tool_name: "Bash", tool_input: { command: oversized }, cwd: tmp }),
+    "not json",
+  ]) {
+    const guard = spawnSync("sh", [new URL("../guard.sh", import.meta.url).pathname], {
+      cwd: tmp,
+      input,
+      encoding: "utf8",
+    });
+    assert.match(guard.stdout, /"permissionDecision":"deny"/, "guard.sh blocks an unread payload");
+  }
   process.env.AGENT_HOOKS_DISABLE = "block-destructive-commands";
   assert.equal(await call("bash", { command: "git reset --hard HEAD~1" }), undefined);
   delete process.env.AGENT_HOOKS_DISABLE;

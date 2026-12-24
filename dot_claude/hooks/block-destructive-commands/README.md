@@ -13,9 +13,9 @@ Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructi
 
 ## What you see
 
-The agent gets the reason of dcg first, with the request to look for a safer command. When it runs the same command again, Claude Code and pi ask you to confirm it. The other agents keep the block, and you approve one run with `dcg allow-once <code>`. See [Approve a command](docs/usage/approval.md).
+The agent gets the reason of dcg first, with the request to look for a safer command. When it runs the same command again, Claude Code, pi, and omp ask you to confirm it. The other agents keep the block, and you approve one run with `dcg allow-once <code>`. See [Approve a command](docs/usage/approval.md).
 
-The hook fails closed: when dcg is missing, fails, or takes more than 5 s, the command is blocked. See [Failure behavior](docs/usage/failures.md).
+The hook fails closed: when dcg is missing, fails, or takes more than 5 s, the command is blocked. When dcg runs but cannot verify a command, Claude Code asks you and the other agents block it. See [Failure behavior](docs/usage/failures.md).
 
 ## Turn it off
 

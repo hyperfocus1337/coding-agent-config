@@ -18,10 +18,10 @@ The hooks are in groups by the agent event that starts them. The Event column gi
 
 A hook in this group can block the call.
 
-| Hook                                                                 | Event                                                                             | Summary                                                                                                                                                                                                                                          |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`enforce-cli-tools`](enforce-cli-tools/README.md)                   | Mod `tool.call` (Bash, Monitor); pi `tool_call`; Codex `PreToolUse` (Bash)        | Blocks a banned CLI tool in command position and names the replacement. Table-driven. TypeScript, for Claude Code, pi, omp, and Codex.                                                                                                           |
-| [`block-destructive-commands`](block-destructive-commands/README.md) | `PreToolUse` (Bash, PowerShell, Monitor) in Claude Code and Codex; pi `tool_call` | Blocks a shell command that the [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) binary denies, such as `git reset --hard` or `rm -rf`. chezmoi installs dcg. Claude Code and Codex run the binary, pi and omp run `pi.ts`. |
+| Hook                                                                 | Event                                                                                                                   | Summary                                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`enforce-cli-tools`](enforce-cli-tools/README.md)                   | Mod `tool.call` (Bash, Monitor); pi `tool_call`; Codex `PreToolUse` (Bash)                                              | Blocks a banned CLI tool in command position and names the replacement. Table-driven. TypeScript, for Claude Code, pi, omp, and Codex.                                                                                                                                         |
+| [`block-destructive-commands`](block-destructive-commands/README.md) | `PreToolUse` (Bash, PowerShell, Monitor) in Claude Code; Codex `PreToolUse` (Bash); pi `tool_call`; Freehand `pre_bash` | Blocks a shell command that the [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) binary denies, such as `git reset --hard` or `rm -rf`. mise installs dcg. Claude Code and Codex run `guard.sh`, pi and omp run `pi.ts`, and Freehand runs `freehand.ts`. |
 
 ### After a tool call
 
@@ -73,7 +73,7 @@ A mod on `tool.call` and a pi `tool_result` handler see every result, and so doe
 
 ### Failures and missing tools
 
-**Fail open or fail closed, on purpose.** The advisory formatting hooks swallow failures and exit 0, so a hiccup never blocks a tool call. The lint and type-check hooks exit 2 to surface the error or the block back to Claude. The git guards exit 1, which stops the commit and puts the block message in the output of `git commit`.
+**Fail open or fail closed, on purpose.** The advisory formatting hooks swallow failures and exit 0, so a hiccup never blocks a tool call. The lint and type-check hooks exit 2 to surface the error or the block back to Claude. The git guards exit 1, which stops the commit and puts the block message in the output of `git commit`. `block-destructive-commands` fails closed: a missing or failed dcg blocks the command.
 
 **Self-disable when a tool is missing.** A hook checks for its linter, formatter, or scanner and exits 0 when the tool is absent, so a fresh machine is never blocked on an uninstalled dependency.
 
