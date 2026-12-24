@@ -175,9 +175,10 @@ export async function recordTool(
   const status = result.type === "create" ? "A" : "M";
   const path = resolve(cwd, file);
   // The text before the call: `originalFile`, else a rebuild of the Edit.
+  // A U+FFFD in the file on disk shows that it is not UTF-8, so no text gives its bytes.
   const after = status === "M" ? await io.read(path) : undefined;
   let old: string | undefined;
-  if (after !== undefined) {
+  if (after !== undefined && !after.includes("\u{FFFD}")) {
     const original =
       result.originalFile ??
       (tool === "Edit"

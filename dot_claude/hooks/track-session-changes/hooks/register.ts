@@ -23,9 +23,9 @@ const ok = (done: Promise<{ exitCode: number }>) =>
   );
 
 /**
- * The `Io` of the core over `$`. `$.fs` has no append, copy, link, rename, or
- * remove, so those run a program. Each `$` call is spelled out here, as the
- * engine requires.
+ * The `Io` of the core over `$`. `$.fs` has no append and no link, and has
+ * copy, rename, and remove only since 2.1.333, so those run a program. Each `$`
+ * call is spelled out here, as the engine requires.
  */
 const modIo = ($: EngineInterface): Io => ({
   read: (path) =>
@@ -54,6 +54,12 @@ const modIo = ($: EngineInterface): Io => ({
     $.fs.stat(path, { resolve: true }).then(
       (found) => found.realPath,
       () => undefined,
+    ),
+  // The stat of a link that leads nowhere rejects.
+  kind: (path) =>
+    $.fs.stat(path).then(
+      (found) => (found.isLink ? "link" : found.kind),
+      () => "link",
     ),
   mkdir: async (path) => {
     await ok($.process.run(["mkdir", "-p", path]));

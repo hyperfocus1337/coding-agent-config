@@ -42,7 +42,9 @@ The hook does not log other tools that write files, for example a tool of anothe
 - A Bash snapshot cannot tell which process wrote a file. A file that another process changes during the call is logged as a change of the call. The overlap filter of the `agent-changed-files` package drops such a write when another session logged it with a tool path.
 - A background Bash call (`run_in_background`) returns before the command ends, so the hook misses its later writes.
 - In Claude Code, the mod reads a file through `$.fs`, which refuses a file over 4 MiB, and `$.process.run` keeps 4 MiB of output. So a session log over 4 MiB gives no touched repos, an Edit of a file over 4 MiB gets no before blob, and a patch over 4 MiB gives the paths with an empty line. `command.ts` and `pi.ts` read up to 64 MiB of output.
-- A Codex call that a hook denies leaves a pending file and its index links. A pi or omp call that gets no `tool_result` leaves its index links. The prune deletes them after one day.
+- A Codex call that a hook denies leaves a pending file and its index links. An omp call that gets no `tool_result` leaves its index links. A snapshot that a timeout stops leaves its copy of the index. The prune deletes them after one day.
+- A file whose path holds a tab or a newline gets no line, because these characters separate the fields and the lines of the log.
+- A file that a tool names through a link to a folder in a repo gets the path in that repo, not the path through the link.
 - The paths in an omp log keep the logical working directory, for example `/tmp/x`. pi logs the resolved path, `/private/tmp/x` on macOS.
 - The prune deletes the `objects/` of a session when both its log and its state are gone, so after 30 days of no use.
 - A blob ID is the SHA-1 of git. A repo with SHA-256 object names gets IDs that it does not hold.

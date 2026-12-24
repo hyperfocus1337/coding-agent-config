@@ -37,11 +37,14 @@ The hook stores the blobs of each logged file in `~/.local/state/agent-changes/<
 | A file that the call made    | None                                                                                       | As above         |
 | A file that the call deleted | As above                                                                                   | None             |
 
+The blob of a symbolic link that a shell call made or changed holds the target of the link, as in git.
+
 A before blob is missing in these cases:
 
 - A file with mixed line endings.
+- A file that is not UTF-8, because the text that the hook gets does not hold its bytes.
 - An Edit whose rebuild fails.
 - An omp edit that names its files only inside its patch.
 - An `apply_patch` file outside every snapshot repo.
 
-An after blob is missing for a file that git cannot read.
+An after blob is missing for a file that git cannot read, a file that is gone at the end of the call, a named pipe, and a submodule.

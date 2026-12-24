@@ -504,6 +504,67 @@ await check("Bash: snapshots the repo of a cd in the command, off by the setting
   assert.deepEqual(logged("s9"), []);
 });
 
+await check("a cwd behind a link to a folder in a repo: the top of that repo", () => {
+  const ri = repo("ri", { "a.txt": lines(2) });
+  fs.mkdirSync(path.join(ri, "sub"));
+  const parent = path.join(tmp, "parent");
+  fs.mkdirSync(parent);
+  const inner = path.join(parent, "inner");
+  fs.symlinkSync(path.join(ri, "sub"), inner);
+  // The link hides the path from the folder to the top, so the log names the real path.
+  bash(inner, () => sh(inner, "echo n >n.txt"), { session: "si" });
+  create("si", inner, path.join(inner, "n.txt"));
+  assert.deepEqual(logged("si"), [
+    `Bash\tA\t${ri}\t${ri}/sub/n.txt\t1`,
+    `Write\tA\t${ri}\t${ri}/sub/n.txt\t1`,
+  ]);
+});
+
+await check("a file in .git or in a bare repo has no work tree, so no repo", () => {
+  const rg = repo("rg", {});
+  sh(
+    rg,
+    "git init -q --bare bare.git; mkdir -p .git/hooks; echo x >.git/hooks/h; echo x >bare.git/x",
+  );
+  create("sg", rg, `${rg}/.git/hooks/h`);
+  create("sg", rg, `${rg}/bare.git/x`);
+  assert.deepEqual(logged("sg"), [
+    `Write\tA\t\t${rg}/.git/hooks/h\t1`,
+    `Write\tA\t\t${rg}/bare.git/x\t1`,
+  ]);
+});
+
+await check("a path with a tab or a newline gives no log line, the other files do", () => {
+  const rw = repo("rw", {});
+  bash(
+    rw,
+    () => {
+      for (const name of ["a\tb.txt", "a\nb.txt", "ok.txt"])
+        fs.writeFileSync(path.join(rw, name), "x\n");
+    },
+    { session: "sw" },
+  );
+  assert.deepEqual(logged("sw"), [`Bash\tA\t${rw}\t${rw}/ok.txt\t1`]);
+});
+
+await check("Bash: a path that git cannot add does not stop the snapshot of the repo", () => {
+  const rn = repo("rn", { "a.txt": lines(2), "locked.txt": "l\n" });
+  // A nested repo with no commit, and two files that git cannot read.
+  sh(
+    rn,
+    "git init -q nested; echo s >secret.txt; echo m >>locked.txt; chmod 000 secret.txt locked.txt",
+  );
+  bash(rn, () => sh(rn, "echo z >>a.txt"), { session: "sn" });
+  assert.deepEqual(logged("sn"), [`Bash\tM\t${rn}\t${rn}/a.txt\t3`]);
+  sh(rn, "chmod 644 secret.txt locked.txt");
+});
+
+await check("Bash: a repo path with a colon", () => {
+  const colon = repo("co:lon", { "a.txt": lines(2) });
+  bash(colon, () => sh(colon, "echo z >>a.txt"), { session: "sco" });
+  assert.deepEqual(logged("sco"), [`Bash\tM\t${colon}\t${colon}/a.txt\t3`]);
+});
+
 await check("a session id with a slash writes nothing", () => {
   bash(r1, () => sh(r1, "echo t >>tracked.txt"), { session: "../evil" });
   assert.equal(fs.existsSync(path.join(home, ".local/state/agent-changes/evil.tsv")), false);
@@ -534,6 +595,14 @@ await check("Write outside a repo: the blob through the bare repo", () => {
   create("b0", r1, file);
   assert.deepEqual(blobs("b0"), [["", blobId("loose\n")]]);
   assert.equal(blobText(blobId("loose\n"), "b0", r1), "loose\n");
+});
+
+await check("Write outside a repo: a bare repo that an init left half made", () => {
+  // A parallel call sees the folder before its git init has made the repo.
+  fs.mkdirSync(path.join(stateOf("b8"), "blobs.git"), { recursive: true });
+  const file = path.join(tmp, "plain", "w.txt");
+  create("b8", r1, file);
+  assert.deepEqual(blobs("b8"), [["", blobId("loose\n")]]);
 });
 
 /** The end of a REPL block that ran `ms` long, as the PostToolUse REPL command hook sees it. */
@@ -604,6 +673,43 @@ await check("Bash: a file git cannot read keeps the blobs of the others", () => 
   fs.chmodSync(path.join(ru, "a.txt"), 0o644);
 });
 
+/** Opens `pipe` for a write and closes it, so that a process that waits to read it ends. */
+const freePipe = (pipe: string) => {
+  try {
+    fs.closeSync(fs.openSync(pipe, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK));
+  } catch {
+    // No process waits for it.
+  }
+};
+
+await check("Bash: a new link gives the blob of git, and a named pipe does not hang", () => {
+  const rl = repo("rl", { "was.txt": "w\n", "to-link.txt": "t\n" });
+  const base = { session_id: "b11", tool_use_id: "l1", tool_name: "Bash", cwd: rl };
+  fire({ ...base, hook_event_name: "PreToolUse" });
+  sh(
+    rl,
+    "mkdir dir; mkfifo ../pipe; ln -s ../pipe to-pipe; ln -s dir to-dir; ln -s none to-none; rm to-link.txt; ln -s was.txt to-link.txt; rm was.txt; mkfifo was.txt",
+  );
+  const ran = spawnSync("node", [hook, "claude"], {
+    input: JSON.stringify({ ...base, hook_event_name: "PostToolUse" }),
+    env: { ...process.env, HOME: home },
+    timeout: 10_000,
+    killSignal: "SIGKILL",
+  });
+  for (const pipe of ["../pipe", "was.txt"]) freePipe(path.join(rl, pipe));
+  assert.equal(ran.signal, null, "the hook hangs");
+  const after = new Map(
+    rows("b11").map((line) => {
+      const fields = line.split("\t");
+      return [path.basename(fields[5]!), fields[8]];
+    }),
+  );
+  assert.equal(after.get("to-pipe"), blobId("../pipe"));
+  assert.equal(after.get("to-dir"), blobId("dir"));
+  assert.equal(after.get("to-none"), blobId("none"));
+  assert.equal(after.get("to-link.txt"), blobId("was.txt"));
+});
+
 const rt = repo("rt", { "e.txt": "a\nb\n" });
 const edit = (session: string, file: string, response: object) =>
   post(session, "Edit", rt, { file_path: file }, { filePath: file, ...response });
@@ -615,6 +721,20 @@ await check("Edit: before from originalFile, after from the file on disk", () =>
   edit("b2", file, { originalFile: "a\nb\n", structuredPatch: patch });
   assert.deepEqual(blobs("b2"), [[blobId("a\nb\n"), blobId("a\nB\n")]]);
   assert.equal(blobText(blobId("a\nB\n"), "b2", rt), "a\nB\n");
+});
+
+await check("Edit: a file that is not UTF-8 gets no before blob, not a wrong one", () => {
+  const file = path.join(rt, "latin.txt");
+  const patch = [hunk(1, 1, [" a", "-b", "+B"])];
+  fs.writeFileSync(file, Buffer.from("\xe9\nB\n", "latin1"));
+  edit("b10", file, { originalFile: "\u{FFFD}\nb\n", structuredPatch: patch });
+  // originalFile of a UTF-16 file is clean text, but not the bytes of the file.
+  fs.writeFileSync(file, Buffer.from("\u{FEFF}a\nB\n", "utf16le"));
+  edit("b10", file, { originalFile: "a\nb\n", structuredPatch: patch });
+  assert.deepEqual(
+    blobs("b10").map(([before]) => before),
+    ["", ""],
+  );
 });
 
 await check("Edit: no originalFile, so a rebuild from oldString and newString", () => {
@@ -735,6 +855,17 @@ await check("the prune deletes a call index by the time in its name", async () =
   assert.equal(fs.existsSync(lost), false);
 });
 
+await check("the prune deletes the index copy of a snapshot that a timeout stopped", async () => {
+  const index = path.join(stateOf("s1"), "index");
+  const kept = fs.readdirSync(index);
+  const stopped = `${kept[0]}.00000000-0000-0000-0000-000000000000.${Date.now()}`;
+  for (const name of [stopped, `${stopped}.lock`]) fs.writeFileSync(path.join(index, name), "");
+  await prune(nodeIo(), home, Date.now() + 12 * 3600 * 1000);
+  assert.equal(fs.readdirSync(index).length, kept.length + 2);
+  await prune(nodeIo(), home, Date.now() + 2 * 24 * 3600 * 1000);
+  assert.deepEqual(fs.readdirSync(index), kept);
+});
+
 // ── The mod, with a stub $ over the real files ────────────────────────────────
 
 type Hook = (...args: unknown[]) => Promise<unknown>;
@@ -760,7 +891,7 @@ const stub$ = (session: string, cwd: string) => ({
         kind: found.isFile() ? "file" : "dir",
         size: found.size,
         mtimeMs: found.mtimeMs,
-        isLink: false,
+        isLink: fs.lstatSync(file).isSymbolicLink(),
         realPath: options?.resolve ? fs.realpathSync(file) : undefined,
       };
     },
@@ -846,6 +977,18 @@ await check("mod Bash: snapshots the repo of a cd in the command", async () => {
     return { result: {}, text: "" };
   });
   assert.deepEqual(logged("mcd"), [cdRow("Bash")]);
+});
+
+await check("mod Bash: a new link gives the blob of git, also when it leads nowhere", async () => {
+  const rk = repo("rk", { "a.txt": "a\n" });
+  await modCall("mlk", rk, { tool: "Bash", command: "x" }, async () => {
+    sh(rk, "ln -s a.txt b-link; ln -s none c-link");
+    return { result: {}, text: "" };
+  });
+  assert.deepEqual(blobs("mlk"), [
+    ["", blobId("a.txt")],
+    ["", blobId("none")],
+  ]);
 });
 
 await check("mod Bash: a denied call logs nothing and keeps no link", async () => {
@@ -997,6 +1140,12 @@ await check("omp edit: one file, many files, create, delete, move", () => {
   );
 });
 
+await check("pi paths: Unicode spaces and file URLs, as pi resolves them", () => {
+  const at = (file: string) => piTools.edited({}, { path: file }, "/w")[0]?.path;
+  assert.equal(at("a\u{A0}b.txt"), "/w/a b.txt");
+  assert.equal(at("file:///x/a%20b.txt"), "/x/a b.txt");
+});
+
 // pi.ts reads the home folder of the process, so it gets the scratch HOME.
 const realHome = process.env.HOME;
 process.env.HOME = home;
@@ -1062,6 +1211,37 @@ await check(
     ]);
   },
 );
+
+await check("pi: a call with no tool_result keeps no snapshot", async () => {
+  const handlers = new Map<string, Handler>();
+  extension({
+    on: (name: string, handler: Handler) => handlers.set(name, handler),
+  } as never);
+  const ctx = { cwd: pr, sessionManager: { getSessionId: () => "p10" } };
+  const call = { toolName: "bash", toolCallId: "blocked" };
+  await handlers.get("tool_call")?.({ ...call, input: { command: "x" } }, ctx);
+  const calls = path.join(stateOf("p10", "pi"), "calls");
+  assert.equal(fs.readdirSync(calls).length, 1);
+  await handlers.get("tool_execution_end")?.({ ...call, isError: true }, ctx);
+  assert.deepEqual(fs.readdirSync(calls), []);
+});
+
+await check("pi edit: a file that is gone at the end keeps its before blob", async () => {
+  const gone = path.join(pr, "gone.txt");
+  fs.writeFileSync(gone, "g\n");
+  await load("pi", "p12")("edit", { path: "gone.txt" }, () => fs.rmSync(gone));
+  assert.deepEqual(blobs("p12", "pi"), [[blobId("g\n"), ""]]);
+});
+
+await check("pi write: a named pipe does not hang the call", async () => {
+  sh(pr, "mkfifo pipe");
+  const done = load("pi", "p11")("write", { path: "pipe", content: "x" }).then(() => "done");
+  const slow = new Promise((resolve) => setTimeout(resolve, 3000, "the hook hangs"));
+  const first = await Promise.race([done, slow]);
+  freePipe(path.join(pr, "pipe"));
+  fs.rmSync(path.join(pr, "pipe"));
+  assert.equal(first, "done");
+});
 
 await check("pi: an isError result that changed the file still logs", async () => {
   // lint-code sets isError on an edit or write that succeeded.

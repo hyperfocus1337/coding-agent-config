@@ -4,14 +4,15 @@ The parts of the hook and how they work together. [`implementation.md`](implemen
 
 ## Adapters
 
-One core, [`core.ts`](../../core.ts), serves four agents through three adapters:
+One core, [`core.ts`](../../core.ts), serves four agents through these adapters:
 
-| Agent       | Adapter                                                                                                                                    | Loaded by                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Claude Code | [`hooks/register.ts`](../../hooks/register.ts): a mod on `tool.call` and `session.start`                                                   | `CLAUDE_CODE_PLUGIN_DIRS` in `dot_claude/modify_private_settings.json.tmpl` |
-| pi          | [`pi.ts`](../../pi.ts): `tool_call`, `tool_result`, and `session_start`                                                                    | `extensions` in `dot_pi/agent/modify_settings.json`                         |
-| omp         | [`omp.ts`](../../omp.ts): the `track` of `pi.ts` with the omp tools, which adds a git snapshot around `eval` and a write to `xd://resolve` | `extensions` in `dot_omp/private_agent/private_config.yml`                  |
-| Codex       | [`command.ts`](../../command.ts): a command hook, `node command.ts codex`                                                                  | `dot_codex/modify_hooks.json`                                               |
+| Agent       | Adapter                                                                                                                                    | Loaded by                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Claude Code | [`hooks/register.ts`](../../hooks/register.ts): a mod on `tool.call`, `session.start`, `turn.complete`, and `session.end`                  | `CLAUDE_CODE_PLUGIN_DIRS` in `dot_claude/modify_private_settings.json.tmpl`        |
+| pi          | [`pi.ts`](../../pi.ts): `tool_call`, `tool_result`, `tool_execution_end`, and `session_start`                                              | `extensions` in `dot_pi/agent/modify_settings.json`                                |
+| omp         | [`omp.ts`](../../omp.ts): the `track` of `pi.ts` with the omp tools, which adds a git snapshot around `eval` and a write to `xd://resolve` | `extensions` in `dot_omp/private_agent/private_config.yml`                         |
+| Claude Code | [`command.ts`](../../command.ts): a command hook on `PostToolUse` and `PostToolUseFailure` of `REPL`, `node command.ts claude`             | `dot_claude/modify_private_settings.json.tmpl`, after `format-code` in one command |
+| Codex       | [`command.ts`](../../command.ts): a command hook, `node command.ts codex`                                                                  | `dot_codex/modify_hooks.json`                                                      |
 
 `core.ts` knows no agent. The file of each agent turns its tool payloads into changes for the core: [`claude.ts`](../../claude.ts) for the Edit, Write, and NotebookEdit results of Claude Code, [`codex.ts`](../../codex.ts) for `apply_patch`, and `pi.ts` and `omp.ts` for pi and omp.
 
@@ -28,6 +29,7 @@ The blobs of a snapshot go to the session `objects/`, see [Blobs](../usage/log.m
 | Path                        | Content                                                                                                                |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `index/<hash>`              | The git index of one repo, named by the SHA-1 of the repo path                                                         |
+| `index/<hash>.<id>.<ms>`    | The copy that a running snapshot works on, made at time `<ms>`                                                         |
 | `repos.json`                | The repo of each directory that a call looked up, null outside every repo                                              |
 | `calls/<id>.<n>.<ms>.index` | A link to the index of repo n at the start of the call, made at time `<ms>`, removed at the end of the call            |
 | `pending/<id>`              | Codex only: the start time and the repo records from `PreToolUse`, removed at the end of the call                      |
@@ -48,6 +50,6 @@ For how a snapshot works and how the line comes from the diff, see [docs/interna
 | `hooks/hooks.json`, `dot_claude-plugin/plugin.json` | Yes, the second as `.claude-plugin/plugin.json`      | Module list and plugin manifest                                                                                                             |
 | `pi.ts`                                             | Yes                                                  | The pi extension, and the `track` that `omp.ts` runs                                                                                        |
 | `omp.ts`                                            | Yes                                                  | The omp extension, in place of `pi.ts`                                                                                                      |
-| `command.ts`                                        | Yes                                                  | Codex command hook                                                                                                                          |
+| `command.ts`                                        | Yes                                                  | Command hook of Codex, and of Claude Code at the end of a `REPL` block                                                                      |
 | `io.ts`                                             | Yes                                                  | The `Io` under Node, for `pi.ts` and `command.ts`                                                                                           |
 | `README.md`, `docs/`, `test/`                       | No                                                   | Kept in the repo by `.chezmoiignore`                                                                                                        |

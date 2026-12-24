@@ -38,12 +38,14 @@ Some lines in `tools.md` name things Codex does not have: the Grep and Glob tool
 
 Codex sends Claude's hook payload with Claude's tool name `Bash`, so the scripts run unchanged. `hooks.json` has the same entries as the `hooks` block in [`dot_claude/modify_private_settings.json.tmpl`](../../dot_claude/modify_private_settings.json.tmpl):
 
-| Event         | Matcher       | Hooks                                                                                   |
-| ------------- | ------------- | --------------------------------------------------------------------------------------- |
-| `PreToolUse`  | `Bash`        | dcg, `enforce-cli-tools`                                                                |
-| `PostToolUse` | `Bash`        | `format-code`, and `track-session-changes` then `lint-prose` in one entry               |
-| `PostToolUse` | `apply_patch` | the same three and `lint-prose`, through `apply-patch.ts`                               |
-| `Stop`        |               | `lint-code`, `type-check-code`; Codex sends `stop_hook_active`, so the loop guard works |
+| Event          | Matcher       | Hooks                                                                                   |
+| -------------- | ------------- | --------------------------------------------------------------------------------------- |
+| `SessionStart` |               | the check for `node`, `track-session-changes`                                           |
+| `PreToolUse`   | `Bash`        | dcg, `enforce-cli-tools`, `track-session-changes`                                       |
+| `PreToolUse`   | `apply_patch` | `track-session-changes`                                                                 |
+| `PostToolUse`  | `Bash`        | `format-code`, and `track-session-changes` then `lint-prose` in one entry               |
+| `PostToolUse`  | `apply_patch` | `format-code` and `lint-prose` through `apply-patch.ts`, and `track-session-changes`    |
+| `Stop`         |               | `lint-code`, `type-check-code`; Codex sends `stop_hook_active`, so the loop guard works |
 
 Codex also has hooks that Claude Code does not need. They run [`hooks/agent-state.sh`](../../dot_codex/hooks/agent-state.sh), which publishes the state of the session for the coding-agent-sandbox launcher, as the Pi extension [`agent-state`](../../dot_pi/agent/extensions/agent-state/README.md) does. The launcher holds the Mac awake while Codex works, and keeps the session id for a reopened Herdr tab. Claude Code needs no hook, because the launcher reads its `~/.claude/sessions/<pid>.json`. Outside the launcher, the script does nothing.
 

@@ -17,4 +17,4 @@ The counts come from 2419 Bash commands of Claude Code sessions on the host, fro
 
 The parse splits words, and it is not a shell parser. A word with a `$` other than `$HOME`, a backtick, or `://` is skipped. A glob counts up to its first `*`, `?`, `[`, or `{`. A quote inside a word splits the word, and the text of a heredoc counts as commands.
 
-The hook does not read `AGENT_HOOKS_DISABLE`. To turn it off for one agent, remove its entry from the file in the "Loaded by" column of the [adapter table](../internals/architecture.md#adapters).
+The hook does not read `AGENT_HOOKS_DISABLE`. To turn it off for one agent, remove its entries from the files in the "Loaded by" column of the [adapter table](../internals/architecture.md#adapters).

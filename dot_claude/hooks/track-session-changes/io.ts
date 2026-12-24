@@ -8,6 +8,7 @@ import {
   appendFile,
   copyFile,
   link,
+  lstat,
   mkdir,
   readFile,
   readdir,
@@ -32,7 +33,14 @@ const ok = (done: Promise<unknown>) =>
 
 export function nodeIo(): Io {
   return {
-    read: (path) => readFile(path, "utf8").catch(() => undefined),
+    // A read of a named pipe waits for a writer, so only a regular file counts.
+    read: async (path) => {
+      try {
+        return (await stat(path)).isFile() ? await readFile(path, "utf8") : undefined;
+      } catch {
+        return undefined;
+      }
+    },
     write: async (path, text) => {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, text);
@@ -49,6 +57,15 @@ export function nodeIo(): Io {
       ),
     list: (dir) => readdir(dir).catch(() => []),
     realpath: (path) => realpath(path).catch(() => undefined),
+    kind: (path) =>
+      lstat(path).then(
+        (found) => {
+          if (found.isFile()) return "file";
+          if (found.isDirectory()) return "dir";
+          return found.isSymbolicLink() ? "link" : "other";
+        },
+        () => "other",
+      ),
     mkdir: async (path) => {
       await mkdir(path, { recursive: true }).catch(() => undefined);
     },

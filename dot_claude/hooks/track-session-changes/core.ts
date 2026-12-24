@@ -52,7 +52,7 @@ export interface Change {
  * that fails returns undefined, false, or [] instead of throwing.
  */
 export interface Io {
-  /** The text of a file; undefined when it cannot be read. */
+  /** The text of a regular file; undefined when it cannot be read. */
   read(path: string): Promise<string | undefined>;
   /** Writes a whole file, and makes its folders. */
   write(path: string, text: string): Promise<void>;
@@ -65,6 +65,8 @@ export interface Io {
   list(dir: string): Promise<string[]>;
   /** The path with every link resolved; undefined when missing. */
   realpath(path: string): Promise<string | undefined>;
+  /** What a path is itself, not what a link leads to. A missing path can give any value. */
+  kind(path: string): Promise<"file" | "dir" | "link" | "other">;
   /** Makes a folder and its parents. */
   mkdir(path: string): Promise<void>;
   /** Copies a file, with its times: git trusts the stat data of the index. */
@@ -112,6 +114,7 @@ function normalize(path: string): string {
 export const resolve = (dir: string, file: string) =>
   normalize(file.startsWith("/") ? file : `${dir}/${file}`);
 const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 0)) || "/";
+const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 const logRoot = (home: string) => `${home}/.local/state/agent-changes`;
 const stateRoot = (home: string) => `${home}/.cache/track-session-changes`;
@@ -164,8 +167,10 @@ interface Repo {
 /**
  * The repo that holds `dir`, in one git process. A missing `dir` counts from
  * its nearest parent that exists. The top keeps symlinks: `--show-toplevel`
- * would resolve them, and then a Bash path would not match the tool path of
- * the same file.
+ * resolves them, and then a Bash path would not match the tool path of the
+ * same file. Only when a link leads to a folder below the top, no parent of
+ * `dir` is the top, so the resolved one counts. No repo in `.git` or in a bare
+ * repo: git gives no top there.
  */
 async function repoAt(io: Io, dir: string): Promise<Repo | undefined> {
   while (!(await io.exists(dir)) && dirname(dir) !== dir) dir = dirname(dir);
@@ -177,10 +182,13 @@ async function repoAt(io: Io, dir: string): Promise<Repo | undefined> {
     "objects",
     "--git-path",
     "index",
+    "--show-toplevel",
   ]);
-  const [cdup = "", objects, index] = out?.stdout.split("\n") ?? [];
-  if (!objects || !index) return undefined;
-  return { top: resolve(dir, cdup), objects, index };
+  const [cdup = "", objects, index, toplevel] = out?.stdout.split("\n") ?? [];
+  if (!objects || !index || !toplevel) return undefined;
+  const top = resolve(dir, cdup);
+  const same = cdup === "" || (await io.realpath(top)) === (await io.realpath(toplevel));
+  return { top: same ? top : toplevel, objects, index };
 }
 
 /**
@@ -237,10 +245,13 @@ async function cachedRepos(
 /**
  * The environment that points git at the session object directory. The repo
  * objects stay readable as an alternate, and new objects go to the session.
+ * The alternates are a list with colons, so a path with a colon needs quotes.
  */
 const objectEnv = (objects: string, repo: Repo) => ({
   GIT_OBJECT_DIRECTORY: objects,
-  GIT_ALTERNATE_OBJECT_DIRECTORIES: repo.objects,
+  GIT_ALTERNATE_OBJECT_DIRECTORIES: repo.objects.includes(":")
+    ? `"${repo.objects.replace(/[\\"]/g, "\\$&")}"`
+    : repo.objects,
 });
 
 // ── Blobs ─────────────────────────────────────────────────────────────────────
@@ -251,7 +262,8 @@ const objectEnv = (objects: string, repo: Repo) => ({
  * then `file` on disk. In a repo, git applies the filters of the attributes
  * to both, as `git add` does. Outside a repo, git writes no object, so a bare
  * repo in the session state takes the write, with no filters. An ID is
- * undefined when git fails.
+ * undefined when git fails: git prints the ID of `old` before it stops at a
+ * `file` that is gone.
  */
 async function storeBlobs(
   io: Io,
@@ -271,7 +283,8 @@ async function storeBlobs(
     env = objectEnv(objects, repo);
   } else {
     const bare = `${state}/blobs.git`;
-    if (!(await io.exists(bare)))
+    // git init makes HEAD last of what git needs, and a parallel call can run it now.
+    if (!(await io.exists(`${bare}/HEAD`)))
       await io.run(["git", "init", "-q", "--bare", "--template=", bare]);
     argv = ["git", `--git-dir=${bare}`, "hash-object", "-w", "--no-filters"];
     env = { GIT_OBJECT_DIRECTORY: objects };
@@ -279,11 +292,8 @@ async function storeBlobs(
   if (old !== undefined) argv.push("--stdin");
   if (after) argv.push(file);
   const ran = await io.run(argv, { env, stdin: old ?? "" });
-  if (ran?.exitCode !== 0) return {};
-  const ids = ran.stdout.split("\n");
-  return old === undefined
-    ? { after: ids[0] }
-    : { before: ids[0], after: after ? ids[1] : undefined };
+  const ids = ran?.stdout.split("\n").filter(Boolean) ?? [];
+  return old === undefined ? { after: ids[0] } : { before: ids[0], after: ids[1] };
 }
 
 /**
@@ -316,6 +326,30 @@ async function storeFiles(
   return ids;
 }
 
+/**
+ * Writes the target texts of symbolic links as blobs, as `git add` does, and
+ * maps each path to its ID. It adds the links to the index in `env`, which no
+ * step reads after it.
+ */
+async function storeLinks(
+  io: Io,
+  top: string,
+  env: Record<string, string>,
+  links: string[],
+): Promise<Map<string, string>> {
+  const ids = new Map<string, string>();
+  if (!links.length) return ids;
+  const update = ["git", "-C", top, "update-index", "--add", "--remove", "-z", "--stdin"];
+  await io.run(update, { env, stdin: links.map((link) => `${link}\0`).join("") });
+  const args = ["--literal-pathspecs", "ls-files", "-s", "-z", "--", ...links];
+  for (const entry of (await git(io, top, args, env))?.stdout.split("\0") ?? []) {
+    // `120000 <id> 0\t<path>`, where 120000 is the mode of a link.
+    const [, id = "", file = ""] = /^120000 (\S+) 0\t(.*)$/s.exec(entry) ?? [];
+    if (id) ids.set(resolve(top, file), id);
+  }
+  return ids;
+}
+
 const COMMIT = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
 /**
@@ -343,33 +377,54 @@ async function headOf(io: Io, repo: Repo): Promise<string | undefined> {
   return COMMIT.test(id) ? id : undefined;
 }
 
+/** The entries of `git status` for the work tree of `repo` against an index. */
+async function statusOf(io: Io, repo: Repo, env: Record<string, string>) {
+  const args = "--no-optional-locks status --porcelain=v2 -z --untracked-files=all --no-renames";
+  const status = await git(io, repo.top, [...args.split(" "), "--ignore-submodules=dirty"], env);
+  const entries = status?.stdout.split("\0") ?? [];
+  // The last entry of a cut output can be cut too.
+  if (status?.truncated) entries.pop();
+  return entries;
+}
+
 /**
  * Brings the session index of the repo up to date with the work tree, and
  * links it to `link`, the index of one call. Each session keeps one index per
  * repo, so `git add -A` hashes only the files whose stat changed since the
  * last call. It stores their blobs, so the end of the call can diff them.
+ * Gives the status entries of the paths that git cannot add, such as a file
+ * that it cannot read, or undefined when the snapshot failed.
  */
-async function snapshot(io: Io, where: Where, repo: Repo, link: string): Promise<boolean> {
+async function snapshot(
+  io: Io,
+  where: Where,
+  repo: Repo,
+  link: string,
+): Promise<string[] | undefined> {
   const state = stateDir(where);
   const objects = objectsDir(where);
   const index = `${state}/index/${await sha1(repo.top)}`;
   await ensureDir(io, `${state}/index`);
   await ensureDir(io, objects);
   // Parallel calls share the index, so work on a copy and rename it back.
-  const tmp = `${index}.${crypto.randomUUID()}`;
+  // The name holds its time for the prune: a timeout can stop the hook here.
+  const tmp = `${index}.${crypto.randomUUID()}.${Date.now()}`;
   let renamed = false;
   try {
     const from = (await io.exists(index)) ? index : repo.index;
-    if ((await io.exists(from)) && !(await io.copy(from, tmp))) return false;
+    if ((await io.exists(from)) && !(await io.copy(from, tmp))) return undefined;
     const env = { ...objectEnv(objects, repo), GIT_INDEX_FILE: tmp };
-    if (!(await git(io, repo.top, ["add", "-A"], env))) return false;
+    // Exit 1: git added all but the paths that it cannot add.
+    const added = await io.run(["git", "-C", repo.top, "add", "-A", "--ignore-errors"], { env });
+    if (added?.exitCode !== 0 && added?.exitCode !== 1) return undefined;
+    const skipped = added.exitCode === 1 ? await statusOf(io, repo, env) : [];
     // A repo with no file has no index, and git reads a missing link as empty.
-    if (!(await io.exists(tmp))) return true;
+    if (!(await io.exists(tmp))) return skipped;
     // git replaces the index file on each write, so the link keeps this one.
     await ensureDir(io, dirname(link));
-    if (!(await io.link(tmp, link)) && !(await io.copy(tmp, link))) return false;
+    if (!(await io.link(tmp, link)) && !(await io.copy(tmp, link))) return undefined;
     renamed = await io.rename(tmp, index);
-    return true;
+    return skipped;
   } finally {
     if (!renamed) await io.remove(tmp);
   }
@@ -449,35 +504,67 @@ async function newFolders(
 }
 
 /**
+ * The first changed line of each tracked file that differs from the index in
+ * `env`, or only of `paths`. The patch only adds the lines: when it fails or is
+ * cut, the result is empty, and the paths still count.
+ */
+async function patchLines(
+  io: Io,
+  top: string,
+  env: Record<string, string>,
+  paths?: string[],
+): Promise<Map<string, number | undefined>> {
+  const lines = new Map<string, number | undefined>();
+  const patch = await git(
+    io,
+    top,
+    [
+      "--literal-pathspecs",
+      "-c",
+      "core.quotePath=false",
+      "diff-files",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--ignore-submodules=dirty",
+      "--diff-filter=MT",
+      "--src-prefix=a/",
+      "--dst-prefix=b/",
+      "-p",
+      "-U0",
+      ...(paths ? ["--", ...paths] : []),
+    ],
+    env,
+  );
+  if (!patch || patch.truncated) return lines;
+  let file: string | undefined;
+  for (const text of patch.stdout.split("\n")) {
+    if (text.startsWith("diff --git ")) file = resolve(top, headerPath(text));
+    else if (file !== undefined && text.startsWith("@@ ") && !lines.has(file))
+      lines.set(file, hunkLine(text));
+  }
+  return lines;
+}
+
+/**
  * The files that differ between the index of a call and the work tree, with
  * the first changed line and the blobs of each. `git status` gives the paths
  * and the before blobs in one process, one `hash-object` writes the after
- * blobs, and a patch runs only when a tracked file changed.
+ * blobs, and a patch runs only when a tracked file changed. `skipped` holds the
+ * entries that differed before the call too.
  */
-async function diffCall(io: Io, where: Where, repo: Repo, link: string): Promise<Change[]> {
+async function diffCall(
+  io: Io,
+  where: Where,
+  repo: Repo,
+  link: string,
+  skipped: string[] = [],
+): Promise<Change[]> {
   const { top } = repo;
   const env = {
     ...objectEnv(objectsDir(where), repo),
     GIT_INDEX_FILE: link,
   };
-  const status = await git(
-    io,
-    top,
-    [
-      "--no-optional-locks",
-      "status",
-      "--porcelain=v2",
-      "-z",
-      "--untracked-files=all",
-      "--no-renames",
-      "--ignore-submodules=dirty",
-    ],
-    env,
-  );
-  if (!status) return [];
-  const entries = status.stdout.split("\0");
-  // The last entry of a cut output can be cut too.
-  if (status.truncated) entries.pop();
+  const entries = (await statusOf(io, repo, env)).filter((entry) => !skipped.includes(entry));
   let changes: Change[] = [];
   const add = (status: Change["status"], file: string, before?: string) =>
     changes.push({
@@ -505,58 +592,35 @@ async function diffCall(io: Io, where: Where, repo: Repo, link: string): Promise
     changes = changes.filter((change) => change.status !== "A" || !inFolder(change.path));
     for (const folder of folders) changes.push({ status: "A", path: folder, repo: top });
   }
-  const ids = await storeFiles(
-    io,
-    where,
-    repo,
-    changes
-      .filter((change) => change.status !== "D" && !folders?.includes(change.path))
-      .map(({ path }) => path),
+  // git hash-object follows a link, and waits forever on a named pipe.
+  const kinds = new Map(
+    await Promise.all(
+      changes
+        .filter((change) => change.status !== "D")
+        .map(async ({ path }) => [path, await io.kind(path)] as const),
+    ),
   );
-  for (const change of changes) change.after = ids.get(change.path);
-  if (!changes.some((change) => change.status === "M")) return changes;
-  // The patch only adds the lines. When it fails or is cut, the paths still count.
-  const patch = await git(
-    io,
-    top,
-    [
-      "-c",
-      "core.quotePath=false",
-      "diff-files",
-      "--no-ext-diff",
-      "--no-textconv",
-      "--ignore-submodules=dirty",
-      "--diff-filter=MT",
-      "--src-prefix=a/",
-      "--dst-prefix=b/",
-      "-p",
-      "-U0",
-    ],
-    env,
-  );
-  if (!patch || patch.truncated) return changes;
-  const lines = new Map<string, number | undefined>();
-  let file: string | undefined;
-  for (const text of patch.stdout.split("\n")) {
-    if (text.startsWith("diff --git ")) file = resolve(top, headerPath(text));
-    else if (file !== undefined && text.startsWith("@@ ") && !lines.has(file))
-      lines.set(file, hunkLine(text));
-  }
-  for (const change of changes) if (change.status === "M") change.line = lines.get(change.path);
+  const ofKind = (kind: string) => [...kinds.keys()].filter((path) => kinds.get(path) === kind);
+  const ids = await storeFiles(io, where, repo, ofKind("file"));
+  const modified = changes.filter((change) => change.status === "M");
+  // git stops the patch at a path that it cannot read, so then only the good paths go in it.
+  const good = modified.map(({ path }) => path).filter((path) => kinds.get(path) !== "other");
+  const some = skipped.length > 0 || good.length < modified.length;
+  const lines = good.length ? await patchLines(io, top, env, some ? good : undefined) : undefined;
+  for (const change of modified) change.line = lines?.get(change.path);
+  const links = await storeLinks(io, top, env, ofKind("link"));
+  for (const change of changes) change.after = ids.get(change.path) ?? links.get(change.path);
   return changes;
 }
 
 // ── Log ───────────────────────────────────────────────────────────────────────
 
-/** Appends one line per change to the session log, in one write. */
-async function append(
-  io: Io,
-  where: Where,
-  tool: string,
-  start: Date,
-  end: Date,
-  changes: Change[],
-) {
+/**
+ * Appends one line per change to the session log, in one write. A path with a
+ * tab or a newline would break the fields of the log, so it gets no line.
+ */
+async function append(io: Io, where: Where, tool: string, start: Date, end: Date, all: Change[]) {
+  const changes = all.filter((change) => !/[\t\n]/.test(`${change.repo}${change.path}`));
   if (changes.length === 0) return;
   const repos = await cachedRepos(
     io,
@@ -612,7 +676,8 @@ export function changedLine(before: string, after: string): number | undefined {
 /**
  * Logs the files that a tool named in its input. Such a tool needs no
  * snapshot. The file on disk is the after blob of a change, and its `old` text
- * the before blob.
+ * the before blob, unless a U+FFFD shows that the file was not UTF-8. A path
+ * through a link to a folder in a repo becomes the path in that repo.
  */
 export async function recordFiles(
   io: Io,
@@ -631,8 +696,13 @@ export async function recordFiles(
   for (const change of changes) {
     const repo = repos.get(dirname(change.path));
     change.repo ??= repo?.top ?? "";
+    if (repo && !change.path.startsWith(`${repo.top === "/" ? "" : repo.top}/`)) {
+      const dir = await io.realpath(dirname(change.path));
+      if (dir) change.path = resolve(dir, basename(change.path));
+    }
+    const known = change.status === "A" || change.before !== undefined;
     const blobs = await storeBlobs(io, where, repo, change.path, {
-      old: change.status === "A" || change.before !== undefined ? undefined : change.old,
+      old: known || change.old?.includes("\u{FFFD}") ? undefined : change.old,
       after: change.status !== "D" && change.after === undefined,
     });
     change.after ??= blobs.after;
@@ -709,12 +779,12 @@ export async function reconcile(io: Io, where: Where, since: Date, end = new Dat
 // ── Tools without a path: Bash and apply_patch ────────────────────────────────
 
 /**
- * The snapshots of a running call: its start, and the index link and the
- * commit of HEAD of each repo.
+ * The snapshots of a running call: its start, and the index link, the paths
+ * that git could not add, and the commit of HEAD of each repo.
  */
 export interface Pending {
   start: string;
-  repos: (Repo & { link: string; head?: string })[];
+  repos: (Repo & { link: string; skipped?: string[]; head?: string })[];
 }
 
 /** The variable that sets which folders of a Bash command `commandDirs` gives. */
@@ -811,8 +881,8 @@ export async function beginCall(
   for (const repo of repos.values()) {
     const n = pending.repos.length;
     const link = `${state}/calls/${id}.${n}.${Date.now()}.index`;
-    if (await snapshot(io, where, repo, link))
-      pending.repos.push({ ...repo, link, head: await headOf(io, repo) });
+    const skipped = await snapshot(io, where, repo, link);
+    if (skipped) pending.repos.push({ ...repo, link, skipped, head: await headOf(io, repo) });
   }
   return pending.repos.length ? pending : undefined;
 }
@@ -845,8 +915,8 @@ export async function endCall(
   const start = pending ? new Date(pending.start) : end;
   const changes: Change[] = [];
   const moves: Change[] = [];
-  for (const { link, head, ...repo } of pending?.repos ?? []) {
-    changes.push(...(await diffCall(io, where, repo, link)));
+  for (const { link, skipped, head, ...repo } of pending?.repos ?? []) {
+    changes.push(...(await diffCall(io, where, repo, link, skipped)));
     await io.remove(link);
     // A HEAD that goes away, as in `git checkout --orphan`, is no commit.
     const now = named ? undefined : await headOf(io, repo);
@@ -877,13 +947,13 @@ export const pendingFile = (where: Where, callId: string) =>
 
 /**
  * Deletes the logs and the session state of all agents that were not written
- * for 30 days, and pending calls older than one day. The objects of a session
- * go when both its log and its state are gone. A snapshot renames a file
- * in index/, and command.ts adds and removes one in pending/, so the newest
- * mtime of the session directory and these two is its last use. The index of
- * a call in calls/ is a link that keeps the mtime of the index, so its age is
- * the time in its name. A link with no time in its name is from before the
- * mod, and goes at once.
+ * for 30 days, and the pending calls and the index copies of stopped snapshots
+ * that are older than one day. The objects of a session go when both its log
+ * and its state are gone. A snapshot renames a file in index/, and command.ts
+ * adds and removes one in pending/, so the newest mtime of the session
+ * directory and these two is its last use. The index of a call in calls/ is a
+ * link that keeps the mtime of the index, so its age is the time in its name.
+ * A link with no time in its name is from before the mod, and goes at once.
  */
 export async function prune(io: Io, home: string, now = Date.now()) {
   const logs = logRoot(home);
@@ -912,6 +982,11 @@ export async function prune(io: Io, home: string, now = Date.now()) {
       for (const call of await io.list(`${session}/calls`)) {
         const made = Number(/\.(\d+)\.index$/.exec(call)?.[1] ?? 0);
         if (now - made > KEEP_PENDING) await io.remove(`${session}/calls/${call}`);
+      }
+      // `<hash>.<id>.<ms>` is the copy of a running snapshot, and git can lock it.
+      for (const copy of await io.list(`${session}/index`)) {
+        const made = /\.(\d+)(\.lock)?$/.exec(copy)?.[1];
+        if (made && now - Number(made) > KEEP_PENDING) await io.remove(`${session}/index/${copy}`);
       }
     }
   // containers/ holds the logs of each container, which its own prune keeps.

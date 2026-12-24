@@ -14,12 +14,14 @@
  */
 
 import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   BASH_PATHS,
   beginCall,
   changedLine,
   commandDirs,
+  dropCall,
   endCall,
   prune,
   recordFiles,
@@ -30,9 +32,18 @@ import {
 } from "./core.ts";
 import { nodeIo } from "./io.ts";
 
-/** A tool path as pi resolves it: without a leading @, with ~ expanded, against `cwd`. */
-export const toolPath = (file: string, cwd: string) =>
-  resolve(cwd, file.replace(/^@/, "").replace(/^~(?=\/|$)/, homedir()));
+/**
+ * A tool path as pi resolves it: with each Unicode space as a space, without a
+ * leading @, with ~ expanded, from a file URL, against `cwd` (pi 1.10.0,
+ * dist/utils/paths.js, normalizePath).
+ */
+export const toolPath = (file: string, cwd: string) => {
+  const path = file
+    .replace(/[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu, " ")
+    .replace(/^@/, "")
+    .replace(/^~(?=\/|$)/, homedir());
+  return resolve(cwd, path.startsWith("file://") ? fileURLToPath(path) : path);
+};
 
 /** What differs between pi and omp. ./omp.ts gives the omp side. */
 export interface Tools {
@@ -73,10 +84,16 @@ interface Started {
 }
 
 export default function trackSessionChanges(pi: ExtensionAPI) {
-  track(pi, piTools);
+  const drop = track(pi, piTools);
+  // A blocked or aborted call gets no tool_result, only this event. Not in `track`: it is not
+  // checked that omp sends the tool_result of an aborted call before this event.
+  pi.on("tool_execution_end", (event) => drop(event.toolCallId));
 }
 
-/** Records the changes of each call, as `tools` reads them. */
+/**
+ * Records the changes of each call, as `tools` reads them. The result removes
+ * the snapshots of a call that did not run.
+ */
 export function track(pi: ExtensionAPI, tools: Tools) {
   const io = nodeIo();
   const started = new Map<string, Started>();
@@ -149,4 +166,11 @@ export function track(pi: ExtensionAPI, tools: Tools) {
       }
     }),
   );
+
+  return (id: string) =>
+    guard(async () => {
+      const call = started.get(id);
+      started.delete(id);
+      await dropCall(io, call?.pending);
+    });
 }

@@ -14,7 +14,8 @@ Probes with a scratch settings file and a disposable session showed these payloa
 | Claude Code | `PreToolUse`, `PostToolUse`, `PostToolUseFailure` Bash | `session_id`, `tool_use_id`, `cwd`                                                       |
 | Claude Code | Mod `tool.call`, all four tools                        | `$.session.id()`, `$.session.cwd()` before `next`, `result` of `next` for the file tools |
 | Codex       | `PreToolUse`, `PostToolUse` Bash and `apply_patch`     | `session_id`, `tool_use_id` (`exec-<uuid>`), `cwd`, `tool_input.command`                 |
-| Both        | `SessionStart`                                         | None. The event only starts the prune                                                    |
+| Claude Code | `PostToolUse`, `PostToolUseFailure` REPL               | `session_id`, `duration_ms`                                                              |
+| Codex       | `SessionStart`                                         | None. The event only starts the prune                                                    |
 
 The mod gets the same data as the command hook. On 2026-10-19 (spike 3, Claude Code 2.1.303), the `result` of an Edit and a Write held the same fields and values as `tool_response`, and `$.session.cwd()` before `next` gave the same folder as the `cwd` of `PreToolUse`, also after a `cd`. In a live test, a Bash call of a subagent went to the log of the main session.
 
@@ -62,15 +63,15 @@ The repo field of an Edit, a Write, a NotebookEdit, or a pi or omp write comes f
 
 A Bash call starts 2 git processes per repo when it changes nothing, 3 when it adds a file, and 4 when it modifies a tracked file:
 
-1. The start of the call finds the repos. `rev-parse --show-cdup --path-format=absolute --git-path objects --git-path index` gives the repo top, the object directory, and the repo index in one process. `repos.json` keeps the result per directory, so `rev-parse` runs once per directory per session.
-2. The start of the call runs `git add -A` on a copy of the session index of the repo, links the copy to `calls/<id>.<n>.<ms>.index`, and renames the copy back to the session index.
+1. The start of the call finds the repos. `rev-parse --show-cdup --path-format=absolute --git-path objects --git-path index --show-toplevel` gives the repo top, the object directory, and the repo index in one process. `repos.json` keeps the result per directory, so `rev-parse` runs once per directory per session.
+2. The start of the call runs `git add -A --ignore-errors` on a copy of the session index of the repo, links the copy to `calls/<id>.<n>.<ms>.index`, and renames the copy back to the session index.
 3. The end of the call runs `git --no-optional-locks status --porcelain=v2 -z --untracked-files=all --no-renames --ignore-submodules=dirty` against the link: the work tree column gives `M` and `D`, and an untracked file gives `A`. Over 1,000 `A` files, a second `git status --untracked-files=normal` gives the new folders, and each folder that holds one of the files gets one `A` line in place of its files, with no blob. A nested repo also shows as a new folder there, but none of the files is in it, so it gets no line.
 4. When a file was added or changed, one `git hash-object -w --stdin-paths` writes the after blobs, see [Blobs](#blobs).
 5. Only when a tracked file changed, the end of the call runs `diff-files -p -U0 --diff-filter=MT` against the link for the lines.
 
 ### Repo lookup
 
-The top is `cwd` plus `--show-cdup`, so it keeps symlinks. `--show-toplevel` would resolve them.
+The top is `cwd` plus `--show-cdup`, so it keeps symlinks. `--show-toplevel` resolves them, so it counts only when a link leads to a folder below the top, because no parent of that link is the top. Then the log names the resolved path of each file. An entry of `repos.json` for such a folder never holds, so each call runs `rev-parse` again. In `.git` and in a bare repo, git gives no top, so a file there counts as outside every repo.
 
 An entry of `repos.json` holds while `<top>/.git` exists and no directory between the directory and the top has a `.git`. A directory outside every repo is kept as null, which holds while no directory from it up to `/` has a `.git`, so a later `git init` or clone there counts. Before 2026-10-29 a miss was not kept, and each Bash call ran `rev-parse` again for a working directory outside every repo, 12 to 24 ms on the host. The folders of a Bash command made misses common: `/tmp`, `/dev`, and target directories of chezmoi such as `~/.claude/commands`.
 
@@ -80,15 +81,19 @@ The folders of a Bash command come from `commandDirs`, see [Settings](../usage/s
 
 ### Index and object files
 
-`GIT_OBJECT_DIRECTORY` points at the session `objects/`, and `GIT_ALTERNATE_OBJECT_DIRECTORIES` at the repo objects, so git reads the repo objects and writes new objects only to the session. git does not find a repo when the folder in `GIT_OBJECT_DIRECTORY` does not exist, so the core makes it first.
+`GIT_OBJECT_DIRECTORY` points at the session `objects/`, and `GIT_ALTERNATE_OBJECT_DIRECTORIES` at the repo objects, so git reads the repo objects and writes new objects only to the session. The alternates are a list with colons, so a repo path that has a colon goes in as a quoted string. git does not find a repo when the folder in `GIT_OBJECT_DIRECTORY` does not exist, so the core makes it first.
 
 The first snapshot starts from a copy of the repo index. Each later one starts from the session index, so git rehashes only the files whose stat changed since the last call. Parallel calls share the index, so each snapshot works on a copy and renames it back.
 
 git writes an index to a new file and renames it, so the link keeps the index of the call while a parallel call replaces the session index. The link also keeps the mtime of the index, so its name holds the time it was made, which the prune reads. Before the mod, the prune read the `ctime` of the link, which `$.fs.stat` does not give.
 
-Where a link fails, the hook copies the file and keeps its mtime. `$.fs` has no call for a link, a copy, a rename, a remove, or an append, so the mod runs `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>"$1"'`.
+Where a link fails, the hook copies the file and keeps its mtime. `$.fs` has no call for a link or an append, and has `copy`, `rename`, and `remove` only since Claude Code 2.1.333. The mod supports older versions, so it runs `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>"$1"'`.
 
 git trusts the stat data of an entry only when the entry is older than the index file, so the copy of step 2 gets the mtime of its source too. A copy with a new mtime makes git miss a rewrite of the same size in the same second. On 2026-10-14, 7 runs of 60 random calls gave the same lines with a copy that gets a new mtime and with a copy that keeps the mtime, except one such write: the first copy missed it, and the second logged it.
+
+### Paths that git cannot add
+
+Without `--ignore-errors`, one path that git cannot add stops `git add -A`, and the hook then logged no shell change in that repo. Examples are a file that git cannot read and a nested repo with no commit. With it, git adds the other paths and exits 1. Such a path also differs from the index at the end of the call, so the start keeps its `git status` entry, and the end leaves out each entry that is the same. git also stops `diff-files` at a tracked file that it cannot read, so the patch then names only the other files.
 
 ### Stored blobs
 
@@ -142,15 +147,20 @@ Each log line holds the blob IDs of the file before and after the call, see [REA
 
 `git hash-object -w` writes each blob. Before the mod, the hook wrote most blobs in-process, with `node:crypto` and `node:zlib`, in 0.2 to 3.3 ms against 10 to 14 ms for a git start.
 
-The mod has no zlib, and `$.fs.write` takes text only, so it cannot write a loose object. So the core starts git once for each tool call that names its file, and once per repo at the end of a Bash call:
+The mod has no zlib, and `$.fs.write` takes bytes only since Claude Code 2.1.333, so it cannot write a loose object. So the core starts git once for each tool call that names its file, and once per repo at the end of a Bash call:
 
 | Call                          | git command                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Edit, Write, pi edit or write | `hash-object -w --stdin --path=<file> <file>`: the before text on stdin, then the file on disk                                 |
 | Bash, `apply_patch`           | `hash-object -w --stdin-paths`, with the changed files on stdin                                                                |
+| A symbolic link, after Bash   | `update-index --add --remove -z --stdin` and `ls-files -s` on the index of the call, after the patch                           |
 | A file outside every repo     | `--git-dir=<state>/blobs.git hash-object -w --no-filters`. git writes no object outside a repo, so an empty bare repo takes it |
 
-git stops at the first file that it cannot read and writes no ID for the files after it, so the core starts git again for those files. A path with a newline cannot go through `--stdin-paths`, so it gets no after blob.
+git stops at the first file that it cannot read and writes no ID for the files after it, so the core starts git again for those files. A path with a newline cannot go through `--stdin-paths`, and gets no log line.
+
+`hash-object` follows a link, so it gives the blob of the target file, fails for a link to a folder, and waits forever for a link to a named pipe. So the end of a Bash call looks at the kind of each path: a file goes to `hash-object`, a link goes to `update-index`, and another kind gets no blob.
+
+git makes `blobs.git` in steps, and two parallel calls can need it at the same time. So the core looks for its `HEAD`, not for the folder, and runs `git init` again when it is missing.
 
 ### Git filters
 
@@ -184,7 +194,7 @@ The after blob is the file on disk at the end event. Another writer can change t
 
 The mod must hash the file after the formatter mods write it. The first folder of `CLAUDE_CODE_PLUGIN_DIRS` is the outermost hook, so its code after `next` runs last. A probe on 2026-11-01 (Claude Code 2.1.316) with two `session.start` mods showed this order for `--plugin-dir` and for the variable, in list order and not in name order.
 
-`dot_claude/modify_private_settings.json.tmpl` puts the mod second, after `enforce-cli-tools`, which only denies. Before, it came after `format-oxfmt`, so the log kept the text before oxfmt. When oxfmt changed the lines of a single Edit, such as by padding a Markdown table again, agent-changed-files found no session line on disk and showed the file under "Other changes".
+`dot_claude/modify_private_settings.json.tmpl` puts the mod before `format-code`. `lint-prose`, which reads the log, and `enforce-cli-tools`, which only denies, come before it. Before, it came after `format-oxfmt`, so the log kept the text before oxfmt. When oxfmt changed the lines of a single Edit, such as by padding a Markdown table again, agent-changed-files found no session line on disk and showed the file under "Other changes".
 
 For a NotebookEdit, the file on disk is the after blob and not `updated_file`, because `updated_file` can format the JSON in another way. Then the after blob of a call is equal to the before blob of the next call by another tool, which the package needs to join calls into a run.
 
@@ -236,12 +246,14 @@ The `op` of an omp edit is `create`, `update`, or `delete`. For a move, `path` i
 
 The log directory needs the agent name, which `Tools` gives. `omp.ts` reads the omp edit details with its own `editFiles`, because one edit must give one record, and a second handler cannot change the record of the first. A pi call ID holds `|` and `/`, so `pi.ts` keys its calls in memory by the ID and never uses it as a file name.
 
-| Tool    | Line                                                                                                                                                                                              |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bash`  | `beginCall` at `tool_call` and `endCall` at `tool_result`, as for a Claude Code Bash call. omp does the same for `eval`, and for a `write` to `xd://resolve`, which applies an `ast_edit` preview |
-| `edit`  | `firstChangedLine` of the details. pi has no path in the details, so the input `path` resolves against `ctx.cwd`, with `@` stripped and `~` expanded                                              |
-| `write` | `tool_call` reads the old file into memory. `tool_result` reads the new file, and `changedLine` of `core.ts` gives the first line that differs                                                    |
+| Tool    | Line                                                                                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bash`  | `beginCall` at `tool_call` and `endCall` at `tool_result`, as for a Claude Code Bash call. omp does the same for `eval`, and for a `write` to `xd://resolve`, which applies an `ast_edit` preview                        |
+| `edit`  | `firstChangedLine` of the details. pi has no path in the details, so the input `path` resolves against `ctx.cwd`, with `toolPath`: Unicode spaces as spaces, `@` stripped, `~` expanded, and a `file://` URL as its path |
+| `write` | `tool_call` reads the old file into memory. `tool_result` reads the new file, and `changedLine` of `core.ts` gives the first line that differs                                                                           |
 
 For the before blobs, `tool_call` of an `edit` or a `write` reads each file that `path` or `paths` of the input names into memory, and `recordFiles` stores the text of each changed file as its before blob. The file is raw from disk, so the CRLF rule for `originalFile` does not apply.
+
+In pi, a blocked or aborted call gets no `tool_result`, but it gets `tool_execution_end` (pi 1.10.0, `docs/extensions.md`). So `pi.ts` removes the snapshots of a call that is still open at that event. `omp.ts` does not, because it is not checked that omp sends the `tool_result` of an aborted call first.
 
 The write line reads the file after the result, not the `content` input, because omp can format a file after it writes it. A file that did not exist before gets `A` and line 1.
