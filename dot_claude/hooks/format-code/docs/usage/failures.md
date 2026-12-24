@@ -6,7 +6,7 @@ The hook fails open: it never blocks a call and never marks a result as an error
 - The file does not parse. `terraform fmt`, ruff, and oxfmt exit 2, and shfmt exits 1. oxfmt still formats the other files of its run.
 - The program cannot start, for example because the list of files is too long for one command. The other formatters still run.
 - Emacs cannot save an `.org` file, for example a read-only one. It still aligns the other files of its run.
-- A run takes more than its limit, and the hook stops it. A process that the formatter started can run on. Codex stops `command.ts` after 30 s, the `timeout` of its entry.
+- A run takes more than its limit, and the hook stops it. A process that the formatter started can run on. Codex stops `command.ts` after 30 s, the `timeout` of its entry. For `format-staged-files`, `command.ts` then exits 1, so that the commit does not take a file that is written in part.
 - git fails, for example outside a repository or with no `HEAD`. The sweep then finds no files from that list.
 
 The hook drops the stderr of the formatters, so a parse error does not show as hook output.

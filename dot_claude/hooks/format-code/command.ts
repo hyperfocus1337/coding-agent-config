@@ -4,7 +4,9 @@
  * reads the hook payload on stdin and formats the files the call changed.
  * After a REPL block, these are the calls that the mod deferred, see
  * ./deferred.ts. Prints the amend hint as hookSpecificOutput JSON when the
- * call committed a file that a formatter then changed. Always exits 0.
+ * call committed a file that a formatter then changed. Exits 0, or 1 for
+ * format-staged-files when a formatter passed its limit, so that the commit
+ * does not take a file that is written in part.
  *
  * Run: node command.ts
  */
@@ -13,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { format } from "./core.ts";
 import { flush } from "./deferred.ts";
-import { nodeIo, nodeSettings } from "./io.ts";
+import { nodeIo, nodeSettings, stopped } from "./io.ts";
 
 const payload = JSON.parse(readFileSync(0, "utf8")) as {
   cwd?: string;
@@ -46,6 +48,7 @@ const hint =
         nodeIo,
         nodeSettings(),
       );
+if (stopped && payload.tool_input?.file_paths) process.exitCode = 1;
 // hookEventName must name the event that fired, or the output is invalid.
 if (hint)
   process.stdout.write(

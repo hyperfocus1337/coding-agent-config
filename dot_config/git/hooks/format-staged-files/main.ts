@@ -154,8 +154,9 @@ const code = await new Promise<number | null>((done) => {
 clearTimeout(timer);
 stop();
 guard.kill("SIGKILL");
-// null: stopped at the limit, or not started.
-if (code === null) process.exit(0);
+// null: stopped at the limit, or not started. 1: format-code failed or stopped a
+// formatter, which can leave a file that is written in part.
+if (code !== 0) process.exit(0);
 
 const changed = files.filter((rel, i) => read(`${root}/${rel}`) !== before[i]);
 if (!changed.length) process.exit(0);

@@ -157,6 +157,21 @@ const hung = spawn(
 );
 const hungExit = new Promise((done) => hung.on("exit", done));
 
+// format-code stops this oxfmt after 20 s, in the middle of a write.
+const half = newRepo("half");
+fs.writeFileSync(`${half}/a.md`, "*   a\n");
+git(["add", "."], {}, half);
+const halved = spawn("git", ["commit", "-q", "-m", "half"], {
+  cwd: half,
+  env: {
+    ...base,
+    CLAUDECODE: "1",
+    PATH: stubPath("oxfmt", `printf half >a.md\ntouch '${tmp}/half.on'\nexec sleep 60`),
+  },
+  stdio: "ignore",
+});
+const halfExit = new Promise((done) => halved.on("exit", done));
+
 // oxfmt rewrites a `*` bullet to `-`.
 write("new.md", "*   one\n");
 git(["add", "new.md"]);
@@ -418,6 +433,13 @@ const hungOutlives = await outlives(`${tmp}/hung`);
 check("no child process of a formatter outlives the hook", () => {
   assert.ok(fs.existsSync(`${tmp}/hung`), "no formatter started");
   assert.ok(!hungOutlives);
+});
+
+const halfStatus = await halfExit;
+check("a file that a stopped formatter wrote in part is committed as staged", () => {
+  assert.ok(fs.existsSync(`${tmp}/half.on`), "no formatter started");
+  assert.equal(halfStatus, 0);
+  assert.equal(git(["show", "HEAD:a.md"], {}, half).stdout, "*   a\n");
 });
 
 // A signal to the process group of git, as a job runner or a terminal sends it.

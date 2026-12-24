@@ -7,6 +7,9 @@ import { spawn } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
 import type { Io, Settings } from "./core.ts";
 
+/** Whether a run of nodeIo passed its limit: its file can be written in part. */
+export let stopped = false;
+
 export const nodeIo: Io = {
   stat: (path) =>
     stat(path).then(
@@ -27,6 +30,7 @@ export const nodeIo: Io = {
       });
       // The destroy ends the run also when a child of the program holds stdout.
       const timer = setTimeout(() => {
+        stopped = true;
         child.kill("SIGKILL");
         child.stdout.destroy();
       }, timeoutMs);

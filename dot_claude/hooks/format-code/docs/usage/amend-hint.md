@@ -1,6 +1,6 @@
 # Amend hint
 
-The hook formats the file in place and usually sends nothing to the model. The model sees the formatted file when it reads the file again. Its only output is the amend hint. `command.ts` exits 0, also when it prints the hint.
+The hook formats the file in place and usually sends nothing to the model. The model sees the formatted file when it reads the file again. Its only output is the amend hint. For an agent, `command.ts` exits 0, also when it prints the hint.
 
 ## Write and commit in one command
 
