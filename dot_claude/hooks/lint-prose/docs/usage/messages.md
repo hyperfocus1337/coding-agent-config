@@ -6,9 +6,9 @@ A Write or an Edit has already run when the hook starts, so the hook cannot undo
 
 Each agent gets the alerts in the way that it allows:
 
-- **Claude Code:** the mod adds the alerts to the `context` of the result, after the line `Prose lint errors in the paragraphs this call changed. Fix them:`.
-- **pi and omp:** the extension appends the alerts to the result content, after the line `The call ran and its files are written. Prose lint errors in the paragraphs it changed. Fix them:`, and marks the result as an error.
-- **Codex:** `command.ts` writes the alerts to stderr and exits 2. A `PostToolUse` hook reaches the model only with exit code 2.
+- **Claude Code:** the mod adds the alerts to the `context` of the result, after the line `Prose lint errors in the paragraphs that differ from git HEAD, or in the whole file when it has no committed version. An earlier call or another session can have made the change. Fix them:`.
+- **pi and omp:** the extension appends the alerts to the result content, after `The call ran and its files are written.` and the same line, and marks the result as an error.
+- **Codex:** `command.ts` writes only the alerts, without that line, to stderr and exits 2. A `PostToolUse` hook reaches the model only with exit code 2.
 
 `command.ts` uses these exit codes:
 

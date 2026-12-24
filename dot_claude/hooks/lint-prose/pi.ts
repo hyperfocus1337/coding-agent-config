@@ -16,7 +16,7 @@ import type {
   ToolResultEvent,
   ToolResultEventResult,
 } from "@earendil-works/pi-coding-agent";
-import { check, shellFiles } from "./core.ts";
+import { check, HEADER, shellFiles } from "./core.ts";
 import { nodeIo, nodeSettings } from "./io.ts";
 
 export default function (pi: ExtensionAPI) {
@@ -85,7 +85,7 @@ async function checkFiles(
         ...content,
         {
           type: "text",
-          text: `The call ran and its files are written. Prose lint errors in the paragraphs it changed. Fix them:\n${blocks.join("")}`,
+          text: `The call ran and its files are written. ${HEADER}\n${blocks.join("")}`,
         },
       ],
       isError: true,

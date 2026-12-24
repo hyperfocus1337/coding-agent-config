@@ -43,6 +43,13 @@ export interface Result {
   notice?: string;
 }
 
+/**
+ * The line before the alerts of a block. It names what `changedLines` compares, because the
+ * alerts can be in a paragraph that an earlier call or another session changed.
+ */
+export const HEADER =
+  "Prose lint errors in the paragraphs that differ from git HEAD, or in the whole file when it has no committed version. An earlier call or another session can have made the change. Fix them:";
+
 const PROSE = /\.(md|markdown|org|html?|txt)$/;
 const BLANK = /^\s*$/;
 const SESSION = /^[A-Za-z0-9_-]+$/;

@@ -19,7 +19,7 @@ The [`styles` README](../../../dot_config/vale/styles/README.md) lists the rules
 | `.html` `.htm`    | The text inside elements, not the markup |
 | `.txt`            | Blocks of text between blank lines       |
 
-The hook reports only the paragraphs that changed, and skips temporary folders. [Files](docs/usage/files.md) gives the full rules.
+The hook reports only the paragraphs that differ from `HEAD`, and skips temporary folders. [Files](docs/usage/files.md) gives the full rules.
 
 ## Requirements
 

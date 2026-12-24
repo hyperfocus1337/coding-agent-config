@@ -9,7 +9,7 @@
  */
 
 import type { Register } from "claude-code";
-import { check, shellFiles, type Io } from "../core.ts";
+import { check, HEADER, shellFiles, type Io } from "../core.ts";
 
 export const register: Register = (on) => {
   on("tool.call", { tool: ["Write", "Edit", "Bash"] }, async ($, e, next) => {
@@ -59,10 +59,7 @@ export const register: Register = (on) => {
     if (!blocks.length) return ran;
     return {
       ...ran,
-      context: [
-        ...(ran.context ?? []),
-        `Prose lint errors in the paragraphs this call changed. Fix them:\n${blocks.join("")}`,
-      ],
+      context: [...(ran.context ?? []), `${HEADER}\n${blocks.join("")}`],
     };
   });
 };

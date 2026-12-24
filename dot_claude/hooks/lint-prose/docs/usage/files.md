@@ -35,7 +35,7 @@ The log must be written before the hook reads it. [Hook order](../internals/impl
 
 ## Only the changed paragraphs
 
-A paragraph counts as changed when it holds a line that git reports as changed against `HEAD`. So after an unrelated change, the hook does not report an old long paragraph elsewhere in the file. To find and fix the old alerts that the hook does not report, run `/prose-cleanup`.
+A paragraph counts as changed when it holds a line that git reports as changed against `HEAD`. So after an unrelated change, the hook does not report an old long paragraph elsewhere in the file. The change can come from an earlier call or from another session, as long as it is not committed. To find and fix the old alerts that the hook does not report, run `/prose-cleanup`.
 
 When there is nothing to compare against, the hook reports every alert in the file. This occurs in these cases:
 

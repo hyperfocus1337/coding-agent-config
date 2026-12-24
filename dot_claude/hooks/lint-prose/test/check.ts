@@ -723,6 +723,24 @@ await check("register.ts: a Bash line from before the call is left alone", async
   assert.equal(done, result);
 });
 
+// The filter compares with HEAD, so the message must not say that this call made the change.
+await check("the message names HEAD for a paragraph that an earlier call changed", async () => {
+  const file = write(`${repo}/earlier.md`, "Short.\n\nOther.\n");
+  git("add", "earlier.md");
+  git("commit", "-q", "-m", "earlier", "--", "earlier.md");
+  write(file, `${long}\n\nOther.\n`);
+  // This call changes only the last paragraph.
+  const last = () => write(file, `${long}\n\nOther, and changed.\n`);
+  last();
+  const mod = (await modCall(file)).context?.[0] ?? "";
+  const pi = (await piCall("edit", { path: file }, false, last))?.content[1]?.text ?? "";
+  for (const text of [mod, pi]) {
+    assert.match(text, /earlier\.md:1:/);
+    assert.match(text, /paragraphs that differ from git HEAD/);
+    assert.doesNotMatch(text, /(this call|it) changed/);
+  }
+});
+
 for (const log of logs) fs.rmSync(log, { force: true });
 fs.rmSync(tmp, { recursive: true });
 if (failures) {

@@ -58,14 +58,16 @@ The `git diff` has flags against an external diff program, a text conversion, a 
 
 Vale reports a paragraph alert at the first line of the paragraph. The hook keeps an alert when a changed line falls between that line and the next blank line.
 
-A `SectionWords` alert is on the heading line of the section, and a heading with a blank line after it is a span of its own. So for a tracked file, the hook keeps the alert only when the edit changed the heading line. An edit that makes the text of a section too long does not report it, but a new or untracked file and `/prose-cleanup` do.
+A `SectionWords` alert is on the heading line of the section, and a heading with a blank line after it is a span of its own. So for a tracked file, the hook keeps the alert only when the heading line differs from `HEAD`. An edit that makes the text of a section too long does not report it, but a new or untracked file and `/prose-cleanup` do.
+
+### What the hook compares against
 
 | Case                                         | Compared against     |
 | -------------------------------------------- | -------------------- |
 | A tracked file                               | `HEAD`               |
 | Outside git, an untracked file, first commit | Nothing: every alert |
 
-The diff against `HEAD` also holds changes from before the session. Those are uncommitted work, so their alerts are still useful.
+The diff against `HEAD` also holds changes from before the session. Those are uncommitted work, so their alerts are still useful. The hook cannot tell which call or session made a change, so the line before the alerts (`HEADER` in `core.ts`) names `HEAD`. Until 2026-12-24 that line said that the call changed the paragraphs, and agents left alerts alone with the answer "paragraphs I did not change".
 
 A tight list with no blank lines is one span, so a change to one item keeps the alerts of every long item in that list. The upgrade is to find item boundaries, and the trade-off has a `shortcut:` comment in `core.ts`.
 
