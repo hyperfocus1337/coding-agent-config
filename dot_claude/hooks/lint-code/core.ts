@@ -168,7 +168,13 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
   const spelled = await spelling(files, { ...io, run }, checked);
   if (output === undefined && !spelled && (!settings.all || notices.length === 0)) return;
   const report = `${output ?? ""}${spelled ?? ""}${settings.all ? notices.join("\n") : ""}`;
-  return `${settings.verify ? "Final lint verification" : "Lint errors"}:\n${report}\n${settings.verify || settings.all ? "" : `${output === undefined ? "" : "Fix the lint errors. "}Run \`node ~/.claude/hooks/lint-code/repository.ts --changed\` to check again, then stop. Report any remaining failures.\n`}`;
+  // The spelling findings have their own heading, so that the model does not read them as errors.
+  const heading = settings.verify
+    ? "Final lint verification:\n"
+    : output === undefined && spelled
+      ? ""
+      : "Lint errors:\n";
+  return `${heading}${report}\n${settings.verify || settings.all ? "" : `${output === undefined ? "" : "Fix the lint errors. "}Run \`node ~/.claude/hooks/lint-code/repository.ts --changed\` to check again, then stop. Report any remaining failures.\n`}`;
 }
 
 /**

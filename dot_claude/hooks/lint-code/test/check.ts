@@ -346,7 +346,7 @@ try {
   const spelled = command({}, { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" });
   assert.equal(spelled.status, 2);
   assert.ok(spelled.stderr.includes(typo) && spelled.stderr.includes("Decide for each"));
-  assert.ok(!spelled.stderr.includes("Fix the lint errors"));
+  assert.ok(!/lint errors/i.test(spelled.stderr));
   const respelled = command(
     { stop_hook_active: true },
     { FAKE_TYPOS: typo, AGENT_HOOKS_DISABLE: "lint-code.ruff" },
@@ -356,7 +356,7 @@ try {
   assert.ok(!respelled.stdout.includes("Decide for each"));
   const both = command({}, { FAKE_TYPOS: typo });
   assert.equal(both.status, 2);
-  assert.ok(both.stderr.includes("Fix the lint errors") && both.stderr.includes(typo));
+  assert.ok(both.stderr.startsWith("Lint errors:") && both.stderr.includes(typo));
   for (const vars of [
     { AGENT_HOOKS_DISABLE: "lint-code.ruff,lint-code.typos" },
     { AGENT_HOOKS_DISABLE: "lint-code.ruff", CLAUDE_LINT_DISABLE: "spell" },
