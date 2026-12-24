@@ -48,3 +48,8 @@ dot_claude/hooks/format-code	failure	claude-opus-5-6	478d480
 dot_claude/hooks/format-code	bypass	claude-opus-5-6	478d480
 dot_claude/hooks/format-code	wiring	claude-opus-5-6	478d480
 dot_claude/hooks/format-code	drift	claude-opus-5-6	478d480
+dot_claude/hooks/lint-code	bugs	claude-opus-5-6	642d7c4
+dot_claude/hooks/lint-code	failure	claude-opus-5-6	642d7c4
+dot_claude/hooks/lint-code	bypass	claude-opus-5-6	642d7c4
+dot_claude/hooks/lint-code	wiring	claude-opus-5-6	642d7c4
+dot_claude/hooks/lint-code	drift	claude-opus-5-6	642d7c4
