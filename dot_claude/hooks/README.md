@@ -1,6 +1,6 @@
 # hooks
 
-Hooks run on agent events, for example after each `Write` or `Edit`, before a `Bash` call, or when the agent stops. Each hook is one folder here, with its TypeScript code and its own README. `toggle-hook` is the exception: it runs only when you type `/toggle-hook`, not on an agent event, and turns the advisory hooks off or on. It is here and not in [`mods/`](../mods/README.md) because its `HOOKS` list names those hooks, and it has a pi and omp adapter.
+Hooks run on agent events, for example after each `Write` or `Edit`, before a `Bash` call, or when the agent stops. Each hook is one folder here, with its TypeScript code and its own README. `toggle-hook` is the exception: it runs only when you type `/toggle-hook`, not on an agent event, and turns the advisory hooks and `block-destructive-commands` off or on. It is here and not in [`mods/`](../mods/README.md) because its `HOOKS` list names those hooks, and it has a pi and omp adapter.
 
 Each hook has one TypeScript core with an adapter for each agent: a Claude Code mod, a pi and omp extension, and a Codex command hook. `lint-code` and `type-check-code` run as command hooks in Claude Code, not as mods. Three more hooks are git hooks, not agent hooks, see [Git hooks](#git-hooks). A mod needs Claude Code 2.1.296 or later, the oldest version tested. [`docs/hooks/`](../../docs/hooks/README.md) gives the design, the rules to write a hook, the API facts of each agent, and the decisions.
 
@@ -45,9 +45,9 @@ A hook in this group can block the call.
 
 ### On a slash command
 
-| Hook                                   | Event                                                    | Summary                                                                                                                                                                                                                                                |
-| -------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`toggle-hook`](toggle-hook/README.md) | Mod `command.run` (`/toggle-hook`); pi `registerCommand` | Turns a supported hook off or on until you quit, through `AGENT_HOOKS_DISABLE`, or with `--repo` in the git config of one repository. Codex has no command: set the variable at launch, or run `git config`. TypeScript, for Claude Code, pi, and omp. |
+| Hook                                   | Event                                                    | Summary                                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`toggle-hook`](toggle-hook/README.md) | Mod `command.run` (`/toggle-hook`); pi `registerCommand` | Turns a supported hook off or on until you quit, through `AGENT_HOOKS_DISABLE`, or with `--repo` or `--global` in git config. Codex has no command: set the variable at launch, or run `git config`. TypeScript, for Claude Code, pi, and omp. |
 
 ## Git hooks
 
@@ -89,7 +89,7 @@ A mod on `tool.call` and a pi `tool_result` handler see every result, and so doe
 
 The other guards do not read the variable, and `format-staged-files` removes it before it runs the formatters. Turning off `block-destructive-commands`, including through `all`, skips all dcg checks. This includes the `--no-verify` block, so an agent can then skip the git guards.
 
-**One switch for each repository.** The same hooks also do nothing when the git config of the repository of a file sets `agent-hook.<hook>.enabled` to `false`. `format-code` also reads `agent-hook.format-code.oxfmt`, `agent-hook.format-code.org-tables`, `agent-hook.format-code.terraform`, `agent-hook.format-code.shfmt`, and `agent-hook.format-code.ruff`, and `type-check-code` reads `agent-hook.type-check-code.tsc` and `agent-hook.type-check-code.pyrefly`. `/toggle-hook --repo <hook>` writes the key, and the key applies across sessions and in `format-staged-files`. The dcg pack `local.agent_hook` blocks an agent command that writes the key.
+**One switch for each repository.** The same hooks also do nothing when the git config of the repository of a file sets `agent-hook.<hook>.enabled` to `false`. `format-code` also reads `agent-hook.format-code.oxfmt`, `agent-hook.format-code.org-tables`, `agent-hook.format-code.terraform`, `agent-hook.format-code.shfmt`, and `agent-hook.format-code.ruff`, `lint-code` reads `agent-hook.lint-code.<tool>` for each of its tools, and `type-check-code` reads `agent-hook.type-check-code.tsc` and `agent-hook.type-check-code.pyrefly`. `/toggle-hook --repo <hook>` writes the key, and the key applies across sessions and in `format-staged-files`. The dcg pack `local.agent_hook` blocks an agent command that writes the key.
 
 **Per-repo escape hatches.** `block-secret-commits` reads `.agent-allow-secrets` and `.betterleaksignore`; `enforce-cli-tools` reads `.agent-allow-cli-tools`. Both also accept an environment variable for a one-off override. See the hook README for the exact names. Keep an `.agent-allow-*` file out of git with `.git/info/exclude`, not `.gitignore`.
 

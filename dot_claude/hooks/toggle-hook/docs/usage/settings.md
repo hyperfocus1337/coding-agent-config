@@ -18,6 +18,8 @@ The session scope changes the variable in the process of the agent itself. Nothi
 
 The repository scope runs `git config --local` in the session folder. To move a key off its default, it writes the value. To move a key back to its default, it removes the key. When a file outside the repository, such as `~/.config/git/config`, still decides, the command writes the value in the repository, which wins.
 
+A key in a file that `.git/config` includes, or in the config of a worktree, also shows as `(repo)`. The command does not change those files, and a worktree key wins over the value that the command writes.
+
 The global scope reads all global files, and writes `~/.gitconfig`, or the file that `GIT_CONFIG_GLOBAL` names. It never writes `~/.config/git/config`, because chezmoi manages that file. Plain `git config --global` writes there when `~/.gitconfig` does not exist. Git reads `~/.gitconfig` after `~/.config/git/config`, so a value in `~/.gitconfig` wins. A global write cannot win over a repository key: the command then tells you to use `--repo`.
 
 `/clear` in Claude Code and `/new` in pi keep the process, so they also keep the session toggle. Quit the agent to turn all session toggles on again.

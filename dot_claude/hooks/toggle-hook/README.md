@@ -27,7 +27,7 @@ The advisory hooks `format-code`, `lint-code`, `lint-prose`, and `type-check-cod
 
 - **Claude Code:** the mod needs Claude Code 2.1.296 or later, the oldest version tested.
 - **pi and omp:** `pi.ts` runs in the runtime of the agent and needs no `node` on `PATH`.
-- **git**, for `--repo`, `--global`, and the git config state in the list and the status line.
+- **git** 2.26 or later, for `--repo`, `--global`, and the git config state in the list and the status line.
 
 ## Docs
 

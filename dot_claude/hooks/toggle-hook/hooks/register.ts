@@ -27,8 +27,9 @@ export const register: Register = (on) => {
   });
   on("command.run", { command: "toggle-hook" }, async ($, e) => {
     const git: Git = (args) => $.process.run(["git", ...args]).catch(() => undefined);
+    const current = await $.env.get("AGENT_HOOKS_DISABLE");
     const { value, text, config } = await command(
-      await $.env.get("AGENT_HOOKS_DISABLE"),
+      current,
       e.args,
       git,
       globalFile({
@@ -36,8 +37,11 @@ export const register: Register = (on) => {
         HOME: await $.env.get("HOME"),
       }),
     );
-    const set = await $.env.set("AGENT_HOOKS_DISABLE", value);
-    if (set.deny !== undefined) return { text: `Not changed: ${set.deny}` };
+    // A list or a git config write leaves the variable as it is.
+    if (value !== current) {
+      const set = await $.env.set("AGENT_HOOKS_DISABLE", value);
+      if (set.deny !== undefined) return { text: `Not changed: ${set.deny}` };
+    }
     $.ui.status(status(value, config));
     return { text };
   });

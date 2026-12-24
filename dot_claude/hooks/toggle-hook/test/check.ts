@@ -227,15 +227,15 @@ const global = `${tmp}/gitconfig`;
 fs.mkdirSync(repo);
 fs.writeFileSync(global, "");
 // The git config of the person who runs the check stays out.
-const env = {
+const env: NodeJS.ProcessEnv = {
   ...process.env,
   GIT_CONFIG_GLOBAL: global,
   GIT_CONFIG_NOSYSTEM: "1",
 };
 const gitIn =
-  (cwd: string): Git =>
+  (cwd: string, vars = env): Git =>
   async (args) => {
-    const ran = spawnSync("git", args, { cwd, env, encoding: "utf8" });
+    const ran = spawnSync("git", args, { cwd, env: vars, encoding: "utf8" });
     return ran.error ? undefined : { exitCode: ran.status ?? 1, stdout: ran.stdout };
   };
 const inRepo = gitIn(repo);
@@ -296,6 +296,53 @@ await check("command: --global writes false, then removes the key", async () => 
   assert.equal(on.text, "format-code is on in the global git config.");
   assert.equal(await globalValue(key), "");
 });
+/** git in a repository of its own, with a global config of its own. */
+const newRepo = async (name: string): Promise<Git> => {
+  const dir = `${tmp}/${name}`;
+  fs.mkdirSync(dir);
+  const git = gitIn(dir, { ...env, GIT_CONFIG_GLOBAL: `${dir}.gitconfig` });
+  await git(["init", "-q"]);
+  return git;
+};
+for (const [flag, level] of [
+  ["--repo", "--local"],
+  ["--global", "--global"],
+] as const)
+  for (const value of ["false", "true"])
+    await check(`command: ${flag} flips a key that git holds twice as ${value}`, async () => {
+      const git = await newRepo(`twice${flag}-${value}`);
+      for (let i = 0; i < 2; i += 1)
+        await git(["config", level, "--add", "agent-hook.lint-prose.enabled", value]);
+      const { config } = await command(undefined, `${flag} lint-prose`, git);
+      assert.equal(config.get("lint-prose")?.on ?? true, value === "false");
+    });
+await check("command: a file that the repository includes is the repo scope", async () => {
+  const git = await newRepo("including");
+  const included = `${tmp}/included`;
+  fs.writeFileSync(included, '[agent-hook "lint-prose"]\n\tenabled = false\n');
+  await git(["config", "include.path", included]);
+  assert.deepEqual((await command(undefined, "", git)).config, cfg(["lint-prose", false, "repo"]));
+  // A key of the repository wins over the included file.
+  const on = await command(undefined, "--repo lint-prose", git);
+  assert.equal(on.text, "lint-prose is on for this repository.");
+  assert.deepEqual(on.config, cfg(["lint-prose", true, "repo"]));
+});
+await check("command: a worktree key is the repo scope", async () => {
+  const git = await newRepo("worktree");
+  await git(["config", "extensions.worktreeConfig", "true"]);
+  await git(["config", "--worktree", "agent-hook.lint-code.enabled", "false"]);
+  assert.deepEqual((await command(undefined, "", git)).config, cfg(["lint-code", false, "repo"]));
+});
+await check("command: a write that fails part way gives the state after it", async () => {
+  const git = await newRepo("part-way");
+  const failing: Git = async (args) =>
+    args.includes("agent-hook.lint-prose.enabled") && args.at(-1) === "false"
+      ? { exitCode: 255, stdout: "" }
+      : git(args);
+  const { text, config } = await command(undefined, "--repo all", failing);
+  assert.match(text, /^Not changed: git config failed for lint-prose\./);
+  assert.deepEqual(offIn(config), ["format-code", "lint-code"]);
+});
 await check("globalFile: GIT_CONFIG_GLOBAL, else ~/.gitconfig", () => {
   assert.equal(globalFile({ GIT_CONFIG_GLOBAL: "/g", HOME: "/h" }), "/g");
   assert.equal(globalFile({ HOME: "/h" }), "/h/.gitconfig");
@@ -313,6 +360,24 @@ await check("command: --global wins over a key in an included file", async () =>
   assert.match(fs.readFileSync(global, "utf8"), /enabled = true/);
   assert.match(fs.readFileSync(xdg, "utf8"), /enabled = false/);
   fs.writeFileSync(global, "");
+});
+await check("command: --global turns on a key of ~/.config/git/config", async () => {
+  // With both files, git config --global reads only ~/.gitconfig.
+  const home = `${tmp}/home`;
+  const xdg = `${home}/.config/git/config`;
+  fs.mkdirSync(path.dirname(xdg), { recursive: true });
+  fs.writeFileSync(xdg, '[agent-hook "format-code"]\n\tenabled = false\n');
+  fs.writeFileSync(`${home}/.gitconfig`, "[user]\n\tname = acme\n");
+  const inHome = gitIn(repo, {
+    ...env,
+    HOME: home,
+    GIT_CONFIG_GLOBAL: undefined,
+    XDG_CONFIG_HOME: undefined,
+  });
+  const on = await command(undefined, "--global format-code", inHome, `${home}/.gitconfig`);
+  assert.equal(on.text, "format-code is on in the global git config.");
+  assert.deepEqual(on.config, cfg(["format-code", true, "global"]));
+  assert.match(fs.readFileSync(xdg, "utf8"), /enabled = false/);
 });
 await check("command: --global names a repository key that overrides it", async () => {
   await inRepo(["config", "--local", "agent-hook.lint-code.enabled", "true"]);
@@ -415,6 +480,12 @@ await check("mod: completes the word at the cursor, after the command", async ()
 await check("mod: a denied write says so", async () => {
   stub$.env.set = async () => ({ deny: "policy" }) as never;
   assert.deepEqual(await run("lint-code"), { text: "Not changed: policy" });
+  // --repo does not write the variable.
+  assert.deepEqual(await run("--repo lint-code"), {
+    text: "lint-code is off for this repository.",
+  });
+  assert.equal(statuses.at(-1), "hooks off: lint-code (repo), lint-prose");
+  await run("--repo lint-code");
 });
 
 // --- pi.ts, with a stub pi ---

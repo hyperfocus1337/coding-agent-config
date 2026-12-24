@@ -13,7 +13,7 @@ node test/check.ts
 - **`core.ts`:**
   - A name flips a hook, `all` flips all hooks, and no argument lists them with their formatters and the scope that turns each off.
   - A value set at launch can use commas and hold names that are not hooks, and the command keeps those names.
-  - A guard name or an unknown name changes nothing. A hook that git config turns off stays off without a flag, and the text names `--repo` or `--global`. A formatter name needs a flag.
+  - A guard name or an unknown name changes nothing. A hook that git config turns off stays off without a flag, and the text names `--repo` or `--global`. A tool name flips the tool for the session.
   - `--repo` and `--global` flip one name, and `--repo all` flips the hooks and leaves the formatter keys.
   - `PARTS` holds the same keys as `FORMATTERS` in `format-code/core.ts` and `TOOLS` in `lint-code/core.ts`, and the keys of `CHECKERS` in `type-check-code/core.ts`. The status text names the hooks that are off, with `(repo)` or `(global)` for git config.
   - `globalFile` gives `GIT_CONFIG_GLOBAL`, else `~/.gitconfig`.
@@ -22,9 +22,12 @@ node test/check.ts
   - A `false` in the global config gets a `true` in the repository.
   - `--global` writes `false` to the global file, and then removes the key.
   - A `false` in an included file, which stands in for `~/.config/git/config`, gets a `true` in the global file, and the included file stays as it is.
+  - With both `~/.gitconfig` and `~/.config/git/config`, `--global` turns on a hook that the second file turns off.
+  - A flip works both ways on a key that a file sets twice. A key in an included file of the repository or in the config of a worktree has the scope `(repo)`.
+  - A write that fails part way in `--repo all` returns the git config after it.
   - A global write that a repository key overrides says so.
   - `--repo` outside a repository prints `Not changed:`. A value that is not a boolean keeps the name on.
-- **The mod:** `hooks/register.ts` with a stub `on` and `$`, whose `$.process.run` runs git in the test repository. It registers the command, shows a value set at launch in the status line, sets the variable and the status line, writes git config for `--repo`, and prints `Not changed:` when the write is refused. Its `prompt.autocomplete` hook completes the first word and the word after a scope flag, keeps the rows of the engine first, and adds no rows for other commands or for a third word.
+- **The mod:** `hooks/register.ts` with a stub `on` and `$`, whose `$.process.run` runs git in the test repository. It registers the command, shows a value set at launch in the status line, sets the variable and the status line, writes git config for `--repo`, and prints `Not changed:` when the write of the variable is refused. `--repo` does not write the variable, so that refusal does not affect it. Its `prompt.autocomplete` hook completes the first word and the word after a scope flag, keeps the rows of the engine first, and adds no rows for other commands or for a third word.
 - **`pi.ts`:** with a stub `pi` and a `ctx.cwd` in the test repository. It sets `process.env` and the status line, writes git config for `--repo`, shows the repository state at session start, and completes `--repo`, `--global`, the hook names, the formatter names after a flag, and `all`. Completion also checks partial hook names after a scope flag, case-insensitive matching, extra spaces, unknown names, and preservation of the scope flag.
 
 ## Tests in other hooks

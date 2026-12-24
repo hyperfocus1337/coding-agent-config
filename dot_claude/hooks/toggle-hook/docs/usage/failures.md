@@ -3,4 +3,5 @@
 - **The mod throws:** Claude Code skips a hook that throws, so the command does nothing.
 - **The engine refuses the write:** for example because of an organization policy. The command prints `Not changed:` and the reason.
 - **`--repo` outside a git repository:** `git config --local` fails, and the command prints `Not changed:` and changes nothing.
-- **git is not on `PATH`:** the list and the status line show no repository state, and `--repo` prints `Not changed:`.
+- **A write fails part way in `--repo all` or `--global all`:** for example because another process locks the config file. The command stops and prints `Not changed:` with the name that failed. The hooks before that name keep their new state, and the status line shows it.
+- **git is not on `PATH`:** the list and the status line show no git config state, and `--repo` and `--global` print `Not changed:`.
