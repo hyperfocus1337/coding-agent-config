@@ -4,7 +4,7 @@ The hook runs after each Write, Edit, and Bash call. It runs also after a call t
 
 - **Write and Edit:** the file that the call names.
 - **Bash:** each file with an extension of the [formatter table](../../README.md) that changed during the call, see [Files of a Bash call](#files-of-a-bash-call).
-- **omp:** `omp.ts` also formats each file of an edit of more than one file, and each file of an `ast_edit` that the omp command `resolve` applies. It treats the code of an `eval` call as a Bash command.
+- **omp:** `omp.ts` also formats each file of an edit of more than one file, and each file of an `ast_edit` that the omp command `resolve` applies. It treats the code of an `eval` call as a Bash command. A leading `@` in a path counts as part of the name, except before `/` and `~/`, as in omp. pi always removes it.
 - **Codex `apply_patch`:** `apply-patch.ts` runs `command.ts` once for each file in the patch, as a Write.
 
 ## Files of a Bash call

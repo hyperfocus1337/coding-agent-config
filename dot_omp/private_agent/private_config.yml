@@ -19,7 +19,6 @@ extensions:
   - ~/.claude/hooks/block-destructive-commands/pi.ts
   - ~/.claude/hooks/enforce-cli-tools/pi.ts
   - ~/.claude/hooks/lint-code/omp.ts
-  - ~/.claude/hooks/format-code/pi.ts
   - ~/.claude/hooks/format-code/omp.ts
   - ~/.claude/hooks/type-check-code/omp.ts
   - ~/.claude/hooks/track-session-changes/omp.ts

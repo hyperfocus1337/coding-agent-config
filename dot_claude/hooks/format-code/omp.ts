@@ -1,7 +1,8 @@
 /**
- * omp extension: formats the files of the omp calls that ./pi.ts does not see,
- * through the same code. Loaded through `extensions` in the omp config,
- * after ./pi.ts. The calls, from omp 19.6.1:
+ * omp extension: formats the files of the calls of ./pi.ts, through the same
+ * code, and of the calls that only omp has. Loaded through `extensions` in the
+ * omp config in place of ./pi.ts, because omp resolves a leading @ in its own
+ * way. The omp calls, from omp 19.6.1:
  *
  * - edit: the files in `paths` other than `path`. omp sets both for a
  *   hashline edit of one file, and only `paths` for more than one file
@@ -14,18 +15,18 @@
  * - eval: the Python or JavaScript code, as the command of a bash call.
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ToolResultEvent } from "@earendil-works/pi-coding-agent";
 import type { Call } from "./core.ts";
-import { absolute, formatCalls, starts } from "./pi.ts";
+import { expandHome, formatResults, toolCalls } from "./pi.ts";
+
+/** omp removes a leading @ only before / and ~/. Another @ is part of the name. */
+const toolPath = (path: string) => expandHome(path.replace(/^@(?=\/|~\/)/, ""));
 
 export default function (omp: ExtensionAPI) {
-  const start = starts(omp, ["eval"]);
-  omp.on("tool_result", (event, ctx) =>
-    formatCalls(
-      ompCalls(event.toolName, event.input, event.details, ctx.cwd, start(event.toolCallId)),
-      event,
-    ),
-  );
+  formatResults(omp, ["bash", "eval"], (event, cwd, since) => [
+    ...toolCalls(event, cwd, since, toolPath),
+    ...ompCalls(event, cwd, since),
+  ]);
 }
 
 /** The details of a resolve call. */
@@ -43,35 +44,36 @@ interface Bash {
 const strings = (value: unknown) =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
-/** The calls of an omp tool result that ./pi.ts does not format. */
+/** The calls of an omp tool result that the `toolCalls` of ./pi.ts does not give. */
 function ompCalls(
-  tool: string,
-  input: Record<string, unknown>,
-  details: unknown,
+  { toolName, input, details }: ToolResultEvent,
   cwd: string,
   since: number | undefined,
 ): Call[] {
-  const file = (path: string): Call => ({ filePath: absolute(path, cwd), cwd });
-  if (tool === "eval")
+  if (toolName === "eval")
     return typeof input.code === "string" ? [{ command: input.code, since, cwd }] : [];
-  if (tool === "edit")
+  if (toolName === "edit")
     return strings(input.paths)
       .filter((path) => path !== input.path)
-      .map(file);
+      .map((path) => ({ filePath: toolPath(path), cwd }));
   const resolves =
-    tool === "resolve"
+    toolName === "resolve"
       ? [details as Resolve | undefined]
-      : tool === "bash"
+      : toolName === "bash"
         ? ((details as Bash | undefined)?.toolCommands ?? [])
             .filter((command) => command.tool === "resolve")
             .map((command) => command.inner)
         : [];
-  return resolves
+  const filePaths = resolves
     .filter(
       (resolve) =>
         resolve?.action === "apply" &&
         resolve.sourceToolName === "ast_edit" &&
         resolve.sourceResultDetails?.applied === true,
     )
-    .flatMap((resolve) => strings(resolve?.sourceResultDetails?.files).map(file));
+    .flatMap((resolve) => strings(resolve?.sourceResultDetails?.files));
+  if (!filePaths.length) return [];
+  // The command of a bash call can also commit the files, so the core needs it for the amend hint.
+  const command = typeof input.command === "string" ? input.command : undefined;
+  return [{ filePaths, command, cwd }];
 }

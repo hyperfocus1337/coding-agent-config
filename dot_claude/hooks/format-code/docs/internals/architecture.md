@@ -6,12 +6,12 @@ The parts of the hook and the order in which they run. [`implementation.md`](imp
 
 One core, [`core.ts`](../../core.ts), serves four agents through three adapters. A mod is a Claude Code hook module that runs in the Claude Code process, and a command hook is a program that the agent starts for each call.
 
-| Agent       | Adapter                                                                                                                                                                                                                   | Loaded by                                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | [`hooks/register.ts`](../../hooks/register.ts), a mod: `tool.call` on Write, Edit, and Bash formats after `next`. In code mode, also [`command.ts`](../../command.ts) after a `REPL` block, see [Code mode](code-mode.md) | `CLAUDE_CODE_PLUGIN_DIRS`, and `PostToolUse` and `PostToolUseFailure` on `REPL`, in `modify_private_settings.json.tmpl` |
-| pi          | [`pi.ts`](../../pi.ts): `tool_result` on write, edit, and bash                                                                                                                                                            | `extensions` in `dot_pi/agent/modify_settings.json`                                                                     |
-| omp         | [`pi.ts`](../../pi.ts) as in pi, and [`omp.ts`](../../omp.ts): `tool_result` on an omp edit of more than one file, an `ast_edit` that the omp command or tool `resolve` applies, and `eval`                               | `extensions` in `dot_omp/private_agent/private_config.yml`                                                              |
-| Codex       | [`command.ts`](../../command.ts), a command hook: the amend hint as `hookSpecificOutput` JSON on stdout                                                                                                                   | `PostToolUse` on Bash, and on `apply_patch` through `dot_codex/hooks/apply-patch.ts`                                    |
+| Agent       | Adapter                                                                                                                                                                                                                          | Loaded by                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | [`hooks/register.ts`](../../hooks/register.ts), a mod: `tool.call` on Write, Edit, and Bash formats after `next`. In code mode, also [`command.ts`](../../command.ts) after a `REPL` block, see [Code mode](code-mode.md)        | `CLAUDE_CODE_PLUGIN_DIRS`, and `PostToolUse` and `PostToolUseFailure` on `REPL`, in `modify_private_settings.json.tmpl` |
+| pi          | [`pi.ts`](../../pi.ts): `tool_result` on write, edit, and bash                                                                                                                                                                   | `extensions` in `dot_pi/agent/modify_settings.json`                                                                     |
+| omp         | [`omp.ts`](../../omp.ts), in place of `pi.ts`: the calls of `pi.ts` with the path rules of omp, and `tool_result` on an omp edit of more than one file, an `ast_edit` that the omp command or tool `resolve` applies, and `eval` | `extensions` in `dot_omp/private_agent/private_config.yml`                                                              |
+| Codex       | [`command.ts`](../../command.ts), a command hook: the amend hint as `hookSpecificOutput` JSON on stdout                                                                                                                          | `PostToolUse` on Bash, and on `apply_patch` through `dot_codex/hooks/apply-patch.ts`                                    |
 
 The git pre-commit hook [`format-staged-files`](../../../../../dot_config/git/hooks/format-staged-files/README.md) also runs `command.ts`, once for each commit. It names all staged files in `tool_input.file_paths`, a field that no agent payload has.
 
@@ -39,15 +39,15 @@ A formatter module returns its runs for the files of a call. oxfmt and Emacs tak
 
 ## Files
 
-| File                                                                   | Role                                                                      |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`core.ts`](../../core.ts)                                             | Finds the files and runs the formatters. No Node imports.                 |
-| [`formatters/`](../../formatters)                                      | One module for each formatter: its extensions, key, and runs              |
-| [`sweep.ts`](../../sweep.ts)                                           | The files of a Bash call                                                  |
-| [`io.ts`](../../io.ts)                                                 | The file and process functions of the core under Node                     |
-| [`command.ts`](../../command.ts)                                       | The command hook for Codex, `format-staged-files`, and a REPL block end   |
-| [`deferred.ts`](../../deferred.ts)                                     | The calls of a code mode REPL block, formatted at the end of the block    |
-| [`pi.ts`](../../pi.ts)                                                 | The pi extension, which omp also loads                                    |
-| [`omp.ts`](../../omp.ts)                                               | The omp extension, after `pi.ts`: the omp calls that `pi.ts` does not see |
-| [`hooks/register.ts`](../../hooks/register.ts), `hooks/hooks.json`     | The Claude Code mod                                                       |
-| [`dot_claude-plugin/plugin.json`](../../dot_claude-plugin/plugin.json) | The plugin manifest, deployed as `.claude-plugin/plugin.json`             |
+| File                                                                   | Role                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`core.ts`](../../core.ts)                                             | Finds the files and runs the formatters. No Node imports.                |
+| [`formatters/`](../../formatters)                                      | One module for each formatter: its extensions, key, and runs             |
+| [`sweep.ts`](../../sweep.ts)                                           | The files of a Bash call                                                 |
+| [`io.ts`](../../io.ts)                                                 | The file and process functions of the core under Node                    |
+| [`command.ts`](../../command.ts)                                       | The command hook for Codex, `format-staged-files`, and a REPL block end  |
+| [`deferred.ts`](../../deferred.ts)                                     | The calls of a code mode REPL block, formatted at the end of the block   |
+| [`pi.ts`](../../pi.ts)                                                 | The pi extension, and the code that `omp.ts` shares with it              |
+| [`omp.ts`](../../omp.ts)                                               | The omp extension: the calls of `pi.ts`, and the calls that only omp has |
+| [`hooks/register.ts`](../../hooks/register.ts), `hooks/hooks.json`     | The Claude Code mod                                                      |
+| [`dot_claude-plugin/plugin.json`](../../dot_claude-plugin/plugin.json) | The plugin manifest, deployed as `.claude-plugin/plugin.json`            |

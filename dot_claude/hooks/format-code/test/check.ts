@@ -351,20 +351,24 @@ await check("pi.ts: formats a parent-relative edit path", async () => {
   );
   assert.equal(read(`${repo}/pi-parent.tf`), FORMATTED);
 });
-await check("pi.ts: resolves a leading @ and ~ as pi does", async () => {
-  const home = path.relative(os.homedir(), repo);
-  for (const [name, input] of [
+/** Writes each file, and its sibling with or without a leading @. Only the file is formatted. */
+const resolves = async (handler: typeof piHandler, cases: (readonly [string, string])[]) => {
+  for (const [name, input] of cases) {
+    const other = name.startsWith("@") ? name.slice(1) : `@${name}`;
+    for (const file of [name, other]) unformatted(`${repo}/${file}`);
+    await handler?.({ toolName: "write", input: { path: input }, content: [] }, { cwd: repo });
+    assert.equal(read(`${repo}/${name}`), FORMATTED, input);
+    assert.equal(read(`${repo}/${other}`), RAW, `${input} formatted ${other}`);
+  }
+};
+const homePath = `~/${path.relative(os.homedir(), repo)}`;
+await check("pi.ts: resolves a leading @ and ~ as pi does", () =>
+  resolves(piHandler, [
     ["at.tf", "@at.tf"],
     ["at-absolute.tf", `@${repo}/at-absolute.tf`],
-    ["tilde.tf", `~/${home}/tilde.tf`],
-    // omp keeps the @ of a relative path.
-    ["@scope.tf", "@scope.tf"],
-  ] as const) {
-    unformatted(`${repo}/${name}`);
-    await piHandler?.({ toolName: "write", input: { path: input }, content: [] }, { cwd: repo });
-    assert.equal(read(`${repo}/${name}`), FORMATTED, input);
-  }
-});
+    ["tilde.tf", `${homePath}/tilde.tf`],
+  ]),
+);
 await check("pi.ts: forgets the start time of a call that did not run", async () => {
   let start: ReturnType<typeof starts> | undefined;
   const events = handlers((api) => (start = starts(api, ["bash"])));
@@ -416,6 +420,13 @@ await check("omp.ts: formats each file of a multi-file edit", async () => {
   assert.equal(read(`${repo}/omp-a.tf`), FORMATTED);
   assert.equal(read(`${repo}/omp-b.tf`), FORMATTED);
 });
+await check("omp.ts: resolves a leading @ and ~ as omp does", () =>
+  resolves(ompHandler, [
+    ["@omp-at.tf", "@omp-at.tf"],
+    ["omp-at-absolute.tf", `@${repo}/omp-at-absolute.tf`],
+    ["omp-tilde.tf", `@${homePath}/omp-tilde.tf`],
+  ]),
+);
 /** The details of an omp `resolve` call that applied an `ast_edit` preview. */
 const resolved = (file: string, action = "apply") => ({
   action,
@@ -428,20 +439,41 @@ await check("omp.ts: formats the files of an applied ast_edit", async () => {
   assert.equal(read(`${repo}/omp-ast.tf`), FORMATTED);
 });
 await check("omp.ts: formats an ast_edit that a bash resolve command applied", async () => {
-  for (const name of ["omp-cmd.tf", "omp-reject.tf"]) unformatted(`${repo}/${name}`);
+  // The sweep of a bash call skips TypeScript, so only the resolve details name these files.
+  const raw = "const  a = 1\n";
+  for (const name of ["omp-cmd.ts", "omp-reject.ts"]) fs.writeFileSync(`${repo}/${name}`, raw);
   const run = (tool: string, inner: object) => ({ tool, mode: "execute", exitCode: 0, inner });
   await omp(
     "bash",
     { command: "resolve rename" },
     {
       toolCommands: [
-        run("resolve", resolved("omp-cmd.tf")),
-        run("reject", resolved("omp-reject.tf", "discard")),
+        run("resolve", resolved("omp-cmd.ts")),
+        run("reject", resolved("omp-reject.ts", "discard")),
       ],
     },
   );
-  assert.equal(read(`${repo}/omp-cmd.tf`), FORMATTED);
-  assert.equal(read(`${repo}/omp-reject.tf`), RAW);
+  assert.equal(read(`${repo}/omp-cmd.ts`), "const a = 1;\n");
+  assert.equal(read(`${repo}/omp-reject.ts`), raw);
+});
+await check("omp.ts: takes the ~ of an ast_edit result as a folder name", async () => {
+  fs.mkdirSync(`${repo}/~`);
+  unformatted(`${repo}/~/omp-ast.tf`);
+  await omp("resolve", { reason: "rename" }, resolved("~/omp-ast.tf"));
+  assert.equal(read(`${repo}/~/omp-ast.tf`), FORMATTED);
+});
+await check("omp.ts: gives the amend hint when a bash call commits an ast_edit", async () => {
+  const file = `${repo}/omp-commit.ts`;
+  fs.writeFileSync(file, "const  a = 1\n");
+  git(repo, "add", file);
+  git(repo, "commit", "-qm", "rename");
+  const result = (await omp(
+    "bash",
+    { command: "resolve rename && git commit -am rename" },
+    { toolCommands: [{ tool: "resolve", inner: resolved("omp-commit.ts") }] },
+  )) as { content: { text: string }[] } | undefined;
+  assert.equal(read(file), "const a = 1;\n");
+  assert.match(result?.content[0]?.text ?? "", /omp-commit\.ts/);
 });
 await check("omp.ts: an eval call leaves a file that changed before it", async () => {
   stale(`${repo}/omp-stale.tf`);
@@ -450,10 +482,13 @@ await check("omp.ts: an eval call leaves a file that changed before it", async (
   await ompHandler?.(event, { cwd: repo });
   assert.equal(read(`${repo}/omp-stale.tf`), RAW);
 });
-await check("omp.ts: leaves the calls of pi.ts alone", async () => {
-  unformatted(`${repo}/omp-pi.tf`);
-  await omp("write", { path: "omp-pi.tf" });
-  assert.equal(read(`${repo}/omp-pi.tf`), RAW);
+await check("omp.ts: formats a write, and the files of a bash call", async () => {
+  unformatted(`${repo}/omp-write.tf`);
+  await omp("write", { path: "omp-write.tf" });
+  assert.equal(read(`${repo}/omp-write.tf`), FORMATTED);
+  unformatted(`${repo}/omp-bash.tf`);
+  await omp("bash", { command: "touch omp-bash.tf" });
+  assert.equal(read(`${repo}/omp-bash.tf`), FORMATTED);
 });
 
 type Hook = (...args: unknown[]) => Promise<unknown>;

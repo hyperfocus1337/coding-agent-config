@@ -73,8 +73,8 @@ These cases run `command.ts` with the real formatters and git.
 
 The last cases in `test/check.ts` run the adapters with stubs over the real files, with Terraform fixtures:
 
-- **`pi.ts`:** formats the file of an edit and of a parent-relative edit path, resolves a leading `@` and `~`, leaves other tools alone, forgets the start time of a call that did not run, appends the amend hint to the result and keeps its `structuredContent`, and leaves a file that changed before the bash call.
-- **`omp.ts`:** formats each file of an edit of more than one file and of an `ast_edit` that `resolve` applied, as a tool and as a bash command, leaves the calls of `pi.ts` alone, and leaves a file that changed before an `eval` call.
+- **`pi.ts`:** formats the file of an edit and of a parent-relative edit path, resolves a leading `@` and `~` and leaves the file with the `@` in its name alone, leaves other tools alone, forgets the start time of a call that did not run, appends the amend hint to the result and keeps its `structuredContent`, and leaves a file that changed before the bash call.
+- **`omp.ts`:** formats the file of a write and the files of a bash call, resolves a leading `@` only before an absolute path or `~`, formats each file of an edit of more than one file and of an `ast_edit` that `resolve` applied, as a tool and as a bash command, takes a `~` in an `ast_edit` result as a folder name, gives the amend hint when a bash call commits an `ast_edit`, and leaves a file that changed before an `eval` call.
 - **`hooks/register.ts`:** formats the file and passes the result, adds the amend hint as context, leaves a file that changed before the Bash call, and passes a deny through.
 - **Code mode, `deferred.ts`:** a REPL block call stays unformatted until the `REPL` hook of `command.ts` runs, the block end of an agent formats only the calls of that agent, a turn end formats only the calls of its own agent, the session end formats what is left and removes the folder, and the session start removes only the empty folders older than one day.
 
