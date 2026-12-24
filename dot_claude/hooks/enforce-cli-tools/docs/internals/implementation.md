@@ -21,7 +21,9 @@ An unquoted `<<` with no closing line is not a heredoc, because `for ((i = 1 << 
 
 ## The suggestion
 
-`suggest` in `core.ts` uses `commandsRun` to find the places to swap. For each whole-word mention of a banned tool, it changes only that name and reads the line again. If the matcher then finds the tool fewer times, the mention is a command, and `suggest` swaps it. This gives the suggestion the same command positions as the block, also in the string of `bash -c`. The matcher runs once for each mention, so a line with more than 100 mentions gets no suggestion.
+`suggest` in `core.ts` uses `commandsRun` to find the places to swap. For each whole-word mention of a banned tool, it changes only that name and reads the line again. If the matcher then finds the tool fewer times, the mention is a command, and `suggest` swaps it. This gives the suggestion the same command positions as the block, also in the string of `bash -c`.
+
+The matcher runs once for each mention. A hook that reaches its timeout lets the call run, so a line gets no suggestion when these runs read more than 1,000,000 characters.
 
 ## Why a hook and not a permissions rule
 

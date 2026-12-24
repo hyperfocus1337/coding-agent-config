@@ -230,9 +230,11 @@ for (const { tool } of rules)
       assert.ok(suggested);
       assert.equal(violation(suggested, rules, none), undefined);
     });
-await check("suggest: nothing for a line with over 100 mentions", () =>
-  assert.equal(suggest("npm i; ".repeat(101), rules, none), ""),
-);
+await check("suggest: nothing for a line that takes too long to read again", () => {
+  const line = `${"npm i; yarn; ".repeat(100)}echo ${"x".repeat(100_000)}`;
+  assert.equal(suggest(line, rules, none), "");
+  assert.ok(violation(line, rules, none));
+});
 await check("suggest: leaves an allowlisted tool", () =>
   assert.equal(suggest("npm i && yarn", rules, new Set(["yarn"])), "pnpm i && yarn"),
 );

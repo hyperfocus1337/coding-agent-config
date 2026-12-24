@@ -19,7 +19,7 @@ These commands get no suggestion:
 
 - A multi-line command, because the model already has it.
 - A line that the hook would still block after the swap, such as `n"p"m i`.
-- A line that names one banned tool more than 100 times.
+- A line that takes too long to check: the length of the line times the number of mentions of the banned tools is more than 1,000,000.
 
 Each adapter sends the message in its own way:
 

@@ -376,6 +376,7 @@ export function violation(line: string, rules: Rule[], allowed: Set<string>): Ru
 export function suggest(line: string, rules: Rule[], allowed: Set<string>): string {
   if (line.includes("\n")) return "";
   let result = line;
+  let reads = 0; // the characters that the matcher reads again
   for (const { tool, replacement } of rules) {
     if (allowed.has(tool)) continue;
     const text = result;
@@ -384,9 +385,10 @@ export function suggest(line: string, rules: Rule[], allowed: Set<string>): stri
     if (!before) continue;
     const escaped = tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const word = new RegExp(`(?<![A-Za-z0-9_.-])${escaped}(?![A-Za-z0-9_.-])`, "g");
-    // shortcut: one matcher run per mention, so no suggestion above 100 mentions,
-    // record source offsets in commandsRun when a real line needs more.
-    if ((text.match(word)?.length ?? 0) > 100) return "";
+    // shortcut: one matcher run per mention, so no suggestion above 1,000,000 characters
+    // in all runs, record source offsets in commandsRun when a real line needs more.
+    reads += (text.match(word)?.length ?? 0) * text.length;
+    if (reads > 1_000_000) return "";
     // A mention is a command if the matcher finds one less when its name changes.
     result = text.replace(word, (name, at: number) => {
       const end = at + name.length;
