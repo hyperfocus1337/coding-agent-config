@@ -6,12 +6,12 @@ import { shebangOf, type Io, type Linter } from "../core.ts";
 
 /**
  * The interpreter must be the shell, not an argument such as sh in "uv run --with sh". Before it can
- * come env with options and variables, or busybox. After it can come options, as in #!/bin/bash -e.
+ * come env with options and variables, or busybox. env -S can have the shell attached, as in -Szsh.
+ * After the shell can come options, as in #!/bin/bash -e.
  */
+const ENV = String.raw`env\s+(?:-\S+\s+|\w+=\S*\s+)*(?:-[iv0]*S|--split-string=)?(?:\S*\/)?`;
 const shebang = (shells: string) =>
-  new RegExp(
-    String.raw`^#!\s*\S*\/(?:env\s+(?:-\S+\s+|\w+=\S*\s+)*(?:\S*\/)?|busybox\s+)?(${shells})(?:\s|$)`,
-  );
+  new RegExp(String.raw`^#!\s*\S*\/(?:${ENV}|busybox\s+)?(${shells})(?:\s|$)`);
 const SHEBANG = shebang("sh|bash|dash|ksh");
 
 /**
