@@ -716,7 +716,8 @@ export async function recordFiles(
  * that the line logs: the format at the end of a Claude Code REPL block, see
  * format-code/deferred.ts. For each file whose last line ended at `since` or later, and whose
  * text on disk is no longer the after blob of that line, it logs an M line of the tool `Format`.
- * Its before blob is that after blob, so the package joins the two lines.
+ * Its before blob is that after blob, so the package joins the two lines. A link that a Bash
+ * call logged is left out: its blob is the target text, and no formatter changes that.
  * shortcut: any write between the line and this run counts as the format, also an editor save
  * in that window. Upgrade path: format-code names the files that it changed.
  */
@@ -724,21 +725,22 @@ export async function reconcile(io: Io, where: Where, since: Date, end = new Dat
   if (!safeName(where.agent, where.session)) return;
   const from = since.toISOString();
   // The last line of each path. An ISO time in UTC sorts as text.
-  const last = new Map<string, { stop: string; after: string }>();
+  const last = new Map<string, { stop: string; tool: string; after: string }>();
   for (const line of ((await io.read(logFile(where))) ?? "").split("\n")) {
-    const [, stop = "", , status, , path = "", , , after = ""] = line.split("\t");
-    if (path && status !== "C") last.set(path, { stop, after });
+    const [, stop = "", tool = "", status, , path = "", , , after = ""] = line.split("\t");
+    if (path && status !== "C") last.set(path, { stop, tool, after });
   }
-  const files = [...last].filter(([, { stop, after }]) => after && stop >= from);
+  const files: string[] = [];
+  for (const [path, { stop, tool, after }] of last) {
+    if (!after || stop < from) continue;
+    const kind = await io.kind(path);
+    if (kind === "file" || (kind === "link" && tool !== "Bash")) files.push(path);
+  }
   if (!files.length) return;
-  const repos = await cachedRepos(
-    io,
-    stateDir(where),
-    files.map(([path]) => dirname(path)),
-  );
+  const repos = await cachedRepos(io, stateDir(where), files.map(dirname));
   // Two folders of one repo give two equal objects, so the top is the key.
   const byRepo = new Map<string, { repo?: Repo; paths: string[] }>();
-  for (const [path] of files) {
+  for (const path of files) {
     const repo = repos.get(dirname(path));
     const group = byRepo.get(repo?.top ?? "") ?? { repo, paths: [] };
     group.paths.push(path);

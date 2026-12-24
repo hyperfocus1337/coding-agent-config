@@ -202,7 +202,11 @@ For a NotebookEdit, the file on disk is the after blob and not `updated_file`, b
 
 In code mode, `format-code` defers the calls of a `REPL` block and formats their files at the end of the block, see [format-code code mode](../../../format-code/docs/internals/code-mode.md). The mod logged those calls before that format, so the after blob of each line is the unformatted text. Then agent-changed-files would find no session line on disk, as above.
 
-So `reconcile` in `core.ts` logs the format as a line of its own, with tool `Format` and status `M`. Its before blob is the after blob of the last line of the file, so the package joins the two lines. It takes each file whose last line ended in the window, and logs it only when the file on disk differs. `git diff -U0` of the two blobs gives the line. Three places call it:
+So `reconcile` in `core.ts` logs the format as a line of its own, with tool `Format` and status `M`. Its before blob is the after blob of the last line of the file, so the package joins the two lines. It takes each file whose last line ended in the window, and logs it only when the file on disk differs. `git diff -U0` of the two blobs gives the line.
+
+A link whose last line is from Bash is left out, because its blob is the target text. A link that an Edit or a Write named has the blob of its target file, so it stays in.
+
+Three places call `reconcile`:
 
 - The `PostToolUse` and `PostToolUseFailure` `REPL` command hook runs `command.ts claude` after `format-code`, in one command. The window is the block: `duration_ms` before the hook.
 - The mod, at `turn.complete` of the main loop and at `session.end`, after `next`. The mod is outside `format-code`, so `format-code` flushed its deferred calls in `next`. The window starts at the first `repl_` call since the last reconcile. A turn with no block does no work.

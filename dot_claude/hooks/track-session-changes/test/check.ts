@@ -605,6 +605,15 @@ await check("Write outside a repo: a bare repo that an init left half made", () 
   assert.deepEqual(blobs("b8"), [["", blobId("loose\n")]]);
 });
 
+/** Opens `pipe` for a write and closes it, so that a process that waits to read it ends. */
+const freePipe = (pipe: string) => {
+  try {
+    fs.closeSync(fs.openSync(pipe, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK));
+  } catch {
+    // No process waits for it.
+  }
+};
+
 /** The end of a REPL block that ran `ms` long, as the PostToolUse REPL command hook sees it. */
 const blockEnd = (session: string, cwd: string, ms: number) =>
   fire({
@@ -615,6 +624,34 @@ const blockEnd = (session: string, cwd: string, ms: number) =>
     cwd,
     duration_ms: ms,
   });
+
+await check("REPL end: a link from Bash has no format, a file edited through a link has", () => {
+  const rx = repo("rx", { "a.txt": "a\n" });
+  sh(rx, "ln -s a.txt old-link");
+  bash(rx, () => sh(rx, "mkfifo ../rx-pipe; ln -s a.txt new-link; ln -s ../rx-pipe to-pipe"), {
+    session: "f2",
+  });
+  create("f2", rx, `${rx}/old-link`);
+  fs.writeFileSync(path.join(rx, "a.txt"), "A\n");
+  const ran = spawnSync("node", [hook, "claude"], {
+    input: JSON.stringify({
+      session_id: "f2",
+      hook_event_name: "PostToolUse",
+      tool_name: "REPL",
+      cwd: rx,
+      duration_ms: 60_000,
+    }),
+    env: { ...process.env, HOME: home },
+    timeout: 10_000,
+    killSignal: "SIGKILL",
+  });
+  freePipe(path.join(tmp, "rx-pipe"));
+  assert.equal(ran.signal, null, "the hook hangs");
+  assert.deepEqual(
+    logged("f2").filter((line) => line.startsWith("Format")),
+    [`Format\tM\t${rx}\t${rx}/old-link\t1`],
+  );
+});
 
 await check("REPL end: logs the format after the block as one Format line", () => {
   const rf = repo("rf", {});
@@ -672,15 +709,6 @@ await check("Bash: a file git cannot read keeps the blobs of the others", () => 
   ]);
   fs.chmodSync(path.join(ru, "a.txt"), 0o644);
 });
-
-/** Opens `pipe` for a write and closes it, so that a process that waits to read it ends. */
-const freePipe = (pipe: string) => {
-  try {
-    fs.closeSync(fs.openSync(pipe, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK));
-  } catch {
-    // No process waits for it.
-  }
-};
 
 await check("Bash: a new link gives the blob of git, and a named pipe does not hang", () => {
   const rl = repo("rl", { "was.txt": "w\n", "to-link.txt": "t\n" });
