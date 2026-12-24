@@ -723,7 +723,7 @@ const HOOK_LIST: Hook[] = [
     work: "blocked the stop with errors",
     core: async (c, _phase, m) => {
       const io = watch(m.io.nodeIo(), c.trace);
-      return { acted: (await m.core.check(c.cwd, io, m.io.nodeSettings())) !== undefined };
+      return { acted: (await m.core.check(c.cwd, io, m.io.nodeSettings())).errors !== undefined };
     },
   },
   {

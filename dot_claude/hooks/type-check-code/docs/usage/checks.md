@@ -22,4 +22,4 @@ The hook, or one checker, skips these cases with no output:
 - `pyrefly` that exits 1 with `No Python files matched`. Its config then matches no files, which is not a type error.
 - A `git` call that runs for more than 50 s.
 
-A checker that runs for more than 50 s is not a silent skip. It gives the notice `Type check coverage incomplete: <key> did not finish within its time limit, so it checked nothing.`, which asks for no correction.
+A checker that runs for more than 50 s is not a silent skip. It gives the notice `Type check coverage incomplete: <key> did not finish within its time limit, so it checked nothing.`, which asks for no correction. In omp, this notice does not arrive, see [Failure behavior](failures.md).

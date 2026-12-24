@@ -34,7 +34,7 @@ Pi has no `stop_hook_active`. Each `pi.ts` handler checks once per activity, eve
 
 Further boundaries skip checking until `agent_settled` resets the flag. Aborted or failed activities start no correction run.
 
-omp sets `stop_hook_active` on the stop after a `session_stop` continuation, and `omp.ts` then lets the stop pass. omp also allows at most 8 continuations. `omp.ts` starts no turn when you stopped the run or the run failed.
+omp sets `stop_hook_active` on the stop after a `session_stop` continuation, and `omp.ts` then lets the stop pass. omp also allows at most 8 continuations. `omp.ts` starts no turn when you stopped the run or the run failed. omp 19.6.1 reads a `session_stop` result only when `continue` is `true`, and waits at most 30 s for the handler.
 
 One automatic correction does not guarantee a pass. The model must rerun the relevant checks during the correction and report the remaining failures.
 

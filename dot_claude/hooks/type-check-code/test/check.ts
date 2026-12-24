@@ -372,6 +372,20 @@ await check("io.ts: a program that runs past its time is timedOut", async () => 
   assert.equal(ran?.timedOut, true);
   assert.notEqual(ran?.exitCode, 0);
 });
+await check("io.ts: a child that keeps the pipes open does not hold the time limit", () => {
+  // sh ignores SIGTERM and so does its child sleep, which holds stdout for 10 s. In a program of
+  // its own, because command.ts must also end while the checker still runs.
+  const script =
+    `import { nodeIo } from ${JSON.stringify(`${hook}/io.ts`)};` +
+    `const ran = await nodeIo(100).run(["sh", "-c", "trap '' TERM; sleep 10; :"], ".");` +
+    "process.stdout.write(String(ran?.timedOut));";
+  const ran = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    encoding: "utf8",
+    timeout: 8000,
+  });
+  assert.equal(ran.signal, null, "it still waits after 8 s");
+  assert.equal(ran.stdout, "true", ran.stderr);
+});
 
 // --- core.ts, with a stub ---
 

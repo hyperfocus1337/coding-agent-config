@@ -45,7 +45,8 @@ export default function (omp: OmpApi) {
     try {
       const { errors, notices } = await check(ctx.cwd, nodeIo(), nodeSettings());
       if (!errors && !notices.length) return;
-      // Notices alone start no turn.
+      // Notices alone start no turn. omp 19.6.1 drops a result with `continue: false`, so nobody
+      // sees them.
       return {
         continue: Boolean(errors),
         additionalContext: [...notices, ...(errors ? [errors] : [])].join("\n"),

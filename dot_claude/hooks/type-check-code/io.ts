@@ -24,11 +24,7 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
     run: (argv, cwd) =>
       new Promise((resolve) => {
         const [program = "", ...args] = argv;
-        const child = spawn(program, args, {
-          cwd,
-          stdio: ["ignore", "pipe", "pipe"],
-          timeout: timeoutMs,
-        });
+        const child = spawn(program, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
         let stdout = "";
         let stderr = "";
         // Decode as a stream, so that a character split across two chunks
@@ -37,16 +33,31 @@ export function nodeIo(timeoutMs = TIMEOUT_MS): Io {
         child.stderr.setEncoding("utf8");
         child.stdout.on("data", (chunk: string) => (stdout += chunk));
         child.stderr.on("data", (chunk: string) => (stderr += chunk));
-        // A program that cannot start (not installed) counts as missing. One that the timeout
-        // stops is a failed run with `timedOut`: its output is cut off.
-        child.on("error", () => resolve(undefined));
-        child.on("close", (code, signal) =>
+        // A program that the timeout stops is a failed run with `timedOut`: its output is cut off. Do
+        // not wait for "close": a child of a wrapper script can hold the pipes open after the wrapper
+        // ends, and then the hook would run into the 60 s timeout of its entry.
+        // shortcut: SIGTERM reaches only the program itself, so such a child runs on until its
+        // work is done. The upgrade is a process group, which must then also end with the hook.
+        const timer = setTimeout(() => {
+          child.kill();
+          child.stdout.destroy();
+          child.stderr.destroy();
+          child.unref();
+          resolve({ exitCode: 1, stdout, stderr, timedOut: true });
+        }, timeoutMs);
+        // A program that cannot start (not installed) counts as missing.
+        child.on("error", () => {
+          clearTimeout(timer);
+          resolve(undefined);
+        });
+        child.on("close", (code, signal) => {
+          clearTimeout(timer);
           resolve(
             signal
               ? { exitCode: 1, stdout, stderr, timedOut: true }
               : { exitCode: code ?? 1, stdout, stderr },
-          ),
-        );
+          );
+        });
       }),
   };
 }

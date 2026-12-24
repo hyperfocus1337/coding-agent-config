@@ -18,7 +18,7 @@ Type check failed. For missing imports, first verify the project configuration, 
 
 - **0:** no errors, a skip, or a stop that the loop guard lets pass. The hook prints nothing, or a `systemMessage` with the coverage notices.
 - **1:** a bad payload. The stop is not blocked.
-- **2:** a checker found errors. The stop is blocked.
+- **2:** a checker found errors. The stop is blocked, except when Claude Code reads the errors as a missing hook, see [Failure behavior](failures.md).
 
 ## What you see
 
