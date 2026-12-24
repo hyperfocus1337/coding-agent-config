@@ -53,3 +53,8 @@ dot_claude/hooks/lint-code	failure	claude-opus-5-6	642d7c4
 dot_claude/hooks/lint-code	bypass	claude-opus-5-6	642d7c4
 dot_claude/hooks/lint-code	wiring	claude-opus-5-6	642d7c4
 dot_claude/hooks/lint-code	drift	claude-opus-5-6	642d7c4
+dot_claude/hooks/toggle-hook	bugs	claude-opus-5-6	15167ff
+dot_claude/hooks/toggle-hook	failure	claude-opus-5-6	15167ff
+dot_claude/hooks/toggle-hook	bypass	claude-opus-5-6	15167ff
+dot_claude/hooks/toggle-hook	wiring	claude-opus-5-6	15167ff
+dot_claude/hooks/toggle-hook	drift	claude-opus-5-6	15167ff
