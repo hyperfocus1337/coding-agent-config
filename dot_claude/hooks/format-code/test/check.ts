@@ -7,7 +7,8 @@
  * of a formatter module with logic of its own are in test/<module>.ts. They need no formatter and
  * run first, through the imports below. test/oxfmt.ts and test/org-tables.ts hold the cases of
  * those formatters. A formatter that is not on PATH does nothing, so its cases skip with a
- * message instead of passing. The cases here need terraform, shfmt, and ruff.
+ * message instead of passing. The cases here need terraform, shfmt, and ruff, and two of omp.ts
+ * also oxfmt.
  */
 
 import "./core.ts";
@@ -450,42 +451,45 @@ await check("omp.ts: formats the files of an applied ast_edit", async () => {
   await omp("resolve", { reason: "rename" }, resolved("omp-ast.tf"));
   assert.equal(read(`${repo}/omp-ast.tf`), FORMATTED);
 });
-await check("omp.ts: formats an ast_edit that a bash resolve command applied", async () => {
-  // The sweep of a bash call skips TypeScript, so only the resolve details name these files.
-  const raw = "const  a = 1\n";
-  for (const name of ["omp-cmd.ts", "omp-reject.ts"]) fs.writeFileSync(`${repo}/${name}`, raw);
-  const run = (tool: string, inner: object) => ({ tool, mode: "execute", exitCode: 0, inner });
-  await omp(
-    "bash",
-    { command: "resolve rename" },
-    {
-      toolCommands: [
-        run("resolve", resolved("omp-cmd.ts")),
-        run("reject", resolved("omp-reject.ts", "discard")),
-      ],
-    },
-  );
-  assert.equal(read(`${repo}/omp-cmd.ts`), "const a = 1;\n");
-  assert.equal(read(`${repo}/omp-reject.ts`), raw);
-});
+// The sweep of a bash call skips TypeScript, so only the resolve details name the files of these two
+// cases. They need oxfmt.
+if (has("oxfmt")) {
+  await check("omp.ts: formats an ast_edit that a bash resolve command applied", async () => {
+    const raw = "const  a = 1\n";
+    for (const name of ["omp-cmd.ts", "omp-reject.ts"]) fs.writeFileSync(`${repo}/${name}`, raw);
+    const run = (tool: string, inner: object) => ({ tool, mode: "execute", exitCode: 0, inner });
+    await omp(
+      "bash",
+      { command: "resolve rename" },
+      {
+        toolCommands: [
+          run("resolve", resolved("omp-cmd.ts")),
+          run("reject", resolved("omp-reject.ts", "discard")),
+        ],
+      },
+    );
+    assert.equal(read(`${repo}/omp-cmd.ts`), "const a = 1;\n");
+    assert.equal(read(`${repo}/omp-reject.ts`), raw);
+  });
+  await check("omp.ts: gives the amend hint when a bash call commits an ast_edit", async () => {
+    const file = `${repo}/omp-commit.ts`;
+    fs.writeFileSync(file, "const  a = 1\n");
+    git(repo, "add", file);
+    git(repo, "commit", "-qm", "rename");
+    const result = (await omp(
+      "bash",
+      { command: "resolve rename && git commit -am rename" },
+      { toolCommands: [{ tool: "resolve", inner: resolved("omp-commit.ts") }] },
+    )) as { content: { text: string }[] } | undefined;
+    assert.equal(read(file), "const a = 1;\n");
+    assert.match(result?.content[0]?.text ?? "", /omp-commit\.ts/);
+  });
+} else console.log("SKIP omp.ts: the ast_edit of a bash call: no oxfmt on PATH");
 await check("omp.ts: takes the ~ of an ast_edit result as a folder name", async () => {
   fs.mkdirSync(`${repo}/~`);
   unformatted(`${repo}/~/omp-ast.tf`);
   await omp("resolve", { reason: "rename" }, resolved("~/omp-ast.tf"));
   assert.equal(read(`${repo}/~/omp-ast.tf`), FORMATTED);
-});
-await check("omp.ts: gives the amend hint when a bash call commits an ast_edit", async () => {
-  const file = `${repo}/omp-commit.ts`;
-  fs.writeFileSync(file, "const  a = 1\n");
-  git(repo, "add", file);
-  git(repo, "commit", "-qm", "rename");
-  const result = (await omp(
-    "bash",
-    { command: "resolve rename && git commit -am rename" },
-    { toolCommands: [{ tool: "resolve", inner: resolved("omp-commit.ts") }] },
-  )) as { content: { text: string }[] } | undefined;
-  assert.equal(read(file), "const a = 1;\n");
-  assert.match(result?.content[0]?.text ?? "", /omp-commit\.ts/);
 });
 await check("omp.ts: an eval call leaves a file that changed before it", async () => {
   stale(`${repo}/omp-stale.tf`);

@@ -12,7 +12,7 @@ It prints `all pass`, or one `FAIL` line for each failed case and exits 1. `just
 
 - **Node 23.6 or later**, which runs a `.ts` file.
 - **git** on `PATH`. Without it, the check prints `SKIP no git on PATH` and exits 0.
-- **oxfmt**, **Emacs**, **terraform**, **shfmt**, and **ruff** on `PATH`. A formatter that is missing does nothing, so the check prints `SKIP` for its cases instead of a false pass. The cases of terraform fmt, shfmt, ruff, and the adapters need all three of those programs.
+- **oxfmt**, **Emacs**, **terraform**, **shfmt**, and **ruff** on `PATH`. A formatter that is missing does nothing, so the check prints `SKIP` for its cases instead of a false pass. The cases of terraform fmt, shfmt, ruff, and the adapters need all three of those programs, and the two `omp.ts` cases for the `ast_edit` of a bash call also need oxfmt.
 
 [`test/harness.ts`](../../test/harness.ts) holds the parts that the integration cases share:
 
@@ -71,7 +71,7 @@ These cases run `command.ts` with the real formatters and git.
 
 ## Adapter cases
 
-The last cases in `test/check.ts` run the adapters with stubs over the real files, with Terraform fixtures:
+The last cases in `test/check.ts` run the adapters with stubs over the real files, with Terraform fixtures, and TypeScript fixtures for the `ast_edit` of an omp bash call:
 
 - **`pi.ts`:** formats the file of an edit and of a parent-relative edit path, resolves a leading `@` and `~` and leaves the file with the `@` in its name alone, leaves other tools alone, forgets the start time of a call that did not run, appends the amend hint to the result and keeps its `structuredContent`, and leaves a file that changed before the bash call.
 - **`omp.ts`:** formats the file of a write and the files of a bash call, resolves a leading `@` only before an absolute path or `~`, formats each file of an edit of more than one file and of an `ast_edit` that `resolve` applied, as a tool and as a bash command, takes a `~` in an `ast_edit` result as a folder name, gives the amend hint when a bash call commits an `ast_edit`, and leaves a file that changed before an `eval` call.
