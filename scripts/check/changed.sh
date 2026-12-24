@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Lint the changed and untracked files of this repository before you report a change as done:
-#   1. lint-code, through the command.ts that its Stop hook runs: only changed and untracked files,
+#   1. lint-code, through its repository.ts --changed: the files that its Stop hook takes. Not
+#      command.ts, which reports errors as JSON with exit code 0,
 #   2. Vale on the changed Markdown files, which also reports the old alerts of each file,
 #   3. oxfmt --check.
 # A failed step does not stop the later steps. The script exits 1 when a step fails.
@@ -19,7 +20,7 @@ done < <({
 } | sort -u)
 
 status=0
-echo '{}' | node dot_claude/hooks/lint-code/command.ts || status=1
+node dot_claude/hooks/lint-code/repository.ts --changed || status=1
 if ((${#md[@]})); then bash dot_config/vale/scripts/check.sh "${md[@]}" || status=1; fi
 if ((${#files[@]})); then oxfmt --check --no-error-on-unmatched-pattern "${files[@]}" || status=1; fi
 exit "$status"
