@@ -75,7 +75,7 @@ The `local.agent_hook` pack does not catch a write that does not name the key: a
 
 When dcg blocks a command that you want to run, you make the exception. The agent cannot: the `guardrails` pack blocks the commands below when an agent runs them.
 
-In Claude Code and pi, type `!` and then the command in the prompt. The `!` prefix runs the command in the session shell as your command, not as a tool call of the agent, so you do not need a second terminal. In Codex or omp, use a supported user-shell action, or run the command in a terminal in the same environment as the agent, the host or the devcontainer. A conversational confirmation does not create a dcg exception.
+In Claude Code and pi, type `!` and then the command in the prompt. Add `--yes` to `dcg allow-once` there, because dcg has no terminal for its confirmation and refuses the command without it. The `!` prefix runs the command in the session shell as your command, not as a tool call of the agent, so you do not need a second terminal. In Codex or omp, use a supported user-shell action, or run the command in a terminal in the same environment as the agent, the host or the devcontainer. A conversational confirmation does not create a dcg exception.
 
 | Scope                        | Command                                                                    | Effect                                                                                                                 |
 | ---------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
