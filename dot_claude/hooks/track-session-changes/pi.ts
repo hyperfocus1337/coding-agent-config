@@ -13,6 +13,7 @@
  * dropped and never reaches the tool call.
  */
 
+import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -81,6 +82,16 @@ interface Started {
   start: Date;
   pending?: Pending;
   before: Map<string, string | undefined>;
+  /** The files of `before` that are not UTF-8, so the text does not give their bytes. */
+  lossy?: Set<string>;
+}
+
+/** True when `text`, the decoded file at `path`, does not hold its bytes. */
+async function isLossy(path: string, text: string | undefined): Promise<boolean> {
+  // A U+FFFD stands for bytes that are not UTF-8, or is in the file itself.
+  if (!text?.includes("\u{FFFD}")) return false;
+  const bytes = await readFile(path).catch(() => undefined);
+  return !bytes?.equals(Buffer.from(text));
 }
 
 export default function trackSessionChanges(pi: ExtensionAPI) {
@@ -125,11 +136,14 @@ export function track(pi: ExtensionAPI, tools: Tools) {
       }
       if (event.toolName !== "edit" && event.toolName !== "write") return;
       const before = new Map<string, string | undefined>();
+      const lossy = new Set<string>();
       for (const file of tools.named(event.input)) {
         const full = toolPath(file, ctx.cwd);
-        before.set(full, await io.read(full));
+        const text = await io.read(full);
+        before.set(full, text);
+        if (await isLossy(full, text)) lossy.add(full);
       }
-      started.set(event.toolCallId, { start, before });
+      started.set(event.toolCallId, { start, before, lossy });
     }),
   );
 
@@ -151,6 +165,7 @@ export function track(pi: ExtensionAPI, tools: Tools) {
         const kept: Change[] = [];
         for (const change of changes)
           if (!event.isError || (await io.read(change.path)) !== change.old) kept.push(change);
+        for (const change of kept) if (call.lossy?.has(change.path)) change.old = undefined;
         return recordFiles(io, session, "edit", call.start, end, kept);
       }
       const [file, before] = [...call.before][0] ?? [];
@@ -161,7 +176,7 @@ export function track(pi: ExtensionAPI, tools: Tools) {
         if (line === undefined) return;
         const status = before === undefined ? "A" : "M";
         await recordFiles(io, session, "write", call.start, end, [
-          { status, path: file, line, old: before },
+          { status, path: file, line, old: call.lossy?.has(file) ? undefined : before },
         ]);
       }
     }),

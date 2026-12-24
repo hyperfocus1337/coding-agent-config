@@ -687,7 +687,7 @@ async function pathIn(io: Io, repo: Repo | undefined, path: string): Promise<str
 /**
  * Logs the files that a tool named in its input. Such a tool needs no
  * snapshot. The file on disk is the after blob of a change, and its `old` text
- * the before blob, unless a U+FFFD shows that the file was not UTF-8.
+ * the before blob, so the adapter gives no `old` for a file that is not UTF-8.
  */
 export async function recordFiles(
   io: Io,
@@ -709,7 +709,7 @@ export async function recordFiles(
     change.path = await pathIn(io, repo, change.path);
     const known = change.status === "A" || change.before !== undefined;
     const blobs = await storeBlobs(io, where, repo, change.path, {
-      old: known || change.old?.includes("\u{FFFD}") ? undefined : change.old,
+      old: known ? undefined : change.old,
       after: change.status !== "D" && change.after === undefined,
     });
     change.after ??= blobs.after;

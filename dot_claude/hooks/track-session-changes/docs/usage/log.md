@@ -42,7 +42,7 @@ The blob of a symbolic link that a shell call made or changed holds the target o
 A before blob is missing in these cases:
 
 - A file with mixed line endings.
-- A file that is not UTF-8, because the text that the hook gets does not hold its bytes.
+- A file that is not UTF-8, because the text that the hook gets does not hold its bytes. In Claude Code, this includes a UTF-8 file that held the character U+FFFD before the call, because the hook cannot tell the two apart.
 - An Edit whose rebuild fails.
 - An omp edit that names its files only inside its patch.
 - An `apply_patch` file outside every snapshot repo.

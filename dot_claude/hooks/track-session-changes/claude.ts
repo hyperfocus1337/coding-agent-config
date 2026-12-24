@@ -143,6 +143,9 @@ export interface ToolResult extends Edit {
   updated_file?: string;
 }
 
+/** A U+FFFD can stand for bytes that are not UTF-8, so the text perhaps does not give the file. */
+const lossy = (text: string) => text.includes("\u{FFFD}");
+
 /**
  * Logs a Claude Code Edit, Write, or NotebookEdit from its result. `file` is
  * the path of the input, against `cwd`; the call ran from `start` to `end`.
@@ -164,9 +167,8 @@ export async function recordTool(
     if (!file || !result || result.error || result.original_file === undefined) return;
     const line = changedLine(result.original_file ?? "", result.updated_file ?? "");
     const path = resolve(cwd, file);
-    return recordFiles(io, where, tool, start, end, [
-      { status: "M", path, line, old: result.original_file },
-    ]);
+    const old = lossy(result.original_file ?? "") ? undefined : result.original_file;
+    return recordFiles(io, where, tool, start, end, [{ status: "M", path, line, old }]);
   }
 
   // A successful Edit or Write returns structuredPatch. A failed one returns an error string.
@@ -175,16 +177,19 @@ export async function recordTool(
   const status = result.type === "create" ? "A" : "M";
   const path = resolve(cwd, file);
   // The text before the call: `originalFile`, else a rebuild of the Edit.
-  // A U+FFFD in the file on disk shows that it is not UTF-8, so no text gives its bytes.
+  // A U+FFFD on disk that the call did not add shows that the file is perhaps not UTF-8.
   const after = status === "M" ? await io.read(path) : undefined;
   let old: string | undefined;
-  if (after !== undefined && !after.includes("\u{FFFD}")) {
+  const adds = result.structuredPatch.some((hunk) =>
+    hunk.lines.some((line) => line.startsWith("+") && lossy(line)),
+  );
+  if (after !== undefined && (adds || !lossy(after))) {
     const original =
       result.originalFile ??
       (tool === "Edit"
         ? rebuildOriginal(after.replace(/\r\n/g, "\n"), result, result.structuredPatch)
         : undefined);
-    if (original !== undefined) old = lineEndings(original, after);
+    if (original !== undefined && !lossy(original)) old = lineEndings(original, after);
   }
   await recordFiles(io, where, tool, start, end, [
     { status, path, line: patchLine(result.structuredPatch), old },

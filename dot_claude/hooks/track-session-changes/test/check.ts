@@ -782,6 +782,14 @@ await check("Edit: a file that is not UTF-8 gets no before blob, not a wrong one
   );
 });
 
+await check("Edit: a U+FFFD that the edit adds keeps the before blob", () => {
+  const file = path.join(rt, "e.txt");
+  fs.writeFileSync(file, "a\n\u{FFFD}\n");
+  const patch = [hunk(1, 1, [" a", "-b", "+\u{FFFD}"])];
+  edit("b13", file, { originalFile: "a\nb\n", structuredPatch: patch });
+  assert.deepEqual(blobs("b13"), [[blobId("a\nb\n"), blobId("a\n\u{FFFD}\n")]]);
+});
+
 await check("Edit: no originalFile, so a rebuild from oldString and newString", () => {
   const file = path.join(rt, "e.txt");
   fs.writeFileSync(file, "a\nC\n");
@@ -1298,6 +1306,24 @@ await check("pi edit: a file that is gone at the end keeps its before blob", asy
   await load("pi", "p12")("edit", { path: "gone.txt" }, () => fs.rmSync(gone));
   assert.deepEqual(blobs("p12", "pi"), [[blobId("g\n"), ""]]);
 });
+
+await check(
+  "pi edit: a U+FFFD in a UTF-8 file keeps the before blob, other bytes do not",
+  async () => {
+    const file = path.join(pr, "fffd.txt");
+    const call = load("pi", "p13");
+    const run = (before: Uint8Array | string) => {
+      fs.writeFileSync(file, before);
+      return call("edit", { path: "fffd.txt" }, () => fs.writeFileSync(file, "x\n"));
+    };
+    await run("\u{FFFD}\n");
+    await run(Buffer.from("\xe9\n", "latin1"));
+    assert.deepEqual(blobs("p13", "pi"), [
+      [blobId("\u{FFFD}\n"), blobId("x\n")],
+      ["", blobId("x\n")],
+    ]);
+  },
+);
 
 await check("pi write: a named pipe does not hang the call", async () => {
   sh(pr, "mkfifo pipe");
