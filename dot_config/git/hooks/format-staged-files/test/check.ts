@@ -10,7 +10,7 @@
  */
 
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -85,9 +85,9 @@ for (const program of ["git", "oxfmt"])
   }
 const work = `${tmp}/work`;
 fs.mkdirSync(work);
-const git = (args: string[], agent: Record<string, string> = { CLAUDECODE: "1" }) => {
+const git = (args: string[], agent: Record<string, string> = { CLAUDECODE: "1" }, cwd = work) => {
   const ran = spawnSync("git", args, {
-    cwd: work,
+    cwd,
     encoding: "utf8",
     env: { ...base, ...agent },
   });
@@ -98,8 +98,36 @@ const committed = (file: string) => git(["show", `HEAD:${file}`]).stdout;
 const dirty = () => git(["status", "--porcelain"]).stdout;
 const write = (file: string, text: string) => fs.writeFileSync(`${work}/${file}`, text);
 
+/** A PATH where `program` is a shell script. */
+const stubPath = (program: string, script: string) => {
+  const dir = fs.mkdtempSync(`${tmp}/stub.`);
+  fs.writeFileSync(`${dir}/${program}`, `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return `${dir}:${base.PATH}`;
+};
+/** A new repository in the fixture folder, for a case that needs its own. */
+const newRepo = (name: string) => {
+  const dir = `${tmp}/${name}`;
+  fs.mkdirSync(dir);
+  git(["init", "-q"], {}, dir);
+  return dir;
+};
+
 git(["init", "-q"]);
 git(["commit", "-q", "--allow-empty", "-m", "init"]);
+
+// A formatter whose child process keeps running: the time limit of format-code
+// stops only the script. This commit runs beside the other cases, and the last
+// case checks it. In its own process group, so that case can stop the child.
+const slow = newRepo("slow");
+fs.writeFileSync(`${slow}/a.md`, "*   a\n");
+git(["add", "a.md"], {}, slow);
+const hung = spawn("git", ["commit", "-q", "-m", "slow"], {
+  cwd: slow,
+  detached: true,
+  env: { ...base, CLAUDECODE: "1", PATH: stubPath("oxfmt", "sleep 120\nexit 0") },
+  stdio: "ignore",
+});
+const hungExit = new Promise<number | null>((done) => hung.on("exit", done));
 
 // oxfmt rewrites a `*` bullet to `-`.
 write("new.md", "*   one\n");
@@ -243,6 +271,78 @@ check("a commit outside an agent is not formatted", () =>
   assert.equal(committed("new.md"), "*   four\n"),
 );
 
+// A commit-msg hook stops the commit, so the record of the pre-commit run stays.
+// A later commit without a pre-commit run must not act on it.
+write("other.txt", "one\n");
+git(["add", "other.txt"]);
+git(["commit", "-q", "-m", "other"]);
+write("new.md", "*   staged\n");
+git(["add", "new.md"]);
+fs.writeFileSync(`${work}/.git/hooks/commit-msg`, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+check("the commit-msg hook stops the commit", () =>
+  assert.throws(() => git(["commit", "-q", "-a", "-m", "stopped"])),
+);
+fs.rmSync(`${work}/.git/hooks/commit-msg`);
+write("other.txt", "two\n");
+git(["commit", "-q", "--no-verify", "-m", "other", "other.txt"]);
+check("a stale record does not unstage a file", () =>
+  assert.equal(git(["show", ":new.md"]).stdout, "*   staged\n"),
+);
+git(["reset", "-q", "--hard"]);
+
+// Another process holds the lock of the index, so `git add` fails.
+write("new.md", "*   locked\n");
+git(["add", "new.md"]);
+ran = git(["commit", "-q", "-m", "locked"], {
+  CLAUDECODE: "1",
+  PATH: stubPath("oxfmt", `touch '${work}/.git/index.lock'; echo '- locked' >new.md`),
+});
+fs.rmSync(`${work}/.git/index.lock`);
+check("a failed restage is not reported as restaged", () => {
+  assert.equal(committed("new.md"), "*   locked\n");
+  assert.equal(ran.stderr, "");
+});
+git(["reset", "-q", "--hard"]);
+
+// A relative GIT_DIR, which `git --git-dir=.git` sets, does not hide the
+// repository key from a file in a subfolder.
+git(["config", "agent-hook.format-code.oxfmt", "false"]);
+fs.mkdirSync(`${work}/sub`);
+write("sub/a.md", "*   a\n");
+git(["add", "sub/a.md"]);
+git(["--git-dir=.git", "--work-tree=.", "commit", "-q", "-m", "git-dir"]);
+check("the repository key applies with a relative GIT_DIR", () =>
+  assert.equal(committed("sub/a.md"), "*   a\n"),
+);
+git(["config", "--unset", "agent-hook.format-code.oxfmt"]);
+
+// The name of the repository folder ends in a space.
+const spaced = newRepo("space ");
+fs.writeFileSync(`${spaced}/a.md`, "*   a\n");
+git(["add", "a.md"], {}, spaced);
+git(["commit", "-q", "-m", "space"], { CLAUDECODE: "1" }, spaced);
+check("a repository folder that ends in a space is formatted", () =>
+  assert.equal(git(["show", "HEAD:a.md"], {}, spaced).stdout, "- a\n"),
+);
+
+// More than 1 MB of unstaged paths, the default output limit of spawnSync. The
+// partly staged file is last in the list.
+const large = newRepo("large");
+const deep = ["a", "b", "c"].map((letter) => letter.repeat(200)).join("/");
+fs.mkdirSync(`${large}/${deep}`, { recursive: true });
+const many = Array.from({ length: 2000 }, (_, i) => `${large}/${deep}/${i}.txt`);
+for (const file of many) fs.writeFileSync(file, "");
+git(["add", "."], {}, large);
+git(["commit", "-q", "-m", "many"], {}, large);
+for (const file of many) fs.writeFileSync(file, "changed\n");
+fs.writeFileSync(`${large}/z.md`, "*   staged\n");
+git(["add", "z.md"], {}, large);
+fs.writeFileSync(`${large}/z.md`, "*   staged\n*   unstaged\n");
+git(["commit", "-q", "-m", "partial"], { CLAUDECODE: "1" }, large);
+check("a partly staged file stays as staged after 1 MB of unstaged paths", () =>
+  assert.equal(git(["show", "HEAD:z.md"], {}, large).stdout, "*   staged\n"),
+);
+
 // With no node on PATH the hook command stops at once, and the commit goes on.
 const bin = `${tmp}/bin`;
 fs.mkdirSync(bin);
@@ -258,6 +358,23 @@ ran = git(["commit", "-q", "-a", "-m", "no node"], {
 check("a commit with no node on PATH goes on, with no output", () => {
   assert.equal(committed("new.md"), "*   five\n");
   assert.equal(ran.stderr, "");
+});
+
+const late = Symbol("late");
+const ended = await Promise.race([
+  hungExit,
+  new Promise((done) => setTimeout(done, 40_000, late).unref()),
+]);
+// The commit can end before the child of the formatter does.
+try {
+  process.kill(-hung.pid!, "SIGKILL");
+} catch {
+  // The process group is empty.
+}
+await hungExit;
+check("a formatter that hangs does not hold the commit", () => {
+  assert.equal(ended, 0);
+  assert.equal(git(["show", "HEAD:a.md"], {}, slow).stdout, "*   a\n");
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });

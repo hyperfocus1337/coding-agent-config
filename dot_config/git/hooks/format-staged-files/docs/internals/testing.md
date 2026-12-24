@@ -28,6 +28,12 @@ node test/check.ts
 - **`AGENT_HOOKS_DISABLE`:** a commit is still formatted when the variable names `format-code`.
 - **Repository key:** a Markdown file is not formatted when `agent-hook.format-code.oxfmt` is `false` in the repository.
 - **Other types:** oxfmt formats a staged `.toml` file.
+- **Stale record:** after a commit that a `commit-msg` hook stopped, a `git commit --no-verify` of another file does not unstage the first file.
+- **Failed restage:** with `index.lock` held by another process, the commit takes the file as staged and prints no line.
+- **Relative `GIT_DIR`:** the repository key applies to a file in a subfolder with `git --git-dir=.git`.
+- **Folder name:** a repository whose folder name ends in a space is formatted.
+- **Large lists:** a partly staged file is committed as staged when git lists more than 1 MB of unstaged paths.
+- **A formatter that hangs:** the commit ends after the limit of 30 s and takes the file as staged. This commit runs beside the other cases.
 - **No `node`:** a commit with no `node` on `PATH` continues, with no output.
 
 ## Requirements

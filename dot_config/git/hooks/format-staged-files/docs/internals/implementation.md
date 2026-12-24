@@ -20,7 +20,7 @@ A `git add` of a file with unstaged changes would also stage those changes and p
 
 `git commit <path>` and `git commit --only` build a temporary index for the commit, and write the real index before the `pre-commit` hook runs. The `git add` of the hook changes only the temporary index. Without the `post-commit` run, the commit and the working tree hold the formatted file, but the real index holds the unformatted one, and `git status` shows `MM`. The next `git commit -a` would then commit the unformatted text again.
 
-Git writes the real index before `post-commit`, and runs that hook with `GIT_INDEX_FILE` set to it. The `post-commit` run changes only an entry that still holds the blob from before the format. So a stale record, for example from a commit that a `commit-msg` hook stopped, cannot change what you staged later.
+Git writes the real index before `post-commit`, and runs that hook with `GIT_INDEX_FILE` set to it. The `post-commit` run changes only an entry that still holds the blob from before the format, and only when `HEAD` holds the formatted blob. A commit that a `commit-msg` hook stopped leaves a stale record, and a later `git commit --no-verify` starts only the `post-commit` run. The `HEAD` check keeps that run from unstaging your file.
 
 ## Limits
 

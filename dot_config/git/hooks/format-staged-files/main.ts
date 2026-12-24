@@ -32,15 +32,27 @@ const git = (args: string[], input?: string) =>
     cwd: root,
     encoding: "utf8",
     input,
+    // The default limit of 1 MB cuts the file lists of a large commit.
+    maxBuffer: Infinity,
   });
 // Git runs a pre-commit hook at the root already. `git hook run` from a
 // subfolder does not, and the formatters find .prettierignore from here.
 let root = process.cwd();
 const top = git(["rev-parse", "--show-toplevel"]);
 if (top.status !== 0) process.exit(0);
-root = top.stdout.trim();
+// Only the newline that git adds: the name of a folder can end in a space.
+const line = (out: string) => out.replace(/\n$/, "");
+root = line(top.stdout);
 const fields = (out: string) => out.split("\0").filter(Boolean);
 const fromStdin = ["--pathspec-from-file=-", "--pathspec-file-nul"];
+// The blob ID of each `<revision>:<path>`, in one git run.
+const blobIds = (names: string[]) =>
+  fields(
+    git(
+      ["cat-file", "--batch-check=%(objectname)", "-Z"],
+      names.map((name) => `${name}\0`).join(""),
+    ).stdout,
+  );
 
 const read = (file: string) => {
   try {
@@ -50,23 +62,25 @@ const read = (file: string) => {
   }
 };
 
-// The files the pre-commit run restaged, as `<blob before>\0<path>\0`. In
-// the git folder, so each worktree has its own.
-const record = resolve(root, git(["rev-parse", "--git-path", "format-staged-files"]).stdout.trim());
+// The files the pre-commit run restaged, as `<blob before>\0<blob after>\0<path>\0`.
+// In the git folder, so each worktree has its own.
+const record = resolve(root, line(git(["rev-parse", "--git-path", "format-staged-files"]).stdout));
 
 // `git commit <path>` commits a temporary index, so the restage misses the
 // real index, and `git status` shows the file as MM. Git writes the real
 // index before post-commit, and gives this run that index. Put back the
 // HEAD version of each restaged file whose entry still holds the blob from
-// before the format.
+// before the format. HEAD must hold the formatted blob: the record can come
+// from a commit that a later hook stopped.
 if (process.argv[2] === "post-commit") {
   const entries = fields(read(record) ?? "");
   rmSync(record, { force: true });
-  const stale: string[] = [];
-  for (let i = 0; i + 1 < entries.length; i += 2) {
-    const [blob, rel] = [entries[i]!, entries[i + 1]!];
-    if (git(["rev-parse", "-q", "--verify", `:0:${rel}`]).stdout.trim() === blob) stale.push(rel);
-  }
+  const paths = entries.filter((_, i) => i % 3 === 2);
+  const index = blobIds(paths.map((rel) => `:0:${rel}`));
+  const head = blobIds(paths.map((rel) => `HEAD:${rel}`));
+  const stale = paths.filter(
+    (_, i) => index[i] === entries[i * 3] && head[i] === entries[i * 3 + 1],
+  );
   if (stale.length) git(["reset", "-q", ...fromStdin], stale.join("\0"));
   process.exit(0);
 }
@@ -101,20 +115,34 @@ const payload = JSON.stringify({
   cwd: root,
   tool_input: { file_paths: files.map((rel) => `${root}/${rel}`) },
 });
-spawnSync(process.execPath, [`${homedir()}/.claude/hooks/format-code/command.ts`], {
+const ran = spawnSync(process.execPath, [`${homedir()}/.claude/hooks/format-code/command.ts`], {
   cwd: root,
   // The session toggle of /toggle-hook turns off the agent hooks only, not
   // this commit-time format. Node leaves an undefined variable out. The
   // git config of /toggle-hook --repo still applies: format-code reads it.
-  env: { ...env, AGENT_HOOKS_DISABLE: undefined },
+  // format-code runs git in the folder of each file, where a relative GIT_DIR
+  // names no repository.
+  env: {
+    ...env,
+    AGENT_HOOKS_DISABLE: undefined,
+    GIT_DIR: env.GIT_DIR && resolve(env.GIT_DIR),
+  },
   input: payload,
   stdio: ["pipe", "ignore", "ignore"],
+  // The limit of the Codex entry of format-code. Its own limits do not stop
+  // the child process of a formatter.
+  timeout: 30_000,
 });
+// A formatter that still runs can be in the middle of a write.
+if (ran.error) process.exit(0);
 
 const changed = files.filter((rel, i) => read(`${root}/${rel}`) !== before[i]);
 if (!changed.length) process.exit(0);
-git(["add", ...fromStdin], changed.join("\0"));
-writeFileSync(record, changed.map((rel) => `${blobs.get(rel)}\0${rel}\0`).join(""));
+// Fails when another process holds the lock of the index. The commit then
+// takes the files as staged.
+if (git(["add", ...fromStdin], changed.join("\0")).status !== 0) process.exit(0);
+const after = blobIds(changed.map((rel) => `:0:${rel}`));
+writeFileSync(record, changed.map((rel, i) => `${blobs.get(rel)}\0${after[i]}\0${rel}\0`).join(""));
 // Git passes pre-commit stderr through, also with `commit -q`. Without these
 // lines, a changed file size is the only trace of the restage.
 for (const rel of changed)
