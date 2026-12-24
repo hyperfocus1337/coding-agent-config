@@ -587,7 +587,7 @@ interface Hook {
   mtime?: boolean;
   /** The adapters skip a failed Write or Edit before the core. */
   skipFailed?: boolean;
-  /** How the work shows: a changed fixture file, or a longer log. Else the exit code. */
+  /** How the work shows: a changed fixture file, or a longer log. Else a block by command.ts. */
   probe?: "files" | "log";
   /** The command.ts arguments; undefined when there is no command.ts. */
   args?: string[];
@@ -820,8 +820,12 @@ function payload(c: Ctx, phase: Phase) {
   };
 }
 
-/** Runs command.ts once with the payload on stdin; its time and exit code. */
-function command(hook: Hook, c: Ctx, phase: Phase): Promise<{ ms: number; code: number }> {
+/** A block: a nonzero exit code, or on Stop a JSON decision with exit code 0. */
+const blocked = (code: number | null, stdout: string) =>
+  code !== 0 || stdout.startsWith('{"decision":"block"');
+
+/** Runs command.ts once with the payload on stdin; its time and whether it blocked. */
+function command(hook: Hook, c: Ctx, phase: Phase): Promise<{ ms: number; acted: boolean }> {
   const env = hookEnv();
   // track-session-changes writes under the home folder.
   if (hook.name === "track-session-changes") {
@@ -834,11 +838,15 @@ function command(hook: Hook, c: Ctx, phase: Phase): Promise<{ ms: number; code: 
     const child = spawn(
       process.execPath,
       [join(HOOKS, hook.name, "command.ts"), ...(hook.args ?? [])],
-      { cwd: c.cwd, env, stdio: ["pipe", "ignore", "ignore"] },
+      { cwd: c.cwd, env, stdio: ["pipe", "pipe", "ignore"] },
     );
     child.stdin.on("error", () => undefined);
     child.stdin.end(input);
-    child.on("close", (code) => resolve({ ms: performance.now() - start, code: code ?? -1 }));
+    let stdout = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
+    child.on("close", (code) =>
+      resolve({ ms: performance.now() - start, acted: blocked(code, stdout) }),
+    );
   });
 }
 
@@ -939,7 +947,6 @@ async function replay(
     let ms = 0;
     let acted = false;
     let off = false;
-    let exit = 0;
     for (const [n, phase] of ["pre", "post"].entries()) {
       if (n === 1 && between) between();
       if (!phases.includes(phase as Phase)) continue;
@@ -957,11 +964,10 @@ async function replay(
       } else {
         const ran = await command(hook, c, phase as Phase);
         ms += ran.ms;
-        exit ||= ran.code;
+        acted ||= ran.acted;
       }
     }
     if (hook.probe) acted = probe() !== start;
-    else if (path === "command.ts") acted = exit !== 0;
     const trace = c.trace;
     off ||= trace.runs.some((run) => !run.ok && run.ms < 1000 && hook.tools.includes(run.program));
     const ran = trace.runs.some((run) => run.ok && hook.tools.includes(run.program));
