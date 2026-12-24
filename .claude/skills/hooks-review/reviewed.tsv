@@ -13,3 +13,8 @@ dot_claude/hooks/enforce-cli-tools	failure	claude-opus-5-6	ad09188
 dot_claude/hooks/enforce-cli-tools	bypass	claude-opus-5-6	ad09188
 dot_claude/hooks/enforce-cli-tools	wiring	claude-opus-5-6	ad09188
 dot_claude/hooks/enforce-cli-tools	drift	claude-opus-5-6	ad09188
+dot_config/git/hooks/format-staged-files	bugs	claude-opus-5-6	dd292c8
+dot_config/git/hooks/format-staged-files	failure	claude-opus-5-6	dd292c8
+dot_config/git/hooks/format-staged-files	bypass	claude-opus-5-6	dd292c8
+dot_config/git/hooks/format-staged-files	wiring	claude-opus-5-6	dd292c8
+dot_config/git/hooks/format-staged-files	drift	claude-opus-5-6	dd292c8
