@@ -4,8 +4,12 @@
  */
 import { shebangOf, type Io, type Linter } from "../core.ts";
 
-/** The shell can have options after it, such as #!/bin/bash -e. */
-const SHEBANG = /^#!.*?[/ ](sh|bash|dash|ksh)(?:\s|$)/;
+/**
+ * The interpreter must be the shell, not an argument such as sh in "uv run --with sh". Before it can
+ * come env with options and variables, or busybox. After it can come options, as in #!/bin/bash -e.
+ */
+const SHEBANG =
+  /^#!\s*\S*\/(?:env\s+(?:-\S+\s+|\w+=\S*\s+)*(?:\S*\/)?|busybox\s+)?(sh|bash|dash|ksh)(?:\s|$)/;
 
 /** A chezmoi source: in another repository a .tmpl file can have a different template syntax. */
 async function chezmoiSource(root: string | undefined, io: Io): Promise<boolean> {

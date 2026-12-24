@@ -133,6 +133,10 @@ const scripts = stub(["/r/.chezmoiignore"], {
   "/r/bin/tool": "#!/usr/bin/env bash\necho\n",
   "/r/bin/flags": "#!/bin/bash -e\n",
   "/r/bin/fishy": "#!/usr/bin/env fish\n",
+  // A shell name that is an argument of another interpreter.
+  "/r/bin/python": "#!/usr/bin/env -S uv run --with sh --script\n",
+  "/r/bin/env": "#!/usr/bin/env -S LANG=C /bin/dash -e\n",
+  "/r/bin/busybox": "#! /bin/busybox sh\n",
   "/r/flags.sh.tmpl": "#!/usr/bin/env -S bash -eu\n",
   "/r/run_a.sh.tmpl":
     '{{ if eq .chezmoi.os "linux" -}}\n#!/bin/bash\nx={{ .a |\n quote }}\n{{ end }}\n',
@@ -148,6 +152,9 @@ await lint(
     "/r/c.yaml.tmpl",
     "/r/bin/flags",
     "/r/flags.sh.tmpl",
+    "/r/bin/python",
+    "/r/bin/env",
+    "/r/bin/busybox",
   ],
   scripts.io,
   { ...settings, root: "/r" },
@@ -158,6 +165,8 @@ assert.deepEqual(scripts.ran, [
   ["shellcheck", "-S", "warning", "-s", "sh", "-"],
   ["shellcheck", "-S", "warning", "/r/bin/flags"],
   ["shellcheck", "-S", "warning", "-s", "bash", "-"],
+  ["shellcheck", "-S", "warning", "/r/bin/env"],
+  ["shellcheck", "-S", "warning", "/r/bin/busybox"],
 ]);
 assert.equal(scripts.inputs[1], ":\n#!/bin/bash\nx=__TMPL__\n\n:\n");
 const elsewhere = stub([], { "/o/run_a.sh.tmpl": "#!/bin/sh\n" });
