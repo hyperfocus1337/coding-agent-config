@@ -30,7 +30,7 @@ A hook with more than one idea has its own section after this table.
 
 ### `block-check-evasion`
 
-Runs on `Stop` and reads `git diff`, so it sees only the lines that changed. `lint-code` and the type checkers exit 2, so a suppression or a skipped test is the shortest way past them. One hook protects all of them. Build it first, with `block-target-edits`.
+Runs on `Stop` and reads `git diff`, so it sees only the lines that changed. `lint-code` and the type checkers block the stop, so a suppression or a skipped test is the shortest way past them. One hook protects all of them. Build it first, with `block-target-edits`.
 
 | Idea                                                                                                                                                                                                 | Why                                                                                                                                             | Status                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
