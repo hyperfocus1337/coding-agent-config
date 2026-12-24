@@ -232,6 +232,11 @@ export function toggle(
   const scope = moved(name, config);
   if (scope)
     return same(`${name} is off ${where(scope)}. Use /toggle-hook ${flag(scope)} ${name}.`);
+  // format-staged-files drops the session state, so a commit still formats.
+  const commit =
+    name.startsWith("format-code") && gitOn("format-code", config)
+      ? " A commit is still formatted: use --repo to stop that too."
+      : "";
   return off.includes(name)
     ? {
         value: value(off.filter((hook) => hook !== name)),
@@ -239,7 +244,7 @@ export function toggle(
       }
     : {
         value: value([...off, name]),
-        text: `${name} is off until you quit the agent.`,
+        text: `${name} is off until you quit the agent.${commit}`,
       };
 }
 

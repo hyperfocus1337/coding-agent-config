@@ -18,6 +18,8 @@ The hook checks nothing. It runs when you type `/toggle-hook`, and the argument 
 
 A space can replace the dot of a tool name: `format-code oxfmt` is the same as `format-code.oxfmt`.
 
+The session scope does not reach the git hook that formats a commit. When you turn off `format-code` or one of its tools for the session, the command says so and names `--repo`.
+
 Completion matches any part of a hook name, without case sensitivity. For example, `--repo destructive` suggests `block-destructive-commands`, and `--repo shfmt` suggests `format-code.shfmt`. Selecting a suggestion preserves the scope flag.
 
 The first word suggests the flags, the hook and tool names, and `all`. After `--repo` or `--global`, it suggests the names and `all`. In Claude Code, the list shows only after you type one letter of the word, because the engine sends no completion request for an empty word.
@@ -45,7 +47,7 @@ type-check-code             on
 block-destructive-commands  on
 
 > /toggle-hook format-code.oxfmt
-format-code.oxfmt is off until you quit the agent.
+format-code.oxfmt is off until you quit the agent. A commit is still formatted: use --repo to stop that too.
 
 > /toggle-hook --repo format-code.shfmt
 format-code.shfmt is on for this repository.

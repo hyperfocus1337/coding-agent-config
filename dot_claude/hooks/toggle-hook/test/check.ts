@@ -134,8 +134,12 @@ await check("a space can replace the dot of a tool name", () => {
 await check("a tool name flips the tool for the session", () => {
   assert.deepEqual(toggle("lint-code", "format-code.shfmt"), {
     value: "lint-code format-code.shfmt",
-    text: "format-code.shfmt is off until you quit the agent.",
+    text: "format-code.shfmt is off until you quit the agent. A commit is still formatted: use --repo to stop that too.",
   });
+  assert.equal(
+    toggle(undefined, "format-code.shfmt", cfg(["format-code", false, "repo"])).text,
+    "format-code.shfmt is off until you quit the agent.",
+  );
   assert.deepEqual(toggle("format-code.shfmt", "format-code.shfmt"), {
     value: undefined,
     text: "format-code.shfmt is on.",
