@@ -52,7 +52,11 @@ export const HEADER =
 
 const PROSE = /\.(md|markdown|org|html?|txt)$/;
 const BLANK = /^\s*$/;
-const CLOSE = /<\/(?:p|li|blockquote|div|td|th|dd|dt|title)\b/i;
+// Where a block or a section of an HTML page starts or ends. Each is a lookahead, so a split
+// keeps the length of the page.
+const BLOCK =
+  /(?=<\/?(?:p|[uod]l|li|d[dt]|blockquote|div|section|article|aside|main|header|footer|nav|h[1-6]|table|caption|t[rdh]|figure|figcaption|pre|title|body)\b)/i;
+const SECTION = /(?=<h[1-6]\b|<\/section\b)/i;
 const SESSION = /^[A-Za-z0-9_-]+$/;
 
 const dirname = (path: string) => path.slice(0, path.lastIndexOf("/")) || "/";
@@ -108,20 +112,35 @@ function paragraph(lines: string[], start: number): string[] {
 
 /**
  * The text that the once-per-session record keeps for an alert: its paragraph.
- * An HTML page often has no blank line, and then the paragraph runs to the end
- * of the page. So in HTML the text of a section ends before the next heading,
- * and other text ends at the tag that closes its block. White space does not
- * count, because a formatter wraps the lines and the tags of a page again.
+ * An HTML page often has no blank line, or is one line, so there it is the text
+ * of the block or section that the alert is about, without tags. White space
+ * does not count, because a formatter wraps the lines and the tags again.
  */
-function recordText(file: string, lines: string[], line: number, column: number, rule: string) {
-  const text = paragraph(lines, line).join("\n");
+function recordText(file: string, lines: string[], alert: string): string {
+  const [line = "", column = "", rule = ""] = alert.split(":");
+  const text = paragraph(lines, Number(line)).join("\n");
   if (!/\.html?$/.test(file)) return text;
-  const section = rule === "Writing.SectionWords";
-  // The heading of the section itself is on the first line.
-  const rest = section ? text.replace(/^.*/, "") : text.slice(column - 1);
-  const end = rest.search(section ? /<h[1-6]\b|<\/section\b/i : CLOSE);
-  const block = end < 0 ? rest : rest.slice(0, end);
-  return (section ? lines[line - 1] + block : block).replace(/\s+/g, "");
+  const page = lines.join("\n");
+  const start = lines.slice(0, Number(line) - 1).reduce((sum, { length }) => sum + length + 1, 0);
+  const end = start + (lines[Number(line) - 1] ?? "").length;
+  const at = start + Number(column) - 1;
+  // A word rule reports column 1 of the line where the text starts, and its count. Another
+  // rule reports the column of a match in the text.
+  const count = / of ([\d.]+) words/.exec(alert)?.[1];
+  let found: string | undefined;
+  let nearest = Infinity;
+  let from = 0;
+  for (const block of page.split(rule === "Writing.SectionWords" ? SECTION : BLOCK)) {
+    const first = from + (/^(?:\s|<[^>]*>)*/.exec(block)?.[0].length ?? 0);
+    const words = block.replace(/<[^>]*>/g, " ").trim();
+    let off = Infinity;
+    if (!count && at >= from && at < from + block.length) off = 0;
+    if (count && first >= start && first <= end)
+      off = Math.abs(words.split(/\s+/).length - Number(count));
+    if (off < nearest) [nearest, found] = [off, words];
+    from += block.length;
+  }
+  return (found ?? text).replace(/\s+/g, "");
 }
 
 /**
@@ -243,11 +262,9 @@ export async function check(
   const report: string[] = [];
   const repeats: string[] = [];
   for (const alert of alerts) {
-    const [line = "", column = "", rule = ""] = alert
-      .slice(alert.startsWith(prefix) ? prefix.length : 0)
-      .split(":");
-    const text = recordText(file, lines, Number(line), Number(column), rule);
-    const key = JSON.stringify([file, rule, text]);
+    const place = alert.slice(alert.startsWith(prefix) ? prefix.length : 0);
+    const rule = place.split(":")[2] ?? "";
+    const key = JSON.stringify([file, rule, recordText(file, lines, place)]);
     if (seen.has(key)) repeats.push(alert);
     else {
       report.push(alert);

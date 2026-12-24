@@ -479,6 +479,52 @@ await expect("HTML: a change in the long section blocks again", ran, 2, "Section
 await check("HTML: a change after a long paragraph does not block on it again", () =>
   assert.doesNotMatch(ran.out, /ParagraphLength/),
 );
+// The alert of a word rule has no column, and one line can hold many blocks.
+const big = `<p>${words(140)}</p>`.repeat(3);
+for (const [what, before, after, status] of [
+  [
+    "a new first sentence blocks again",
+    `<p>${long}</p>`,
+    `<p>${long.replace("One", "New")}</p>`,
+    2,
+  ],
+  [
+    "a change in a long paragraph after another one on its line blocks again",
+    `<p>Hi.</p><p>${words(151)}</p>`,
+    `<p>Hi.</p><p>${words(155)}</p>`,
+    2,
+  ],
+  [
+    "a change in the first of two long paragraphs on a line blocks again",
+    `<p>${words(151)}</p><p>${words(180)}</p>`,
+    `<p>${words(155)}</p><p>${words(180)}</p>`,
+    2,
+  ],
+  [
+    "an opening tag on its own line is a repeat",
+    `<p>${words(151)}</p>`,
+    `<p>\n${words(151)}</p>`,
+    1,
+  ],
+  [
+    "a change under the next heading on the same line is a repeat",
+    `<h2>A</h2>${big}<h2>B</h2><p>Last.</p>`,
+    `<h2>A</h2>${big}<h2>B</h2><p>Changed.</p>`,
+    1,
+  ],
+  [
+    "a change after a section with bare text is a repeat",
+    `<section>${long}</section><p>Last.</p>`,
+    `<section>${long}</section><p>Changed.</p>`,
+    1,
+  ],
+] as const) {
+  const compact = `${tmp}/compact-${what.replaceAll(" ", "-")}.html`;
+  const again = (text: string) =>
+    run(edit(write(compact, `${text}\n`), { session_id: "a" }), { TMPDIR: state });
+  await expect(`HTML: ${what}: first`, again(before), 2, ".html:1:");
+  await expect(`HTML: ${what}`, again(after), status, ".html:");
+}
 await check("the record is in $TMPDIR, one file for each session", () =>
   assert.deepEqual(fs.readdirSync(state).sort(), ["lint-prose-a", "lint-prose-b"]),
 );

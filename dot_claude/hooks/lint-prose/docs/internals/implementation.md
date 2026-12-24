@@ -86,7 +86,11 @@ The key holds the paragraph text, not the line number, for two reasons:
 - An edit above the paragraph moves it to a new line. The text is the same, so the alert stays a repeat.
 - An edit to the paragraph that leaves it too long changes the text. The alert is then new, and it blocks again.
 
-An HTML page often has no blank line, so its paragraph would run to the end of the page, and each edit below an alert would make the alert new. So in HTML the text ends at the tag that closes the block, such as `</p>`. For a `SectionWords` alert it ends before the next heading or at `</section>`. White space does not count there, because a formatter wraps the text and the tags again. The changed-paragraph filter does not use these ends: in a tracked page without blank lines, a change below an old paragraph still reports that paragraph once.
+An HTML page often has no blank line, so its paragraph would run to the end of the page, and each edit below an alert would make the alert new. So in HTML the hook splits the page at its block tags, such as `<p>`, or for a `SectionWords` alert at the headings and `</section>`. The record holds the text of the block that the alert is about, without tags and white space, because a formatter wraps both again.
+
+The column of the alert gives the block. The two word rules always report column 1, so for them the hook takes the block that starts on that line and whose word count is nearest to the count in the alert.
+
+The changed-paragraph filter does not use these blocks: in a tracked page without blank lines, a change below an old paragraph still reports that paragraph once.
 
 A payload with no `session_id`, or one with characters outside `A-Z a-z 0-9 _ -`, has no record, so every alert blocks. The record stays in `$TMPDIR` until the system clears it.
 
