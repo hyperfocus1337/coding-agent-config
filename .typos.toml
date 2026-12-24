@@ -2,8 +2,9 @@
 # any repository go in dot_claude/hooks/lint-code/config/spelling.toml.tmpl. The spelling check of
 # the lint-code hook reads both: dot_claude/hooks/lint-code/docs/linters/typos.md.
 [default]
-# The example of a short fragment in docs/linters/typos.md of lint-code.
-extend-ignore-re = ['`ot`', '\\\| ot']
+# The example of a short fragment in docs/linters/typos.md of lint-code, and the start of a Latin-1
+# word in its test/org-tables.ts.
+extend-ignore-re = ['`ot`', '\\\| ot', 'caf\\xe9']
 
 [default.extend-words]
 # Partial input that a test types: `/git:commit:conver` and `/hel`. The tests of the spelling
