@@ -41,7 +41,7 @@ Why the hooks are built as [`README.md`](README.md) and [`authoring.md`](authori
 - Claude Code and Codex started Node on each Bash call to check for a commit.
 - Claude Code ran the secret scan as a command hook and not a mod, because `$.fs` cannot copy a binary file.
 
-**Cost:** an agent can still skip the hooks in ways that the dcg pack does not catch, such as `git config hook.<name>.enabled false`. A git client without `node` on its `PATH` blocks each of your commits.
+**Cost:** an agent can still skip the hooks in ways that the dcg pack does not catch, such as an edit of `.git/config`. A git client without `node` on its `PATH` blocks each of your commits.
 
 ## type-check-code is a command hook in Claude Code
 

@@ -6,7 +6,7 @@ It is a git hook, not an agent hook: it has no adapters, and it covers Claude Co
 
 ## What it checks
 
-The hook checks the message of each `git commit` that runs in an agent session. It blocks the commit when a line starts with `co-authored-by:`, in upper or lower case and for any name, also the name of a person. A commit that you make yourself in your own terminal does not get this check. [What it checks](docs/usage/checks.md) gives the exact rule and what passes.
+The hook checks the message of each `git commit`, and of each `git merge` that makes a merge commit, in an agent session. It blocks the commit when a line starts with `co-authored-by:`, in upper or lower case and for any name, also the name of a person. A commit that you make yourself in your own terminal does not get this check. [What it checks](docs/usage/checks.md) gives the exact rule and what passes.
 
 ## Requirements
 
