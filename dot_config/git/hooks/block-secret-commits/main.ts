@@ -6,8 +6,10 @@
  */
 
 import { spawn } from "node:child_process";
-import { mkdtemp, open, readFile, rm, stat } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { mkdir, mkdtemp, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
@@ -34,11 +36,11 @@ function run(argv: string[], timeoutMs?: number, output?: number): Promise<Ran |
       timeout: timeoutMs,
     });
     let stdout = "";
+    child.stdout?.setEncoding("utf8"); // A read can end inside a character.
     child.stdout?.on("data", (chunk) => (stdout += chunk));
     child.on("error", () => done(undefined));
-    child.on("close", (code, signal) =>
-      done({ exitCode: code ?? -1, stdout, timedOut: signal === "SIGTERM" }),
-    );
+    // betterleaks 1.10 catches SIGTERM and exits 1, so the exit gives no signal.
+    child.on("close", (code) => done({ exitCode: code ?? -1, stdout, timedOut: child.killed }));
   });
 }
 
@@ -53,7 +55,7 @@ async function prepare() {
     ...file.split("\n").filter((line) => line && !line.startsWith("#")),
     ...(process.env.AGENT_ALLOW_SECRETS ?? "").split(/[\s:]+/).filter(Boolean),
   ];
-  const picked = await run(["betterleaks", "config", "path"]);
+  const picked = await run(["betterleaks", "config", "path"], CAP_MS);
   // betterleaks 1.10 reads a repo config only with --unsafe-auto-load-config, and the binary scan
   // has a temporary folder as its target, so the hook passes the repo config itself.
   const own = (
@@ -66,8 +68,9 @@ async function prepare() {
       ),
     )
   ).find(Boolean);
+  // No answer within the cap counts as "default", so the name rules still apply.
   const config =
-    picked?.stdout.trim() === "default"
+    picked?.timedOut || picked?.stdout.trim() === "default"
       ? ["--config", own ?? fileURLToPath(new URL("./conf/betterleaks.toml", import.meta.url))]
       : [];
   return { list, betterleaks: picked !== undefined, config };
@@ -88,10 +91,17 @@ async function scanBinary(setup: Setup): Promise<string[]> {
 
   const offenders: string[] = [];
   const stage = await mkdtemp(`${tmpdir()}/block-secret-commits-`);
+  // A signal skips `finally`, and the copies can hold a secret.
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
+    process.once(signal, () => {
+      rmSync(stage, { recursive: true, force: true });
+      process.exit(1);
+    });
   try {
-    const scan: { path: string; copy: string }[] = [];
+    const scan: { path: string; folder: string }[] = [];
     for (const [i, path] of binaries.entries()) {
-      const blob = `:${path}`;
+      // The stage number is explicit: git reads `:0:a` as the file "a".
+      const blob = `:0:${path}`;
       const size = await run(["git", "cat-file", "-s", blob]);
       const bytes = Number(size?.stdout.trim());
       if (size?.exitCode !== 0 || !Number.isSafeInteger(bytes) || bytes < 0 || bytes > COPY_MAX) {
@@ -100,23 +110,28 @@ async function scanBinary(setup: Setup): Promise<string[]> {
       }
       // Export the index blob, not the worktree file. A neutral name defeats
       // extension allowlists, also for a staged symlink or a removed file.
-      const copy = `${stage}/${i}.dat`;
-      const file = await open(copy, "wx");
+      const folder = `${stage}/${i}`;
+      // The neutral name hides the real one from the name rules, so a text file
+      // carries the real path. It is not empty, because betterleaks skips an empty file.
+      const name = `${folder}/name/${path}`;
+      await mkdir(dirname(name), { recursive: true });
+      await writeFile(name, "name only\n");
+      const file = await open(`${folder}/blob.dat`, "wx");
       let exported: Ran | undefined;
       try {
         exported = await run(["git", "cat-file", "blob", blob], undefined, file.fd);
       } finally {
         await file.close();
       }
-      if (exported?.exitCode === 0) scan.push({ path, copy });
+      if (exported?.exitCode === 0) scan.push({ path, folder });
       else offenders.push(path);
     }
-    const dir = (paths: string[]) =>
-      run(["betterleaks", "dir", ...paths, ...setup.config, ...FLAGS, "-r", "/dev/null"], CAP_MS);
+    const dir = (folder: string) =>
+      run(["betterleaks", "dir", folder, ...setup.config, ...FLAGS, "-r", "/dev/null"], CAP_MS);
     // One scan for a clean set; only a dirty set pays for per-file scans.
-    if (scan.length && (await dir(scan.map(({ copy }) => copy)))?.exitCode !== 0)
-      for (const { path, copy } of scan)
-        if ((await dir([copy]))?.exitCode !== 0) offenders.push(path);
+    if (scan.length && (await dir(stage))?.exitCode !== 0)
+      for (const { path, folder } of scan)
+        if ((await dir(folder))?.exitCode !== 0) offenders.push(path);
   } finally {
     await rm(stage, { recursive: true, force: true });
   }
@@ -164,7 +179,11 @@ async function scanContent(setup: Setup): Promise<string | undefined> {
   const findings = ran?.exitCode === 9 ? (JSON.parse(ran.stdout) as Finding[]) : [];
   const lines = findings
     .filter((finding) => finding.File && !allowed(setup.list, finding.File))
-    .map((f) => `  - ${f.RuleID} in ${f.File}:${f.StartLine} (fingerprint: ${f.Fingerprint})`);
+    .map((f) => {
+      // betterleaks 1.10 leaves the fingerprint of a name finding empty, but accepts this form.
+      const fingerprint = f.Fingerprint || `${f.File}:${f.RuleID}:${f.StartLine}`;
+      return `  - ${f.RuleID} in ${f.File}:${f.StartLine} (fingerprint: ${fingerprint})`;
+    });
   if (!lines.length) return undefined;
   return [
     "Blocked: betterleaks flagged the staged content:",

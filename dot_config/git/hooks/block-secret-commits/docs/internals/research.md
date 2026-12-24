@@ -20,6 +20,8 @@ Only the exact `file:rule:line` form matches. A bare path, a `file:rule` pair an
 
 Two consequences for the hook. One entry clears one secret on one line, so a file holding five secrets needs five entries, and the line number is part of the key, so inserting a line above a secret invalidates its entry. A `secret-filename` finding is always reported on line 1, so that one does not drift.
 
+betterleaks 1.10.1 changed this: it reports a `secret-filename` finding on line 0 with an empty fingerprint. Measured on 2026-12-24 with a staged `sub/prod.env`: the entry `sub/prod.env:secret-filename:0` clears the finding, and the same entry with line 1 or without a line does not.
+
 Supports [Why this list exists at all](implementation.md#why-this-list-exists-at-all).
 
 ## Binary blobs in git mode

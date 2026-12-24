@@ -3,10 +3,12 @@
 # The hook passes this file with --config, but only when the repository defines
 # no config of its own. A repo that carries a .betterleaks.toml or .gitleaks.toml
 # keeps winning, so this file never overrides a project's own rules. To keep
-# these rules in a repo that has its own config, extend this path from it:
+# these rules in a repo that has its own config, extend this path from it. Write
+# your home directory in full: betterleaks expands neither ~ nor $HOME, and a
+# path that it cannot open turns the content scan off with no sign.
 #
 #   [extend]
-#   path = "~/.config/git/hooks/block-secret-commits/conf/betterleaks.toml"
+#   path = "/home/example/.config/git/hooks/block-secret-commits/conf/betterleaks.toml"
 #
 # Regexes use Go RE2. RE2 has no lookahead or backreference. Express an
 # exemption in the [allowlist] block below, not as a negative pattern.

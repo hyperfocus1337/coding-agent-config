@@ -14,7 +14,7 @@ The parts of the hook and the order in which they run. [`implementation.md`](imp
 
 1. Git runs `main.ts` at the root of the worktree, which is the repo root of the hook.
 2. It reads the allowlist from `.agent-allow-secrets` and `AGENT_ALLOW_SECRETS`, see [Overrides](../usage/overrides.md).
-3. It asks `betterleaks config path` which config betterleaks would use. When the answer is `default`, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else `conf/betterleaks.toml`, see [Per-repo configs](../usage/settings.md#per-repo-configs).
+3. It asks `betterleaks config path` which config betterleaks would use. When the answer is `default`, or when no answer comes within 4 s, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else `conf/betterleaks.toml`, see [Per-repo configs](../usage/settings.md#per-repo-configs).
 4. It runs the binary scan. When a binary blocks, the hook stops here.
 5. It runs `betterleaks git --staged`, which scans the index against `HEAD`.
 6. It removes the findings in allowlisted files and blocks on each finding that is left. To block, it writes the block message to stderr and exits 1, and git stops the commit.
@@ -25,7 +25,9 @@ A commit costs one Node start and the scans. A shell command that does not commi
 
 git selects the newly added files that it cannot show as text. These are the files that `betterleaks git` skips. The hook scans them with `betterleaks dir`, which reads binary files.
 
-The hook exports each staged blob to a temporary file with a neutral name. It does not read the working-tree file, which can differ from the staged blob or be absent. The default betterleaks config exempts image, font, and office extensions from every rule, so a key in `logo.png` or a password list in `notes.xlsx` would scan clean under its own name. A binary above 100 MiB blocks unless allowlisted, to limit temporary disk use. See [The extension allowlist](implementation.md#the-extension-allowlist).
+The hook exports each staged blob to a temporary file with a neutral name. Beside each copy it writes a short text file with the real path, for the name rules. It does not read the working-tree file, which can differ from the staged blob or be absent.
+
+The default betterleaks config exempts image, font, and office extensions from every rule, so a key in `logo.png` would scan clean under its own name. A binary above 100 MiB blocks unless allowlisted, to limit temporary disk use. See [The extension allowlist](implementation.md#the-extension-allowlist).
 
 ## Files
 

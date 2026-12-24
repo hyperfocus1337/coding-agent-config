@@ -11,11 +11,13 @@
  */
 
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   truncateSync,
@@ -23,6 +25,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
@@ -171,6 +174,14 @@ await check("an error in the binary scan blocks", () => {
   assert.match(ran.stderr, /binary scan of this commit failed/);
 });
 
+// The list is larger than one pipe read, so a read ends inside a character.
+await check("allowlisted binaries with multibyte names in a long list allowed", () => {
+  const names = Array.from({ length: 700 }, (_, i) => `${"日本語".repeat(20)}${i}.dat`);
+  const repo = mkrepo("multibyte", Object.fromEntries(names.map((name) => [name, plainBin])));
+  write(repo, { ".agent-allow-secrets": `${names.join("\n")}\n` });
+  allows(repo);
+});
+
 if (haveBetterleaks) {
   await check("ordinary binary and image allowed", () =>
     allows(
@@ -202,6 +213,13 @@ if (haveBetterleaks) {
       assert.notEqual(ran.status, 0);
       assert.ok(ran.stderr.includes(name));
     });
+
+  // `:0:a.dat` means stage 0 of a.dat, not the file "0:a.dat".
+  await check("binary with a stage-like name is not read as another file", () => {
+    const ran = commit(mkrepo("binstage", { "a.dat": plainBin, "0:a.dat": secretBin }));
+    assert.notEqual(ran.status, 0);
+    assert.match(ran.stderr, /0:a\.dat/);
+  });
 
   await check("staged binary secret blocks after a clean worktree replacement", () => {
     const repo = mkrepo("bin-staged-secret", { "payload.dat": secretBin });
@@ -338,6 +356,20 @@ if (haveBetterleaks) {
     ),
   );
 
+  // A real keystore is binary, so only the binary scan sees its name.
+  const namedBinary = commit(
+    mkrepo("names-binary", Object.fromEntries(names.map((name) => [name, plainBin]))),
+  );
+  await check("every secret name with binary content is blocked and named", () =>
+    assert.deepEqual(
+      names.filter((name) => !namedBinary.stderr.includes(`  - ${name}\n`)),
+      [],
+    ),
+  );
+  await check("template and public key names with binary content allowed", () =>
+    allows(mkrepo("allowed-binary", { ".env.example": plainBin, "id_rsa.pub": plainBin })),
+  );
+
   await check("templates and ordinary files allowed", () =>
     allows(
       mkrepo(
@@ -399,6 +431,14 @@ if (haveBetterleaks) {
   await check("msg    keeps the secret value out", () =>
     assert.doesNotMatch(message.stderr, new RegExp(TOKEN)),
   );
+  // betterleaks 1.10 gives no fingerprint for a name finding, but it accepts one.
+  await check("msg    gives a .betterleaksignore entry that clears a name finding", () => {
+    const repo = mkrepo("name-fingerprint", { "prod.env": "placeholder\n" });
+    const entry = /fingerprint: ([^)]+)\)/.exec(commit(repo).stderr)?.[1];
+    assert.equal(entry, "prod.env:secret-filename:0");
+    write(repo, { ".betterleaksignore": `${entry}\n` });
+    allows(repo);
+  });
   // The portable fix must be offered, and the local list marked as the last
   // resort. The fingerprint above comes from the finding line, not from the
   // list of fixes.
@@ -425,6 +465,60 @@ if (haveBetterleaks) {
   await check("allow  git commit --allow-empty -m wip", () =>
     allows(dirty, ["--allow-empty", "-m", "wip"]),
   );
+
+  // --- Slow scans and signals ---
+
+  // A shim for one betterleaks command; the others run the real program.
+  const real = spawnSync("/bin/sh", ["-c", "command -v betterleaks"], {
+    encoding: "utf8",
+  }).stdout.trim();
+  const shim = (name: string, subcommand: string, script: string) =>
+    `${bin(name, {
+      node: process.execPath,
+      git: gitPath,
+      betterleaks: `#!/bin/sh\n[ "$1" = ${subcommand} ] || exec "${real}" "$@"\n${script}\n`,
+    })}:/usr/bin:/bin`;
+
+  // betterleaks 1.10 catches SIGTERM and exits 1, so no signal reaches the hook.
+  await check("warns when the content scan reaches the cap", () => {
+    const ran = commit(mkrepo("cap", { "app.py": secret }), undefined, {
+      PATH: shim(
+        "slow-git",
+        "git",
+        "trap 'kill $!; exit 1' TERM\nsleep 30 >/dev/null 2>&1 &\nwait $!",
+      ),
+    });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.match(ran.stderr, /Warning: betterleaks hit the 4s scan cap/);
+  });
+  await check("a hanging config query is capped, and the shipped rules still apply", () => {
+    const start = Date.now();
+    blocks(mkrepo("config-hang", { "prod.env": "placeholder\n" }), undefined, {
+      PATH: shim("slow-config", "config", "exec sleep 30"),
+    });
+    assert.ok(Date.now() - start < 25_000, "the commit waited for betterleaks config path");
+  });
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
+    await check(`${signal} during the binary scan removes the blob copies`, async () => {
+      const repo = mkrepo(`kill-${signal}`, { "payload.dat": secretBin });
+      const folder = join(tmp, `tmpdir-${signal}`);
+      mkdirSync(folder);
+      const marker = join(tmp, `scanning-${signal}`);
+      const child = spawn("git", ["-C", repo, "commit", "-qm", "x"], {
+        env: {
+          ...gitEnv,
+          TMPDIR: folder,
+          PATH: shim(`slow-dir-${signal}`, "dir", `: >"${marker}"\nexec sleep 30`),
+        },
+        detached: true, // Its own process group, as a commit in a terminal has.
+        stdio: "ignore",
+      });
+      for (let i = 0; i < 200 && !existsSync(marker); i += 1) await sleep(100);
+      assert.equal(readdirSync(folder).length, 1, "the binary scan did not start");
+      process.kill(-child.pid!, signal);
+      for (let i = 0; i < 50 && readdirSync(folder).length; i += 1) await sleep(100);
+      assert.deepEqual(readdirSync(folder), []);
+    });
 
   // --- The allowlist covers the content scan ---
 

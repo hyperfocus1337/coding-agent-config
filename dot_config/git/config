@@ -12,7 +12,7 @@
 [hook "format-staged-files-post"]
 	event = post-commit
 	command = "[ -f \"$(git rev-parse --git-path format-staged-files)\" ] || exit 0; command -v node >/dev/null || exit 0; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/format-staged-files/main.ts\" post-commit || true"
-# Every commit, yours too: block a commit that would add a secret. It runs
+# Every git commit, yours too: block a commit that would add a secret. It runs
 # after format-staged-files, so it scans the index that git commits. Unlike
 # that hook, it fails closed: with no node, or a node that cannot run a .ts
 # file, each commit blocks.

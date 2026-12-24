@@ -2,14 +2,14 @@
 
 A git `pre-commit` hook that blocks a commit that would add a secret. It is a safety net for an accidental `git add .`, not a replacement for a good `.gitignore`.
 
-It is a git hook, not an agent hook. It runs on every commit: yours, and the commits of Claude Code, pi, omp, and Codex. [`main.ts`](main.ts) holds both scans and the git entry point. An agent cannot skip it with `git commit --no-verify` or `-n`, or turn it off with a `hook.block-secret-commits.*` git config key: the [`local.git_hooks`](../../../dcg/README.md#custom-packs) pack of dcg blocks these commands.
+It is a git hook, not an agent hook. It runs on every `git commit`: yours, and those of Claude Code, pi, omp, and Codex. Git does not start it for `git merge`, `cherry-pick`, `revert`, `rebase`, or `am`, see [Known gaps](docs/usage/checks.md#known-gaps). [`main.ts`](main.ts) holds both scans and the git entry point. An agent cannot skip it with `git commit --no-verify` or `-n`, or turn it off with a `hook.block-secret-commits.*` git config key: the [`local.git_hooks`](../../../dcg/README.md#custom-packs) pack of dcg blocks these commands.
 
 ## What it checks
 
 Git starts the hook on each `git commit`, in each repository, before it writes the commit. The hook runs two checks:
 
 - **betterleaks scan:** scans the staged diff with [betterleaks](https://github.com/betterleaks/betterleaks), a secret scanner. It finds a secret value in an ordinary file, and a file whose name alone marks it as a secret.
-- **Binary scan:** scans the newly added binary files again, because the staged diff cannot show their content.
+- **Binary scan:** scans the content and the names of the newly added binary files, because the betterleaks scan skips binary files.
 
 Both checks see only what the commit would add, so a secret in an untracked file does not block an unrelated commit. A modified binary that git already tracks is not checked. [What it checks](docs/usage/checks.md) gives the file names that block and the known gaps.
 

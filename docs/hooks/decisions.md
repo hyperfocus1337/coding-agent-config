@@ -32,7 +32,7 @@ Why the hooks are built as [`README.md`](README.md) and [`authoring.md`](authori
 
 ## The commit guards are git hooks
 
-**Decision:** on 2026-10-29, `block-secret-commits` became a git `pre-commit` hook and `block-commit-attribution` a git `commit-msg` hook, in `dot_config/git/hooks/`. The secret scan runs on every commit, yours too. The attribution check runs in agent sessions only. Both fail closed when git has no `node`. The dcg pack `local.git_hooks` blocks `git commit --no-verify` and `-n` in each agent.
+**Decision:** on 2026-10-29, `block-secret-commits` became a git `pre-commit` hook and `block-commit-attribution` a git `commit-msg` hook, in `dot_config/git/hooks/`. The secret scan runs on every `git commit`, yours too. The attribution check runs in agent sessions only. Both fail closed when git has no `node`. The dcg pack `local.git_hooks` blocks `git commit --no-verify` and `-n` in each agent.
 
 **Why:** both guards check only what a commit writes, and git gives a hook the exact index and message. As agent hooks, they read the command text before it ran:
 

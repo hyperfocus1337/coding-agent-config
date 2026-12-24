@@ -23,7 +23,7 @@ These overrides are features of betterleaks, so they are portable. A teammate wh
 
 A fingerprint is `file:rule:line`, for example `app.py:generic-api-key:42`. The ignore file accepts only this exact form. It ignores a bare path, a `file:rule` pair, and a glob with no sign, see [the measurements](../internals/research.md#what-betterleaksignore-accepts).
 
-One entry clears one secret on one line, so a file with five secrets needs five entries. The line number is part of the key: when you add a line above the secret, the entry stops to match and the commit blocks again. betterleaks always reports a `secret-filename` finding on line 1, so that entry does not move.
+One entry clears one secret on one line, so a file with five secrets needs five entries. The line number is part of the key: when you add a line above the secret, the entry stops to match and the commit blocks again. betterleaks 1.10.1 reports a `secret-filename` finding on line 0, for example `prod.env:secret-filename:0`, so that entry does not move. An older betterleaks reported line 1, and betterleaks 1.10.1 does not accept such an entry.
 
 ## 3. Per-repo allowlist file (a binary scan block)
 

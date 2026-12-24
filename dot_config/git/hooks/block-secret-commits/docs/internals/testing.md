@@ -31,6 +31,7 @@ The secrets in the fixtures are random strings shaped like a GitHub token. They 
 - **A binary with no betterleaks on `PATH`** must block. The binary scan never fails open on a missing scanner.
 - **No `node` on `PATH`** must block, with a message that names `node 23.6 or later`. **A `node` that exits 1** must block too. Each of these `PATH` values holds a link to the git of the test, so the hook still runs.
 - **An error in the binary scan** must block. A git shim fails the staged diff, and the real hook must report that it could not list the binaries. `GIT_EXEC_PATH` selects the shim because git prepends that directory to the hook's `PATH`.
+- **700 allowlisted binaries with multibyte names** must allow. The list of git is longer than one pipe read, so a read ends inside a character.
 
 ## Binary scan
 
@@ -38,6 +39,7 @@ The secrets in the fixtures are random strings shaped like a GitHub token. They 
 - A binary that holds a secret under the name `payload.dat` must block, and the message must name the file.
 - A secret in a `.png` and in a `.pdf` must block. The default config exempts these extensions, so they block only because the hook scans a copy with a neutral name.
 - Binaries with spaces, quotes, newlines, and a leading colon in their names must block. This checks NUL-delimited parsing and index-blob addressing.
+- A binary named `0:a.dat` that holds a secret must block when a clean `a.dat` is staged too, because git reads `:0:a.dat` as stage 0 of `a.dat`.
 - A staged binary secret must block after a clean worktree replacement, removal, or symlink replacement. A clean staged blob must allow despite a worktree secret or worktree removal.
 - A path-only commit must allow when a staged binary secret is outside its temporary index. A subsequent commit of that binary must block.
 - A binary secret must block on the first commit, with no `HEAD` yet.
@@ -51,6 +53,7 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 ## Name rule
 
 - One repo stages a file for each of the 39 secret names. The commit must block, and each name must appear in the message, so a rule that stops to match cannot pass on the exit code alone. Add a name to the `names` list when you change the `path` pattern in `conf/betterleaks.toml`.
+- A second repo stages the same 39 names with binary content. The commit must block, and the message must list each name. `.env.example` and `id_rsa.pub` with binary content must allow.
 - The templates (`.env.example` and the others), ordinary files, `id_rsa.pub`, `server.crt`, and `notes.gpg` must allow.
 - A repo with its own `.betterleaks.toml` or `.gitleaks.toml` keeps it, so the shipped name rule does not apply. betterleaks 1.10 loads neither file by itself, so this checks that the hook passes it.
 
@@ -59,6 +62,15 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 - A staged secret must block.
 - Clean content, an empty commit, and an unstaged secret must allow.
 - The message must name the rule, file, and line, and give the fingerprint. It must keep the secret value out, offer `.betterleaksignore`, and mark `.agent-allow-secrets` as the last resort, with the command that adds it to the exclude file of the repo.
+- The fingerprint of a name finding must be `prod.env:secret-filename:0`, and that line in `.betterleaksignore` must clear the finding.
+
+## Slow scans and signals
+
+A shim replaces one betterleaks command in each of these cases, and the other commands run the real program.
+
+- A content scan that reaches the cap must allow and give the warning. The shim catches `SIGTERM` and exits 1, as betterleaks 1.10.1 does.
+- A `betterleaks config path` that hangs must be stopped at the cap, and the shipped name rule must still block.
+- `SIGINT`, `SIGTERM`, and `SIGHUP` during the binary scan must each remove the temporary folder with the blob copies.
 
 ## Commits that stage for themselves
 

@@ -19,7 +19,9 @@ The hook passes `--config` only when `betterleaks config path` answers `default`
 
 ```toml
 [extend]
-path = "~/.config/git/hooks/block-secret-commits/conf/betterleaks.toml"
+path = "/home/example/.config/git/hooks/block-secret-commits/conf/betterleaks.toml"
 ```
+
+Write your home directory in full. betterleaks 1.10.1 expands neither `~` nor `$HOME` in this path. When it cannot open the file, the betterleaks scan stops and allows each commit with no sign.
 
 The shipped config sets `[extend] useDefault = true`, so the upstream rules and their allowlist still apply. For example, the AWS example key `AKIAIOSFODNN7EXAMPLE` does not block a commit.

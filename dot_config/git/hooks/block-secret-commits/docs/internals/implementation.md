@@ -30,7 +30,7 @@ The binary scan has no stable betterleaks fingerprint: each scan reads a neutral
 
 For content findings, prefer betterleaks-native overrides because they also work for people without this hook. The local list still serves one content case: a `secret-filename` exemption by basename across directories. A fingerprint identifies only one file and line ([measured](research.md#what-betterleaksignore-accepts)).
 
-A config `[allowlist] paths` entry cannot match the original binary path because the scanner sees `<temporary folder>/<n>.dat`. Adding a repo config also replaces the shipped name rules unless it explicitly extends them, see [Config resolution](#config-resolution).
+A config `[allowlist] paths` entry cannot match the original binary path because the scanner sees the content as `<temporary folder>/<n>/blob.dat`. Adding a repo config also replaces the shipped name rules unless it explicitly extends them, see [Config resolution](#config-resolution).
 
 ## Binary scan
 
@@ -46,7 +46,7 @@ Modified tracked binaries are deliberately excluded. Updating a committed image 
 
 ### Which bytes are scanned
 
-For each candidate, `git cat-file -s :<path>` reads the staged blob size. A blob above 100 MiB blocks unless allowlisted. `git cat-file blob :<path>` exports an eligible blob directly to a temporary file descriptor, without buffering it in Node or applying checkout filters.
+For each candidate, `git cat-file -s :0:<path>` reads the staged blob size. The stage number is explicit, because git reads `:0:a.dat` as stage 0 of `a.dat` and not as a file named `0:a.dat`. A blob above 100 MiB blocks unless allowlisted. `git cat-file blob :0:<path>` exports an eligible blob directly to a temporary file descriptor, without buffering it in Node or applying checkout filters.
 
 Both commands inherit `GIT_INDEX_FILE`. Reading the working-tree path instead would scan the wrong bytes after a partially staged edit, deletion, or symlink replacement. A staged secret could then pass after the worktree file was replaced with clean content. Tests cover both directions of this mismatch and removal of the worktree file.
 
@@ -54,13 +54,17 @@ Both commands inherit `GIT_INDEX_FILE`. Reading the working-tree path instead wo
 
 Blocking every new binary would require an exemption for every image, font, and icon. `betterleaks dir` can clear ordinary binaries and find secrets under neutral names ([measured](research.md#delegating-the-binary-verdict)).
 
-One batched call checks the exported files. If it does not succeed, one call per file identifies the paths that block. For N exported files, this is at most N + 1 scanner calls, not two calls in total. Each call has its own timeout.
+One batched call checks the temporary folder, which holds one subfolder for each exported file. If it does not succeed, one call per file identifies the paths that block. For N exported files, this is at most N + 1 scanner calls, not two calls in total. Each call has its own timeout.
 
 ### The extension allowlist
 
-The default betterleaks config exempts image, font, and office extensions from every rule, including content rules. Exporting to numbered `.dat` files defeats that path-based exclusion. Rule selection and symlinks did not defeat it; `stdin` did, but required a separate scanner start for every file. Scanning 300 real images, fonts, and PDFs under neutral names produced no finding ([measurements](research.md#defeating-the-extension-allowlist)).
+The default betterleaks config exempts image, font, and office extensions from every rule, including content rules. Exporting to files named `blob.dat` in numbered folders defeats that path-based exclusion. Rule selection and symlinks did not defeat it; `stdin` did, but required a separate scanner start for every file. The neutral name also stops betterleaks from unpacking an archive, because it selects archives by extension, see [Known gaps](../usage/checks.md#known-gaps). Scanning 300 real images, fonts, and PDFs under neutral names produced no finding ([measurements](research.md#defeating-the-extension-allowlist)).
 
-`COPY_MAX` limits each export to 100 MiB. Larger blobs block rather than falling back to their original names, which could exempt them by extension. The limit is per file, not a total temporary-disk budget. The temporary folder is removed in `finally`.
+`COPY_MAX` limits each export to 100 MiB. Larger blobs block rather than falling back to their original names, which could exempt them by extension. The limit is per file, not a total temporary-disk budget. The temporary folder is removed in `finally`, and by a handler for `SIGINT`, `SIGTERM`, and `SIGHUP`, because a signal skips `finally`.
+
+### The name of a binary
+
+The neutral name also hides the real name from the `secret-filename` rule and from the upstream `pkcs12-file` rule, and git mode skips the blob. So the hook writes a text file at `<temporary folder>/<n>/name/<path>`, and the same `dir` call applies the name rules to it. The file has one line of text, because betterleaks skips an empty file. A path allowlist in a repo config applies to this name, but not to the content.
 
 ### Failure behavior
 
@@ -74,7 +78,7 @@ betterleaks has no XDG config lookup ([verified](research.md#where-betterleaks-l
 
 ### Precedence
 
-The hook asks `betterleaks config path` whether `--config` or an environment variable selects a config. When the answer is `default`, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else the shipped config. The betterleaks installed before 2026-11-06 loaded a config from the target path by itself. 1.10.0 does that only with `--unsafe-auto-load-config`, and the binary scan has a temporary folder as its target, so the hook looks for the repo config itself and both scans use it. Environment and repository configs lose the shipped name rules unless they extend this file, see [Per-repo configs](../usage/settings.md#per-repo-configs).
+The hook asks `betterleaks config path` whether `--config` or an environment variable selects a config. When the answer is `default`, or when no answer comes within the [scan cap](#scan-cap), it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else the shipped config. The betterleaks installed before 2026-11-06 loaded a config from the target path by itself. 1.10.0 does that only with `--unsafe-auto-load-config`, and the binary scan has a temporary folder as its target, so the hook looks for the repo config itself and both scans use it. Environment and repository configs lose the shipped name rules unless they extend this file, see [Per-repo configs](../usage/settings.md#per-repo-configs).
 
 ### Rule dialect
 
@@ -92,7 +96,7 @@ The env pattern accepts prefixes, so `prod.env` and `.env` both match. Template 
 
 ## Scan cap
 
-Each betterleaks child gets a 4 s cap through Node's `spawn` timeout. This bounds a scanner run, not the entire hook: a dirty binary set can require per-file scans, and git operations and blob exports have no time cap.
+Each betterleaks child gets a 4 s cap through Node's `spawn` timeout. The hook reads `child.killed` to detect the cap, because betterleaks 1.10.1 catches `SIGTERM` and exits 1 with no signal. This bounds a scanner run, not the entire hook: a dirty binary set can require per-file scans, and git operations and blob exports have no time cap.
 
 Content timeouts allow the commit with a warning; binary timeouts block. A large high-entropy staged blob can otherwise take tens of seconds, while ordinary code scans faster ([measured](research.md#scan-cap-timings)).
 
@@ -104,7 +108,7 @@ The native timeout exits 0 after an incomplete scan, which is indistinguishable 
 
 ### What blocks
 
-Content findings and file-name findings use the same JSON report. The block message identifies the rule, file, line, and fingerprint, without including the secret value. The name rule is needed for low-entropy credential files, see [Name ruleset provenance](#name-ruleset-provenance).
+Content findings and file-name findings use the same JSON report. The block message identifies the rule, file, line, and fingerprint, without including the secret value. betterleaks 1.10.1 leaves the fingerprint of a name finding empty, so the hook builds it as `file:rule:line`, which `.betterleaksignore` accepts. The name rule is needed for low-entropy credential files, see [Name ruleset provenance](#name-ruleset-provenance).
 
 ### Why not a `dir` scan
 
