@@ -11,4 +11,4 @@
 
 One tflint run on a module of two files takes about 40 ms with the bundled `terraform` ruleset only, and about 200 ms with the `aws` and `azurerm` plugins (tflint 0.64.0, 2026-10-21, on the host).
 
-[`docs/hooks/performance/`](../../../../docs/hooks/performance/README.md) gives the time that `lint-code` takes for each call, in process and through `command.ts`.
+[`docs/hooks/performance/`](../../../../../docs/hooks/performance/README.md) gives the time that `lint-code` takes for each call, in process and through `command.ts`.

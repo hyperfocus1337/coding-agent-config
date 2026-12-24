@@ -34,7 +34,7 @@ The hook also looks for paths such as `docs/setup.md#install` in the text of eve
 
 `typos --format brief --force-exclude` reads every selected file in one run, also a file that has no linter in the table, such as `.toml`, `.json`, or a `Justfile`. The hook sends the findings on changed lines to the model, which fixes a mistake or accepts a correct word. A word that is correct in any repository goes in `config/spelling.toml.tmpl`, and a word of one repository goes in its `.typos.toml`. See [Spelling](docs/linters/typos.md).
 
-Linters with their own configuration or routing have a page in `docs/linters/`, see [Docs](#docs).
+Linters with their own configuration or routing have a page in `docs/linters/`, see [the list](docs/README.md#linters).
 
 ## Full-repository check
 
@@ -107,25 +107,8 @@ After a Codex hook entry changes, trust it again in the Codex TUI on each machin
 
 Processes have a 30-second timeout. Command-hook configuration also imposes an overall timeout, which can terminate a large changed-file check before it reports. Use the explicit full-repository command for broad checks without that hook-level limit.
 
-Run `node test/check.ts` from this directory, or `just hooks-check` from the repository. Tests use Git and stand-in linters. See [testing](docs/testing.md) and [implementation](docs/implementation.md).
+Run `node test/check.ts` from this directory, or `just hooks-check` from the repository. Tests use Git and stand-in linters. See [testing](docs/internals/testing.md) and [implementation](docs/internals/implementation.md).
 
 ## Docs
 
-### Linters
-
-| Page                                       | Content                                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------------------- |
-| [YAML](docs/linters/yaml.md)               | yamllint and ansible-lint: configuration discovery, routing, and Helm templates |
-| [Terraform](docs/linters/tflint.md)        | tflint: module directory and configuration                                      |
-| [Markdown](docs/linters/markdown.md)       | rumdl: the 17 rules it runs and why the other rules stay off                    |
-| [Org tables](docs/linters/org-tables.md)   | awk: the 2 kinds of damaged table row it reports, and the rows it leaves        |
-| [Document paths](docs/linters/doc-refs.md) | doc-refs: the dead paths and headings it reports, and its limits                |
-| [Spelling](docs/linters/typos.md)          | typos: how the model decides on a finding, and where an accepted word goes      |
-
-### Hook
-
-| Page                                     | Content                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------ |
-| [Implementation](docs/implementation.md) | Module boundaries, file selection, correction flow, and process failures |
-| [Testing](docs/testing.md)               | How to run the tests and what they cover                                 |
-| [Research](docs/research.md)             | Tool choices and timings                                                 |
+[`docs/README.md`](docs/README.md) lists the pages for each linter and the technical pages for a person or an agent that changes the hook.
