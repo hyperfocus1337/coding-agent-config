@@ -26,11 +26,11 @@ The file and environment overrides feed one list, used by both scans. `allowed()
 
 ### Why this list exists at all
 
-The binary scan has no stable betterleaks fingerprint: each scan reads a neutral copy at a new temporary path. Passing the real path would restore the fingerprint but also restore the extension exclusions. Scanner errors and oversized blobs produce no finding at all, so they have no fingerprint to exempt.
+The content of a binary has no stable betterleaks fingerprint: each scan reads a neutral copy at a new temporary path. Passing the real path would restore the fingerprint but also restore the extension exclusions. Scanner errors and oversized blobs produce no finding at all, so they have no fingerprint to exempt.
 
 For content findings, prefer betterleaks-native overrides because they also work for people without this hook. The local list still serves one content case: a `secret-filename` exemption by basename across directories. A fingerprint identifies only one file and line ([measured](research.md#what-betterleaksignore-accepts)).
 
-A config `[allowlist] paths` entry cannot match the original binary path because the scanner sees the content as `<temporary folder>/<n>/blob.dat`. Adding a repo config also replaces the shipped name rules unless it explicitly extends them, see [Config resolution](#config-resolution).
+A config `[allowlist] paths` entry cannot match the original binary path because the scanner sees the content as `<temporary folder>/blobs/<n>.dat`. It can match the name of the binary, see [The name of a binary](#the-name-of-a-binary). Adding a repo config also replaces the shipped name rules unless it explicitly extends them, see [Config resolution](#config-resolution).
 
 ## Binary scan
 
@@ -54,17 +54,21 @@ Both commands inherit `GIT_INDEX_FILE`. Reading the working-tree path instead wo
 
 Blocking every new binary would require an exemption for every image, font, and icon. `betterleaks dir` can clear ordinary binaries and find secrets under neutral names ([measured](research.md#delegating-the-binary-verdict)).
 
-One batched call checks the temporary folder, which holds one subfolder for each exported file. If it does not succeed, one call per file identifies the paths that block. For N exported files, this is at most N + 1 scanner calls, not two calls in total. Each call has its own timeout.
+One batched call checks the folder that holds the exported files. If it does not succeed, one call per file identifies the paths that block. For N exported files, this is at most N + 1 scanner calls, not two calls in total. One more call checks the names. Each call has its own timeout.
 
 ### The extension allowlist
 
-The default betterleaks config exempts image, font, and office extensions from every rule, including content rules. Exporting to files named `blob.dat` in numbered folders defeats that path-based exclusion. Rule selection and symlinks did not defeat it; `stdin` did, but required a separate scanner start for every file. The neutral name also stops betterleaks from unpacking an archive, because it selects archives by extension, see [Known gaps](../usage/checks.md#known-gaps). Scanning 300 real images, fonts, and PDFs under neutral names produced no finding ([measurements](research.md#defeating-the-extension-allowlist)).
+The default betterleaks config exempts image, font, and office extensions from every rule, including content rules. Exporting to numbered `.dat` files defeats that path-based exclusion. Rule selection and symlinks did not defeat it; `stdin` did, but required a separate scanner start for every file. The neutral name also stops betterleaks from unpacking an archive, because it selects archives by extension, see [Known gaps](../usage/checks.md#known-gaps). Scanning 300 real images, fonts, and PDFs under neutral names produced no finding ([measurements](research.md#defeating-the-extension-allowlist)).
 
 `COPY_MAX` limits each export to 100 MiB. Larger blobs block rather than falling back to their original names, which could exempt them by extension. The limit is per file, not a total temporary-disk budget. The temporary folder is removed in `finally`, and by a handler for `SIGINT`, `SIGTERM`, and `SIGHUP`, because a signal skips `finally`.
 
 ### The name of a binary
 
-The neutral name also hides the real name from the `secret-filename` rule and from the upstream `pkcs12-file` rule, and git mode skips the blob. So the hook writes a text file at `<temporary folder>/<n>/name/<path>`, and the same `dir` call applies the name rules to it. The file has one line of text, because betterleaks skips an empty file. A path allowlist in a repo config applies to this name, but not to the content.
+The neutral name also hides the real name from the `secret-filename` rule and from the upstream `pkcs12-file` rule, and git mode skips the blob. So the hook makes a temporary git repository, stages each path there with one line of text, and runs `betterleaks git --staged` on it. The text is not empty, because betterleaks skips an empty file.
+
+The rules see the path relative to the repository root, as in the content scan. An anchored rule or path allowlist of a repo config, and a fingerprint in `.betterleaksignore`, thus apply to the name of a binary too. A text file with the real path below the temporary folder did not have this property, and a path of 960 bytes failed there with `ENAMETOOLONG` on macOS.
+
+The hook removes the `GIT_*` variables for these commands, because `GIT_DIR` and `GIT_INDEX_FILE` select the repository of the commit. The `.gitattributes` of the temporary repository has `* diff`, so that a global attribute such as `*.p12 binary` cannot hide the text. betterleaks 1.10.1 runs git with its own copy of the git folder, so `info/attributes` has no effect. When this scan fails or reaches the cap, each new binary blocks.
 
 ### Failure behavior
 

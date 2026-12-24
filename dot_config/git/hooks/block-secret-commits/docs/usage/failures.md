@@ -11,6 +11,7 @@ The two checks fail in opposite directions by design. The betterleaks scan fails
 | Scanner error, report that does not parse, or config that does not parse                              | betterleaks scan allows        | Nothing                                   |
 | betterleaks scan reaches the 4 s cap                                                                  | betterleaks scan allows        | A warning with the command to run by hand |
 | `betterleaks dir` fails or reaches the cap, a staged blob cannot be read, or a binary exceeds 100 MiB | That binary blocks             | A binary block message                    |
+| The scan of the names of new binaries fails or reaches the cap                                        | Each new binary blocks         | A binary block message                    |
 | `betterleaks config path` reaches the 4 s cap                                                         | Both scans run                 | Nothing                                   |
 | Git cannot list staged binaries, or an error occurs in the binary scan code                           | The commit blocks              | `the binary scan of this commit failed`   |
 

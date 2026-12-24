@@ -37,6 +37,7 @@ Tests with git 2.56.1 and betterleaks 1.10.1 on 2026-12-24 showed that these rou
 - **A rename:** `git mv notes.txt prod.env` does not block, because the staged diff of a pure rename has no added lines. A secret that you add to a renamed binary does not block either, because git lists the file as renamed and not as added.
 - **A text file that the default config exempts:** a secret in `package-lock.json`, or in a text file with an image extension such as `logo.svg`. The exemption also applies to a repository that extends the default config.
 - **A tracked file that becomes binary:** a text file or a symlink that you replace with a binary is not a new file, so the binary scan does not check it.
+- **A secret name with an exempt extension:** `prod.env.bin` or `conn.tblk/child.bin`, as text and as binary. The name rule matches the path, but the default config exempts the extension `.bin` from every rule.
 - **A compressed archive:** a secret inside a `.zip`, `.xlsx`, or `.tgz` file. betterleaks unpacks an archive only when the file extension names an archive, and the hook scans each binary under a neutral name.
 - **UTF-16 text:** git reads it as binary, and the content rules do not match a value with a NUL byte between the characters. The name rule still applies to a new file.
 - **An empty file with a secret name:** an empty `.env` commits, because betterleaks skips a file without content.

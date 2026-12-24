@@ -1,11 +1,11 @@
 # Overrides
 
-Select the override by the check that blocked you. A content finding names a rule, a file, and a line, and the escape hatches of betterleaks cover it. A binary scan block names a path only, and no betterleaks setting can exempt it, so it needs the list of this hook.
+Select the override by the check that blocked you. A content finding names a rule, a file, and a line, and the escape hatches of betterleaks cover it. A binary scan block names a path only. No betterleaks setting can exempt the content of a binary, so it needs the list of this hook.
 
 | Override                                     | Content finding | Binary scan | Portable |
 | -------------------------------------------- | --------------- | ----------- | -------- |
 | 1. `.gitignore`                              | Yes             | Yes         | Yes      |
-| 2. `betterleaks:allow`, `.betterleaksignore` | Yes             | No          | Yes      |
+| 2. `betterleaks:allow`, `.betterleaksignore` | Yes             | Name only   | Yes      |
 | 3. `.agent-allow-secrets`                    | Yes             | Yes         | No       |
 | 4. `AGENT_ALLOW_SECRETS`                     | Yes             | Yes         | No       |
 
@@ -45,7 +45,7 @@ The list is for you, the user of this hook. Keep it out of git with the exclude 
 echo '.agent-allow-*' >> "$(git rev-parse --path-format=absolute --git-path info/exclude)"
 ```
 
-This list is the only override for a binary scan block, because that scan gives no stable fingerprint. See [Why this list exists at all](../internals/implementation.md#why-this-list-exists-at-all).
+This list is the only override for the content of a binary, because that scan gives no stable fingerprint. When only the name of the binary caused the block, an entry such as `store.jks:secret-filename:0` in `.betterleaksignore` clears it too. See [Why this list exists at all](../internals/implementation.md#why-this-list-exists-at-all).
 
 An entry exempts the file from every check, the content rules included. Only the listed files are exempt, and each other file still blocks.
 

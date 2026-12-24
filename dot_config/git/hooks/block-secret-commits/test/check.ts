@@ -366,6 +366,57 @@ if (haveBetterleaks) {
       [],
     ),
   );
+  // The name rules see the path as the content scan does, relative to the repo root.
+  await check("anchored path rule of a repo config blocks a binary", () => {
+    const ran = commit(
+      mkrepo("anchored-rule", {
+        ".betterleaks.toml":
+          '[[rules]]\nid = "store-name"\ndescription = "x"\npath = "^store[.]jks$"\n',
+        "store.jks": plainBin,
+      }),
+    );
+    assert.notEqual(ran.status, 0);
+    assert.match(ran.stderr, / {2}- store\.jks\n/);
+  });
+  await check("anchored path allowlist of a repo config clears a binary name", () =>
+    allows(
+      mkrepo("anchored-allowlist", {
+        ".betterleaks.toml": `[extend]\npath = "${here}conf/betterleaks.toml"\n[[allowlists]]\npaths = ["^store[.]jks$"]\n`,
+        "store.jks": plainBin,
+      }),
+    ),
+  );
+  await check(
+    "name fingerprint in .betterleaksignore clears a binary name, not its content",
+    () => {
+      const ignore = "store.jks:secret-filename:0\n";
+      allows(mkrepo("ignore-name", { ".betterleaksignore": ignore, "store.jks": plainBin }));
+      blocks(mkrepo("ignore-content", { ".betterleaksignore": ignore, "store.jks": secretBin }));
+    },
+  );
+  // A global "*.jks binary" would hide the text that stands for the name from the diff.
+  await check("secret name with a global binary attribute blocked", () => {
+    const xdg = join(tmp, "xdg");
+    write(xdg, { "git/attributes": "*.jks binary\n" });
+    blocks(mkrepo("binary-attribute", { "a.jks": plainBin }), undefined, { XDG_CONFIG_HOME: xdg });
+  });
+  // Such a path fits the limit of macOS in the repo, but not below a temporary folder.
+  await check("binary with a path near the path length limit", () => {
+    const folder = Array(5).fill("d".repeat(190)).join("/");
+    for (const [name, content, shouldBlock] of [
+      ["clean.dat", plainBin, false],
+      ["secret.dat", secretBin, true],
+      ["store.jks", plainBin, true],
+    ] as const) {
+      const repo = mkrepo(`long-${name}`);
+      const env = { env: gitEnv, encoding: "utf8" } as const;
+      const args = ["-C", repo, "hash-object", "-w", "--stdin"];
+      const sha = spawnSync("git", args, { ...env, input: content }).stdout.trim();
+      git(repo, "update-index", "--add", "--cacheinfo", `100644,${sha},${folder}/${name}`);
+      if (shouldBlock) blocks(repo);
+      else allows(repo);
+    }
+  });
   await check("template and public key names with binary content allowed", () =>
     allows(mkrepo("allowed-binary", { ".env.example": plainBin, "id_rsa.pub": plainBin })),
   );

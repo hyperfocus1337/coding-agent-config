@@ -9,7 +9,6 @@ import { spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { mkdir, mkdtemp, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
@@ -26,15 +25,25 @@ interface Ran {
   timedOut: boolean;
 }
 
-/** An optional file descriptor receives stdout without buffering blob bytes. */
-function run(argv: string[], timeoutMs?: number, output?: number): Promise<Ran | undefined> {
+interface RunOptions {
+  timeoutMs?: number;
+  /** A file descriptor that receives stdout without buffering blob bytes. */
+  output?: number;
+  input?: string;
+  env?: NodeJS.ProcessEnv;
+}
+
+function run(argv: string[], options: RunOptions = {}): Promise<Ran | undefined> {
   return new Promise((done) => {
     const [program = "", ...args] = argv;
     const child = spawn(program, args, {
       cwd: root,
-      stdio: ["ignore", output ?? "pipe", "ignore"],
-      timeout: timeoutMs,
+      env: options.env,
+      stdio: [options.input === undefined ? "ignore" : "pipe", options.output ?? "pipe", "ignore"],
+      timeout: options.timeoutMs,
     });
+    child.stdin?.on("error", () => {}); // The exit code tells of a child that stops early.
+    child.stdin?.end(options.input);
     let stdout = "";
     child.stdout?.setEncoding("utf8"); // A read can end inside a character.
     child.stdout?.on("data", (chunk) => (stdout += chunk));
@@ -55,7 +64,7 @@ async function prepare() {
     ...file.split("\n").filter((line) => line && !line.startsWith("#")),
     ...(process.env.AGENT_ALLOW_SECRETS ?? "").split(/[\s:]+/).filter(Boolean),
   ];
-  const picked = await run(["betterleaks", "config", "path"], CAP_MS);
+  const picked = await run(["betterleaks", "config", "path"], { timeoutMs: CAP_MS });
   // betterleaks 1.10 reads a repo config only with --unsafe-auto-load-config, and the binary scan
   // has a temporary folder as its target, so the hook passes the repo config itself.
   const own = (
@@ -78,6 +87,40 @@ async function prepare() {
 
 type Setup = Awaited<ReturnType<typeof prepare>>;
 
+/**
+ * New binaries whose name marks them as a secret, or all of them when the scan fails.
+ * betterleaks skips a binary in git mode, so a temporary repository stages each path
+ * with a line of text. The rules then see the path relative to the repo root, as in
+ * the content scan, and no path has to fit below the temporary folder.
+ */
+async function scanNames(setup: Setup, repo: string, paths: string[]): Promise<string[]> {
+  // Git gives the hook GIT_DIR and GIT_INDEX_FILE, which select the repository of the commit.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+  );
+  const git = async (args: string[], input?: string) => {
+    const ran = await run(["git", "-C", repo, ...args], { env, input });
+    if (ran?.exitCode !== 0) throw new Error("git could not stage the names of the binary files");
+    return ran.stdout.trim();
+  };
+  await mkdir(repo);
+  // A global attribute such as "*.p12 binary" would hide the text from the diff.
+  // betterleaks 1.10 does not read .git/info/attributes.
+  await writeFile(`${repo}/.gitattributes`, "* diff\n");
+  await git(["init", "-q", "--template="]);
+  // The text is not empty, because betterleaks skips an empty file.
+  const text = await git(["hash-object", "-w", "--stdin"], "name only\n");
+  const entries = paths.map((path) => `100644 ${text}\t${path}\0`).join("");
+  await git(["update-index", "-z", "--index-info"], entries);
+  const ran = await run(
+    ["betterleaks", "git", repo, "--staged", "-i", root, ...setup.config, ...FLAGS, "-r", "-"],
+    { env, timeoutMs: CAP_MS },
+  );
+  if (ran?.exitCode === 0) return [];
+  if (ran?.exitCode !== 9) return paths;
+  return (JSON.parse(ran.stdout) as Finding[]).map(({ File }) => File ?? "(unknown file)");
+}
+
 /** New binary blobs that hold secrets or that cannot be cleared. */
 async function scanBinary(setup: Setup): Promise<string[]> {
   const diff = await run(["git", "diff", "--cached", "--numstat", "-z", "--diff-filter=A"]);
@@ -98,7 +141,10 @@ async function scanBinary(setup: Setup): Promise<string[]> {
       process.exit(1);
     });
   try {
-    const scan: { path: string; folder: string }[] = [];
+    offenders.push(...(await scanNames(setup, `${stage}/names`, binaries)));
+    const blobs = `${stage}/blobs`;
+    await mkdir(blobs);
+    const scan: { path: string; copy: string }[] = [];
     for (const [i, path] of binaries.entries()) {
       // The stage number is explicit: git reads `:0:a` as the file "a".
       const blob = `:0:${path}`;
@@ -110,32 +156,29 @@ async function scanBinary(setup: Setup): Promise<string[]> {
       }
       // Export the index blob, not the worktree file. A neutral name defeats
       // extension allowlists, also for a staged symlink or a removed file.
-      const folder = `${stage}/${i}`;
-      // The neutral name hides the real one from the name rules, so a text file
-      // carries the real path. It is not empty, because betterleaks skips an empty file.
-      const name = `${folder}/name/${path}`;
-      await mkdir(dirname(name), { recursive: true });
-      await writeFile(name, "name only\n");
-      const file = await open(`${folder}/blob.dat`, "wx");
+      const copy = `${blobs}/${i}.dat`;
+      const file = await open(copy, "wx");
       let exported: Ran | undefined;
       try {
-        exported = await run(["git", "cat-file", "blob", blob], undefined, file.fd);
+        exported = await run(["git", "cat-file", "blob", blob], { output: file.fd });
       } finally {
         await file.close();
       }
-      if (exported?.exitCode === 0) scan.push({ path, folder });
+      if (exported?.exitCode === 0) scan.push({ path, copy });
       else offenders.push(path);
     }
-    const dir = (folder: string) =>
-      run(["betterleaks", "dir", folder, ...setup.config, ...FLAGS, "-r", "/dev/null"], CAP_MS);
+    const dir = (target: string) =>
+      run(["betterleaks", "dir", target, ...setup.config, ...FLAGS, "-r", "/dev/null"], {
+        timeoutMs: CAP_MS,
+      });
     // One scan for a clean set; only a dirty set pays for per-file scans.
-    if (scan.length && (await dir(stage))?.exitCode !== 0)
-      for (const { path, folder } of scan)
-        if ((await dir(folder))?.exitCode !== 0) offenders.push(path);
+    if (scan.length && (await dir(blobs))?.exitCode !== 0)
+      for (const { path, copy } of scan)
+        if ((await dir(copy))?.exitCode !== 0) offenders.push(path);
   } finally {
     await rm(stage, { recursive: true, force: true });
   }
-  return offenders;
+  return [...new Set(offenders)];
 }
 
 /** The exclude file is local to the user and shared by the repo's worktrees. */
@@ -168,10 +211,9 @@ interface Finding {
 /** The content scan fails open, but a capped scan gives a warning. */
 async function scanContent(setup: Setup): Promise<string | undefined> {
   if (!setup.betterleaks) return undefined;
-  const ran = await run(
-    ["betterleaks", "git", "--staged", ...setup.config, ...FLAGS, "-r", "-"],
-    CAP_MS,
-  );
+  const ran = await run(["betterleaks", "git", "--staged", ...setup.config, ...FLAGS, "-r", "-"], {
+    timeoutMs: CAP_MS,
+  });
   if (ran?.timedOut)
     process.stderr.write(
       `Warning: betterleaks hit the ${CAP_MS / 1000}s scan cap, so this commit was NOT scanned for secret values. Run 'betterleaks git --staged --redact' by hand before you trust it.\n`,

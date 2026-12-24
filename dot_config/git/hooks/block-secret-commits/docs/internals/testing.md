@@ -54,6 +54,9 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 
 - One repo stages a file for each of the 39 secret names. The commit must block, and each name must appear in the message, so a rule that stops to match cannot pass on the exit code alone. Add a name to the `names` list when you change the `path` pattern in `conf/betterleaks.toml`.
 - A second repo stages the same 39 names with binary content. The commit must block, and the message must list each name. `.env.example` and `id_rsa.pub` with binary content must allow.
+- An anchored path rule in a repo config must block a binary, and an anchored path allowlist must clear its name. A `secret-filename` fingerprint must clear the name of a binary, but not a secret in it.
+- A `.jks` file must block when the global attributes file has `*.jks binary`.
+- A path of about 960 bytes must allow for a clean binary, and block for a secret or a secret name. Such a path does not fit below a temporary folder on macOS.
 - The templates (`.env.example` and the others), ordinary files, `id_rsa.pub`, `server.crt`, and `notes.gpg` must allow.
 - A repo with its own `.betterleaks.toml` or `.gitleaks.toml` keeps it, so the shipped name rule does not apply. betterleaks 1.10 loads neither file by itself, so this checks that the hook passes it.
 

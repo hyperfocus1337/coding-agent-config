@@ -25,7 +25,9 @@ A commit costs one Node start and the scans. A shell command that does not commi
 
 git selects the newly added files that it cannot show as text. These are the files that `betterleaks git` skips. The hook scans them with `betterleaks dir`, which reads binary files.
 
-The hook exports each staged blob to a temporary file with a neutral name. Beside each copy it writes a short text file with the real path, for the name rules. It does not read the working-tree file, which can differ from the staged blob or be absent.
+The hook exports each staged blob to a temporary file with a neutral name. It does not read the working-tree file, which can differ from the staged blob or be absent.
+
+The neutral name hides the real one, so `betterleaks git --staged` first checks the names. It reads a temporary git repository that stages each path with a line of text, see [The name of a binary](implementation.md#the-name-of-a-binary).
 
 The default betterleaks config exempts image, font, and office extensions from every rule, so a key in `logo.png` would scan clean under its own name. A binary above 100 MiB blocks unless allowlisted, to limit temporary disk use. See [The extension allowlist](implementation.md#the-extension-allowlist).
 
