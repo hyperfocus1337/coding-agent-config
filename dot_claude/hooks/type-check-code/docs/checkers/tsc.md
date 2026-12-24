@@ -20,7 +20,7 @@ A `tsconfig.json` with `"files": []` that only lists `references` checks nothing
 
 The hook runs `node_modules/.bin/tsc` from the nearest folder that holds one, from the folder of the project up to the repository root. When there is none, it runs `tsc` from `PATH`. So each project gets its own TypeScript version when its dependencies are installed.
 
-The search skips a `tsc` that is not executable, and a `node_modules` folder with files that git tracks. A clone brings tracked files, so such a `tsc` is a program of the repository that you did not install, and the hook must not run it without a question.
+The search skips a `tsc` that is not executable, and a `node_modules` folder with files that git tracks. A clone brings tracked files, so such a `tsc` is a program of the repository that you did not install, and the hook must not run it without a question. The hook does not check the `tsc` on `PATH`: when you start the agent with the `node_modules/.bin` of a repository on `PATH`, for example with `pnpm exec`, the hook can run the `tsc` in it.
 
 ## Time limit
 
