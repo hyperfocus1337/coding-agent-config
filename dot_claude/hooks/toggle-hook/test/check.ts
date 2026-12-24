@@ -374,6 +374,23 @@ await check("command: a failed write of an explicit value says so", async () => 
   assert.equal(text, "Not changed: git config failed for lint-code.");
   assert.deepEqual(offIn(config), ["lint-code"]);
 });
+await check("command: a value that still wins over the write is not a success", async () => {
+  const text = "Not changed: another git config value still decides lint-code.";
+  // git writes in the first section of the hook, and the include comes after it.
+  const git = await newRepo("later-include");
+  await git(["config", "--global", "agent-hook.lint-code.ruff", "true"]);
+  const included = `${tmp}/later-include.included`;
+  fs.writeFileSync(included, '[agent-hook "lint-code"]\n\tenabled = false\n');
+  await git(["config", "--global", "include.path", included]);
+  const global = await command(undefined, "--global lint-code", git);
+  assert.equal(global.text, text);
+  assert.deepEqual(offIn(global.config), ["lint-code"]);
+  // A worktree key wins over the repository.
+  const worktree = await newRepo("worktree-wins");
+  await worktree(["config", "extensions.worktreeConfig", "true"]);
+  await worktree(["config", "--worktree", "agent-hook.lint-code.enabled", "false"]);
+  assert.equal((await command(undefined, "--repo lint-code", worktree)).text, text);
+});
 await check("command: a write that fails part way gives the state after it", async () => {
   const git = await newRepo("part-way");
   const failing: Git = async (args) =>

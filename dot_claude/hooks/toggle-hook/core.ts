@@ -332,6 +332,14 @@ export async function command(
       if (ran?.exitCode !== 0) return failed(name);
     }
     after = await readScopes(git);
+    // An include after the written key, a worktree key, or the environment.
+    const still = missed(seen(after)).map(({ name }) => name);
+    if (still.length)
+      return {
+        value: current,
+        text: `Not changed: another git config value still decides ${still.join(", ")}.`,
+        config: after.config,
+      };
   }
   // A global write cannot win over the repository.
   const kept = missed(after.config).map(({ name }) => name);
