@@ -26,6 +26,10 @@ A file without an extension goes to shellcheck when its first line is a `sh`, `b
 
 `.tfvars` and prose get no linter. [`lint-prose`](../lint-prose/README.md) remains separate.
 
+### Document paths
+
+The hook also looks for paths such as `docs/setup.md#install` in the text of every file. It reports a path to a document that was deleted or moved, and a heading that the document does not have. See [Document paths](docs/linters/doc-refs.md).
+
 ### Spelling
 
 `typos --format brief --force-exclude` reads every selected file in one run, also a file that has no linter in the table, such as `.toml`, `.json`, or a `Justfile`. The hook sends the findings on changed lines to the model, which fixes a mistake or accepts a correct word. A word that is correct in any repository goes in `config/spelling.toml.tmpl`, and a word of one repository goes in its `.typos.toml`. See [Spelling](docs/linters/typos.md).
@@ -95,8 +99,8 @@ After a Codex hook entry changes, trust it again in the Codex TUI on each machin
 
 - **Session:** `/toggle-hook lint-code`, or `AGENT_HOOKS_DISABLE=lint-code` at launch.
 - **Repository:** `/toggle-hook --repo lint-code`, or set Git config `agent-hook.lint-code.enabled` to `false`.
-- **Tool in a repository:** `/toggle-hook --repo lint-code.<tool>`, or set Git config `agent-hook.lint-code.<tool>` to `false`. The tools are `ruff`, `oxlint`, `shellcheck`, `yamllint`, `ansible-lint`, `tflint`, `rumdl`, `awk`, and `typos`. With `ansible-lint` off, Ansible YAML gets the yamllint checks. A value that is not a boolean keeps the tool on.
-- **Language:** `CLAUDE_LINT_DISABLE` accepts `py`, `js`, `sh`, `yaml`, `tf`, `md`, `org`, `spell`, or `all`, separated by spaces or commas.
+- **Tool in a repository:** `/toggle-hook --repo lint-code.<tool>`, or set Git config `agent-hook.lint-code.<tool>` to `false`. The tools are `ruff`, `oxlint`, `shellcheck`, `yamllint`, `ansible-lint`, `tflint`, `rumdl`, `awk`, `doc-refs`, and `typos`. With `ansible-lint` off, Ansible YAML gets the yamllint checks. A value that is not a boolean keeps the tool on.
+- **Language:** `CLAUDE_LINT_DISABLE` accepts `py`, `js`, `sh`, `yaml`, `tf`, `md`, `org`, `refs`, `spell`, or `all`, separated by spaces or commas.
 - **Removal:** remove the adapter entry from the corresponding agent configuration.
 
 ## Failure behavior and tests
@@ -109,13 +113,14 @@ Run `node test/check.ts` from this directory, or `just hooks-check` from the rep
 
 ### Linters
 
-| Page                                     | Content                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
-| [YAML](docs/linters/yaml.md)             | yamllint and ansible-lint: configuration discovery, routing, and Helm templates |
-| [Terraform](docs/linters/tflint.md)      | tflint: module directory and configuration                                      |
-| [Markdown](docs/linters/markdown.md)     | rumdl: the 17 rules it runs and why the other rules stay off                    |
-| [Org tables](docs/linters/org-tables.md) | awk: the 2 kinds of damaged table row it reports, and the rows it leaves        |
-| [Spelling](docs/linters/typos.md)        | typos: how the model decides on a finding, and where an accepted word goes      |
+| Page                                       | Content                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| [YAML](docs/linters/yaml.md)               | yamllint and ansible-lint: configuration discovery, routing, and Helm templates |
+| [Terraform](docs/linters/tflint.md)        | tflint: module directory and configuration                                      |
+| [Markdown](docs/linters/markdown.md)       | rumdl: the 17 rules it runs and why the other rules stay off                    |
+| [Org tables](docs/linters/org-tables.md)   | awk: the 2 kinds of damaged table row it reports, and the rows it leaves        |
+| [Document paths](docs/linters/doc-refs.md) | doc-refs: the dead paths and headings it reports, and its limits                |
+| [Spelling](docs/linters/typos.md)          | typos: how the model decides on a finding, and where an accepted word goes      |
 
 ### Hook
 

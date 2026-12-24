@@ -33,7 +33,18 @@ export const PARTS = new Map([
   ["format-code", ["oxfmt", "org-tables", "terraform", "shfmt", "ruff"]],
   [
     "lint-code",
-    ["ruff", "oxlint", "shellcheck", "yamllint", "ansible-lint", "tflint", "rumdl", "awk", "typos"],
+    [
+      "ruff",
+      "oxlint",
+      "shellcheck",
+      "yamllint",
+      "ansible-lint",
+      "tflint",
+      "rumdl",
+      "awk",
+      "doc-refs",
+      "typos",
+    ],
   ],
   ["type-check-code", ["tsc", "pyrefly"]],
 ]);

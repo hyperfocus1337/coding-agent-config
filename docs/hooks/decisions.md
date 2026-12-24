@@ -151,6 +151,12 @@ A word that is correct in any repository goes in `config/spelling.toml.tmpl` of 
 
 **Cost:** one more model turn for a stop with a finding, and 1 `git diff` for each file with a finding. The model can accept a real mistake, which the diff of the word list shows.
 
+## doc-refs reports only documents that git knows
+
+**Decision:** on 2026-12-24, `lint-code` looks for plain `docs/….md` paths in every file, with the repo key `agent-hook.lint-code.doc-refs` and the `CLAUDE_LINT_DISABLE` key `refs`. A path is a finding only when the repository had the document, or when the document has no such heading, see [the linter page](../../dot_claude/hooks/lint-code/docs/linters/doc-refs.md). **Why:** guides moved to another repository, and the comments that named them kept the old paths. rumdl reads only Markdown links in Markdown files. **Rejected:** lychee, which takes only links and URLs from plain text, and a finding for each missing path, which gave about 50 findings here, almost all of them correct text.
+
+**Cost:** 1 `git diff` and 1 more `git config` read at each stop, and 2 `git grep` when a document changed, plus 1 rumdl run for each document that a path names with a heading. The full check took 0.4 seconds here.
+
 ## track-session-changes runs as a mod
 
 **Decision:** the core is async over an `Io` object, so that Claude Code runs it as a mod. The other option was to keep `node hook.ts` as a command hook. **Why:** the mod took 9 to 30 ms for each side of a Bash call, against 27 to 57 ms for the command hook. **Cost:** the mod runs `git hash-object`, `ln`, `cp -p`, `mv`, `rm -rf`, and `sh -c 'cat >>'` for what `$.fs` cannot do. See [`track-session-changes/docs/implementation.md`](../../dot_claude/hooks/track-session-changes/docs/implementation.md).

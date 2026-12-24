@@ -1,9 +1,11 @@
 /**
  * Lints changed and untracked source files once at the stop boundary. Each linter is a module in
- * linters/; this file selects the files, runs the linters, and collects the output. The spelling
- * check of linters/typos.ts then reads the same files, with or without a linter.
+ * linters/; this file selects the files, runs the linters, and collects the output.
+ * linters/doc-refs.ts then looks for dead document paths in the whole repository, and the spelling
+ * check of linters/typos.ts reads the selected files, with or without a linter.
  */
 
+import { DOC_REFS, docRefs } from "./linters/doc-refs.ts";
 import { markdown } from "./linters/markdown.ts";
 import { orgTables } from "./linters/org-tables.ts";
 import { oxlint } from "./linters/oxlint.ts";
@@ -30,7 +32,7 @@ export interface Io {
 export interface Settings {
   /** The folder of the bundled .yamllint, .ansible-lint, and .tflint.hcl. */
   configDir: string;
-  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md org spell) or "all", space or comma. */
+  /** CLAUDE_LINT_DISABLE: keys (py js sh yaml tf md org refs spell) or "all", space or comma. */
   disable?: string;
   /** TMPDIR: files under it are throwaway and not linted. */
   tmpdir?: string;
@@ -84,8 +86,8 @@ export interface Linter {
 
 export const LINTERS: Linter[] = [ruff, oxlint, shellcheck, yaml, tflint, markdown, orgTables];
 
-/** Each program that has a repo key: the tools of the linters, and typos. */
-export const TOOLS = [...LINTERS.flatMap((linter) => linter.tools), TYPOS];
+/** Each check that has a repo key: the tools of the linters, doc-refs, and typos. */
+export const TOOLS = [...LINTERS.flatMap((linter) => linter.tools), DOC_REFS, TYPOS];
 
 /**
  * The linter by extension. A file without an extension, and a .tmpl template, goes by its
@@ -164,7 +166,11 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
       settings.notice?.(message);
     },
   };
-  const output = await lint(files, { ...io, run }, checked);
+  const linted = await lint(files, { ...io, run }, checked);
+  const dead = throwaway(`${root}/`, settings)
+    ? undefined
+    : await docRefs(files, { ...io, run }, checked);
+  const output = linted || dead ? `${linted ?? ""}${dead ?? ""}` : linted;
   const spelled = await spelling(files, { ...io, run }, checked);
   if (output === undefined && !spelled && (!settings.all || notices.length === 0)) return;
   const report = `${output ?? ""}${spelled ?? ""}${settings.all ? notices.join("\n") : ""}`;
@@ -175,6 +181,16 @@ export async function check(cwd: string, io: Io, settings: Settings): Promise<st
       ? ""
       : "Lint errors:\n";
   return `${heading}${report}\n${settings.verify || settings.all ? "" : `${output === undefined ? "" : "Fix the lint errors. "}Run \`node ~/.claude/hooks/lint-code/repository.ts --changed\` to check again, then stop. Report any remaining failures.\n`}`;
+}
+
+/** Whether the path is in a temp folder, which only the full check reads. */
+function throwaway(path: string, settings: Settings): boolean {
+  const tmpdir = settings.tmpdir?.replace(/^\/private/, "").replace(/\/$/, "");
+  const plain = path.replace(/^\/private/, "");
+  return (
+    !settings.all &&
+    (/^\/(var\/)?tmp\//.test(plain) || Boolean(tmpdir && plain.startsWith(`${tmpdir}/`)))
+  );
 }
 
 /**
@@ -200,16 +216,10 @@ async function select(root: string, io: Io, settings: Settings): Promise<string[
           ...(await git("ls-files", "-z", "--others", "--exclude-standard")),
         ],
   );
-  const tmpdir = settings.tmpdir?.replace(/^\/private/, "").replace(/\/$/, "");
   const files: string[] = [];
   for (const name of changed) {
     const file = `${root}/${name}`;
-    const plain = file.replace(/^\/private/, "");
-    if (
-      !settings.all &&
-      (/^\/(var\/)?tmp\//.test(plain) || (tmpdir && plain.startsWith(`${tmpdir}/`)))
-    )
-      continue;
+    if (throwaway(file, settings)) continue;
     if ((await io.stat(file))?.isFile) files.push(file);
   }
   return files;

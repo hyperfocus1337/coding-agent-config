@@ -3,6 +3,7 @@
  * a linter module with logic of its own are in test/<module>.ts, and run first through the
  * imports below.
  */
+import "./doc-refs.ts";
 import "./org-tables.ts";
 import "./tflint.ts";
 import "./typos.ts";
@@ -219,11 +220,12 @@ for (const root of ["/tmp/repo", "/private/tmp/repo", "/var/tmp/repo", "/custom/
       calls.push(argv);
       if (argv[1] === "rev-parse") return { exitCode: 0, output: `${root}\n` };
       if (argv[1] === "config") return { exitCode: 1, output: "" };
-      return { exitCode: 0, output: "a.py\0" };
+      return { exitCode: 0, output: "a.py\0docs/a.md\0" };
     },
   };
   assert.equal(await checkLint(root, io, { ...settings, tmpdir: "/custom/tmp" }), undefined);
-  assert.ok(calls.every((argv) => argv[0] === "git"));
+  // A deleted document in a temp folder starts no search for its path.
+  assert.ok(calls.every((argv) => argv[0] === "git" && argv[1] !== "grep"));
 }
 
 // Integration fixtures live under HOME because scratch repositories are skipped.

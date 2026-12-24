@@ -6,7 +6,9 @@
 
 Each module in `linters/` holds one linter: its `CLAUDE_LINT_DISABLE` key, its extensions, how it builds its command and finds its configuration, and the output that means it could not check the file. `linters/yaml.ts` holds both yamllint and ansible-lint, because each YAML file goes to exactly one of them. `linters/find-config.ts` holds the configuration search that the YAML and Terraform modules share. The modules import only types from `core.ts`, so the imports have no cycle at run time.
 
-`linters/typos.ts` is not in `LINTERS`, because it has no extensions: `core.ts` gives it every selected file after the linters ran, and its findings go in the same correction request as the lint errors. It runs `git diff` for each file with a finding and keeps the findings on lines that differ from HEAD, except in the full check. `TOOLS` in `core.ts` holds the programs of the linters and `typos`, which are the repo keys.
+`linters/typos.ts` is not in `LINTERS`, because it has no extensions: `core.ts` gives it every selected file after the linters ran, and its findings go in the same correction request as the lint errors. It runs `git diff` for each file with a finding and keeps the findings on lines that differ from HEAD, except in the full check. `TOOLS` in `core.ts` holds the programs of the linters, `doc-refs`, and `typos`, which are the repo keys.
+
+`linters/doc-refs.ts` is also not in `LINTERS`, because it reads the whole repository with `git grep` and not one file at a time. A second `git grep` with `--untracked` adds the untracked files, because that option leaves out a tracked file that `.gitignore` matches. Its findings go with the lint errors. It stops before the `git grep` when no document in a `docs/` folder changed.
 
 To add a linter, add a module and add it to `LINTERS` in `core.ts`. User documentation for a linter goes in `docs/linters/`.
 
