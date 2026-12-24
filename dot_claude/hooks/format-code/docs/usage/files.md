@@ -32,4 +32,4 @@ The hook skips these paths, with no output:
 
 ## Files that the hook misses
 
-The hook misses a file that git ignores and the command does not name, for example one that a script writes. It also misses a shell script with no extension, such as a file with only a `#!/bin/sh` line, and a file in another repository that the command reaches only by a relative path, or by a path that starts with `~` or a variable. A command that moves to the background can write a file after the sweep, and the hook misses that write.
+The hook misses a file that git ignores and the command does not name, for example one that a script writes. It misses an OpenTofu `.tofu` file, because `terraform fmt` refuses that extension. It also misses a shell script with no extension, such as a file with only a `#!/bin/sh` line, and a file in another repository that the command reaches only by a relative path, or by a path that starts with `~` or a variable. A command that moves to the background can write a file after the sweep, and the hook misses that write.

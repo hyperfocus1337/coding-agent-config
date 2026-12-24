@@ -69,7 +69,7 @@ export async function shellFiles(
   io: SweepIo,
   now = Date.now(),
 ): Promise<string[]> {
-  const pattern = extensions.join("|");
+  const pattern = extensions.join("|").replaceAll(".", "\\.");
   // The lookbehind starts each match at a word start: without it, a long word with no extension,
   // such as base64 text, takes quadratic time.
   const char = "[^\\s:;|&\"'`()<>=]";

@@ -82,11 +82,10 @@ export interface Formatter {
 export const FORMATTERS: Formatter[] = [oxfmt, orgTables, terraform, shfmt, ruff];
 
 const plain = (path: string) => path.replace(/^\/private/, "");
-const extension = (file: string) => /\.([^./]+)$/.exec(file)?.[1] ?? "";
 const formatterOf = (file: string, swept: boolean) =>
   FORMATTERS.find((formatter) =>
-    (swept ? (formatter.swept ?? formatter.extensions) : formatter.extensions).includes(
-      extension(file),
+    (swept ? (formatter.swept ?? formatter.extensions) : formatter.extensions).some((extension) =>
+      file.endsWith(`.${extension}`),
     ),
   );
 

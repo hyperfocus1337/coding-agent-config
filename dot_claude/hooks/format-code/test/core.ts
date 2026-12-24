@@ -61,6 +61,11 @@ assert.deepEqual(await programs({ filePath: "/x/a.org", cwd: "/x" }, {}, undefin
 assert.deepEqual(await programs({ filePath: "/x/a.ts", cwd: "/x" }), ["oxfmt"]);
 assert.deepEqual(await programs({ command: "touch /x/a.ts", cwd: "/x" }), []);
 
+// A Terraform test file ends in .tftest.hcl. terraform fmt refuses a plain .hcl file.
+assert.deepEqual(await programs({ filePath: "/x/a.tftest.hcl", cwd: "/x" }), ["terraform"]);
+assert.deepEqual(await programs({ command: "touch /x/a.tftest.hcl", cwd: "/x" }), ["terraform"]);
+assert.deepEqual(await programs({ filePath: "/x/a.hcl", cwd: "/x" }), []);
+
 // oxfmt takes all its files in one run, and each path only once, without dot segments, which
 // oxfmt rejects.
 assert.deepEqual(

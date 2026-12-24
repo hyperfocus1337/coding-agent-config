@@ -86,6 +86,10 @@ unformatted(`${tmp}/edit.tfvars`);
 edit(`${tmp}/edit.tfvars`);
 await formatted("a .tfvars file", `${tmp}/edit.tfvars`);
 
+unformatted(`${tmp}/edit.tftest.hcl`);
+edit(`${tmp}/edit.tftest.hcl`);
+await formatted("a .tftest.hcl file", `${tmp}/edit.tftest.hcl`);
+
 unformatted(`${tmp}/not-tf.txt`);
 edit(`${tmp}/not-tf.txt`);
 await untouched("a file that no formatter takes", `${tmp}/not-tf.txt`);
