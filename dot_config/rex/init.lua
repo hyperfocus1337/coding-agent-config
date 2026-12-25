@@ -59,6 +59,8 @@ rex.bind("shift+up", "client.tab.previous")
 rex.bind("cmd+shift+,", "client.tab.move.backward")
 rex.bind("cmd+shift+.", "client.tab.move.forward")
 rex.bind("f2", "client.tab.rename")
+-- compact-tabs.tab-last: -1 is the last tab.
+rex.bind("cmd+9", "client.tab.goto", { index = -1 })
 
 -- --- Sessions (Herdr spaces) ---
 

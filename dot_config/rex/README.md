@@ -16,6 +16,7 @@ Rex does not watch the file, and `rex` is not on the PATH: it is in `/Applicatio
 | ----------------------------- | -------------------------------------------------------------------- |
 | ⇧← ⇧→ ⇧↑ ⇧↓                   | `client.tab.previous`, `client.tab.next`                             |
 | ⌘⇧, ⌘⇧.                       | `client.tab.move.backward`, `client.tab.move.forward`                |
+| ⌘9                            | `client.tab.goto` with index -1, the last tab                        |
 | F2, ⌘⇧W                       | `client.tab.rename`, `client.tab.close`                              |
 | ⇧F2                           | `session.rename`                                                     |
 | ⌘B                            | `client.sidebar.toggle`                                              |
@@ -45,7 +46,7 @@ The file does not bind these keys, so Rex uses its defaults. The Herdr column gi
 | ⌘⇧Enter             | `pane.zoom`                                   | `pane.zoom`                                     |
 | ⌥⌘← ⌥⌘→ ⌥⌘↑ ⌥⌘↓     | `pane.focus.left`, `.right`, `.up`, `.down`   | `pane.go:left`, `:right`, `:up`, `:down`        |
 | ⌥⇧⌘← ⌥⇧⌘→ ⌥⇧⌘↑ ⌥⇧⌘↓ | `pane.move.left`, `.right`, `.up`, `.down`    | `pane.swap:left`, `:right`, `:up`, `:down`      |
-| ⌘1…9                | `client.tab.goto`                             | `compact-tabs.tab-N`                            |
+| ⌘1…8                | `client.tab.goto`                             | `compact-tabs.tab-N`                            |
 | ⌃⇧↑ ⌃⇧↓             | `client.tab.move.backward`, `.forward`        | `compact-spaces.up`, `compact-spaces.down`      |
 | ⌘P                  | `pane.go_to`                                  | `mod.open:picker-extras`                        |
 | ⌘⇧P                 | `client.palette.toggle`                       | `app.palette`                                   |
@@ -80,20 +81,21 @@ The `send_text` action types the text of the keybinds in `~/.config/ghostty/conf
 
 The Rex defaults are in the [Mac Actions reference](https://www.superlogical.com/rex/docs/reference/mac-actions) for Rex 1.0.1. The actions in this table lose their key, but they are still in the command palette (⌘⇧P). To give a key back to Rex, delete its `rex.bind` line in `init.lua`.
 
-| Keys       | Rex default                              | What it did                                 | Now                                | Replacement               |
-| ---------- | ---------------------------------------- | ------------------------------------------- | ---------------------------------- | ------------------------- |
-| ⌘K         | `session.switch`                         | Opened the session switcher                 | Sends s-k to Doom, as Ghostty does | ⌘P (Go to Anything)       |
-| ⌘↑ ⌘↓      | `client.prompt.previous`, `.next`        | Jumped to the previous or next shell prompt | Sends C-M-S-up and C-M-S-down      | none                      |
-| ⌘G         | `client.find.next`                       | Went to the next find match                 | `tab_run` with `doom -w magit cd`  | none                      |
-| ⌘Y         | `client.quick_look`                      | Opened Quick Look                           | `tab_run` with `cbx claude .`      | none                      |
-| ⌘⇧[ ⌘⇧]    | `client.tab.previous`, `client.tab.next` | Went to the previous or next tab            | Sends C-M-left and C-M-right       | ⇧← ⇧→                     |
-| ⌃Tab ⌃⇧Tab | `client.tab.next`, `client.tab.previous` | Went to the next or previous tab            | Sends `C-<tab>` and `C-S-<tab>`    | ⇧→ ⇧←                     |
-| ⌘⇧W        | `client.window.close`                    | Closed the window                           | `client.tab.close`                 | none                      |
-| ⌥⌘T        | `client.toolbar.reveal`                  | Showed a hidden toolbar                     | `pane.move_to_new_tab`             | none                      |
-| ⌥⇧⌘T       | `client.pane_header.reveal`              | Showed a hidden pane header                 | `pane.move_to_tab`                 | none                      |
-| ⌘⇧U        | `client.update.accept`                   | Installed a downloaded update               | `tab_run` with `omp`               | ⌥⇧⌘U (Relaunch when Idle) |
-| ⌘⇧,        | `client.diagnostics`                     | Opened Rex Diagnostics                      | `client.tab.move.backward`         | none                      |
-| ⌘⇧.        | `client.notice.dismiss`                  | Closed a notice banner                      | `client.tab.move.forward`          | none                      |
+| Keys       | Rex default                              | What it did                                 | Now                                           | Replacement               |
+| ---------- | ---------------------------------------- | ------------------------------------------- | --------------------------------------------- | ------------------------- |
+| ⌘K         | `session.switch`                         | Opened the session switcher                 | Sends s-k to Doom, as Ghostty does            | ⌘P (Go to Anything)       |
+| ⌘↑ ⌘↓      | `client.prompt.previous`, `.next`        | Jumped to the previous or next shell prompt | Sends C-M-S-up and C-M-S-down                 | none                      |
+| ⌘G         | `client.find.next`                       | Went to the next find match                 | `tab_run` with `doom -w magit cd`             | none                      |
+| ⌘Y         | `client.quick_look`                      | Opened Quick Look                           | `tab_run` with `cbx claude .`                 | none                      |
+| ⌘⇧[ ⌘⇧]    | `client.tab.previous`, `client.tab.next` | Went to the previous or next tab            | Sends C-M-left and C-M-right                  | ⇧← ⇧→                     |
+| ⌃Tab ⌃⇧Tab | `client.tab.next`, `client.tab.previous` | Went to the next or previous tab            | Sends `C-<tab>` and `C-S-<tab>`               | ⇧→ ⇧←                     |
+| ⌘9         | `client.tab.goto`                        | Went to a tab by number                     | `client.tab.goto` with index -1, the last tab | none                      |
+| ⌘⇧W        | `client.window.close`                    | Closed the window                           | `client.tab.close`                            | none                      |
+| ⌥⌘T        | `client.toolbar.reveal`                  | Showed a hidden toolbar                     | `pane.move_to_new_tab`                        | none                      |
+| ⌥⇧⌘T       | `client.pane_header.reveal`              | Showed a hidden pane header                 | `pane.move_to_tab`                            | none                      |
+| ⌘⇧U        | `client.update.accept`                   | Installed a downloaded update               | `tab_run` with `omp`                          | ⌥⇧⌘U (Relaunch when Idle) |
+| ⌘⇧,        | `client.diagnostics`                     | Opened Rex Diagnostics                      | `client.tab.move.backward`                    | none                      |
+| ⌘⇧.        | `client.notice.dismiss`                  | Closed a notice banner                      | `client.tab.move.forward`                     | none                      |
 
 ⌥← and ⌥→ send the Ghostty bytes in place of the Rex `pane.send_key` default.
 
@@ -110,12 +112,12 @@ This config also takes keys from the program in the terminal. The Rex defaults l
 These Herdr keys have no line in `init.lua`, because Rex has no equal for them or a default that fits better:
 
 - ⌘⇧I (`jump-attention.prev`) and ⌥⌘E (`jump-attention.emacs`): Rex has no action for them. The Rex activity sidebar on ⌘. also shows the agents that need you.
-- ⌘\\ ⌥⌘1…9 ⌥⇧↑ ⌥⇧↓ (agent by number, first, previous and next): Rex has no agents list.
+- ⌘\\ ⌥⌘1…9 ⌥⇧↑ ⌥⇧↓ (agent by number, last, first, previous and next): Rex has no agents list.
 - ⌘[ ⌘] ⌥⌘[ ⌥⌘] (previous and next agent): the Rex defaults for the pane focus and the pane history stay.
 - ⌥⌘\` (`focus-last.agent`): the Rex pane history does not separate agents from other panes.
 - ⌥⇧1…9 ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ ⌥⇧\` ⌃⇧← ⌃⇧→ (sidebar tabs of `compact-spaces`): Rex has no sidebar tabs.
 - ⌘O ⌘⇧O (spaces with uncommitted changes, `compact-spaces`): Rex does not show git changes.
-- ⌥1…9 (space by number): ⌘1…9 selects the tab, and ⌘P finds a session.
+- ⌥1…9 (space by number, and the last space): ⌘1…9 selects the tab, and ⌘P finds a session.
 - ⌘⇧C (`compact-tabs.copy-name`): the Rex default, `pane.copy_mode.enter`, stays. It selects scrollback text with the keyboard.
 - ⌘\` (`focus-last.tab`): ⌥\` already goes back in the one pane history.
 - ⌘⇧L (`layout.switch`): Rex has no layouts to switch.
