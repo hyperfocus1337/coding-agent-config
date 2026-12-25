@@ -9,6 +9,7 @@
  * write: the old file, read at the call, against the file after the result.
  * A result with isError logs only the files that differ from their text at
  * the call: lint-code sets isError on an edit or write that succeeded.
+ * /session-changes lists the places in the log, with no model turn.
  * Other tools that write files are not recorded. Advisory: a failure is
  * dropped and never reaches the tool call.
  */
@@ -21,9 +22,11 @@ import {
   BASH_PATHS,
   beginCall,
   changedLine,
+  COMMAND,
   commandDirs,
   dropCall,
   endCall,
+  places,
   prune,
   recordFiles,
   resolve,
@@ -122,6 +125,12 @@ export function track(pi: ExtensionAPI, tools: Tools) {
   });
 
   pi.on("session_start", () => guard(() => prune(io, homedir())));
+
+  pi.registerCommand(COMMAND.name, {
+    description: COMMAND.description,
+    handler: async (_args, ctx) =>
+      ctx.ui.notify(await places(io, where(ctx.sessionManager.getSessionId())), "info"),
+  });
 
   pi.on("tool_call", (event, ctx) =>
     guard(async () => {

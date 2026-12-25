@@ -3,7 +3,8 @@
  * call changed, and prunes old logs at the start of a session. A Bash call is
  * snapshotted before `next` and compared after it, and the snapshot stays in
  * memory between the two. Advisory: each step catches its own errors, so a
- * failure never stops or changes the tool call.
+ * failure never stops or changes the tool call. `/session-changes` lists the
+ * places in the log, with no model turn.
  *
  * Code mode: format-code formats the files of a REPL block after the block.
  * The PostToolUse REPL command hook logs that format, and the end of a
@@ -13,7 +14,17 @@
  */
 
 import type { EngineInterface, Register } from "claude-code";
-import { beginCall, commandDirs, dropCall, endCall, prune, reconcile, type Io } from "../core.ts";
+import {
+  beginCall,
+  COMMAND,
+  commandDirs,
+  dropCall,
+  endCall,
+  places,
+  prune,
+  reconcile,
+  type Io,
+} from "../core.ts";
 import { recordTool, type ToolResult } from "../claude.ts";
 
 const ok = (done: Promise<{ exitCode: number }>) =>
@@ -103,6 +114,7 @@ async function reconcileBlocks($: EngineInterface) {
 
 export const register: Register = (on) => {
   on("session.start", async ($, e, next) => {
+    await $.command.register(COMMAND).catch(() => undefined);
     const started = await next(e);
     try {
       const home = await $.env.get("HOME");
@@ -111,6 +123,14 @@ export const register: Register = (on) => {
       // Advisory: the prune runs again at the next session start.
     }
     return started;
+  });
+
+  on("command.run", { command: "session-changes" }, async ($) => {
+    const home = await $.env.get("HOME");
+    if (!home) return { text: "HOME is not set, so there is no session log." };
+    return {
+      text: await places(modIo($), { home, agent: "claude", session: await $.session.id() }),
+    };
   });
 
   on("tool.call", { tool: ["Bash", "Write", "Edit", "NotebookEdit"] }, async ($, e, next) => {

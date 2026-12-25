@@ -6,13 +6,13 @@ The parts of the hook and how they work together. [`implementation.md`](implemen
 
 One core, [`core.ts`](../../core.ts), serves four agents through these adapters:
 
-| Agent       | Adapter                                                                                                                        | Loaded by                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| Claude Code | [`hooks/register.ts`](../../hooks/register.ts): a mod on `tool.call`, `session.start`, `turn.complete`, and `session.end`      | `CLAUDE_CODE_PLUGIN_DIRS` in `dot_claude/modify_private_settings.json.tmpl`        |
-| pi          | [`pi.ts`](../../pi.ts): `tool_call`, `tool_result`, `tool_execution_end`, and `session_start`                                  | `extensions` in `dot_pi/agent/modify_settings.json`                                |
-| omp         | [`omp.ts`](../../omp.ts): the `track` of `pi.ts` with the omp tools, which adds a git snapshot around `eval` and `resolve`     | `extensions` in `dot_omp/private_agent/private_config.yml`                         |
-| Claude Code | [`command.ts`](../../command.ts): a command hook on `PostToolUse` and `PostToolUseFailure` of `REPL`, `node command.ts claude` | `dot_claude/modify_private_settings.json.tmpl`, after `format-code` in one command |
-| Codex       | [`command.ts`](../../command.ts): a command hook, `node command.ts codex`                                                      | `dot_codex/modify_hooks.json`                                                      |
+| Agent       | Adapter                                                                                                                                  | Loaded by                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Claude Code | [`hooks/register.ts`](../../hooks/register.ts): a mod on `tool.call`, `session.start`, `turn.complete`, `session.end`, and `command.run` | `CLAUDE_CODE_PLUGIN_DIRS` in `dot_claude/modify_private_settings.json.tmpl`        |
+| pi          | [`pi.ts`](../../pi.ts): `tool_call`, `tool_result`, `tool_execution_end`, and `session_start`, and `registerCommand`                     | `extensions` in `dot_pi/agent/modify_settings.json`                                |
+| omp         | [`omp.ts`](../../omp.ts): the `track` of `pi.ts` with the omp tools, which adds a git snapshot around `eval` and `resolve`               | `extensions` in `dot_omp/private_agent/private_config.yml`                         |
+| Claude Code | [`command.ts`](../../command.ts): a command hook on `PostToolUse` and `PostToolUseFailure` of `REPL`, `node command.ts claude`           | `dot_claude/modify_private_settings.json.tmpl`, after `format-code` in one command |
+| Codex       | [`command.ts`](../../command.ts): a command hook, `node command.ts codex`                                                                | `dot_codex/modify_hooks.json`                                                      |
 
 `core.ts` knows no agent. The file of each agent turns its tool payloads into changes for the core: [`claude.ts`](../../claude.ts) for the Edit, Write, and NotebookEdit results of Claude Code, [`codex.ts`](../../codex.ts) for `apply_patch`, and `pi.ts` and `omp.ts` for pi and omp.
 
@@ -43,7 +43,7 @@ For how a snapshot works and how the line comes from the diff, see [docs/interna
 
 | File                                                | Deployed to `~/.claude/hooks/track-session-changes/` | Role                                                                                                                                        |
 | --------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core.ts`                                           | Yes                                                  | Snapshots, blobs, the log, and the prune, over an `Io` from the adapter. It knows no agent                                                  |
+| `core.ts`                                           | Yes                                                  | Snapshots, blobs, the log, the text of `/session-changes`, and the prune, over an `Io` from the adapter. It knows no agent                  |
 | `claude.ts`                                         | Yes                                                  | The changes of a Claude Code Edit, Write, or NotebookEdit result, with the rebuild of the text before an Edit, for the mod and `command.ts` |
 | `codex.ts`                                          | Yes                                                  | The files of a Codex `apply_patch` call, for `command.ts`                                                                                   |
 | `hooks/register.ts`                                 | Yes                                                  | Claude Code mod, with the `Io` over `$`                                                                                                     |

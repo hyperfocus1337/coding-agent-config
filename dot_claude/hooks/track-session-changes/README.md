@@ -11,6 +11,19 @@ A shell call covers only the working directory, the repositories that the sessio
 
 Each session writes one log, `~/.local/state/agent-changes/<agent>/<session id>.tsv`. [The log](docs/usage/log.md) gives its fields. The hook deletes logs after 30 days.
 
+## See the places that changed
+
+Type `/session-changes` in Claude Code, pi, or omp. It lists each repository that the session changed, and each folder with a changed file outside every repository. It reads the log and uses no model turn.
+
+```
+Changed in this session:
+~/Repositories/acme     9 files, HEAD moved
+~/Repositories/example  1 file
+~/.config/example       2 files, not in a repository
+```
+
+A file counts once, also when it is back to its old text or is deleted again. `HEAD moved` means that a shell call moved `HEAD` of the repository, for example with a commit. The [limits of the log](docs/usage/changes.md#limits) apply: after `/clear` or `/new`, the list starts empty. Codex has no extension commands, so it has no `/session-changes`.
+
 ## Requirements
 
 - **git:** each adapter runs `git`.
@@ -19,9 +32,9 @@ Each session writes one log, `~/.local/state/agent-changes/<agent>/<session id>.
 
 ## What you see
 
-Nothing. The hook never blocks or changes a tool call, and it sends no output to the model. `command.ts` always exits 0 and prints nothing.
+Nothing, until you type `/session-changes`. The hook never blocks or changes a tool call, and it sends no output to the model. `command.ts` always exits 0 and prints nothing.
 
-The hook shows no message in the transcript or the terminal. Its only output is the session log.
+Without the command, the hook shows no message in the transcript or the terminal. Its only output is the session log.
 
 A failure does not change this, see [Failure behavior](docs/usage/failures.md).
 

@@ -23,6 +23,7 @@ import {
   commandDirs,
   headerPath,
   hunkLine,
+  places,
   prune,
 } from "../core.ts";
 import { register } from "../hooks/register.ts";
@@ -971,6 +972,7 @@ register(
 const stub$ = (session: string, cwd: string) => ({
   env: { get: async (name: string) => (name === "HOME" ? home : undefined) },
   session: { id: async () => session, cwd: async () => cwd },
+  command: { register: async () => undefined },
   fs: {
     read: async (file: string) => fs.readFileSync(file, "utf8"),
     write: async (file: string, text: string) => {
@@ -1165,6 +1167,29 @@ await check("mod Edit and NotebookEdit: the line and blobs from the result", asy
   ]);
 });
 
+await check("mod /session-changes: one row per place, each file once", async () => {
+  const run = (session: string) => modHooks.get("command.run")?.(stub$(session, tmp), {});
+  const row = (tool: string, status: string, top: string, file: string) =>
+    `s\te\t${tool}\t${status}\t${top}\t${file}\t\t\t\n`;
+  fs.writeFileSync(
+    logOf("m4"),
+    row("Edit", "M", "/r/a", "/r/a/x") +
+      row("Format", "M", "/r/a", "/r/a/x") +
+      row("Bash", "D", "/r/a", "/r/a/y") +
+      row("Write", "A", "", `${home}/n/z`) +
+      row("Write", "A", "", "/r/new/x") +
+      row("Bash", "A", "/r/new", "/r/new/y") +
+      row("Bash", "C", "/r/a", ""),
+  );
+  assert.deepEqual(await run("m4"), {
+    text: "Changed in this session:\n/r/a    2 files, HEAD moved\n~/n     1 file, not in a repository\n/r/new  2 files",
+  });
+  assert.deepEqual(await run("none"), { text: "No changes logged in this session." });
+  // The mod cannot read a log over 4 MiB, which must not look like no changes.
+  const io = { ...nodeIo(), read: async () => undefined };
+  assert.match(await places(io, { home, agent: "claude", session: "m4" }), /^Cannot read/);
+});
+
 await check("mod session.start: prunes after the engine starts", async () => {
   const old = logOf("gone");
   fs.writeFileSync(old, "x\n");
@@ -1252,6 +1277,7 @@ function load(title: "pi" | "omp", session: string) {
   const handlers = new Map<string, Handler>();
   (title === "pi" ? extension : ompExtension)({
     on: (name: string, handler: Handler) => handlers.set(name, handler),
+    registerCommand: () => {},
   } as never);
   const ctx = { cwd: pr, sessionManager: { getSessionId: () => session } };
   return async (
@@ -1305,10 +1331,26 @@ await check(
   },
 );
 
+await check("pi /session-changes: shows the places of the session", async () => {
+  type Run = (args: string, ctx: unknown) => Promise<void>;
+  let run: Run | undefined;
+  extension({
+    on: () => {},
+    registerCommand: (_name: string, command: { handler: Run }) => (run = command.handler),
+  } as never);
+  const shown: string[] = [];
+  await run?.("", {
+    sessionManager: { getSessionId: () => "p2" },
+    ui: { notify: (text: string) => shown.push(text) },
+  });
+  assert.deepEqual(shown, [`Changed in this session:\n${pr}  1 file`]);
+});
+
 await check("pi: a call with no tool_result keeps no snapshot", async () => {
   const handlers = new Map<string, Handler>();
   extension({
     on: (name: string, handler: Handler) => handlers.set(name, handler),
+    registerCommand: () => {},
   } as never);
   const ctx = { cwd: pr, sessionManager: { getSessionId: () => "p10" } };
   const call = { toolName: "bash", toolCallId: "blocked" };

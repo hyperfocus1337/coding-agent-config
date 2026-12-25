@@ -665,6 +665,49 @@ async function touchedRepos(io: Io, where: Where): Promise<string[]> {
   ];
 }
 
+// ── The /session-changes command ──────────────────────────────────────────────
+
+export const COMMAND = {
+  name: "session-changes",
+  description: "List the repositories and folders that this session changed",
+};
+
+/**
+ * The text of `/session-changes`: each repo of the session log, or the folder of a file outside
+ * every repo, with the number of its changed files, in the order of the first change.
+ */
+export async function places(io: Io, where: Where): Promise<string> {
+  const text = await io.read(logFile(where));
+  if (text === undefined && (await io.exists(logFile(where))))
+    return `Cannot read the session log: ${logFile(where)}`;
+  const found = new Map<string, { repo: boolean; files: Set<string>; moved: boolean }>();
+  for (const line of (text ?? "").split("\n")) {
+    const [, , , status, repo = "", path = ""] = line.split("\t");
+    if (!repo && !path) continue;
+    const top = repo || dirname(path);
+    const place = found.get(top) ?? { repo: repo !== "", files: new Set(), moved: false };
+    // A folder can become a repo during the session.
+    place.repo ||= repo !== "";
+    if (status === "C") place.moved = true;
+    else place.files.add(path);
+    found.set(top, place);
+  }
+  if (!found.size) return "No changes logged in this session.";
+  const rows = [...found].map(([top, { repo, files, moved }]) => {
+    const name = `${top}/`.startsWith(`${where.home}/`) ? `~${top.slice(where.home.length)}` : top;
+    const notes = [`${files.size} ${files.size === 1 ? "file" : "files"}`];
+    if (moved) notes.push("HEAD moved");
+    if (!repo) notes.push("not in a repository");
+    return [name, notes.join(", ")] as const;
+  });
+  const width = Math.max(...rows.map(([name]) => name.length));
+  // Claude Code puts the plugin name before the first line, so the rows start on the next one.
+  return [
+    "Changed in this session:",
+    ...rows.map(([name, notes]) => `${name.padEnd(width)}  ${notes}`),
+  ].join("\n");
+}
+
 // ── Tools with a path in the input ────────────────────────────────────────────
 
 /**
