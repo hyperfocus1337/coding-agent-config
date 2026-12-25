@@ -103,8 +103,6 @@ Free with no cost: every letter except ⌃⌘Q (macOS Lock Screen). Herdr binds 
 | ⌃⇧⌘   | nothing                                                                                   | every letter and 1…9 |
 | ⌃⌥⌘   | the arrows ← →, Raycast window moves                                                      | every letter         |
 
-The Karabiner rules `bypass_mac_shift_option_bug.json` and `bypass_mac_option_bug.json` are off since 2026-12-11. While they are on, they act in every app: the first turns ⇧⌥ and a key into ⌃⇧⌘ and that key, and the second turns ⌥ and a key into ⌃⌥⇧ and that key. An action on ⌃⇧⌘ or ⌃⌥⇧ then also fires on ⇧⌥ or ⌥ and the same key.
-
 ## Keys without ⌘
 
 Do not take these keys for an action:

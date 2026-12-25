@@ -145,7 +145,7 @@ The keys are in the `layout:compact` section of `../../keys.json`. A kept, invis
 | `` ⌥⇧` ``       | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
 | ⌃⇧← ⌃⇧→         | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |
 
-`keys.json` binds `alt-shift-1` to `-9`. These keys reach Herdr only while no Raycast hotkey uses them and the Karabiner rule `bypass_mac_shift_option_bug.json` is off, because both act before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥1…9 do not run `space.select:N`. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-~ (`` ⌥⇧` ``), M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
+`keys.json` binds `alt-shift-1` to `-9`. These keys reach Herdr only while no Raycast hotkey uses them, because Raycast acts before Herdr. The `layout:compact` section wins over `global`, so in this layout ⌥1…9 do not run `space.select:N`. A program in a Herdr terminal no longer gets M-! to M-( (⌥⇧1…9), M-~ (`` ⌥⇧` ``), M-S-<left> and M-S-<right> (⌥⇧← and ⌥⇧→), M-{ and M-} (⌥⇧[ and ⌥⇧]), nor C-S and an arrow (⌃⇧ and an arrow).
 
 ⌘O and ⌘⇧O go by the counts that the rows show: a space with changed tracked files. They look only at the spaces of the shown sidebar tab, also in a folded folder, and not in a folded machine. When no other space has changes, nothing happens. The counts can be up to 60 s late after an editor save (see How the git counts work).
 
