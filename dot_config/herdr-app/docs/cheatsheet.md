@@ -97,8 +97,10 @@ Tabs such as Personal and Work above the spaces and agents lists. Each tab shows
 
 | Shortcut         | Default | Action                                                           |
 | ---------------- | ------- | ---------------------------------------------------------------- |
-| `⌥ 1`-`9`        | unbound | Show space 1-9 of the shown sidebar tab, in list order           |
-| `⇧ ⌥ 1`-`9`      | unbound | Show sidebar tab 1-9                                             |
+| `⌥ 1`-`8`        | unbound | Show space 1-8 of the shown sidebar tab, in list order           |
+| `⌥ 9`            | unbound | Show the last space of the shown sidebar tab                     |
+| `⇧ ⌥ 1`-`8`      | unbound | Show sidebar tab 1-8                                             |
+| `⇧ ⌥ 9`          | unbound | Show the last sidebar tab                                        |
 | `⇧ ⌥ ]`, `⇧ ⌥ →` | unbound | Next sidebar tab                                                 |
 | `⇧ ⌥ [`, `⇧ ⌥ ←` | unbound | Previous sidebar tab                                             |
 | `` ⇧ ⌥ ` ``      | unbound | Go back to the sidebar tab that showed before, else the next one |
@@ -168,10 +170,11 @@ macOS has "Move focus to next window" on `` ⌘ ` ``, but Herdr gets the key fir
 
 | Shortcut  | Default   | Action                                                                |
 | --------- | --------- | --------------------------------------------------------------------- |
-| `⌘ 1`-`9` | `⌘ 1`-`9` | Tab 1-9 of the shown space, or the last tab when there is no such tab |
+| `⌘ 1`-`8` | `⌘ 1`-`8` | Tab 1-8 of the shown space, or the last tab when there is no such tab |
+| `⌘ 9`     | `⌘ 9`     | Last tab of the shown space                                           |
 | `⇧ ⌘ C`   | unbound   | Copy the label of the shown tab                                       |
 
-The keys are in the `layout:compact` section, so they act only in the `compact` layout. When `⌘ 1`-`9` opens the last tab instead, a toast tells you so and goes away after 2 seconds. After `⇧ ⌘ C`, a toast shows the copied text.
+The keys are in the `layout:compact` section, so they act only in the `compact` layout. When `⌘ 1`-`8` opens the last tab instead, a toast tells you so and goes away after 2 seconds. After `⇧ ⌘ C`, a toast shows the copied text.
 
 #### `tab-to-space` mod
 
@@ -263,7 +266,8 @@ Herdr consumes `⇧ ⌥ ↑ ↓` before the terminal, so the table row keys `M-S
 | `⌘ ]`, `⌥ ⌘ ]`, `⇧ ⌥ ↓` | `⌘ ]`   | Next agent of the shown sidebar tab     |
 | `⌘ [`, `⌥ ⌘ [`, `⇧ ⌥ ↑` | `⌘ [`   | Previous agent of the shown sidebar tab |
 | `⌘ \`                   | unbound | First agent of the shown sidebar tab    |
-| `⌥ ⌘ 1`-`9`             | unbound | Agent 1-9 of the shown sidebar tab      |
+| `⌥ ⌘ 1`-`8`             | unbound | Agent 1-8 of the shown sidebar tab      |
+| `⌥ ⌘ 9`                 | unbound | Last agent of the shown sidebar tab     |
 
 The `layout:compact` section sends these keys to the mod, so they act only in the `compact` layout. They follow the order of the agents list and stay in the shown sidebar tab. `⌘ [ ]`, `⌥ ⌘ [ ]` and `⇧ ⌥ ↑ ↓` wrap at the end. In the `compact` layout, `⌥ ⌘ [ ]` do not go to the previous or next space: use `⇧ ↑ ↓`.
 

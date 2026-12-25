@@ -33,7 +33,7 @@ A sidebar narrower than 120 px shows the rail, not the rows. The shipped mods sh
 In the rail, each space is a cell with three parts, as an agent has in the rail of compact-agents:
 
 - **Mark:** the mark of the Space marks choice, or the branch icon for a worktree. A rail narrower than 64 px shows no mark.
-- **Number:** the place of the space among the spaces the list shows, so `⌥1` to `⌥9` select the spaces 1 to 9.
+- **Number:** the place of the space among the spaces the list shows, so `⌥1` to `⌥8` select the spaces 1 to 8. `⌥9` selects the last space.
 - **Status:** the status mark of the most urgent agent in the space, drawn as [compact-agents](../compact-agents/README.md) draws it in the rail. A space with no agent shows no mark.
 
 The `+` of the header, the machine icons and the folder tiles stand in the column of the marks. In a rail narrower than 64 px, which shows no marks, they stand in the column of the numbers.
@@ -95,7 +95,7 @@ Tabs such as Personal and Work in the Spaces and Agents headers, in the middle o
 
 | To                         | Do this                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| show a tab                 | click it, or press ⌥⇧1…9 for tab 1 to 9                                                                               |
+| show a tab                 | click it, or press ⌥⇧1…8 for tab 1 to 8, or ⌥⇧9 for the last tab                                                      |
 | step through the tabs      | ⌥⇧] or ⌥⇧→ for the next tab, ⌥⇧[ or ⌥⇧← for the one before; all wrap                                                  |
 | go back to the tab before  | `` ⌥⇧` ``                                                                                                             |
 | put a space in a tab       | drag the space onto the tab, or right-click the space and select the tab under Move to tab                            |
@@ -117,7 +117,7 @@ Tabs such as Personal and Work in the Spaces and Agents headers, in the middle o
 - The Go to… list (⌘P) has a row for each tab, which opens and closes the spaces of that tab. Only the row of the shown tab starts open, or all rows with the Picker opens all tabs switch of the layout (see [picker-extras](../picker-extras/README.md#sidebar-tabs)).
 - A tab drag works in the Spaces header and in the Agents header. A release outside the header moves nothing.
 - A move keeps each space in its tab, also the spaces in no tab when another tab becomes the first one.
-- ⌥⇧1…9 go by the place of a tab. After a move, ⌥⇧1 shows the tab that is now first.
+- ⌥⇧1…9 go by the place of a tab. After a move, ⌥⇧1 shows the tab that is now first, and ⌥⇧9 the tab that is now last.
 
 ### Tab storage
 
@@ -135,12 +135,14 @@ The keys are in the `layout:compact` section of `../../keys.json`. A kept, invis
 | --------------- | --------------------------------------- | -------------------------------------------------------------- |
 | ⇧↓              | `compact-spaces.next`                   | shows the space below in the list; skips folded folders, wraps |
 | ⇧↑              | `compact-spaces.prev`                   | shows the space above in the list                              |
-| ⌥1…9            | `compact-spaces.space-N`                | shows space N of the list; skips folded folders                |
+| ⌥1…8            | `compact-spaces.space-N`                | shows space N of the list; skips folded folders                |
+| ⌥9              | `compact-spaces.space-last`             | shows the last space of the list; skips folded folders         |
 | ⌘O              | `compact-spaces.changes-next`           | shows the nearest space below with uncommitted changes, wraps  |
 | ⌘⇧O             | `compact-spaces.changes-prev`           | shows the nearest space above with uncommitted changes, wraps  |
 | ⌃⇧↓             | `compact-spaces.down`                   | moves the shown space one place down in its folder, wraps      |
 | ⌃⇧↑             | `compact-spaces.up`                     | moves the shown space one place up in its folder, wraps        |
-| ⌥⇧1…9           | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧1…8           | `compact-spaces.tab-N`                  | shows sidebar tab N, while the tabs are on                     |
+| ⌥⇧9             | `compact-spaces.tab-last`               | shows the last sidebar tab, while the tabs are on              |
 | ⌥⇧] ⌥⇧[ ⌥⇧→ ⌥⇧← | `compact-spaces.tab-next`, `.tab-prev`  | shows the next or previous sidebar tab, wraps                  |
 | `` ⌥⇧` ``       | `compact-spaces.tab-toggle`             | shows the sidebar tab that showed before, else the next one    |
 | ⌃⇧← ⌃⇧→         | `compact-spaces.tab-left`, `.tab-right` | moves the shown sidebar tab one place left or right, wraps     |

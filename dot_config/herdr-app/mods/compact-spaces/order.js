@@ -4,7 +4,7 @@
 // code from herdr-space-folders (MIT, see README.md).
 import { spaces, panes, run, nextCommand } from "herdr";
 import { folders, folderOf, localId, save, adopt } from "./folders.js";
-import { selectTabAt, stepTab, toggleTab, shiftTab } from "./tabs.js";
+import { selectTabAt, selectLastTab, stepTab, toggleTab, shiftTab } from "./tabs.js";
 
 // v.seen, made by foldered() at each render: every space the list draws, in its order, as
 // { id, machine, folder, tree, shown }. shown is false in a folded folder.
@@ -27,6 +27,11 @@ export function step(seen, active, dir, take = (s) => s.shown) {
 // of folded folders. null: the list has fewer spaces.
 export function nth(seen, n) {
   return seen.filter((s) => s.shown)[n - 1]?.id ?? null;
+}
+
+// The id of the last space of the list, by the same rule as nth. null: the list has no spaces.
+export function last(seen) {
+  return seen.filter((s) => s.shown).at(-1)?.id ?? null;
 }
 
 // The space above id in the list, else the one below; hidden spaces do not count.
@@ -87,11 +92,12 @@ export function listen(cx) {
   });
 }
 
-// The key commands (compact-spaces.next, .prev, .space-1 to .space-9, .changes-next, .changes-prev,
-// .up, .down, .tab-1 to .tab-9, .tab-next, .tab-prev, .tab-toggle, .tab-left, .tab-right in
-// keys.json).
+// The key commands (compact-spaces.next, .prev, .space-1 to .space-8, .space-last, .changes-next,
+// .changes-prev, .up, .down, .tab-1 to .tab-8, .tab-last, .tab-next, .tab-prev, .tab-toggle,
+// .tab-left, .tab-right in keys.json).
 function command(c) {
-  if (/^tab-[1-9]$/.test(c)) return selectTabAt(Number(c.slice(4)));
+  if (/^tab-[1-8]$/.test(c)) return selectTabAt(Number(c.slice(4)));
+  if (c === "tab-last") return selectLastTab();
   if (c === "tab-next" || c === "tab-prev") return stepTab(c === "tab-next" ? 1 : -1);
   if (c === "tab-toggle") return toggleTab();
   if (c === "tab-left" || c === "tab-right") return shiftTab(c === "tab-left" ? -1 : 1);
@@ -99,7 +105,8 @@ function command(c) {
   // No list since the start, because the sidebar was hidden then: Herdr's own order.
   if (!v) {
     if (c === "next" || c === "prev") run("space." + c);
-    else if (/^space-[1-9]$/.test(c)) run("space.select", { index: Number(c.slice(6)) });
+    else if (/^space-[1-8]$/.test(c)) run("space.select", { index: Number(c.slice(6)) });
+    else if (c === "space-last" && spaces().length) run("space.select", { id: spaces().at(-1).id });
     return;
   }
   v.refresh();
@@ -108,8 +115,8 @@ function command(c) {
   if (c === "next" || c === "prev") {
     const to = step(v.seen, id, c === "next" ? 1 : -1);
     if (to) run("space.select", { id: to });
-  } else if (/^space-[1-9]$/.test(c)) {
-    const to = nth(v.seen, Number(c.slice(6)));
+  } else if (/^space-([1-8]|last)$/.test(c)) {
+    const to = c === "space-last" ? last(v.seen) : nth(v.seen, Number(c.slice(6)));
     if (to && to !== id) run("space.select", { id: to });
   } else if (c === "changes-next" || c === "changes-prev") {
     // Spaces with changed tracked files, as the row shows them; also in a folded folder.
@@ -207,6 +214,9 @@ export function selfCheck() {
   ok(step(seen, "a", -1, (s) => s.id === "b") === "b", "prev with a filter");
   ok(nth(seen, 2) === "c", "space 2 skips a hidden space");
   ok(nth(seen, 3) === null, "no space 3");
+  ok(last(seen) === "c", "the last space");
+  ok(last(seen.slice(0, 2)) === "a", "the last space skips a hidden space");
+  ok(last([]) === null, "no last space");
   ok(near(seen, "c") === "a" && near(seen, "a") === "c", "near: above, else below");
   const order = ["a", "b", "b1", "c"];
   const flat = [e("a"), e("b"), e("b1", null, { tree: true }), e("c")];

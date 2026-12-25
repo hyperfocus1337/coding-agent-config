@@ -17,38 +17,38 @@ Sources, checked 2026-12-02: the Herdr 0.1.18 defaults `defaults/keys.macos.json
 
 What each key does per section. An empty cell means that the section does not bind the key. "(compact)" marks a key of the `layout:compact` section, which wins over `global`. "here:" names the action that this config put on the key.
 
-| Key  | `global`                                                       | `terminal`                                  |
-| ---- | -------------------------------------------------------------- | ------------------------------------------- |
-| ⌘A   |                                                                | `terminal.select_all`                       |
-| ⌘B   | `layout.toggle:sidebar`                                        |                                             |
-| ⌘C   |                                                                | `terminal.copy`                             |
-| ⌘D   | `pane.split:right`                                             |                                             |
-| ⌘E   | here: `tab.new` with `doom`                                    |                                             |
-| ⌘F   |                                                                | `terminal.search`                           |
-| ⌘G   | here: `tab.new` with `doom -w magit cd`                        |                                             |
-| ⌘H   | `app.hide`                                                     |                                             |
-| ⌘I   | here: `jump-attention.next`                                    |                                             |
-| ⌘J   | here: `tab.new` with `cbx pi .`                                |                                             |
-| ⌘K   |                                                                | no line, Doom reads s-k in Kitty mode       |
-| ⌘L   |                                                                |                                             |
-| ⌘M   | `window.minimize`                                              |                                             |
-| ⌘N   | `space.new`                                                    |                                             |
-| ⌘O   | here: `compact-spaces.changes-next` (compact)                  |                                             |
-| ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras`              |                                             |
-| ⌘Q   | `app.quit`                                                     |                                             |
-| ⌘R   |                                                                |                                             |
-| ⌘S   | here: `tab.new` with `cbx cd .`                                |                                             |
-| ⌘T   | `tab.new`                                                      |                                             |
-| ⌘U   | here: `tab.new` with `cbx omp .`                               |                                             |
-| ⌘V   |                                                                | `terminal.paste`, here: `paste-image.paste` |
-| ⌘W   | `tab.close`, here: `pane.close`                                |                                             |
-| ⌘X   |                                                                | here: `send:` M-x                           |
-| ⌘Y   | here: `tab.new` with `cbx claude .`                            |                                             |
-| ⌘Z   |                                                                |                                             |
-| ⌘1…9 | `tab.select:N`, here: `compact-tabs.tab-N` (compact)           |                                             |
-| ⌘[   | `agent.prev`, here: `compact-agents.prev` (compact)            |                                             |
-| ⌘]   | `agent.next`, here: `compact-agents.next` (compact)            |                                             |
-| ⌘\\  | here: `agent.select:1`, and `compact-agents.agent-1` (compact) |                                             |
+| Key  | `global`                                                             | `terminal`                                  |
+| ---- | -------------------------------------------------------------------- | ------------------------------------------- |
+| ⌘A   |                                                                      | `terminal.select_all`                       |
+| ⌘B   | `layout.toggle:sidebar`                                              |                                             |
+| ⌘C   |                                                                      | `terminal.copy`                             |
+| ⌘D   | `pane.split:right`                                                   |                                             |
+| ⌘E   | here: `tab.new` with `doom`                                          |                                             |
+| ⌘F   |                                                                      | `terminal.search`                           |
+| ⌘G   | here: `tab.new` with `doom -w magit cd`                              |                                             |
+| ⌘H   | `app.hide`                                                           |                                             |
+| ⌘I   | here: `jump-attention.next`                                          |                                             |
+| ⌘J   | here: `tab.new` with `cbx pi .`                                      |                                             |
+| ⌘K   |                                                                      | no line, Doom reads s-k in Kitty mode       |
+| ⌘L   |                                                                      |                                             |
+| ⌘M   | `window.minimize`                                                    |                                             |
+| ⌘N   | `space.new`                                                          |                                             |
+| ⌘O   | here: `compact-spaces.changes-next` (compact)                        |                                             |
+| ⌘P   | `mod.open:picker`, here: `mod.open:picker-extras`                    |                                             |
+| ⌘Q   | `app.quit`                                                           |                                             |
+| ⌘R   |                                                                      |                                             |
+| ⌘S   | here: `tab.new` with `cbx cd .`                                      |                                             |
+| ⌘T   | `tab.new`                                                            |                                             |
+| ⌘U   | here: `tab.new` with `cbx omp .`                                     |                                             |
+| ⌘V   |                                                                      | `terminal.paste`, here: `paste-image.paste` |
+| ⌘W   | `tab.close`, here: `pane.close`                                      |                                             |
+| ⌘X   |                                                                      | here: `send:` M-x                           |
+| ⌘Y   | here: `tab.new` with `cbx claude .`                                  |                                             |
+| ⌘Z   |                                                                      |                                             |
+| ⌘1…9 | `tab.select:N`, here: `compact-tabs.tab-N`, ⌘9 `.tab-last` (compact) |                                             |
+| ⌘[   | `agent.prev`, here: `compact-agents.prev` (compact)                  |                                             |
+| ⌘]   | `agent.next`, here: `compact-agents.next` (compact)                  |                                             |
+| ⌘\\  | here: `agent.select:1`, and `compact-agents.agent-1` (compact)       |                                             |
 
 A `global` action on ⌘A, ⌘C, ⌘F, ⌘V or ⌘X acts only while no terminal has focus. Move the `terminal` line to another key first. ⌘K has no Herdr line, so Doom with kkp gets it as s-k and opens or closes its sidebar. A `global` action on ⌘K costs that key in terminal Doom.
 
@@ -77,17 +77,17 @@ Other ⌘⇧ keys that are taken: ⌘⇧[ ⌘⇧] (`terminal`, C-M-arrow), ⌘�
 
 Free with no cost: every letter except A, D, E, H, M, O, P, T and Z. The taken keys:
 
-| Key                 | `global`                     | `layout:compact`                     | macOS                                                 |
-| ------------------- | ---------------------------- | ------------------------------------ | ----------------------------------------------------- |
-| ⌥⌘D                 |                              |                                      | Show or hide the Dock                                 |
-| ⌥⌘E                 | here: `jump-attention.emacs` |                                      |                                                       |
-| ⌥⌘H                 | `app.hide_others`            |                                      |                                                       |
-| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                      | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
-| ⌥⌘T                 | here: `pane-to-tab.move`     |                                      |                                                       |
-| ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-agents.prev`, `.next` |                                                       |
-| ⌥⌘1…9               | here: `agent.select:N`       | here: `compact-agents.agent-N`       |                                                       |
-| ⌥⌘\`                | here: `focus-last.agent`     |                                      |                                                       |
-| ⌥⌘ and an arrow     | `pane.go`                    |                                      |                                                       |
+| Key                 | `global`                     | `layout:compact`                                  | macOS                                                 |
+| ------------------- | ---------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
+| ⌥⌘D                 |                              |                                                   | Show or hide the Dock                                 |
+| ⌥⌘E                 | here: `jump-attention.emacs` |                                                   |                                                       |
+| ⌥⌘H                 | `app.hide_others`            |                                                   |                                                       |
+| ⌥⌘A ⌥⌘M ⌥⌘O ⌥⌘P ⌥⌘Z |                              |                                                   | Raycast: Paper, MacWhisper, OrbStack, 1Password, Zoom |
+| ⌥⌘T                 | here: `pane-to-tab.move`     |                                                   |                                                       |
+| ⌥⌘[ ⌥⌘]             | `space.prev`, `space.next`   | here: `compact-agents.prev`, `.next`              |                                                       |
+| ⌥⌘1…9               | here: `agent.select:N`       | here: `compact-agents.agent-N`, ⌥⌘9 `.agent-last` |                                                       |
+| ⌥⌘\`                | here: `focus-last.agent`     |                                                   |                                                       |
+| ⌥⌘ and an arrow     | `pane.go`                    |                                                   |                                                       |
 
 A `layout:compact` key wins over the `global` key while the `compact` layout shows.
 
@@ -111,7 +111,7 @@ Do not take these keys for an action:
 - ⌥ and a letter is a Raycast hotkey for every letter except A and T (see `cheatsheets/raycast/hotkeys.md` in the notebook repository, and `conflicts.md` next to it for the keys of other apps that these hotkeys turn off). Raycast acts before Herdr. ⌥A and ⌥T type a character on macOS.
 - ⇧⌥ and a letter is a Raycast hotkey for every letter except U, V and Z.
 - ⌃⇧1 to ⌃⇧5 are Raycast hotkeys.
-- ⌥1…9 are taken by this config: `space.select:N`, and `compact-spaces.space-1` to `.space-9` in `layout:compact`.
+- ⌥1…9 are taken by this config: `space.select:N`, and `compact-spaces.space-1` to `.space-8` and `.space-last` in `layout:compact`.
 - ⇧ and an arrow, F2 and ⇧F2 are taken by this config and the Herdr defaults.
 - ⇧⌥1…9, ⇧⌥\`, ⇧⌥↑ ⇧⌥↓, ⇧⌥← ⇧⌥→ and ⇧⌥[ ⇧⌥] are taken by this config. What each one costs a program in a terminal is in [key-costs.md](key-costs.md).
 

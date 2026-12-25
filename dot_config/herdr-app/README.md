@@ -22,35 +22,35 @@ The layout puts `compact-spaces`, `compact-agents` and `compact-tabs` in place o
 
 The file starts from the Herdr defaults and the shortcuts that this config had in cmux. Because the file is edited, a Herdr upgrade no longer adds new default shortcuts to it. Compare it with `defaults/keys.macos.json` of the new release in [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app/blob/master/defaults/keys.macos.json) and add them by hand.
 
-| Keys                          | Action                                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                                                      |
-| ⇧↑ ⇧↓                         | the space above or below in the list (`compact-spaces`)                                                     |
-| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                                                          |
-| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                                                      |
-| ⌥⇧1…9                         | show sidebar tab 1 to 9, such as Personal and Work (`compact-spaces`)                                       |
-| ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→               | previous or next sidebar tab (`compact-spaces`)                                                             |
-| ⌥⇧\`                          | last-shown sidebar tab (`compact-spaces`)                                                                   |
-| ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)                                       |
-| ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)                                          |
-| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                                               |
-| ⌥⌘T                           | move the focused pane of a split tab to a tab of its own (`pane-to-tab`)                                    |
-| ⌥⇧⌘T                          | move the pane of a one-pane tab into the tab on its left, or on its right for the first tab (`pane-to-tab`) |
-| ⌘[ ⌘] ⌥⌘[ ⌥⌘] ⌥⇧↑ ⌥⇧↓         | the agent session above or below in the sidebar, in the shown sidebar tab (`compact-agents`)                |
-| ⌘\\                           | the first agent session of the shown sidebar tab (`compact-agents`)                                         |
-| ⌥⌘1…9                         | agent session 1 to 9 of the shown sidebar tab (`compact-agents`)                                            |
-| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                                                    |
-| ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)                                             |
-| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)                                          |
-| ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                                                            |
-| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                                                     |
-| ⌘1…9                          | tab 1 to 9, or the last tab when there is no such tab (`compact-tabs`); `tab.select` in another layout      |
-| ⌥1…9                          | space 1 to 9 of the shown sidebar tab, in list order (`compact-spaces`); `space.select` in another layout   |
-| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new`, in the place of the cmux actions                                                                 |
+| Keys                          | Action                                                                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ⇧← ⇧→                         | `tab.prev`, `tab.next`                                                                                                            |
+| ⇧↑ ⇧↓                         | the space above or below in the list (`compact-spaces`)                                                                           |
+| ⌘⇧, ⌘⇧.                       | `tab.move` one place left or right                                                                                                |
+| ⌃⇧↑ ⌃⇧↓                       | move the space one place up or down (`compact-spaces`)                                                                            |
+| ⌥⇧1…8 ⌥⇧9                     | show sidebar tab 1 to 8, or the last sidebar tab (`compact-spaces`)                                                               |
+| ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→               | previous or next sidebar tab (`compact-spaces`)                                                                                   |
+| ⌥⇧\`                          | last-shown sidebar tab (`compact-spaces`)                                                                                         |
+| ⌃⇧← ⌃⇧→                       | move the shown sidebar tab one place left or right (`compact-spaces`)                                                             |
+| ⌥\` ⌘\` ⌥⌘\`                  | go back to the previous space, tab or agent session (`focus-last`)                                                                |
+| ⌘⇧T                           | open the last closed tab again (`reopen-tab`)                                                                                     |
+| ⌥⌘T                           | move the focused pane of a split tab to a tab of its own (`pane-to-tab`)                                                          |
+| ⌥⇧⌘T                          | move the pane of a one-pane tab into the tab on its left, or on its right for the first tab (`pane-to-tab`)                       |
+| ⌘[ ⌘] ⌥⌘[ ⌥⌘] ⌥⇧↑ ⌥⇧↓         | the agent session above or below in the sidebar, in the shown sidebar tab (`compact-agents`)                                      |
+| ⌘\\                           | the first agent session of the shown sidebar tab (`compact-agents`)                                                               |
+| ⌥⌘1…8 ⌥⌘9                     | agent session 1 to 8, or the last one, of the shown sidebar tab (`compact-agents`)                                                |
+| ⌘I ⌘⇧I                        | next or previous agent that needs you (`jump-attention`)                                                                          |
+| ⌥⌘E                           | the first Doom Emacs pane of the shown space (`jump-attention`)                                                                   |
+| ⌘O ⌘⇧O                        | next or previous space with uncommitted changes (`compact-spaces`)                                                                |
+| ⌘⇧C                           | copy the label of the shown tab (`compact-tabs`)                                                                                  |
+| ⌘V                            | paste; a clipboard image as a file path (`paste-image`)                                                                           |
+| ⌘1…8 ⌘9                       | tab 1 to 8, or the last tab when there is no such tab; ⌘9 is always the last tab (`compact-tabs`); `tab.select` in another layout |
+| ⌥1…8 ⌥9                       | space 1 to 8, or the last space, of the shown sidebar tab, in list order (`compact-spaces`); `space.select` in another layout     |
+| ⌘Y ⌘⇧Y ⌘J ⌘⇧J ⌘U ⌘⇧U ⌘S ⌘G ⌘E | `tab.new`, in the place of the cmux actions                                                                                       |
 
 Every key, also the Herdr defaults that the file keeps, is in [docs/cheatsheet.md](docs/cheatsheet.md). What each rebinding costs in Herdr, macOS and Emacs is in [docs/key-costs.md](docs/key-costs.md), and the free keys for a new action are in [docs/free-keys.md](docs/free-keys.md).
 
-The `compact-spaces`, `compact-agents` and `compact-tabs` keys are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⌘[ ⌘], ⌥⇧↑ ⌥⇧↓, ⌘\\ and ⌥⌘1…9 do the Herdr `agent.prev`, `agent.next` and `agent.select` of the `global` section, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥1…9 do `space.select` in Herdr's order, ⌘1…9 do `tab.select`, which shows an error when there is no such tab, ⌥⇧[ ⌥⇧], ⌥⇧← ⌥⇧→, ⌥⇧1…9 and ⌥⇧\` go to the program, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
+The `compact-spaces`, `compact-agents` and `compact-tabs` keys are in the `layout:compact` section, because only that layout shows these mods. In another layout, ⌘[ ⌘], ⌥⇧↑ ⌥⇧↓, ⌘\\ and ⌥⌘1…9 do the Herdr `agent.prev`, `agent.next` and `agent.select` of the `global` section, ⇧↑ ⇧↓ and ⌥⌘[ ⌥⌘] do the Herdr `space.prev` and `space.next` of the `global` section, ⌥1…9 do `space.select` in Herdr's order, ⌘1…9 do `tab.select`, which shows an error when there is no such tab (there, the 9 keys select number 9, not the last one), ⌥⇧[ ⌥⇧], ⌥⇧← ⌥⇧→, ⌥⇧1…9 and ⌥⇧\` go to the program, and ⌃⇧ with an arrow and ⌘⇧C do nothing.
 
 The commands run as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and `pi` are fish functions. When the command stops, the tab stays open in fish. With a plain `argv`, Herdr closes the pane when the program exits.
 

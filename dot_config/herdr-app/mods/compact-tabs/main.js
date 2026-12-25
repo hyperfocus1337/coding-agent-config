@@ -43,6 +43,7 @@ function checkTabTarget() {
   ok(tabTarget(tabs, 2).id === "c", "does not count a settled tab");
   const last = tabTarget(tabs, 5);
   ok(last.id === "c" && last.number === 2, "no tab N: the last tab");
+  ok(tabTarget(tabs, Infinity).id === "c", "tab-last: the last tab");
   ok(tabTarget([], 1) === null, "no tab");
 }
 
@@ -56,7 +57,8 @@ export default class Tabs extends View {
         for (;;) {
           const c = await nextCommand();
           if (c === "copy-name") this.copyName(cx);
-          else if (/^tab-[1-9]$/.test(c)) this.selectTab(Number(c.slice(4)));
+          else if (c === "tab-last") this.selectTab(Infinity);
+          else if (/^tab-[1-8]$/.test(c)) this.selectTab(Number(c.slice(4)));
         }
       });
     this.pressed = null;
@@ -72,12 +74,12 @@ export default class Tabs extends View {
   }
 
   // Shows tab n of the shown space. With no tab n, it shows the last tab and a toast that goes away
-  // by itself, in place of the error of tab.select.
+  // by itself, in place of the error of tab.select. Infinity asks for the last tab, with no toast.
   selectTab(n) {
     const target = tabTarget(spaces().find((s) => s.active)?.tabs ?? [], n);
     if (!target) return;
     run("tab.select", { id: target.id });
-    if (target.number !== n)
+    if (n !== Infinity && target.number !== n)
       notify({
         title: `No tab ${n}`,
         body: `Opened the last tab (${target.number}) instead.`,

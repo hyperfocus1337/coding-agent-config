@@ -590,7 +590,7 @@ export default class Spaces extends View {
   }
 
   compact({ w, tree }, t) {
-    // The number of the key that selects the space (alt-1 to alt-9, nth in order.js): its place
+    // The number of the key that selects the space (alt-1 to alt-8, nth in order.js): its place
     // among the spaces the list shows. foldered() adds a space to this.seen before it draws it.
     const n = this.seen.filter((s) => s.shown).length;
     const marks = layoutOptions().space_marks;

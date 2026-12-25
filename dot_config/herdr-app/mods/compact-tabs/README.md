@@ -26,10 +26,11 @@ A tab with a working agent shows a spinner. Agent spinners in Settings > Look pu
 
 | Key  | Command                          | Action                                                 |
 | ---- | -------------------------------- | ------------------------------------------------------ |
-| ⌘1…9 | `compact-tabs.tab-1` to `.tab-9` | tab 1 to 9 of the shown space, or the last tab         |
+| ⌘1…8 | `compact-tabs.tab-1` to `.tab-8` | tab 1 to 8 of the shown space, or the last tab         |
+| ⌘9   | `compact-tabs.tab-last`          | the last tab of the shown space, with no toast         |
 | ⌘⇧C  | `compact-tabs.copy-name`         | copy the label of the shown tab (see the next section) |
 
-When the space has no tab with that number, the key opens the last tab. A toast such as "No tab 5" tells you so and goes away after 2 seconds. The `tab.select` command of Herdr shows the error "no such tab" and stays on the shown tab. Settled tabs do not count, as in `tab.select`.
+When the space has no tab with that number, ⌘1…8 open the last tab. A toast such as "No tab 5" tells you so and goes away after 2 seconds. The `tab.select` command of Herdr shows the error "no such tab" and stays on the shown tab. Settled tabs do not count, as in `tab.select`.
 
 ## Copy the tab name
 

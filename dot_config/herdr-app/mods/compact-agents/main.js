@@ -26,7 +26,7 @@ import {
 import { showing } from "./tabs.js";
 import { tabBar } from "./tabs-ui.js";
 import { statusMark } from "./status.js";
-import { keyOrder, keyTarget, selfCheck } from "./keys.js";
+import { keyOrder, keyTarget, lastRow, selfCheck } from "./keys.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -141,14 +141,17 @@ let listOrder = [];
 
 // The agent keys of keys.js. They follow the list, so they stay in the shown sidebar tab.
 function key(c) {
-  if (!/^(next|prev|agent-[1-9])$/.test(c)) return;
+  if (!/^(next|prev|agent-([1-8]|last))$/.test(c)) return;
   const show = showing();
   const all = agents();
   const f = focused();
   // The agent in the focused pane, else the agent that showed last.
   const current = all.find((a) => a.pane === f?.pane)?.address ?? f?.agent ?? null;
   const shown = all.filter((a) => show(a.space)).map((a) => a.address);
-  const to = keyTarget(keyOrder(listOrder, shown), current, c);
+  const to =
+    c === "agent-last"
+      ? lastRow(listOrder, shown)
+      : keyTarget(keyOrder(listOrder, shown), current, c);
   if (to) run("agent.focus", { terminal: to });
 }
 

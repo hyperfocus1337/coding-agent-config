@@ -52,6 +52,11 @@ export function selectTabAt(n) {
   if (x && tabsOn()) selectTab(x.id);
 }
 
+// The last tab, for the key tab-last.
+export function selectLastTab() {
+  if (tabsOn()) selectTab(tabs().list.at(-1).id);
+}
+
 // The id of the tab by places (1 right, -1 left) from the active one, round the ends.
 export function stepId(s, by) {
   const n = s.list.length;
