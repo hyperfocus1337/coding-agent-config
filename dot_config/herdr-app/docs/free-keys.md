@@ -45,7 +45,7 @@ What each key does per section. An empty cell means that the section does not bi
 | ⌘X   |                                                                | here: `send:` M-x                           |
 | ⌘Y   | here: `tab.new` with `cbx claude .`                            |                                             |
 | ⌘Z   |                                                                |                                             |
-| ⌘1…9 | `tab.select:N`                                                 |                                             |
+| ⌘1…9 | `tab.select:N`, here: `compact-tabs.tab-N` (compact)           |                                             |
 | ⌘[   | `agent.prev`, here: `compact-agents.prev` (compact)            |                                             |
 | ⌘]   | `agent.next`, here: `compact-agents.next` (compact)            |                                             |
 | ⌘\\  | here: `agent.select:1`, and `compact-agents.agent-1` (compact) |                                             |

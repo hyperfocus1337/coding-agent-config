@@ -45,7 +45,7 @@ The file does not bind these keys, so Rex uses its defaults. The Herdr column gi
 | ⌘⇧Enter             | `pane.zoom`                                   | `pane.zoom`                                     |
 | ⌥⌘← ⌥⌘→ ⌥⌘↑ ⌥⌘↓     | `pane.focus.left`, `.right`, `.up`, `.down`   | `pane.go:left`, `:right`, `:up`, `:down`        |
 | ⌥⇧⌘← ⌥⇧⌘→ ⌥⇧⌘↑ ⌥⇧⌘↓ | `pane.move.left`, `.right`, `.up`, `.down`    | `pane.swap:left`, `:right`, `:up`, `:down`      |
-| ⌘1…9                | `client.tab.goto`                             | `tab.select:N`                                  |
+| ⌘1…9                | `client.tab.goto`                             | `compact-tabs.tab-N`                            |
 | ⌃⇧↑ ⌃⇧↓             | `client.tab.move.backward`, `.forward`        | `compact-spaces.up`, `compact-spaces.down`      |
 | ⌘P                  | `pane.go_to`                                  | `mod.open:picker-extras`                        |
 | ⌘⇧P                 | `client.palette.toggle`                       | `app.palette`                                   |

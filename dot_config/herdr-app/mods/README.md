@@ -13,7 +13,7 @@ Herdr loads a mod only from a folder directly in `mods/`, and a layout names a m
 | [compact-agents](compact-agents/README.md) | ⌘[ ⌘] ⌥⌘[ ⌥⌘] ⌥⇧↑ ⌥⇧↓ ⌘\\ ⌥⌘1…9                            | a clone of the shipped `agents` mod: the session title on its own line, agent keys that stay in the shown sidebar tab                                         |
 | [compact-menu](compact-menu/README.md)     | none                                                       | a clone of the shipped `menu` mod: Move to folder and Move to tab for a space, Move to new tab for a pane, Move into current tab and Move to space… for a tab |
 | [compact-spaces](compact-spaces/README.md) | ⇧↑ ⇧↓ ⌃⇧↑ ⌃⇧↓ ⌃⇧← ⌃⇧→ ⌥1…9 ⌥⇧1…9 ⌥⇧[ ⌥⇧] ⌥⇧← ⌥⇧→ `` ⌥⇧` `` | a clone of the shipped `spaces` mod: folders, sidebar tabs, uncommitted changes, keys in list order                                                           |
-| [compact-tabs](compact-tabs/README.md)     | ⌘⇧C                                                        | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name                                                                                           |
+| [compact-tabs](compact-tabs/README.md)     | ⌘1…9 ⌘⇧C                                                   | a clone of the shipped `tabs` mod: Doom buffer names, Copy tab name, tab keys that fall back to the last tab                                                  |
 | [compact-toast](compact-toast/README.md)   | none                                                       | a clone of the shipped `toast` mod: a macOS banner for a notification that comes while another app is in front                                                |
 
 ### Mods for every layout

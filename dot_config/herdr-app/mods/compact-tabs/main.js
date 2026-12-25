@@ -25,12 +25,39 @@ function find(node, id) {
   return null;
 }
 
+// The tab that key N goes to, and its number: tab N, or the last tab when there is no tab N. As
+// tab.select, it does not count settled tabs. Null when there is no tab.
+function tabTarget(tabs, n) {
+  const open = tabs.filter((t) => !t.settled);
+  const number = Math.min(n, open.length);
+  return number ? { id: open[number - 1].id, number } : null;
+}
+
+// Self-check of the tab key rule, run by herdr-app check.
+function checkTabTarget() {
+  const ok = (cond, what) => {
+    if (!cond) throw new Error("compact-tabs tab keys self-check: " + what);
+  };
+  const tabs = [{ id: "a" }, { id: "b", settled: true }, { id: "c" }];
+  ok(tabTarget(tabs, 1).id === "a", "tab N");
+  ok(tabTarget(tabs, 2).id === "c", "does not count a settled tab");
+  const last = tabTarget(tabs, 5);
+  ok(last.id === "c" && last.number === 2, "no tab N: the last tab");
+  ok(tabTarget([], 1) === null, "no tab");
+}
+
 export default class Tabs extends View {
   init(_p, cx) {
-    if (checking()) selfCheck();
-    else
+    if (checking()) {
+      selfCheck();
+      checkTabTarget();
+    } else
       cx.spawn(async (cx) => {
-        for (;;) if ((await nextCommand()) === "copy-name") this.copyName(cx);
+        for (;;) {
+          const c = await nextCommand();
+          if (c === "copy-name") this.copyName(cx);
+          else if (/^tab-[1-9]$/.test(c)) this.selectTab(Number(c.slice(4)));
+        }
       });
     this.pressed = null;
     this.scroll = ScrollHandle.new();
@@ -42,6 +69,21 @@ export default class Tabs extends View {
     if (!this.panels || typeof this.panels !== "object" || Array.isArray(this.panels))
       this.panels = {};
     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
+  }
+
+  // Shows tab n of the shown space. With no tab n, it shows the last tab and a toast that goes away
+  // by itself, in place of the error of tab.select.
+  selectTab(n) {
+    const target = tabTarget(spaces().find((s) => s.active)?.tabs ?? [], n);
+    if (!target) return;
+    run("tab.select", { id: target.id });
+    if (target.number !== n)
+      notify({
+        title: `No tab ${n}`,
+        body: `Opened the last tab (${target.number}) instead.`,
+        level: "info",
+        timeout: 2000,
+      });
   }
 
   // Copies the label of the shown tab, as the tab bar shows it.

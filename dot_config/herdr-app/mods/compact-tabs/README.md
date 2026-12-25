@@ -22,6 +22,15 @@ A tab with a Doom frame title shows the Emacs icon that Herdr ships, in the purp
 
 A tab with a working agent shows a spinner. Agent spinners in Settings > Look puts a dot in its place (see [compact-agents](../compact-agents/README.md#agent-spinners)).
 
+## Select a tab by number
+
+| Key  | Command                          | Action                                                 |
+| ---- | -------------------------------- | ------------------------------------------------------ |
+| ⌘1…9 | `compact-tabs.tab-1` to `.tab-9` | tab 1 to 9 of the shown space, or the last tab         |
+| ⌘⇧C  | `compact-tabs.copy-name`         | copy the label of the shown tab (see the next section) |
+
+When the space has no tab with that number, the key opens the last tab. A toast such as "No tab 5" tells you so and goes away after 2 seconds. The `tab.select` command of Herdr shows the error "no such tab" and stays on the shown tab. Settled tabs do not count, as in `tab.select`.
+
 ## Copy the tab name
 
 The palette entry Copy tab name (`compact-tabs.copy-name`) copies the label of the shown tab to the clipboard, as the tab bar shows it: the Doom buffer, the live agent title, or the name you gave. A toast shows the copied text. The command works only in a layout that shows this mod.

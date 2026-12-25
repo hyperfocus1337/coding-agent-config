@@ -126,13 +126,13 @@ A tab drag works in the Spaces header and in the Agents header. A new space goes
 
 ### Original
 
-| Shortcut  | Action                                      |
-| --------- | ------------------------------------------- |
-| `⌘ T`     | New tab                                     |
-| `F2`      | Rename tab                                  |
-| `⌘ 1`-`9` | Select tab 1-9                              |
-| `⌃ Tab`   | Next tab (not in a terminal, see below)     |
-| `⇧ ⌃ Tab` | Previous tab (not in a terminal, see below) |
+| Shortcut  | Action                                       |
+| --------- | -------------------------------------------- |
+| `⌘ T`     | New tab                                      |
+| `F2`      | Rename tab                                   |
+| `⌘ 1`-`9` | Select tab 1-9 (not in the `compact` layout) |
+| `⌃ Tab`   | Next tab (not in a terminal, see below)      |
+| `⇧ ⌃ Tab` | Previous tab (not in a terminal, see below)  |
 
 ### Modified
 
@@ -166,11 +166,12 @@ macOS has "Move focus to next window" on `` ⌘ ` ``, but Herdr gets the key fir
 
 #### `compact-tabs` mod
 
-| Shortcut | Default | Action                          |
-| -------- | ------- | ------------------------------- |
-| `⇧ ⌘ C`  | unbound | Copy the label of the shown tab |
+| Shortcut  | Default   | Action                                                                |
+| --------- | --------- | --------------------------------------------------------------------- |
+| `⌘ 1`-`9` | `⌘ 1`-`9` | Tab 1-9 of the shown space, or the last tab when there is no such tab |
+| `⇧ ⌘ C`   | unbound   | Copy the label of the shown tab                                       |
 
-The key is in the `layout:compact` section, so it acts only in the `compact` layout. A toast shows the copied text.
+The keys are in the `layout:compact` section, so they act only in the `compact` layout. When `⌘ 1`-`9` opens the last tab instead, a toast tells you so and goes away after 2 seconds. After `⇧ ⌘ C`, a toast shows the copied text.
 
 #### `tab-to-space` mod
 

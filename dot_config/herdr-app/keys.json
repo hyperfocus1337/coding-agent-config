@@ -196,6 +196,15 @@
     "cmd-alt-7": "compact-agents.agent-7",
     "cmd-alt-8": "compact-agents.agent-8",
     "cmd-alt-9": "compact-agents.agent-9",
+    "cmd-1": "compact-tabs.tab-1",
+    "cmd-2": "compact-tabs.tab-2",
+    "cmd-3": "compact-tabs.tab-3",
+    "cmd-4": "compact-tabs.tab-4",
+    "cmd-5": "compact-tabs.tab-5",
+    "cmd-6": "compact-tabs.tab-6",
+    "cmd-7": "compact-tabs.tab-7",
+    "cmd-8": "compact-tabs.tab-8",
+    "cmd-9": "compact-tabs.tab-9",
     "cmd-shift-c": "compact-tabs.copy-name"
   },
   "terminal": {
