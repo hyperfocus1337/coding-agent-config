@@ -16,7 +16,8 @@ Each session writes one log, `~/.local/state/agent-changes/<agent>/<session id>.
 Type `/session-changes` in Claude Code, pi, or omp. It lists each repository that the session changed, and each folder with a changed file outside every repository. It reads the log and uses no model turn.
 
 ```
-Changed in this session:
+Files changed in this session:
+
 ~/Repositories/acme     9 files, HEAD moved
 ~/Repositories/example  1 file
 ~/.config/example       2 files, not in a repository

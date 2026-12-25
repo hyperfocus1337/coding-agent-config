@@ -1182,7 +1182,7 @@ await check("mod /session-changes: one row per place, each file once", async () 
       row("Bash", "C", "/r/a", ""),
   );
   assert.deepEqual(await run("m4"), {
-    text: "Changed in this session:\n/r/a    2 files, HEAD moved\n~/n     1 file, not in a repository\n/r/new  2 files",
+    text: "Files changed in this session:\n\n/r/a    2 files, HEAD moved\n~/n     1 file, not in a repository\n/r/new  2 files",
   });
   assert.deepEqual(await run("none"), { text: "No changes logged in this session." });
   // The mod cannot read a log over 4 MiB, which must not look like no changes.
@@ -1343,7 +1343,7 @@ await check("pi /session-changes: shows the places of the session", async () => 
     sessionManager: { getSessionId: () => "p2" },
     ui: { notify: (text: string) => shown.push(text) },
   });
-  assert.deepEqual(shown, [`Changed in this session:\n${pr}  1 file`]);
+  assert.deepEqual(shown, [`Files changed in this session:\n\n${pr}  1 file`]);
 });
 
 await check("pi: a call with no tool_result keeps no snapshot", async () => {

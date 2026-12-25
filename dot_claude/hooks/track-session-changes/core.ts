@@ -703,7 +703,8 @@ export async function places(io: Io, where: Where): Promise<string> {
   const width = Math.max(...rows.map(([name]) => name.length));
   // Claude Code puts the plugin name before the first line, so the rows start on the next one.
   return [
-    "Changed in this session:",
+    "Files changed in this session:",
+    "",
     ...rows.map(([name, notes]) => `${name.padEnd(width)}  ${notes}`),
   ].join("\n");
 }
