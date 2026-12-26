@@ -7,7 +7,7 @@ Logs each file that an agent session changes, with the tool, the time of the cal
 - **A tool that names its files**, such as Edit, Write, or `apply_patch`: those files.
 - **A shell call:** the files that differ between a git snapshot before the call and the work tree after it.
 
-A shell call covers only the working directory, the repositories that the session changed before, and the folders of each `cd` and `git -C` in the command. It does not log git-ignored files. [Recorded changes](docs/usage/changes.md) gives the rules for each tool and the limits.
+A shell call covers only the working directory, the repositories that the session changed before, the folders of each `cd` and `git -C` in the command, and the source directory of a `chezmoi` command that writes there, such as `chezmoi add`. It does not log git-ignored files. [Recorded changes](docs/usage/changes.md) gives the rules for each tool and the limits.
 
 Each session writes one log, `~/.local/state/agent-changes/<agent>/<session id>.tsv`. [The log](docs/usage/log.md) gives its fields. The hook deletes logs after 30 days.
 

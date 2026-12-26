@@ -811,12 +811,20 @@ export interface Pending {
 /** The variable that sets which folders of a Bash command `commandDirs` gives. */
 export const BASH_PATHS = "TRACK_SESSION_CHANGES_BASH_PATHS";
 
+/** The chezmoi commands that can change the source directory, which the command line does not name. */
+const CHEZMOI_WRITES = new Set(
+  "add chattr destroy edit edit-config-template forget git import init merge merge-all push re-add remove rm update".split(
+    " ",
+  ),
+);
+
 /**
  * The folders that a Bash command names, so that `beginCall` also snapshots
  * their repos. `setting` is the value of `BASH_PATHS`:
  * - `off`: none.
  * - `cd`, also when unset or unknown: the target of each `cd` or `pushd` at
- *   the start of a command, and of each `git -C`.
+ *   the start of a command, and of each `git -C`, and the source directory of
+ *   each `chezmoi` command that can write there, such as `chezmoi add`.
  * - `absolute`: also the folder of each word that starts with `/`, `~/`, or
  *   `$HOME/`, also as the value of a `--flag=`.
  * - `all`: also the folder of each other word with a `/`.
@@ -826,6 +834,8 @@ export const BASH_PATHS = "TRACK_SESSION_CHANGES_BASH_PATHS";
  * shortcut: a word split, not a shell parser: a quote inside a word splits
  * it, and heredoc text counts as commands. A wrong folder costs one cached
  * lookup. Upgrade path: a shell parser such as tree-sitter-bash.
+ * shortcut: without `--source`, chezmoi counts as using its default source
+ * directory. Upgrade path: `chezmoi source-path`, when a config sets `sourceDir`.
  */
 export function commandDirs(
   command: unknown,
@@ -863,6 +873,19 @@ export function commandDirs(
       }
       i += skip || 2;
       continue;
+    }
+    if (text === "chezmoi") {
+      const end = words.findIndex((word, n) => n > i && word.op);
+      const args = words.slice(i + 1, end < 0 ? undefined : end).map((word) => word.text);
+      if (args.some((arg) => CHEZMOI_WRITES.has(arg))) {
+        // After `--` come the arguments of git, where -S is another flag.
+        const flags = args.includes("--") ? args.slice(0, args.indexOf("--")) : args;
+        const flag = flags.findIndex((arg) => /^-S|^--source(=|$)/.test(arg));
+        // The value is in the same word, or in the next one, also for a quote after the `=`.
+        const source = flags[flag]?.replace(/^(-S|--source)=?/, "") || flags[flag + 1];
+        const dir = flag < 0 ? `${home}/.local/share/chezmoi` : path(source ?? "");
+        if (dir) dirs.add(resolve(base, dir));
+      }
     }
     if (scope === "cd") continue;
     const file = path(text.replace(/^-[\w-]*=/, ""));

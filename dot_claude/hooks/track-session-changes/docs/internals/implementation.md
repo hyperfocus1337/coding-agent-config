@@ -79,6 +79,8 @@ An entry of `repos.json` holds while `<top>/.git` exists and no directory betwee
 
 The folders of a Bash command come from `commandDirs`, see [Settings](../usage/settings.md). Before 2026-10-29 a Bash call snapshotted only the repo of its working directory and the repos in the session log. A session that ran in the chezmoi repo and wrote to coding-agent-config with `cd ~/Repositories/agents/coding-agent-config && cp …` logged nothing, and the agent overview showed no session for those files.
 
+Before 2026-12-26 `chezmoi add` had the same gap: a session in coding-agent-sandbox added three files to the chezmoi repo, and the command named only the target files, not the source directory. `commandDirs` now gives the source directory for the `chezmoi` commands that can write there. Commands such as `chezmoi diff` and `chezmoi apply` do not write there, so they add no snapshot.
+
 ### Index and object files
 
 `GIT_OBJECT_DIRECTORY` points at the session `objects/`, and `GIT_ALTERNATE_OBJECT_DIRECTORIES` at the repo objects, so git reads the repo objects and writes new objects only to the session. The alternates are a list with colons, so a repo path that has a colon goes in as a quoted string. git does not find a repo when the folder in `GIT_OBJECT_DIRECTORY` does not exist, so the core makes it first.

@@ -86,6 +86,20 @@ await check("Bash folders: cd and git -C by default, more words per setting", ()
   assert.deepEqual(commandDirs(undefined, "/w", "/home", "all"), []);
 });
 
+await check("Bash folders: the source of a chezmoi command that writes there", () => {
+  const dirs = (command: string, setting?: string) => commandDirs(command, "/w", "/home", setting);
+  const source = "/home/.local/share/chezmoi";
+  assert.deepEqual(dirs("chezmoi add ~/.a/b.toml"), [source]);
+  assert.deepEqual(dirs("chezmoi add ~/.a/b.toml", "off"), []);
+  assert.deepEqual(dirs("chezmoi diff; chezmoi apply ~/.a && echo add"), []);
+  assert.deepEqual(dirs("cd ~/a && chezmoi --source . re-add"), ["/home/a"]);
+  assert.deepEqual(dirs("chezmoi add -S /s x; chezmoi forget --source=~/t x"), ["/s", "/home/t"]);
+  assert.deepEqual(dirs('chezmoi --source "$S" add x'), []);
+  assert.deepEqual(dirs("chezmoi -S/s push; chezmoi -S=/t edit-config-template"), ["/s", "/t"]);
+  assert.deepEqual(dirs('chezmoi --source="/a b" add x'), ["/a b"]);
+  assert.deepEqual(dirs("chezmoi git -- log -Sfoo"), [source]);
+});
+
 // ── Hook runs ─────────────────────────────────────────────────────────────────
 
 const hook = process.env.TRACK_HOOK ?? path.join(import.meta.dirname, "..", "command.ts");
@@ -231,6 +245,15 @@ await check("Bash: a pure deletion gives the line after it", () => {
   clear();
   bash(r1, () => sh(r1, "perl -i -ne 'print unless /^l4$/' tracked.txt"));
   assert.deepEqual(logged(), [`Bash\tM\t${r1}\t${r1}/tracked.txt\t4`]);
+});
+
+await check("Bash: chezmoi add from another repo logs the file in the chezmoi source", () => {
+  const source = repo("home/.local/share/chezmoi", { "a.txt": "a\n" });
+  bash(r1, () => sh(source, "echo n >dot_new"), {
+    session: "scz",
+    input: { command: "chezmoi add ~/.new" },
+  });
+  assert.deepEqual(logged("scz"), [`Bash\tA\t${source}\t${source}/dot_new\t1`]);
 });
 
 await check("Bash: no change, no line", () => {
