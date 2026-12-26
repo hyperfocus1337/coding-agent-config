@@ -12,6 +12,18 @@
       "use_when": "structural code search in any repo"
     },
     {
+      "id": "worktrunk@worktrunk",
+      "marketplace": {
+        "source": "max-sixty/worktrunk"
+      },
+      "url": "https://worktrunk.dev/claude-code/",
+      "scope": "user",
+      "status": "user-keep",
+      "requires": ["wt"],
+      "why": "Its WorktreeCreate and WorktreeRemove hooks make the worktrees of Claude Code go through wt, so the hooks of dot_config/worktrunk also protect the ignored files in them. Any repository can get a worktree, so it must load everywhere.",
+      "use_when": "always; the hooks do nothing without wt on PATH"
+    },
+    {
       "id": "astral@astral-sh",
       "marketplace": {
         "source": "astral-sh/claude-code-plugins"
