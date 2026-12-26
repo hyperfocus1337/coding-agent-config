@@ -113,15 +113,17 @@ function normalize(path: string): string {
 /** `file` against the absolute folder `dir`, as `path.resolve` does. */
 export const resolve = (dir: string, file: string) =>
   normalize(file.startsWith("/") ? file : `${dir}/${file}`);
-const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 0)) || "/";
+export const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 0)) || "/";
 const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 const logRoot = (home: string) => `${home}/.local/state/agent-changes`;
 const stateRoot = (home: string) => `${home}/.cache/track-session-changes`;
 
-const logFile = ({ home, agent, session }: Where) => `${logRoot(home)}/${agent}/${session}.tsv`;
-const stateDir = ({ home, agent, session }: Where) => `${stateRoot(home)}/${agent}/${session}`;
-const objectsDir = ({ home, agent, session }: Where) =>
+export const logFile = ({ home, agent, session }: Where) =>
+  `${logRoot(home)}/${agent}/${session}.tsv`;
+export const stateDir = ({ home, agent, session }: Where) =>
+  `${stateRoot(home)}/${agent}/${session}`;
+export const objectsDir = ({ home, agent, session }: Where) =>
   `${logRoot(home)}/${agent}/${session}/objects`;
 
 /** An agent, session, or call id becomes a file name, so it must not be a path. */
@@ -140,7 +142,7 @@ async function sha1(text: string): Promise<string> {
 }
 
 /** Makes `dir` unless it is there: a `$.fs.exists` costs less than a `mkdir`. */
-async function ensureDir(io: Io, dir: string) {
+export async function ensureDir(io: Io, dir: string) {
   if (!(await io.exists(dir))) await io.mkdir(dir);
 }
 
@@ -200,7 +202,7 @@ async function repoAt(io: Io, dir: string): Promise<Repo | undefined> {
  * or clone there counts. The result maps each of `dirs` to its repo,
  * undefined outside a repo.
  */
-async function cachedRepos(
+export async function cachedRepos(
   io: Io,
   state: string,
   dirs: string[],
@@ -247,12 +249,23 @@ async function cachedRepos(
  * objects stay readable as an alternate, and new objects go to the session.
  * The alternates are a list with colons, so a path with a colon needs quotes.
  */
-const objectEnv = (objects: string, repo: Repo) => ({
+export const objectEnv = (objects: string, ...repos: Repo[]) => ({
   GIT_OBJECT_DIRECTORY: objects,
-  GIT_ALTERNATE_OBJECT_DIRECTORIES: repo.objects.includes(":")
-    ? `"${repo.objects.replace(/[\\"]/g, "\\$&")}"`
-    : repo.objects,
+  GIT_ALTERNATE_OBJECT_DIRECTORIES: repos
+    .map((repo) =>
+      repo.objects.includes(":") ? `"${repo.objects.replace(/[\\"]/g, "\\$&")}"` : repo.objects,
+    )
+    .join(":"),
 });
+
+/** The bare repo of the session state, for a git command that belongs to no repo. */
+export async function bareRepo(io: Io, where: Where): Promise<string> {
+  const bare = `${stateDir(where)}/blobs.git`;
+  // git init makes HEAD last of what git needs, and a parallel call can run it now.
+  if (!(await io.exists(`${bare}/HEAD`)))
+    await io.run(["git", "init", "-q", "--bare", "--template=", bare]);
+  return bare;
+}
 
 // ── Blobs ─────────────────────────────────────────────────────────────────────
 
@@ -274,7 +287,6 @@ async function storeBlobs(
 ): Promise<{ before?: string; after?: string }> {
   if (old === undefined && !after) return {};
   const objects = objectsDir(where);
-  const state = stateDir(where);
   await ensureDir(io, objects);
   let argv: string[];
   let env: Record<string, string>;
@@ -282,11 +294,7 @@ async function storeBlobs(
     argv = ["git", "-C", repo.top, "hash-object", "-w", `--path=${file}`];
     env = objectEnv(objects, repo);
   } else {
-    const bare = `${state}/blobs.git`;
-    // git init makes HEAD last of what git needs, and a parallel call can run it now.
-    if (!(await io.exists(`${bare}/HEAD`)))
-      await io.run(["git", "init", "-q", "--bare", "--template=", bare]);
-    argv = ["git", `--git-dir=${bare}`, "hash-object", "-w", "--no-filters"];
+    argv = ["git", `--git-dir=${await bareRepo(io, where)}`, "hash-object", "-w", "--no-filters"];
     env = { GIT_OBJECT_DIRECTORY: objects };
   }
   if (old !== undefined) argv.push("--stdin");
@@ -663,50 +671,6 @@ async function touchedRepos(io: Io, where: Where): Promise<string[]> {
         .filter(Boolean),
     ),
   ];
-}
-
-// ── The /session-changes command ──────────────────────────────────────────────
-
-export const COMMAND = {
-  name: "session-changes",
-  description: "List the repositories and folders that this session changed",
-};
-
-/**
- * The text of `/session-changes`: each repo of the session log, or the folder of a file outside
- * every repo, with the number of its changed files, in the order of the first change.
- */
-export async function places(io: Io, where: Where): Promise<string> {
-  const text = await io.read(logFile(where));
-  if (text === undefined && (await io.exists(logFile(where))))
-    return `Cannot read the session log: ${logFile(where)}`;
-  const found = new Map<string, { repo: boolean; files: Set<string>; moved: boolean }>();
-  for (const line of (text ?? "").split("\n")) {
-    const [, , , status, repo = "", path = ""] = line.split("\t");
-    if (!repo && !path) continue;
-    const top = repo || dirname(path);
-    const place = found.get(top) ?? { repo: repo !== "", files: new Set(), moved: false };
-    // A folder can become a repo during the session.
-    place.repo ||= repo !== "";
-    if (status === "C") place.moved = true;
-    else place.files.add(path);
-    found.set(top, place);
-  }
-  if (!found.size) return "No changes logged in this session.";
-  const rows = [...found].map(([top, { repo, files, moved }]) => {
-    const name = `${top}/`.startsWith(`${where.home}/`) ? `~${top.slice(where.home.length)}` : top;
-    const notes = [`${files.size} ${files.size === 1 ? "file" : "files"}`];
-    if (moved) notes.push("HEAD moved");
-    if (!repo) notes.push("not in a repository");
-    return [name, notes.join(", ")] as const;
-  });
-  const width = Math.max(...rows.map(([name]) => name.length));
-  // Claude Code puts the plugin name before the first line, so the rows start on the next one.
-  return [
-    "Files changed in this session:",
-    "",
-    ...rows.map(([name, notes]) => `${name.padEnd(width)}  ${notes}`),
-  ].join("\n");
 }
 
 // ── Tools with a path in the input ────────────────────────────────────────────

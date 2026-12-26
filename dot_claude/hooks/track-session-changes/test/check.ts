@@ -23,13 +23,13 @@ import {
   commandDirs,
   headerPath,
   hunkLine,
-  places,
   prune,
 } from "../core.ts";
 import { register } from "../hooks/register.ts";
 import { nodeIo } from "../io.ts";
 import ompExtension, { editFiles } from "../omp.ts";
 import extension, { piTools } from "../pi.ts";
+import { report } from "../report.ts";
 
 let checks = 0;
 async function check(what: string, run: () => unknown): Promise<void> {
@@ -1168,7 +1168,8 @@ await check("mod Edit and NotebookEdit: the line and blobs from the result", asy
 });
 
 await check("mod /session-changes: one row per place, each file once", async () => {
-  const run = (session: string) => modHooks.get("command.run")?.(stub$(session, tmp), {});
+  const run = (session: string, args = "") =>
+    modHooks.get("command.run")?.(stub$(session, tmp), { args });
   const row = (tool: string, status: string, top: string, file: string) =>
     `s\te\t${tool}\t${status}\t${top}\t${file}\t\t\t\n`;
   fs.writeFileSync(
@@ -1179,16 +1180,69 @@ await check("mod /session-changes: one row per place, each file once", async () 
       row("Write", "A", "", `${home}/n/z`) +
       row("Write", "A", "", "/r/new/x") +
       row("Bash", "A", "/r/new", "/r/new/y") +
+      row("Edit", "M", "/r/new", "/r/new/y") +
       row("Bash", "C", "/r/a", ""),
   );
   assert.deepEqual(await run("m4"), {
-    text: "Files changed in this session:\n\n/r/a    2 files, HEAD moved\n~/n     1 file, not in a repository\n/r/new  2 files",
+    text: "Files changed in this session:\n\n/r/a    2 files\n~/n     1 file   not in a repository\n/r/new  2 files",
   });
+  assert.deepEqual(await run("m4", "--files"), {
+    text: [
+      "Files changed in this session:\n",
+      "/r/a    2 files\n  M   x\n  D   y\n",
+      "~/n     1 file   not in a repository\n  A   z\n",
+      "/r/new  2 files\n  A   x\n  A   y",
+    ].join("\n"),
+  });
+  assert.match(((await run("m4", "--file")) as { text: string }).text, /^Usage: /);
   assert.deepEqual(await run("none"), { text: "No changes logged in this session." });
   // The mod cannot read a log over 4 MiB, which must not look like no changes.
   const io = { ...nodeIo(), read: async () => undefined };
-  assert.match(await places(io, { home, agent: "claude", session: "m4" }), /^Cannot read/);
+  assert.match(await report(io, { home, agent: "claude", session: "m4" }, tmp), /^Cannot read/);
 });
+
+await check(
+  "mod /session-changes: sizes, uncommitted files, the net result, and a diff",
+  async () => {
+    const dir = repo("rs", { "a.txt": lines(3), "b.txt": "b\n", "c.txt": "c\n" });
+    const step = (change: string) =>
+      modCall("report1", dir, { tool: "Bash", command: "x" }, async () => {
+        sh(dir, change);
+        return { result: {}, text: "" };
+      });
+    await step("echo B >b.txt; echo t >tmp.txt; printf 'l1\\ntwo\\nl3\\n' >a.txt; rm c.txt");
+    await step("git -c user.name=t -c user.email=t@t commit -q --no-verify -am x");
+    // b.txt is back to its first text, and tmp.txt is gone again.
+    await step("echo b >b.txt; rm tmp.txt; mkdir d; printf 'n\\n\\0' >d/bin; echo n >d/n.txt");
+    // The places and the files share the columns of the numbers.
+    const wide = `${dir}  4 files`.length;
+    const run = async (args: string) =>
+      ((await modHooks.get("command.run")!(stub$("report1", tmp), { args })) as { text: string })
+        .text;
+    assert.equal(
+      await run(""),
+      `Files changed in this session:\n\n${dir}  4 files  +2 -2  2 uncommitted`,
+    );
+    assert.equal(
+      await run("--files"),
+      [
+        "Files changed in this session (* uncommitted):\n",
+        `${dir}  4 files  +2 -2  2 uncommitted`,
+        `${"  M   a.txt".padEnd(wide)}  +1 -1`,
+        `${"  D   c.txt".padEnd(wide)}     -1`,
+        `${"  A * d/bin".padEnd(wide)}         binary`,
+        `${"  A * d/n.txt".padEnd(wide)}  +1`,
+      ].join("\n"),
+    );
+    const diff = `M   ${dir}/a.txt  +1 -1\n@@ -1,3 +1,3 @@\n l1\n-l2\n+two\n l3`;
+    // From the folder of the session, from a place, and absolute.
+    for (const file of ["rs/a.txt", "a.txt", `${dir}/a.txt`])
+      assert.equal(await run(`--diff ${file}`), `Diff of this session:\n\n${diff}`);
+    assert.match(await run("--diff d/"), /A \* .*\/d\/bin  binary\n\nA \* .*\/d\/n\.txt  \+1\n@@ /);
+    assert.equal(await run("--diff b.txt"), "No changes in this session: b.txt");
+    assert.match(await run("--diff"), /^Usage: /);
+  },
+);
 
 await check("mod session.start: prunes after the engine starts", async () => {
   const old = logOf("gone");
@@ -1339,11 +1393,13 @@ await check("pi /session-changes: shows the places of the session", async () => 
     registerCommand: (_name: string, command: { handler: Run }) => (run = command.handler),
   } as never);
   const shown: string[] = [];
-  await run?.("", {
+  await run?.("--files", {
     sessionManager: { getSessionId: () => "p2" },
     ui: { notify: (text: string) => shown.push(text) },
   });
-  assert.deepEqual(shown, [`Files changed in this session:\n\n${pr}  1 file`]);
+  assert.deepEqual(shown, [
+    `Files changed in this session (* uncommitted):\n\n${pr}  1 file  +3  1 uncommitted\n${"  A * w.txt".padEnd(`${pr}  1 file`.length)}  +3`,
+  ]);
 });
 
 await check("pi: a call with no tool_result keeps no snapshot", async () => {

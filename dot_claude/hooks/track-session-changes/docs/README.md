@@ -7,6 +7,7 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 | Page                                  | Content                                                               |
 | ------------------------------------- | --------------------------------------------------------------------- |
 | [Recorded changes](usage/changes.md)  | The tools and events that the hook logs, failed calls, and the limits |
+| [The command](usage/command.md)       | The rules of `/session-changes`: what it compares, paths, and limits  |
 | [The log](usage/log.md)               | The place and the fields of the log, and the blobs beside it          |
 | [Settings](usage/settings.md)         | Which folders of a shell command the hook snapshots, and the cost     |
 | [Failure behavior](usage/failures.md) | What happens when a snapshot or an adapter fails                      |

@@ -11,19 +11,29 @@ A shell call covers only the working directory, the repositories that the sessio
 
 Each session writes one log, `~/.local/state/agent-changes/<agent>/<session id>.tsv`. [The log](docs/usage/log.md) gives its fields. The hook deletes logs after 30 days.
 
-## See the places that changed
+## See the changes of the session
 
-Type `/session-changes` in Claude Code, pi, or omp. It lists each repository that the session changed, and each folder with a changed file outside every repository. It reads the log and uses no model turn.
+Type `/session-changes` in Claude Code, pi, or omp. It reads the log and uses no model turn. Codex has no extension commands, so it has no `/session-changes`.
+
+| Command                          | Result                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `/session-changes`               | Lists each changed repository, and each folder with a changed file outside every repository |
+| `/session-changes --files`       | Lists the files of each place too                                                           |
+| `/session-changes --diff <path>` | Shows the diff of one file, or of each changed file in a folder                             |
 
 ```
-Files changed in this session:
+> /session-changes --files
+Files changed in this session (* uncommitted):
 
-~/Repositories/acme     9 files, HEAD moved
-~/Repositories/example  1 file
-~/.config/example       2 files, not in a repository
+~/Repositories/acme  2 files  +57 -3  1 uncommitted
+  A   docs/setup.md           +45
+  M * src/main.ts             +12 -3
+
+~/.config/example    1 file    +2     not in a repository
+  M   settings.json            +2
 ```
 
-A file counts once, also when it is back to its old text or is deleted again. `HEAD moved` means that a shell call moved `HEAD` of the repository, for example with a commit. The [limits of the log](docs/usage/changes.md#limits) apply: after `/clear` or `/new`, the list starts empty. Codex has no extension commands, so it has no `/session-changes`.
+`A` is added, `M` is modified, and `D` is deleted. [The /session-changes command](docs/usage/command.md) gives the rules for the paths, the numbers, and the limits.
 
 ## Requirements
 

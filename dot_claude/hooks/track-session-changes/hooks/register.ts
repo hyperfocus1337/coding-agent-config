@@ -14,18 +14,9 @@
  */
 
 import type { EngineInterface, Register } from "claude-code";
-import {
-  beginCall,
-  COMMAND,
-  commandDirs,
-  dropCall,
-  endCall,
-  places,
-  prune,
-  reconcile,
-  type Io,
-} from "../core.ts";
+import { beginCall, commandDirs, dropCall, endCall, prune, reconcile, type Io } from "../core.ts";
 import { recordTool, type ToolResult } from "../claude.ts";
+import { COMMAND, report } from "../report.ts";
 
 const ok = (done: Promise<{ exitCode: number }>) =>
   done.then(
@@ -125,12 +116,11 @@ export const register: Register = (on) => {
     return started;
   });
 
-  on("command.run", { command: "session-changes" }, async ($) => {
+  on("command.run", { command: "session-changes" }, async ($, e) => {
     const home = await $.env.get("HOME");
     if (!home) return { text: "HOME is not set, so there is no session log." };
-    return {
-      text: await places(modIo($), { home, agent: "claude", session: await $.session.id() }),
-    };
+    const where = { home, agent: "claude", session: await $.session.id() };
+    return { text: await report(modIo($), where, await $.session.cwd(), e.args) };
   });
 
   on("tool.call", { tool: ["Bash", "Write", "Edit", "NotebookEdit"] }, async ($, e, next) => {

@@ -22,11 +22,9 @@ import {
   BASH_PATHS,
   beginCall,
   changedLine,
-  COMMAND,
   commandDirs,
   dropCall,
   endCall,
-  places,
   prune,
   recordFiles,
   resolve,
@@ -35,6 +33,7 @@ import {
   type Where,
 } from "./core.ts";
 import { nodeIo } from "./io.ts";
+import { COMMAND, report } from "./report.ts";
 
 /**
  * A tool path as pi resolves it: with each Unicode space as a space, without a
@@ -128,8 +127,11 @@ export function track(pi: ExtensionAPI, tools: Tools) {
 
   pi.registerCommand(COMMAND.name, {
     description: COMMAND.description,
-    handler: async (_args, ctx) =>
-      ctx.ui.notify(await places(io, where(ctx.sessionManager.getSessionId())), "info"),
+    handler: async (args, ctx) =>
+      ctx.ui.notify(
+        await report(io, where(ctx.sessionManager.getSessionId()), ctx.cwd, args),
+        "info",
+      ),
   });
 
   pi.on("tool_call", (event, ctx) =>
