@@ -24,6 +24,7 @@ Which tool to use for search, code edits, documentation, and package work.
 **Package and CLI rules:**
 
 - Use `pnpm` for Node package work, never `npm` or `yarn`. The `enforce-cli-tools` hook blocks both, so reaching for them costs a turn.
+- Git worktrees: `wt`, not `git worktree add` or `git worktree remove`. Its hooks keep ignored files, such as `.env`, from being lost. Never pass `--no-hooks` unless the user agrees to lose those files.
 - Prefer these preinstalled tools over slower equivalents:
   - YAML: `yq`
   - CSV: `mlr`, `csvkit`

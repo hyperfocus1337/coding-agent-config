@@ -31,7 +31,7 @@ Prompt templates under [`dot_claude/commands/`](../../dot_claude/commands/README
 | [`/git:rewrite:author`](../../dot_claude/commands/git/rewrite/author.md)           | Rewrite the author of the whole branch or the last N commits.                                                     |
 | [`/git:rewrite:date`](../../dot_claude/commands/git/rewrite/date.md)               | Set an absolute commit and author date on the most recent commit.                                                 |
 | [`/git:rewrite:shift-dates`](../../dot_claude/commands/git/rewrite/shift-dates.md) | Shift the last N commit dates by a number of hours.                                                               |
-| [`/git:worktrees:cleanup`](../../dot_claude/commands/git/worktrees/cleanup.md)     | Remove worktrees whose branch is gone on the remote, then delete them.                                            |
+| [`/git:worktrees:cleanup`](../../dot_claude/commands/git/worktrees/cleanup.md)     | Remove merged worktrees and branches, then ask about gone branches.                                               |
 | [`/git:worktrees:configure`](../../dot_claude/commands/git/worktrees/configure.md) | Set `worktree.useRelativePaths` so worktrees work from a container and the host.                                  |
 | [`/git:worktrees:move`](../../dot_claude/commands/git/worktrees/move.md)           | Move all changes of a worktree to the main folder, then remove the worktree.                                      |
 

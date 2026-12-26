@@ -96,16 +96,18 @@ Send commits to a remote.
 
 ## Branches and worktrees
 
-Remove stale branches and worktrees, and configure worktree paths.
+Remove stale branches and worktrees, move a worktree to the main folder, and configure worktree paths. [worktrunk](../../../dot_config/worktrunk/README.md) (`wt`) creates, lists, and merges worktrees, and these commands add what it does not do.
 
 | Command               | Description                                                 |
 | --------------------- | ----------------------------------------------------------- |
 | `branches:cleanup`    | Delete gone or merged branches, after confirmation          |
-| `worktrees:cleanup`   | Remove worktrees + delete their `[gone]` branches           |
+| `worktrees:cleanup`   | Remove merged worktrees and branches, ask about `[gone]`    |
 | `worktrees:configure` | Set `worktree.useRelativePaths` for container + host access |
 | `worktrees:move`      | Move all changes to the main folder, remove the worktree    |
 
 `branches:cleanup` deletes two classes of local branch and keeps everything else, after you confirm an overview of the candidates. See [`branches/README.md`](branches/README.md) for the full include and exclude list, how the default branch is resolved, and why squash merges are not detected.
+
+`worktrees:move` also moves ignored files, such as `.env`, which git deletes with a worktree. `worktrees:cleanup` runs `wt step prune`, keeps a worktree that holds such files, and asks you about it. See [`worktrees/scripts/move/README.md`](worktrees/scripts/move/README.md) for what moves and what stops the move.
 
 ## History
 

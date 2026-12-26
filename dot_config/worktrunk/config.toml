@@ -1,0 +1,14 @@
+# User config of worktrunk (wt). See README.md.
+
+# The folder that Claude Code also uses for its worktrees.
+worktree-path = "{{ repo_path }}/.claude/worktrees/{{ branch | sanitize }}"
+
+[pre-start]
+# Hide the worktrees from the git status of the main folder.
+hide = "echo '*' > {{ repo_path }}/.claude/worktrees/.gitignore"
+# Copy the ignored files that .worktreeinclude names, such as .env.
+copy = "wt step copy-ignored --require-include"
+
+[pre-remove]
+# Git deletes ignored files with a worktree. Stop if main does not have the same files.
+keep-ignored = "python3 ~/.claude/commands/git/worktrees/scripts/move/move-worktree.py {{ worktree_path }} --ignored"
