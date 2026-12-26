@@ -103,6 +103,7 @@ Remove stale branches and worktrees, and configure worktree paths.
 | `branches:cleanup`    | Delete gone or merged branches, after confirmation          |
 | `worktrees:cleanup`   | Remove worktrees + delete their `[gone]` branches           |
 | `worktrees:configure` | Set `worktree.useRelativePaths` for container + host access |
+| `worktrees:move`      | Move all changes to the main folder, remove the worktree    |
 
 `branches:cleanup` deletes two classes of local branch and keeps everything else, after you confirm an overview of the candidates. See [`branches/README.md`](branches/README.md) for the full include and exclude list, how the default branch is resolved, and why squash merges are not detected.
 

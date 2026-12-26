@@ -33,6 +33,7 @@ Prompt templates under [`dot_claude/commands/`](../../dot_claude/commands/README
 | [`/git:rewrite:shift-dates`](../../dot_claude/commands/git/rewrite/shift-dates.md) | Shift the last N commit dates by a number of hours.                                                               |
 | [`/git:worktrees:cleanup`](../../dot_claude/commands/git/worktrees/cleanup.md)     | Remove worktrees whose branch is gone on the remote, then delete them.                                            |
 | [`/git:worktrees:configure`](../../dot_claude/commands/git/worktrees/configure.md) | Set `worktree.useRelativePaths` so worktrees work from a container and the host.                                  |
+| [`/git:worktrees:move`](../../dot_claude/commands/git/worktrees/move.md)           | Move all changes of a worktree to the main folder, then remove the worktree.                                      |
 
 #### GitHub issues
 
