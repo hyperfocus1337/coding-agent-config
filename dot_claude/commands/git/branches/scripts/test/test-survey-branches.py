@@ -1,0 +1,129 @@
+"""Run: python3 dot_claude/commands/git/branches/scripts/test/test-survey-branches.py. Uses disposable Git repositories."""
+
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1] / "survey-branches.sh"
+FAKE_GH = """#!/bin/sh
+[ -n "$FAKE_GH_FAIL" ] && exit 1
+for query; do :; done
+case "$*" in
+  "pr list --state open "*) printf '%s' "$FAKE_OPEN" ;;
+  "pr list --state merged --base main "*) printf '%s' "$FAKE_MERGED" ;;
+  *) printf '{"deleteBranchOnMerge":false,"viewerPermission":"ADMIN"}' ;;
+esac | jq -r "$query"
+"""
+
+
+class SurveyTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        self.repo = root / "acme repo"
+        self.bin = root / "bin"
+        self.bin.mkdir()
+        (self.bin / "gh").write_text(FAKE_GH)
+        (self.bin / "gh").chmod(0o755)
+        subprocess.run(["git", "init", "-q", "--bare", root / "origin"], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", self.repo], check=True)
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("remote", "add", "origin", str(root / "origin"))
+        self.git("commit", "-q", "--allow-empty", "-m", "base")
+        self.git("push", "-q", "-u", "origin", "main")
+        self.git("branch", "local-contained")
+        self.git("branch", "local-unmerged", self.commit("local"))
+        for name in ("squashed", "continued", "no-pr", "open", "gone", "gone-squashed"):
+            self.git("branch", name, self.commit(name))
+            self.git("push", "-q", "-u", "origin", name)
+        self.git("push", "-q", "origin", "main:reset", "main:contained-no-pr")
+        self.git("push", "-q", "origin", ":gone", ":gone-squashed")
+        self.open = [{"headRefName": "open", "baseRefName": "main"}]
+        self.merged = [
+            self.pr("squashed"),
+            self.pr("gone-squashed"),
+            self.pr("open"),
+            self.pr("continued", "0" * 40),
+            self.pr("reset", "1" * 40),
+            self.pr("no-pr", cross=True),
+        ]
+
+    def git(self, *args):
+        command = ["git", "-C", str(self.repo), *args]
+        return subprocess.run(
+            command, capture_output=True, check=True, text=True
+        ).stdout.strip()
+
+    def commit(self, message):
+        return self.git("commit-tree", "main^{tree}", "-p", "main", "-m", message)
+
+    def pr(self, name, sha=None, cross=False):
+        return {
+            "headRefName": name,
+            "headRefOid": sha or self.git("rev-parse", name),
+            "isCrossRepository": cross,
+        }
+
+    def survey(self, fail=""):
+        env = {
+            **os.environ,
+            "PATH": f"{self.bin}:{os.environ['PATH']}",
+            "FAKE_GH_FAIL": fail,
+            "FAKE_OPEN": json.dumps(self.open),
+            "FAKE_MERGED": json.dumps(self.merged),
+        }
+        out = subprocess.run(
+            ["bash", str(SOURCE)],
+            cwd=self.repo,
+            env=env,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+        self.assertEqual(out.stderr, "")
+        rows = [line.split("\t") for line in out.stdout.splitlines() if "\t" in line]
+        return out.stdout, {
+            row[1]: (row[0], row[2] if row[0] != "KEEP" else "") for row in rows
+        }
+
+    def test_classifies_local_and_remote_branches(self):
+        out, rows = self.survey()
+        self.assertIn("prs=known", out)
+        self.assertIn("deleteBranchOnMerge=false permission=ADMIN", out)
+        self.assertEqual(
+            rows,
+            {
+                "main": ("KEEP", ""),
+                "local-contained": ("MERGED", "-d"),
+                "local-unmerged": ("KEEP", ""),
+                "squashed": ("MERGED", "-D"),
+                "continued": ("KEEP", ""),
+                "no-pr": ("KEEP", ""),
+                "open": ("KEEP", ""),
+                "gone": ("STALE", "-D"),
+                "gone-squashed": ("MERGED", "-D"),
+                "origin/squashed": ("REMOTE", "push"),
+                "origin/reset": ("REMOTE", "push"),
+                "origin/continued": ("KEEP", ""),
+                "origin/no-pr": ("KEEP", ""),
+                "origin/contained-no-pr": ("KEEP", ""),
+                "origin/open": ("KEEP", ""),
+            },
+        )
+
+    def test_without_github_no_remote_branch_is_a_candidate(self):
+        out, rows = self.survey(fail="1")
+        self.assertIn("prs=unknown", out)
+        self.assertFalse([name for name in rows if name.startswith("origin/")])
+        self.assertEqual(rows["squashed"], ("KEEP", ""))
+        self.assertEqual(rows["gone-squashed"], ("STALE", "-D"))
+        self.assertEqual(rows["local-contained"], ("MERGED", "-d"))
+
+
+if __name__ == "__main__":
+    unittest.main()

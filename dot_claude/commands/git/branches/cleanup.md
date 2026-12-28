@@ -1,72 +1,48 @@
 ---
-allowed-tools: Bash(git fetch:*), Bash(git branch:*), Bash(git for-each-ref:*), Bash(git symbolic-ref:*), Bash(git rev-parse:*), Bash(git rev-list:*), Bash(git merge-base:*), AskUserQuestion
-description: Survey local branches whose remote is gone or that are merged into main or master, then delete the branches the user confirms.
+allowed-tools: Bash(git fetch:*), Bash(git branch:*), Bash(bash */.claude/commands/git/branches/scripts/survey-branches.sh), AskUserQuestion
+description: Survey local and origin branches that are merged, and local branches whose remote is gone, then delete the branches the user confirms.
 disable-model-invocation: true
 ---
 
 ## Your task
 
-Delete two classes of dead local branch, after the user confirms them:
+Delete three classes of dead branch, after the user confirms them:
 
-1. **Stale**: the branch tracked a remote branch, and that remote branch is now deleted.
-2. **Merged**: the branch never tracked a remote branch, and the default branch (`main` or `master`) contains it.
+1. **Merged**: a local branch that the default branch (`main` or `master`) contains, or whose tip is the head of a merged PR.
+2. **Stale**: a local branch that tracked a remote branch which is now deleted, without proof of a merge.
+3. **Remote**: a branch on `origin` whose PR is merged.
+
+Also offer to turn on the GitHub setting that deletes a branch when its PR is merged.
 
 ## Safety
 
-- Change local refs only. Never delete a branch on a remote.
-- Delete a branch only after the overview, and only when the user confirms it. If the user does not answer, delete nothing.
+- Keep every branch that has an open PR, or that is the base of one. A merged branch is a candidate even if a session still uses it.
+- Delete a branch or change the setting only after the overview, and only when the user confirms it. If the user does not answer, change nothing.
 - `git branch -D` makes the unmerged commits of a stale branch unreachable. Recover them with `git reflog` or `git fsck --lost-found`.
 
 ## Commands to execute
 
 1. **Prune the stale remote-tracking refs**
 
-   The `[gone]` status is accurate only after this command runs.
+   The `[gone]` status is accurate only after this command runs. If it fails, report the error and stop.
 
    ```bash
    git fetch --prune
    ```
 
-2. **Survey every local branch**
+2. **Survey every branch**
 
-   Run the block as one command: the classification needs `base` and `current` in the same shell.
+   The script changes nothing. It prints one tab-separated line for each branch. The fields of a `MERGED`, `STALE`, or `REMOTE` line are: class, branch, flag, full tip SHA, unmerged commits, last commit. The fields of a `KEEP` line are: class, branch, reason.
 
    ```bash
-   default=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)
-   base=""
-   for candidate in "${default#origin/}" main master; do
-     [ -n "$candidate" ] || continue
-     git rev-parse --verify --quiet "refs/heads/$candidate" >/dev/null && base=$candidate && break
-   done
-   current=$(git branch --show-current)
-   echo "base=${base:-none found} current=${current:-detached HEAD}"
-
-   git for-each-ref --format '%(refname:short)|%(upstream)|%(upstream:track)|%(objectname:short)|%(contents:subject)' refs/heads |
-   while IFS='|' read -r branch upstream track sha subject; do
-     case "$branch" in
-       "$current" | "$base") printf 'KEEP\t%s\tcurrent or default branch\n' "$branch"; continue ;;
-     esac
-     ahead="?"
-     [ -n "$base" ] && ahead=$(git rev-list --count "$base..$branch")
-     if [ "$track" = "[gone]" ]; then
-       printf 'STALE\t%s\t%s\t%s\t%s\n' "$branch" "$sha" "$ahead" "$subject"
-     elif [ -n "$upstream" ]; then
-       printf 'KEEP\t%s\tremote branch still exists\n' "$branch"
-     elif [ -z "$base" ]; then
-       printf 'KEEP\t%s\tno default branch to compare against\n' "$branch"
-     elif git merge-base --is-ancestor "$branch" "$base"; then
-       printf 'MERGED\t%s\t%s\t0\t%s\n' "$branch" "$sha" "$subject"
-     else
-       printf 'KEEP\t%s\tnot merged into %s, ahead by %s\n' "$branch" "$base" "$ahead"
-     fi
-   done
+   bash ~/.claude/commands/git/branches/scripts/survey-branches.sh
    ```
+
+   `prs=unknown` means that `gh` failed or that no default branch exists. The survey then has no remote candidates and cannot see open PRs. Tell the user.
 
 3. **Show the overview and ask for confirmation**
 
-   If no line is `STALE` or `MERGED`, no cleanup is needed. Do not ask a question. Report the kept branches with the reason for each, then stop.
-
-   For any other result, print one markdown table of the deletion candidates. Use this column order:
+   If a line is `MERGED`, `STALE`, or `REMOTE`, print one markdown table of the deletion candidates. Use this column order, and shorten the tip to 7 characters:
 
    | Branch | Class | Flag | Tip commit | Unmerged commits | Last commit |
    | ------ | ----- | ---- | ---------- | ---------------- | ----------- |
@@ -74,26 +50,38 @@ Delete two classes of dead local branch, after the user confirms them:
    Above the table, state:
 
    - The number of candidates in each class.
-   - That the command deletes local refs and changes no remote branch.
-   - For each stale branch with a nonzero unmerged count: the commits exist only in this clone, and `-D` makes them unreachable.
+   - For each stale branch with a nonzero unmerged count: the commits can exist only in this clone, and `-D` makes them unreachable.
+   - For a merged or remote branch with a nonzero count: its PR was squash-merged or rebase-merged, so the count is expected.
 
-   Ask one question with `AskUserQuestion`. Give these options: `Delete all`, `Stale only`, `Merged only`, `Cancel`. The user can name a subset through `Other`. Keep every branch that the user does not name.
+   Make one `AskUserQuestion` call with each question that applies:
 
-4. **Delete only the approved branches**
+   | Question        | Ask when                                                              | Options                                             |
+   | --------------- | --------------------------------------------------------------------- | --------------------------------------------------- |
+   | Local branches  | A line is `MERGED` or `STALE`                                         | `Delete all`, `Merged only`, `Stale only`, `Cancel` |
+   | Remote branches | A line is `REMOTE`                                                    | `Delete all`, `Cancel`                              |
+   | Auto-delete     | The survey printed `deleteBranchOnMerge=false` and `permission=ADMIN` | `Turn on`, `Leave off`                              |
 
-   Take the literal branch names from the approved rows. Do not run the survey again. Omit a command that has no approved branch.
+   The user can name a subset through `Other`. Keep every branch that the user does not name. If no question applies, report the kept branches with the reason for each, then stop.
+
+4. **Apply only the approved changes**
+
+   Take the literal branch names, flags, and full tip SHAs from the approved rows. Do not run the survey again. Omit a command that has no approved branch.
 
    ```bash
-   git branch -D <approved stale branches>
-   git branch -d <approved merged branches>
+   git branch -d <approved branches with flag -d>
+   git branch -D <approved branches with flag -D>
+   git push --force-with-lease=refs/heads/<branch>:<full sha> origin :refs/heads/<branch>
+   gh repo edit --delete-branch-on-merge
    ```
 
-   Use `-d` for a merged branch, because it checks the survey result a second time. Both commands fail for a branch that has a worktree: direct the user to `/git:worktrees:cleanup`.
+   Run one `git push` for each approved remote branch, with the name without `origin/`. The lease makes the push fail if the remote branch moved after the survey: keep that branch and report it.
+
+   `git branch` fails for a branch that has a worktree: direct the user to `/git:worktrees:cleanup`. If a guard such as `dcg` blocks a command, show the user the approval command that it prints. Do not reword the blocked command.
 
 5. **Report**
 
-   Report the two classes separately, with the `Deleted branch X (was <sha>)` line that git prints for each deletion. Then list the kept branches with the reason for each.
+   Report each class separately, with the line that git prints for each deletion. Then report the setting if it changed, and list the kept branches with the reason for each.
 
 ## Detection limit
 
-The survey reports a squash-merged or rebase-merged branch that never had a remote as `not merged`, because its commits are not ancestors of the base. To delete that branch, use `-D` after the user decides.
+Without a merged PR on GitHub, the survey reports a squash-merged or rebase-merged branch as `not merged`, because its commits are not ancestors of the base. To delete that branch, use `-D` after the user decides.

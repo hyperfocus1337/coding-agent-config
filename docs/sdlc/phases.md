@@ -191,15 +191,15 @@ A set of cross-cutting tools that apply to every phase (output compression, simp
 
 ### Branch and history hygiene
 
-| Command                                                                            | Description                                                                                                       |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [`/git:branches:cleanup`](../../dot_claude/commands/git/branches/cleanup.md)       | Delete local branches whose remote is gone, or that are merged into main or master, after confirming an overview. |
-| [`/git:worktrees:cleanup`](../../dot_claude/commands/git/worktrees/cleanup.md)     | Remove merged worktrees and branches, then ask about gone branches.                                               |
-| [`/git:worktrees:configure`](../../dot_claude/commands/git/worktrees/configure.md) | Set `worktree.useRelativePaths` so worktrees work from a container and the host.                                  |
-| [`/git:worktrees:move`](../../dot_claude/commands/git/worktrees/move.md)           | Move all changes of a worktree to the main folder, then remove the worktree.                                      |
-| [`/git:rewrite:author`](../../dot_claude/commands/git/rewrite/author.md)           | Rewrite the author of the whole branch or the last N commits.                                                     |
-| [`/git:rewrite:date`](../../dot_claude/commands/git/rewrite/date.md)               | Set an absolute commit and author date on the most recent commit.                                                 |
-| [`/git:rewrite:shift-dates`](../../dot_claude/commands/git/rewrite/shift-dates.md) | Shift the last N commit dates by a number of hours.                                                               |
+| Command                                                                            | Description                                                                                               |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [`/git:branches:cleanup`](../../dot_claude/commands/git/branches/cleanup.md)       | Delete merged branches, local and on origin, and local branches whose remote is gone, after confirmation. |
+| [`/git:worktrees:cleanup`](../../dot_claude/commands/git/worktrees/cleanup.md)     | Remove merged worktrees and branches, then ask about gone branches.                                       |
+| [`/git:worktrees:configure`](../../dot_claude/commands/git/worktrees/configure.md) | Set `worktree.useRelativePaths` so worktrees work from a container and the host.                          |
+| [`/git:worktrees:move`](../../dot_claude/commands/git/worktrees/move.md)           | Move all changes of a worktree to the main folder, then remove the worktree.                              |
+| [`/git:rewrite:author`](../../dot_claude/commands/git/rewrite/author.md)           | Rewrite the author of the whole branch or the last N commits.                                             |
+| [`/git:rewrite:date`](../../dot_claude/commands/git/rewrite/date.md)               | Set an absolute commit and author date on the most recent commit.                                         |
+| [`/git:rewrite:shift-dates`](../../dot_claude/commands/git/rewrite/shift-dates.md) | Shift the last N commit dates by a number of hours.                                                       |
 
 ### Merge and platform
 

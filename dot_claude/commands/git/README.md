@@ -105,7 +105,7 @@ Remove stale branches and worktrees, move a worktree to the main folder, and con
 | `worktrees:configure` | Set `worktree.useRelativePaths` for container + host access |
 | `worktrees:move`      | Move all changes to the main folder, remove the worktree    |
 
-`branches:cleanup` deletes two classes of local branch and keeps everything else, after you confirm an overview of the candidates. See [`branches/README.md`](branches/README.md) for the full include and exclude list, how the default branch is resolved, and why squash merges are not detected.
+`branches:cleanup` deletes merged branches, local and on `origin`, and local branches whose remote is gone, after you confirm an overview of the candidates. It keeps every branch with an open PR, and it offers to turn on automatic branch deletion on GitHub. See [`branches/scripts/README.md`](branches/scripts/README.md) for the full include and exclude list, how the default branch is resolved, and when a squash merge is not detected.
 
 `worktrees:move` also moves ignored files, such as `.env`, which git deletes with a worktree. `worktrees:cleanup` runs `wt step prune`, keeps a worktree that holds such files, and asks you about it. See [`worktrees/scripts/move/README.md`](worktrees/scripts/move/README.md) for what moves and what stops the move.
 
