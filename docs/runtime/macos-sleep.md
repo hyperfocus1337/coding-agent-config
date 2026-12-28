@@ -46,7 +46,7 @@ The sandbox runs Linux, so it cannot run macOS `caffeinate` or prevent the Mac h
 
 - Keep the laptop lid open. `-i` does not prevent lid-close sleep or an explicit Sleep command.
 - Keep the Mac connected to power for long tasks. Sleep prevention does not prevent battery exhaustion.
-- Keep the agent terminal connected. Sleep prevention does not protect a session from terminal closure, or a stop of the sandbox.
+- Keep the agent terminal connected. Sleep prevention does not protect a session from terminal closure or a stop of the sandbox.
 - An agent can still stop at a permission prompt or wait for input. Sleep prevention does not approve operations.
 - An agent that neither script of coding-agent-sandbox covers has no automatic sleep prevention. Tying it to the lifetime of the sandbox would also keep the Mac awake while the sandbox is idle.
 

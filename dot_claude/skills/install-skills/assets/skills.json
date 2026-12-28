@@ -85,7 +85,7 @@
       "requires": ["cap"],
       "scope": "user",
       "status": "user-keep",
-      "why": "about 150 resident tokens for 2 skills, cap and cap-demo. The CLI has no project mode: it writes ~/.claude/skills only, so project_args is empty and both arg sets name the harness. The cap binary ships inside Cap Desktop, which runs on macOS and Windows only, so the sandbox skips this row. --component skill leaves the cap MCP server to install-mcp.",
+      "why": "about 150 resident tokens for 2 skills, cap and cap-demo. The CLI has no project mode: it writes ~/.claude/skills only, so project_args is empty and both arg sets name the harness. On the Mac, the cap binary ships inside Cap Desktop. The sandbox image has its own build of it, because Cap has no Linux arm64 release. --component skill leaves the cap MCP server to install-mcp.",
       "use_when": "recording, sharing, or reading Cap screen recordings from an agent",
       "project_args": "",
       "global_args": "--target claude"

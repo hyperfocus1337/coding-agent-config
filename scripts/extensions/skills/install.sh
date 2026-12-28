@@ -56,8 +56,8 @@ fi
 
 # --- Cap CLI ---
 # https://github.com/CapSoftware/Cap/tree/main/apps/cli
-# Provides the `cap` binary the cap skill row runs. The binary ships inside Cap
-# Desktop, which has no Linux build, so the sandbox skips it. The cask
+# Provides the `cap` binary the cap skill row runs. On the Mac,
+# the binary ships inside Cap Desktop. The sandbox image has its own build. The cask
 # auto-updates, so only a missing app is installed. install-cli links the
 # bundled binary into ~/.local/bin; CAP_NO_MODIFY_PATH keeps it out of the
 # chezmoi-managed shell profiles.

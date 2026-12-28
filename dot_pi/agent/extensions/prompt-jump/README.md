@@ -36,4 +36,4 @@ After `just chezmoi`, run `/reload` in Pi:
 3. Press `Cmd+Down` and type another character. It must appear after the last line.
 4. Repeat with a prompt longer than the visible editor area.
 
-This manual check verifies the key forwarding of the host terminal, which the tests in the sandbox cannot check.
+This manual check verifies the key forwarding of the host terminal, which the automated tests cannot check.
