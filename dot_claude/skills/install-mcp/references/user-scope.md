@@ -2,7 +2,7 @@
 
 Step 8 of the `install-mcp` skill. Do it only after the user confirms the write.
 
-Locate the config repo in this order: `$AGENT_CONFIG_REPO`, then `/workspaces/groups/agents/coding-agent-config` if it exists, then ask.
+Locate the config repo in this order: `$AGENT_CONFIG_REPO`, then `/Users/*/Repositories/agents/coding-agent-config` if it exists, then ask.
 
 Resolve the dep as in step 3, then run the same `apm mcp install` command from the config repo root so it writes that manifest, and install globally:
 
