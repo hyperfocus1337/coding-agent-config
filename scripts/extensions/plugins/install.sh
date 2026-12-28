@@ -10,20 +10,17 @@ set -e
 # Enable/disable state is NOT here: dot_claude/modify_private_settings.json.tmpl owns it and
 # disable.sh applies it after this script runs.
 
-# --- Container git config ---
-# Only rewrite git URLs inside ephemeral build environments
-# (Docker, GitHub Actions, devcontainer/Codespaces), never on a user's host.
-if [ -f /.dockerenv ] ||
+# --- Git config for sandboxes and CI ---
+# Only rewrite git URLs in the sandbox of Docker Sandboxes, which sets SANDBOX_VM_ID, and in
+# ephemeral build environments (Docker, GitHub Actions, Codespaces), never on a user's host.
+if [ -n "${SANDBOX_VM_ID:-}" ] ||
+  [ -f /.dockerenv ] ||
   [ "${GITHUB_ACTIONS:-}" = "true" ] ||
-  [ "${REMOTE_CONTAINERS:-}" = "true" ] ||
-  [ -n "${CODESPACES:-}" ] ||
-  [ -n "${DEVCONTAINER:-}" ] ||
-  [ -f /.devcontainer.json ]; then
+  [ -n "${CODESPACES:-}" ]; then
   # Force HTTPS for any github SSH URLs declared by plugin marketplaces.
-  # Avoids SSH key requirement inside containers. Set through the environment,
-  # for this script and its children only: the devcontainer bind mounts
-  # ~/.gitconfig read-only, so `git config --global` fails there with
-  # "Device or resource busy". Entries follow any the caller already set.
+  # Avoids SSH key requirement there. Set through the environment, for this
+  # script and its children only, so that the global git config stays as it is.
+  # Entries follow any the caller already set.
   n="${GIT_CONFIG_COUNT:-0}"
   for from in "git@github.com:" "ssh://git@github.com/" "git://github.com/"; do
     export "GIT_CONFIG_KEY_$n=url.https://github.com/.insteadOf" "GIT_CONFIG_VALUE_$n=$from"

@@ -30,7 +30,7 @@ ours=$(
     "sessionUrl": false
   },
   "permissions": {
-    "defaultMode": "{{ if or (stat `/.dockerenv`) (env `DEVCONTAINER`) }}bypassPermissions{{ else }}auto{{ end }}",
+    "defaultMode": "{{ if env `SANDBOX_VM_ID` }}bypassPermissions{{ else }}auto{{ end }}",
     "deny": [
       "Read(//**/.env)",
       "Read(//**/.env.local)",
