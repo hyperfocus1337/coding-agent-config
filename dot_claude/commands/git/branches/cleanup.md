@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git fetch:*), Bash(git branch:*), Bash(bash */.claude/commands/git/branches/scripts/survey-branches.sh), AskUserQuestion
+allowed-tools: Bash(git fetch:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(python3 */.claude/commands/git/branches/scripts/survey-branches.py), AskUserQuestion
 description: Survey local and origin branches that are merged, and local branches whose remote is gone, then delete the branches the user confirms.
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Delete three classes of dead branch, after the user confirms them:
 
-1. **Merged**: a local branch that the default branch (`main` or `master`) contains, or whose tip is the head of a merged PR.
+1. **Merged**: a local branch that the default branch (`main` or `master`) contains, or whose tip is the head of a merged PR of that branch.
 2. **Stale**: a local branch that tracked a remote branch which is now deleted, without proof of a merge.
 3. **Remote**: a branch on `origin` whose PR is merged.
 
@@ -35,10 +35,10 @@ Also offer to turn on the GitHub setting that deletes a branch when its PR is me
    The script changes nothing. It prints one tab-separated line for each branch. The fields of a `MERGED`, `STALE`, or `REMOTE` line are: class, branch, flag, full tip SHA, unmerged commits, last commit. The fields of a `KEEP` line are: class, branch, reason.
 
    ```bash
-   bash ~/.claude/commands/git/branches/scripts/survey-branches.sh
+   python3 ~/.claude/commands/git/branches/scripts/survey-branches.py
    ```
 
-   `prs=unknown` means that `gh` failed or that no default branch exists. The survey then has no remote candidates and cannot see open PRs. Tell the user.
+   `prs=unknown` means that `gh` failed or that no default branch exists. The survey then has no remote candidates and possibly cannot see open PRs. Tell the user. A missing `repo=` line means that `gh` could not read the setting: do not ask about it.
 
 3. **Show the overview and ask for confirmation**
 
@@ -51,7 +51,7 @@ Also offer to turn on the GitHub setting that deletes a branch when its PR is me
 
    - The number of candidates in each class.
    - For each stale branch with a nonzero unmerged count: the commits can exist only in this clone, and `-D` makes them unreachable.
-   - For a merged or remote branch with a nonzero count: its PR was squash-merged or rebase-merged, so the count is expected.
+   - For a merged or remote branch with a nonzero count: the tip is the head of a merged PR, but the base does not contain these commits. A squash merge or a rebase merge causes this.
 
    Make one `AskUserQuestion` call with each question that applies:
 
@@ -65,16 +65,18 @@ Also offer to turn on the GitHub setting that deletes a branch when its PR is me
 
 4. **Apply only the approved changes**
 
-   Take the literal branch names, flags, and full tip SHAs from the approved rows. Do not run the survey again. Omit a command that has no approved branch.
+   Run the survey of step 2 again, because a PR can open or a branch can move while the user decides. Keep and report each approved branch whose line now has another class, flag, or tip, or is missing. Never add a branch that the user did not approve.
+
+   Take the literal branch names, flags, and full tip SHAs from the approved rows. Omit a command that has no approved branch.
 
    ```bash
    git branch -d <approved branches with flag -d>
-   git branch -D <approved branches with flag -D>
+   test "$(git rev-parse refs/heads/<branch>)" = <full sha> && git branch -D <branch>
    git push --force-with-lease=refs/heads/<branch>:<full sha> origin :refs/heads/<branch>
-   gh repo edit --delete-branch-on-merge
+   gh repo edit <repo> --delete-branch-on-merge
    ```
 
-   Run one `git push` for each approved remote branch, with the name without `origin/`. The lease makes the push fail if the remote branch moved after the survey: keep that branch and report it.
+   Run one `-D` line for each approved branch with that flag, and one `git push` for each approved remote branch, with the name without `origin/`. The `test` and the lease stop the deletion if the branch moved after the survey: keep that branch and report it. `<repo>` is the `repo=` value of the survey.
 
    `git branch` fails for a branch that has a worktree: direct the user to `/git:worktrees:cleanup`. If a guard such as `dcg` blocks a command, show the user the approval command that it prints. Do not reword the blocked command.
 

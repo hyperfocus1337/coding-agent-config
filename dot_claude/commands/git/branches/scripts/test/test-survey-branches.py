@@ -3,19 +3,20 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / "survey-branches.sh"
+SOURCE = Path(__file__).resolve().parents[1] / "survey-branches.py"
 FAKE_GH = """#!/bin/sh
-[ -n "$FAKE_GH_FAIL" ] && exit 1
-for query; do :; done
+case "$*" in $FAKE_GH_FAIL) exit 1 ;; esac
 case "$*" in
-  "pr list --state open "*) printf '%s' "$FAKE_OPEN" ;;
-  "pr list --state merged --base main "*) printf '%s' "$FAKE_MERGED" ;;
-  *) printf '{"deleteBranchOnMerge":false,"viewerPermission":"ADMIN"}' ;;
-esac | jq -r "$query"
+  "pr list --repo "*"/origin --state open "*) printf '%s' "$FAKE_OPEN" ;;
+  "pr list --repo "*"/origin --state merged --base main "*) printf '%s' "$FAKE_MERGED" ;;
+  "repo view "*"/origin "*) printf '{"nameWithOwner":"acme/example","deleteBranchOnMerge":false,"viewerPermission":"ADMIN"}' ;;
+  *) echo "unexpected: gh $*" >&2 ;;
+esac
 """
 
 
@@ -78,7 +79,7 @@ class SurveyTest(unittest.TestCase):
             "FAKE_MERGED": json.dumps(self.merged),
         }
         out = subprocess.run(
-            ["bash", str(SOURCE)],
+            [sys.executable, "-B", str(SOURCE)],
             cwd=self.repo,
             env=env,
             capture_output=True,
@@ -94,7 +95,9 @@ class SurveyTest(unittest.TestCase):
     def test_classifies_local_and_remote_branches(self):
         out, rows = self.survey()
         self.assertIn("prs=known", out)
-        self.assertIn("deleteBranchOnMerge=false permission=ADMIN", out)
+        self.assertIn(
+            "repo=acme/example deleteBranchOnMerge=false permission=ADMIN", out
+        )
         self.assertEqual(
             rows,
             {
@@ -117,12 +120,50 @@ class SurveyTest(unittest.TestCase):
         )
 
     def test_without_github_no_remote_branch_is_a_candidate(self):
-        out, rows = self.survey(fail="1")
+        out, rows = self.survey(fail="*")
         self.assertIn("prs=unknown", out)
         self.assertFalse([name for name in rows if name.startswith("origin/")])
         self.assertEqual(rows["squashed"], ("KEEP", ""))
         self.assertEqual(rows["gone-squashed"], ("STALE", "-D"))
         self.assertEqual(rows["local-contained"], ("MERGED", "-d"))
+
+    def test_an_unpushed_local_merge_does_not_release_a_remote_branch(self):
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "continued")
+        _, rows = self.survey()
+        self.assertEqual(rows["origin/continued"], ("KEEP", ""))
+        self.assertEqual(rows["continued"], ("MERGED", "-d"))
+
+    def test_a_merged_pr_counts_only_for_its_own_branch(self):
+        self.git("push", "-q", "origin", "squashed:refs/heads/unrelated")
+        _, rows = self.survey()
+        self.assertEqual(rows["origin/unrelated"], ("KEEP", ""))
+
+    def test_the_count_uses_the_base_on_origin(self):
+        sha = self.commit("landed")
+        self.git("branch", "landed", sha)
+        self.git("push", "-q", "origin", f"{sha}:main")
+        out, _ = self.survey(fail="*")
+        self.assertIn(f"MERGED\tlanded\t-D\t{sha}\t0\tlanded", out)
+
+    def test_an_open_pr_protects_a_branch_that_tracks_another_remote(self):
+        self.git("remote", "add", "upstream", self.git("remote", "get-url", "origin"))
+        self.git("fetch", "-q", "upstream")
+        self.git("branch", "backport", "open")
+        self.git("branch", "-q", "--set-upstream-to=upstream/open", "backport")
+        _, rows = self.survey()
+        self.assertEqual(rows["backport"], ("KEEP", ""))
+
+    def test_a_later_gh_failure_keeps_the_open_prs(self):
+        self.git("push", "-q", "origin", ":open")
+        self.git("branch", "open-contained", "main")
+        self.open.append({"headRefName": "open-contained", "baseRefName": "main"})
+        for fail, state in (("repo*", "known"), ("*merged*", "unknown")):
+            with self.subTest(fail=fail):
+                out, rows = self.survey(fail=fail)
+                self.assertIn(f"prs={state}", out)
+                self.assertNotIn("deleteBranchOnMerge", out)
+                self.assertEqual(rows["open"], ("KEEP", ""))
+                self.assertEqual(rows["open-contained"], ("KEEP", ""))
 
 
 if __name__ == "__main__":

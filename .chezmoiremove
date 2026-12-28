@@ -1,3 +1,4 @@
 # Files that chezmoi once deployed and that the repo no longer has. chezmoi
 # removes each one from the home folder at the next apply. Add each file that
 # the repo stops deploying (docs/hooks/decisions.md).
+.claude/commands/git/branches/scripts/survey-branches.sh
