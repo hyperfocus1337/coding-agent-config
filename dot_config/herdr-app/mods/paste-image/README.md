@@ -10,7 +10,7 @@ The palette lists it as Paste image as file path. Text and copied files paste as
 
 ## Why it exists
 
-For a clipboard that holds only an image, such as a Shottr screenshot, Herdr sends Ctrl+V to the program, and the program must read the clipboard itself. An agent in the `coding-agent-sandbox` container runs on Linux and cannot read the macOS clipboard, so Claude Code there pasted nothing. cmux saves the image to a file and pastes its path. The container mounts the host temp folder (`$TMPDIR`) at the same path, so the agent can read that file.
+For a clipboard that holds only an image, such as a Shottr screenshot, Herdr sends Ctrl+V to the program, and the program must read the clipboard itself. An agent in the sandbox runs on Linux and cannot read the macOS clipboard, so Claude Code there pasted nothing. cmux saves the image to a file and pastes its path. The sandbox mounts the host temp folder (`$TMPDIR`) at the same path, so the agent can read that file.
 
 ## How it works
 

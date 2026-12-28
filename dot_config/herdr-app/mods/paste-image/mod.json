@@ -5,7 +5,7 @@
     {
       "title": "Paste image as file path",
       "command": "paste-image.paste",
-      "words": "clipboard screenshot shottr container sandbox"
+      "words": "clipboard screenshot shottr sandbox"
     }
   ]
 }

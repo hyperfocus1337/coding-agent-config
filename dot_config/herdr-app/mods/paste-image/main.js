@@ -1,5 +1,5 @@
 // Cmd+V that pastes a clipboard image as a file path, as cmux does. Herdr sends Ctrl+V for an image
-// alone, and an agent in a container cannot read the macOS clipboard. The container mounts the
+// alone, and an agent in the sandbox cannot read the macOS clipboard. The sandbox mounts the
 // host temp folder at the same path, so a saved PNG there is readable. A kept, frameless window
 // copy (props.listener) takes the command; a copy opened with mod.open only starts that window.
 import { View, div } from "gpui-kit";

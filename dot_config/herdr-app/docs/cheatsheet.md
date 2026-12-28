@@ -381,17 +381,15 @@ Each command runs as `fish -C '<command>'`, because `cbx`, `doom`, `claude` and 
 
 ## Machines
 
-Recipes of `dot_config/herdr-app/justfile` that add a container to the Herdr machines (Settings > Machines) or remove it. Run them in the chezmoi source directory.
+Recipes of `dot_config/herdr-app/justfile` that add a Docker sandbox to the Herdr machines (Settings > Machines) or remove it. Run them in the chezmoi source directory. For the sandbox of coding-agent-sandbox, run `just sbx herdr-add` in that repository.
 
 | Command                             | Action                                                                      |
 | ----------------------------------- | --------------------------------------------------------------------------- |
-| `just herdr-sandbox-add`            | Add the running coding-agent-sandbox devcontainer as the machine `sandbox`  |
-| `just herdr-sandbox-rm`             | Remove the machine `sandbox`; its terminals keep running in the container   |
 | `just herdr-sbx-add <name>`         | Add the Docker sandbox `<name>` (`sbx ls`) as a machine with the same name  |
 | `just herdr-sbx-add <name> --cloud` | Add a cloud sandbox (`sbx --cloud ls`), marked temporary because it expires |
 | `just herdr-sbx-rm <name>`          | Remove that machine; the sandbox and its terminals keep running             |
 
-In the spaces list, each machine header has a + for a new space and a folder icon for a new folder. A program in the container cannot open a Herdr tab. To see a terminal that `hc run` started there, open a tab in a space on that machine and run `hc attach <name>`. `⌃ \` detaches, and the terminal stays live.
+In the spaces list, each machine header has a + for a new space and a folder icon for a new folder. A program in the sandbox cannot open a Herdr tab. To see a terminal that `hc run` started there, open a tab in a space on that machine and run `hc attach <name>`. `⌃ \` detaches, and the terminal stays live.
 
 ---
 
