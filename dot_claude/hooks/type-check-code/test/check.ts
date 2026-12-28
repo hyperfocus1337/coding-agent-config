@@ -282,6 +282,32 @@ await expect(
   `tsc error in ${repo} apps/a/tsconfig.json\n${tscFailed}\n`,
 );
 
+// --runExternalCode runs code that the project names, so only git config turns it on.
+fresh({
+  ".gitignore": "node_modules\n",
+  ...editedTs,
+  "apps/a/tsconfig.json": "{}\n",
+  "apps/a/x.ts": "",
+});
+write(`${repo}/node_modules/.bin/tsc`, '#!/bin/sh\necho "args: $*"\nexit 2\n');
+fs.chmodSync(`${repo}/node_modules/.bin/tsc`, 0o755);
+const externalCode = "agent-hook.type-check-code.tsc-external-code";
+for (const [value, flag] of [
+  [undefined, ""],
+  ["false", ""],
+  ["banana", ""],
+  ["true", " --runExternalCode"],
+]) {
+  if (value) git(repo, "config", externalCode, value);
+  await check(`tsc-external-code ${value ?? "not set"}: the arguments of tsc`, () =>
+    assert.equal(
+      run(repo).reason,
+      `args: --noEmit${flag}\nargs: --noEmit -p apps/a/tsconfig.json${flag}\n${tscFailed}\n`,
+    ),
+  );
+}
+git(repo, "config", "--unset", externalCode);
+
 // --- pyrefly ---
 fresh(editedPy);
 await expect(

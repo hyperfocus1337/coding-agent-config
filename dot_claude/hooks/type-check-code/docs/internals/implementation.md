@@ -22,6 +22,10 @@ Formatters and lint-prose run after edits. Lint-code and the type checkers run a
 
 At a stop, the hook runs once and gives the model one correction opportunity. `SessionEnd` does not work for this. Its output goes to the terminal as the process stops, so the model never reads it, and the event carries no file path.
 
+## Why a key for content mappers
+
+`--runExternalCode` makes `tsc` run code that the `tsconfig.json` names. A clone brings that file, but not the git config, so the key shows that you trust the repository. The hook does not run the `check` script of `package.json` instead, because a clone brings that script too, and it can do more than check types.
+
 ## Why omp.ts in omp
 
 omp does not await `agent_end`. So the message of `pi.ts` was lost when omp settled first: in `omp -p` 18.12.2, also with a check of 217 ms. omp awaits `session_stop`, so `omp.ts` keeps the run, also in `omp -p`. Pi now uses `agent_before_settle` rather than the old `agent_end` adapter.

@@ -22,6 +22,16 @@ The hook runs `node_modules/.bin/tsc` from the nearest folder that holds one, fr
 
 The search skips a `tsc` that is not executable, and a `node_modules` folder with files that git tracks. A clone brings tracked files, so such a `tsc` is a program of the repository that you did not install, and the hook must not run it without a question. The hook does not check the `tsc` on `PATH`: when you start the agent with the `node_modules/.bin` of a repository on `PATH`, for example with `pnpm exec`, the hook can run the `tsc` in it.
 
+## Content mappers
+
+A `tsconfig.json` with `contentMappers`, for example to check `.astro` files, needs the `--runExternalCode` flag of TypeScript 7. Without it, `tsc` stops with `error TS18068`. The flag lets `tsc` run code that the project names, so the hook passes it only in a repository where you set this key in your own terminal:
+
+```sh
+git config agent-hook.type-check-code.tsc-external-code true
+```
+
+Set it only in a repository that you trust, and only when its `tsc` knows the flag. The key applies to all TypeScript projects of the repository. A value that is not a boolean keeps the flag off.
+
 ## Time limit
 
 At most 4 projects run at once, because each run loads a whole project. All programs of one check share the limit of 50 s, so a project that waits for its turn has less time, and after 50 s no project starts. Each project that does not finish gives its own [coverage notice](../usage/failures.md).

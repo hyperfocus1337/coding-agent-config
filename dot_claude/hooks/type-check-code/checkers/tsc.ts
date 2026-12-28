@@ -28,6 +28,12 @@ function tscFinder(root: string, io: Io): (folder: string) => Promise<boolean> {
 
 const BIN = "node_modules/.bin/tsc";
 
+/**
+ * The git config key that lets tsc run the content mappers of a tsconfig.json. In git config,
+ * because a clone does not bring that: the flag makes tsc run code that the project names.
+ */
+const EXTERNAL_CODE = "agent-hook.type-check-code.tsc-external-code";
+
 export const tsc: Checker = {
   key: "tsc",
   extensions: ["ts", "tsx", "mts", "cts"],
@@ -35,15 +41,18 @@ export const tsc: Checker = {
   // nothing. Only the projects of the changed files run: an old error in another one does not block.
   runs: async (root, files, io) => {
     const projects = await projectsOf(files, "tsconfig.json", root, io);
+    if (!projects.length) return [];
     const hasTsc = tscFinder(root, io);
+    const allowed = await io.run(["git", "config", "--type=bool", "--get", EXTERNAL_CODE], root);
+    const flags = allowed?.stdout.trim() === "true" ? ["--runExternalCode"] : [];
     return Promise.all(
       projects.map(async (project) => {
         const at = await nearest(project, hasTsc);
         const program = at === undefined ? "tsc" : join(root, at, BIN);
-        if (!project) return { argv: [program, "--noEmit"] };
+        if (!project) return { argv: [program, "--noEmit", ...flags] };
         // With -p from the root, the paths in the errors are relative to the root.
         const config = `${project}/tsconfig.json`;
-        return { argv: [program, "--noEmit", "-p", config], project: config };
+        return { argv: [program, "--noEmit", "-p", config, ...flags], project: config };
       }),
     );
   },
