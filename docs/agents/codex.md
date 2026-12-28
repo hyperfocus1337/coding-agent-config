@@ -67,7 +67,7 @@ Codex edits files through `apply_patch`. Its payload holds the patch text in `to
 
 ### Trust
 
-Codex runs a hook only after you trust it. Open the Codex TUI once on the host and once in the devcontainer, because each has its own `~/.codex`, and trust the hooks. The trust hash covers the entry in `hooks.json`, not the script: edit a script without new trust, but trust again after a change to a command, matcher, timeout, or `onFailure`. Until then, Codex runs neither the old nor the changed entry in a new session. The TUI asks at its start, `codex exec` does not (Codex 0.177.4).
+Codex runs a hook only after you trust it. Open the Codex TUI once on the host and once in the sandbox, because each has its own `~/.codex`, and trust the hooks. The trust hash covers the entry in `hooks.json`, not the script: edit a script without new trust, but trust again after a change to a command, matcher, timeout, or `onFailure`. Until then, Codex runs neither the old nor the changed entry in a new session. The TUI asks at its start, `codex exec` does not (Codex 0.177.4).
 
 ## Not loaded
 
@@ -80,9 +80,9 @@ Codex runs a hook only after you trust it. Open the Codex TUI once on the host a
 - `codex exec --dangerously-bypass-hook-trust -s danger-full-access '<prompt>' </dev/null` runs one turn with every enabled hook, trusted or not. Without `</dev/null`, `codex exec` waits for stdin until its timeout.
 - `hooks/list` on `codex app-server` returns each hook's `currentHash` and `trustStatus`.
 
-### Devcontainer sandbox
+### Codex's own sandbox
 
-In the devcontainer, Codex's default `workspace-write` sandbox cannot write files: `apply_patch` fails with `Failed to write file`. `-s danger-full-access` works.
+Codex can run its commands in a sandbox of its own, inside the sandbox of Docker Sandboxes. In the former devcontainer, its default `workspace-write` mode could not write files: `apply_patch` failed with `Failed to write file`, and `-s danger-full-access` worked. In the sandbox of Docker Sandboxes, `codex sandbox` of Codex 0.180.0 starts and can write in the workspace (checked on 2026-12-28). `apply_patch` was not checked there.
 
 ## Settings
 
@@ -98,7 +98,7 @@ Launch with `codex`, without `--search`. Live web search is a top-level setting 
 
 ### Merge implementation
 
-The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), run through `uv run --script`, so it needs `uv` on `PATH` on the host and in the devcontainer. tomlkit edits the file in place: comments, key and table order, and string quoting stay, and a value already equal to the repository value is not rewritten. A parser that serializes the whole file again, such as `yq`, can drop comments and move tables. The `private_` attribute keeps the file at mode 0600, as Codex writes it. If the script fails, `chezmoi apply` stops and does not change the file.
+The script is Python with [tomlkit](https://github.com/python-poetry/tomlkit), run through `uv run --script`, so it needs `uv` on `PATH` on the host and in the sandbox. tomlkit edits the file in place: comments, key and table order, and string quoting stay, and a value already equal to the repository value is not rewritten. A parser that serializes the whole file again, such as `yq`, can drop comments and move tables. The `private_` attribute keeps the file at mode 0600, as Codex writes it. If the script fails, `chezmoi apply` stops and does not change the file.
 
 ### Context7 API key
 

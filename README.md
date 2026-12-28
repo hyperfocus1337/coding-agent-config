@@ -40,9 +40,11 @@ The hooks show the method. Each hook is one `core.ts` that Claude Code, pi, omp,
 | Environment                               | How the configuration gets there                                                                                                                             |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | macOS host                                | `just chezmoi`                                                                                                                                               |
-| Sandbox of Docker Sandboxes               | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                                         |
+| Sandbox of Docker Sandboxes (`sbx`)       | `just chezmoi-sandbox`. The sandbox has its own home directory, because the OS differs from the host                                                         |
 | Claude Code on the web, Android, or in CI | The [`install-bootstrap` skill](templates/bootstrap/README.md#claude-code) adds a `SessionStart` hook that runs [`claude.sh`](templates/bootstrap/claude.sh) |
 | Codex Cloud in ChatGPT                    | The [environment install script](templates/bootstrap/README.md#codex-cloud-in-chatgpt) runs [`codex.sh`](templates/bootstrap/codex.sh) before publication    |
+
+In this repository, "the sandbox" is the `coding-agent-sandbox` sandbox of [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/), which the coding-agent-sandbox repository creates. It is not the sandbox that Codex starts for its own commands. Records with an older date, such as measurements and decisions, can name the devcontainer that the sandbox replaced.
 
 ## Get started
 

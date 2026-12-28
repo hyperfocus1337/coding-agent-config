@@ -7,7 +7,7 @@ brew install betterleaks # macOS
 go install github.com/betterleaks/betterleaks@latest # any platform with Go
 ```
 
-The devcontainer has no Homebrew and no Go toolchain. There, put a release binary on `$PATH`:
+The sandbox image already has betterleaks, from the `mise.toml` of coding-agent-sandbox. On another Linux machine without Go, put a release binary on `$PATH`:
 
 ```sh
 mkdir -p ~/.local/bin

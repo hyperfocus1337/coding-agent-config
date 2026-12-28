@@ -49,7 +49,7 @@ pull:
 # --- chezmoi ---
 
 # Apply this repo to $HOME with chezmoi. Repo root is the chezmoi source dir.
-# --safe=false: in the sandbox, as in the devcontainer, ~/.claude and ~/.pi are separate
+# --safe=false: in the sandbox, ~/.claude and ~/.pi are separate
 # mounts. chezmoi caches one temp dir per device ID, so an atomic rename from ~/.claude into
 # another mount fails with "invalid cross-device link".
 # Paths limit it to those targets: `just chezmoi ~/.claude/rules`.

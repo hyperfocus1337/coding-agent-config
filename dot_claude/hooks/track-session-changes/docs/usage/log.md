@@ -24,7 +24,7 @@ A line with 7 fields has no `before` and `after`. A blob ID is empty also when t
 
 ## Blobs
 
-The hook stores the blobs of each logged file in `~/.local/state/agent-changes/<agent>/<session id>/objects/`, a git object directory beside the log. In the devcontainer, the bind mount of the log tree puts these blobs on the host disk too. The hook reads the objects of the repo as an alternate, so it does not copy a blob that the repo holds.
+The hook stores the blobs of each logged file in `~/.local/state/agent-changes/<agent>/<session id>/objects/`, a git object directory beside the log. In the sandbox, the mount of the log tree puts these blobs on the host disk too. The hook reads the objects of the repo as an alternate, so it does not copy a blob that the repo holds.
 
 `git hash-object -w` writes each blob, so a blob gets the filters of the repo attributes, as with `git add`.
 

@@ -18,7 +18,7 @@ Only the first word of a command counts, also after a wrapper such as `sudo` or 
 - **pi and omp:** none. They load `pi.ts` in their own runtime.
 - **Codex:** Node 23.6 or later on `PATH`. This version runs `.ts` files without a flag.
 
-Codex runs a hook only after you trust its entry. After the change from `hook.sh` to `command.ts`, trust the hooks again in the Codex TUI, on the host and in the devcontainer. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
+Codex runs a hook only after you trust its entry. After the change from `hook.sh` to `command.ts`, trust the hooks again in the Codex TUI, on the host and in the sandbox. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
 
 ## What you see
 

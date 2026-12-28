@@ -27,7 +27,7 @@ Write the output to the scratchpad directory when only you read it. Write it nex
 
 ## Limits
 
-- It runs only on macOS with Apple Silicon. In the devcontainer or on Linux, tell the user to run it on the host.
+- It runs only on macOS with Apple Silicon. In the sandbox or on Linux, tell the user to run it on the host.
 - The first run downloads the model (about 3.7 GB) to `~/.cache/huggingface`. On an M1 Pro, a dense page takes about 12 seconds.
 - Each page is a separate model call, so a table or paragraph that continues on the next page loses context. A `<!-- page N -->` marker separates the pages.
 - MLX does not have the no-repeat filter of the official code. If stderr shows `HIT --max-tokens`, that page probably repeats text. Check the end of that page in the output, and tell the user.

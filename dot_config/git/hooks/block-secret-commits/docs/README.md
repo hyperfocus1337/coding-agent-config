@@ -7,7 +7,7 @@ The [hook README](../README.md) tells what the hook does and how to set it up. T
 | Page                                    | Content                                                                            |
 | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | [What it checks](usage/checks.md)       | Which files and names block, and the known gaps                                    |
-| [Install betterleaks](usage/install.md) | How to install the scanner on macOS and in the devcontainer                        |
+| [Install betterleaks](usage/install.md) | How to install the scanner on macOS and Linux                                      |
 | [Messages](usage/messages.md)           | What the block messages and the warning hold                                       |
 | [Overrides](usage/overrides.md)         | How to commit a file that the hook blocks                                          |
 | [Settings](usage/settings.md)           | How to turn the hook off, change the name rules, or use the config of a repository |

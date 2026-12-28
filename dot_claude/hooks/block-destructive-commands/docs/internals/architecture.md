@@ -17,7 +17,7 @@ This folder holds the pi and omp adapter, a shell wrapper for Claude Code and Co
 
 In pi, enter `!dcg allow-once <actual-code> --yes` in the conversation to approve one run, then let the agent retry the unchanged command in the original directory. The `!` command is a user shell action, not an agent tool call. A conversational approval or a confirmation dialog alone does not register a dcg exception. No extra terminal or custom approval UI is needed.
 
-omp loads the same `pi.ts`, not the extension that `dcg install --omp` writes. That generated file holds the absolute path of the binary, which is different on the host and in the devcontainer, and it changes with each dcg release. Two consequences:
+omp loads the same `pi.ts`, not the extension that `dcg install --omp` writes. That generated file holds the absolute path of the binary, which is different on the host and in the sandbox, and it changes with each dcg release. Two consequences:
 
 - `dcg doctor` reports the omp extension as missing.
 - A local PTY call in omp (`pty: true`) through a cmd or PowerShell shell is checked as POSIX. The generated extension maps that shell to its own dialect.

@@ -2,8 +2,8 @@
 #!/bin/bash
 #
 # Writes the rm guard again when it is missing, before chezmoi compares it with its state.
-# ~/.local/bin is not on a devcontainer volume, so a container recreate deletes the guard, but the
-# chezmoi state in the ~/.config volume still records the write. chezmoi then sees a changed target
+# ~/.local/bin is on the disk of the sandbox, so a new sandbox has no guard, but the chezmoi state
+# in the shared folder ~/.config/chezmoi still records the write. chezmoi then sees a changed target
 # and stops at an overwrite prompt, which fails without a TTY. A copy of the source matches the
 # target state, so chezmoi goes on without a prompt. The template is empty when the guard exists,
 # and outside Linux, where .chezmoiignore leaves the guard out. chezmoi does not run an empty

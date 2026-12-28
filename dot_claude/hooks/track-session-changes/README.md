@@ -39,7 +39,7 @@ Files changed in this session (* uncommitted):
 
 - **git:** each adapter runs `git`.
 - **Node 23.6 or later:** `command.ts` needs it, because this version runs `.ts` files without a flag.
-- **Codex trust:** Codex runs a hook only after you trust its entry. After a change of an entry, trust the hooks again in the Codex TUI, on the host and in the devcontainer. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
+- **Codex trust:** Codex runs a hook only after you trust its entry. After a change of an entry, trust the hooks again in the Codex TUI, on the host and in the sandbox. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
 
 ## What you see
 

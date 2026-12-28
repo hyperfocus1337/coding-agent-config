@@ -2,7 +2,7 @@
 #
 # Installs Claude Code, pi and Codex when they are missing, for a new machine. It does not update
 # them: `just update-agents` in coding-agent-sandbox does, and its pi and Codex steps need the pnpm
-# installs. The devcontainer image has all three. chezmoi runs this script again in a new month,
+# installs. The sandbox image has all three. chezmoi runs this script again in a new month,
 # so that a machine that had no curl or pnpm at the first apply gets them later:
 # {{ now | date "2006-01" }}
 set -euo pipefail

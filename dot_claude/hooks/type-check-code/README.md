@@ -17,7 +17,7 @@ A checker starts only when git reports a changed file with one of its extensions
 - **`go-vet`:** it needs `go` on `PATH`, 1.20 or later. The hook skips it when there is none. See [go vet](docs/checkers/go-vet.md).
 - **`git`:** the hook asks git which files changed.
 - **Node 23.6 or later:** `command.ts` needs it, because it runs `.ts` files without a flag. The Claude Code and Codex entries start with `command -v node || exit 0`, so a machine without Node is not blocked. pi and omp load `pi.ts` and `omp.ts` in their own runtime.
-- **Codex trust:** Codex runs a hook only after you trust its entry. After a hook entry changes, trust the hooks again in the Codex TUI, on the host and in the devcontainer. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
+- **Codex trust:** Codex runs a hook only after you trust its entry. After a hook entry changes, trust the hooks again in the Codex TUI, on the host and in the sandbox. See [`docs/agents/codex.md`](../../../docs/agents/codex.md#trust).
 
 ## What you see
 

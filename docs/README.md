@@ -34,11 +34,11 @@ The `scope/` folder answers "does this resource belong in every session, or in o
 
 Use the [cloud setup guide](../templates/bootstrap/README.md) to configure Claude Code or Codex Cloud in ChatGPT. The [environment guide](../templates/bootstrap/docs/environment.md) compares their tools, skills, hooks, and permissions.
 
-The `runtime/` folder covers running agent sessions on the host and inside devcontainers.
+The `runtime/` folder covers running agent sessions on the host and in the sandbox.
 
-| File                                       | Description                                                                |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| [`macos-sleep.md`](runtime/macos-sleep.md) | Keep local and devcontainer agent sessions running while the Mac is locked |
+| File                                       | Description                                                           |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| [`macos-sleep.md`](runtime/macos-sleep.md) | Keep local and sandbox agent sessions running while the Mac is locked |
 
 ## Other agents
 

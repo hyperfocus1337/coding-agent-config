@@ -9,7 +9,7 @@
 # {{ include "templates/bootstrap/tools/mise.toml" | sha256sum }}
 set -eu
 
-# The host pins are on the Mac only. The devcontainer shares this source and stays silent, and
+# The host pins are on the Mac only. The sandbox shares this source and stays silent, and
 # a cloud session (templates/bootstrap/claude.sh) only reads the pins.
 [ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
 [ "${CHEZMOI_OS:-}" = darwin ] || exit 0

@@ -97,7 +97,7 @@ To turn a hook off in one agent, remove its line from that agent's wiring.
 3. **Wire:** add the entries in the [wiring table](#wiring).
 4. **Docs:** write the hook README and its pages, see [Docs of a hook](#docs-of-a-hook), and add its row to `dot_claude/hooks/README.md`.
 5. **Check:** run `just chezmoi`, start one interactive Claude Code session so that the engine writes the mod types, then run `just hooks-check`. Make one live call in Claude Code, pi, omp, and Codex.
-6. **Commit and apply** in the devcontainer and on the host.
+6. **Commit and apply** in the sandbox and on the host.
 7. **Trust** each new or changed Codex entry in the Codex TUI, on both machines.
 
 To remove a file that chezmoi deployed before, add its home path to `.chezmoiremove`.

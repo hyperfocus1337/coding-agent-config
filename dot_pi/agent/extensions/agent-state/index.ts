@@ -4,7 +4,7 @@
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-// The launcher reads this directory in the container
+// The launcher reads this directory in the sandbox
 export const DIRECTORY = "/tmp/agent-state";
 
 export default function agentState(pi: ExtensionAPI) {

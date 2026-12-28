@@ -6,7 +6,7 @@ Typing more characters, such as `/git`, keeps Pi's normal matching and ordering.
 
 ## Storage
 
-History lives in `~/.pi/agent/data/slash-usage.jsonl`, or the equivalent path under `PI_CODING_AGENT_DIR`. Each record holds a command name and a timestamp. Arguments and prompt text are not stored. The file is runtime data, not part of the chezmoi source state. Host and devcontainer histories are separate.
+History lives in `~/.pi/agent/data/slash-usage.jsonl`, or the equivalent path under `PI_CODING_AGENT_DIR`. Each record holds a command name and a timestamp. Arguments and prompt text are not stored. The file is runtime data, not part of the chezmoi source state. Host and sandbox histories are separate.
 
 Each submitted leading slash command counts once, including a command that fails or is unknown. Unknown commands cannot appear in the menu unless they are later registered. Inline mentions do not count. There are no model calls or network requests.
 

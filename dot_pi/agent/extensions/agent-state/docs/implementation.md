@@ -1,6 +1,6 @@
 # Implementation
 
-The extension writes each value to a temporary file with mode `0600`, then renames it over the real file. A reader therefore gets either the old complete value or the new complete value. The launcher reads the files with `docker exec` every 5 seconds, so a state that lasts less than 5 seconds can go unseen.
+The extension writes each value to a temporary file with mode `0600`, then renames it over the real file. A reader therefore gets either the old complete value or the new complete value. The launcher reads the files with `sbx exec` every 5 seconds, so a state that lasts less than 5 seconds can go unseen.
 
 `agent_end` is not a final idle boundary in Pi 1.1. Retries, compaction, and queued work can continue after it. The extension uses `agent_settled` and checks `ctx.isIdle()` before it publishes idle.
 

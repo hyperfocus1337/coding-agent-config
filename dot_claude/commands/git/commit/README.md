@@ -118,7 +118,7 @@ The evidence comes from the session transcripts, one `<session-id>.jsonl` file p
 The method has these limits:
 
 - Transcripts store text JSON-escaped. A line with a quote or a backslash does not match `rg -F`, so the command searches with a line of 20 or more characters that has neither.
-- The host and the devcontainer each keep their transcripts in their own home directory. An audit on the host cannot see the sessions in the devcontainer, and the reverse. Their hunks show as `unknown`.
+- The host and the sandbox each keep their transcripts in their own home directory. An audit on the host cannot see the sessions in the sandbox, and the reverse. Their hunks show as `unknown`.
 - A hunk that a formatter or lint hook wrote is not in any `Edit` entry. The command ties it to the session that edited the file last.
 
 ## Checks

@@ -41,4 +41,4 @@ The texts come from Codex CLI 0.175.0, except `HEAD` in the `--base` text, which
 3. If the command fails, show the error from `<dir>/stderr.txt`. Do not run the review again.
 4. Otherwise show the review as Codex wrote it, without findings of your own. Name the model: the argument, or the `model:` line in `<dir>/stderr.txt`.
 
-Do not force a read-only sandbox: Codex cannot start it in the devcontainer, and the reviewer then cannot run any command.
+Do not force a read-only sandbox: where Codex cannot start it, such as in some containers, the reviewer cannot run any command.

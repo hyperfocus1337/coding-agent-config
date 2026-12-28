@@ -19,7 +19,7 @@ Probes with a scratch settings file and a disposable session showed these payloa
 
 The mod gets the same data as the command hook. On 2026-10-19 (spike 3, Claude Code 2.1.303), the `result` of an Edit and a Write held the same fields and values as `tool_response`, and `$.session.cwd()` before `next` gave the same folder as the `cwd` of `PreToolUse`, also after a `cd`. In a live test, a Bash call of a subagent went to the log of the main session.
 
-Codex needs trust in the TUI for each new `hooks.json` entry, on the host and in the devcontainer. The probes used `codex exec --dangerously-bypass-hook-trust`.
+Codex needs trust in the TUI for each new `hooks.json` entry, on the host and in the sandbox. The probes used `codex exec --dangerously-bypass-hook-trust`.
 
 Codex starts a second session for its memories, with its own session ID and `cwd` `~/.codex/memories`. Its `SessionStart` only runs the prune.
 
@@ -31,12 +31,12 @@ Codex sends `PostToolUse` also after a command that exits non-zero, with `tool_r
 
 ## Log place
 
-All agents log to one tree, `~/.local/state/agent-changes/`, and not next to each agent log. In a container, a bind mount puts the same tree on the host disk, so the `agent-changed-files` package reads all logs with one `rg` and no `docker exec`. The snapshot state does not go on the bind mount: the hook rewrites it at each call, so it stays on the local disk of the host or the container.
+All agents log to one tree, `~/.local/state/agent-changes/`, and not next to each agent log. The sandbox mounts this folder of the host, so the `agent-changed-files` package reads all logs with one `rg` and no `sbx exec`. The snapshot state does not go on the mount: the hook rewrites it at each call, so it stays on the local disk of the host or the sandbox.
 
 | Shared directory                                 | Next to each agent log                       |
 | ------------------------------------------------ | -------------------------------------------- |
 | One path rule in the hook and the package        | One rule per agent, and Codex breaks it      |
-| One `rg` over one tree, host and container       | One glob per agent                           |
+| One `rg` over one tree, host and sandbox         | One glob per agent                           |
 | The overlap filter reads all agents in one place | It must collect four layouts                 |
 | A change of an agent log layout has no effect    | The hook breaks with no error                |
 | Needs its own prune                              | Goes away with the old sessions of the agent |
@@ -219,7 +219,7 @@ Any write in the window counts as the format, also an editor save. The start of 
 
 ### Blob place
 
-The session `objects/` is beside the log, `~/.local/state/agent-changes/<agent>/<session id>/objects/`, and not in the state directory. In the devcontainer, the log tree is a bind mount, so the package on the host reads the blobs of a container session with no `docker exec`. The other option kept the objects in the state directory, and the package read each blob through the container shell.
+The session `objects/` is beside the log, `~/.local/state/agent-changes/<agent>/<session id>/objects/`, and not in the state directory. In the sandbox, the log tree is a mount, so the package on the host reads the blobs of a sandbox session with no `sbx exec`. The other option kept the objects in the state directory, and the package read each blob through a shell in the sandbox.
 
 The git index and the pending calls stay in the state directory, because the hook rewrites them at each call.
 

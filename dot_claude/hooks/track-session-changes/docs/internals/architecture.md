@@ -18,7 +18,7 @@ One core, [`core.ts`](../../core.ts), serves four agents through these adapters:
 
 ## How it works
 
-A tool that names its files, such as Edit or pi `edit`, gives the path in its input, so the hook needs no snapshot. For Bash and the other tools that name no file, the hook compares the work tree before and after the call. In the devcontainer, the mod adds 17 to 28 ms at the start of a Bash call, 10 to 13 ms at its end, and 5 to 6 ms after an Edit or a Write, see [docs/internals/research.md](research.md).
+A tool that names its files, such as Edit or pi `edit`, gives the path in its input, so the hook needs no snapshot. For Bash and the other tools that name no file, the hook compares the work tree before and after the call. In the former devcontainer, the mod added 17 to 28 ms at the start of a Bash call, 10 to 13 ms at its end, and 5 to 6 ms after an Edit or a Write, see [docs/internals/research.md](research.md).
 
 ## Snapshots
 

@@ -18,8 +18,8 @@
  *
  * Objects: ~/.local/state/agent-changes/<agent>/<session id>/objects/, a git
  * object directory with the blobs of the snapshots and of each before and
- * after. It is beside the log, so a bind mount gives the host the blobs of a
- * container session too. It reads the repo objects as an alternate, so the
+ * after. It is beside the log, in a folder that the host and the sandbox share,
+ * so the host has the blobs of a sandbox session too. It reads the repo objects as an alternate, so the
  * hook never writes to a repo.
  *
  * State: ~/.cache/track-session-changes/<agent>/<session id>/, with one git

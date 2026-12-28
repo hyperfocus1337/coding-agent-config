@@ -6,7 +6,7 @@ Pi 1.5.2 has no built-in whole-prompt movement action. This extension wraps the 
 
 ## Terminal setup
 
-The existing host dotfiles at `/workspaces/projects/chezmoi/dot_config/ghostty/config` already map `Cmd+Up/Down` to `Ctrl+Alt+Shift+Up/Down` for Emacs. This extension also accepts those sequences, so keep those bindings unchanged.
+The existing host dotfiles at `~/.local/share/chezmoi/dot_config/ghostty/config` already map `Cmd+Up/Down` to `Ctrl+Alt+Shift+Up/Down` for Emacs. This extension also accepts those sequences, so keep those bindings unchanged.
 
 For a terminal without those existing mappings, if the keys scroll the terminal or do nothing, add these lines to `~/.config/ghostty/config` on the macOS host:
 
@@ -36,4 +36,4 @@ After `just chezmoi`, run `/reload` in Pi:
 3. Press `Cmd+Down` and type another character. It must appear after the last line.
 4. Repeat with a prompt longer than the visible editor area.
 
-This manual check verifies the key forwarding of the host terminal, which the container tests cannot check.
+This manual check verifies the key forwarding of the host terminal, which the tests in the sandbox cannot check.

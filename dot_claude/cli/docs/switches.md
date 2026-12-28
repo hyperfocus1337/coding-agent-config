@@ -25,4 +25,4 @@ The shell functions of [`modes.md`](modes.md) combine the switches below. Each r
 
 Do not use `--bare` for this mode. It reads only `ANTHROPIC_API_KEY` or an `apiKeyHelper`, so an OAuth login fails.
 
-In the devcontainer, `claude-vanilla` does not get `bypassPermissions`, because that value comes from `settings.json`. Claude asks for permission before each action.
+In the sandbox, `claude-vanilla` does not get `bypassPermissions`, because that value comes from `settings.json`. Claude asks for permission before each action.

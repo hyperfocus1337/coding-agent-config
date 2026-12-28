@@ -2,11 +2,11 @@
 
 This repository does not install dcg. mise installs it from the `github:Dicklesworthstone/destructive_command_guard` pin in three places, and each one links the binary to `~/.local/bin/dcg`, the path that every hook runs:
 
-| Environment  | Pin                                                                                         | Link made by                                                |
-| ------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Host         | `dot_config/mise/config.toml` in the chezmoi dotfiles repository                            | `postinstall` of the pin                                    |
-| Devcontainer | `mise.toml` in the coding-agent-sandbox repository, installed by `Dockerfile.tooling`       | `postinstall` of the pin                                    |
-| Cloud        | [`templates/bootstrap/tools/mise.toml`](../../../../../templates/bootstrap/tools/mise.toml) | [`claude.sh`](../../../../../templates/bootstrap/claude.sh) |
+| Environment | Pin                                                                                         | Link made by                                                |
+| ----------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Host        | `dot_config/mise/config.toml` in the chezmoi dotfiles repository                            | `postinstall` of the pin                                    |
+| Sandbox     | `mise.toml` in the coding-agent-sandbox repository, installed by `Dockerfile.tooling`       | `postinstall` of the pin                                    |
+| Cloud       | [`templates/bootstrap/tools/mise.toml`](../../../../../templates/bootstrap/tools/mise.toml) | [`claude.sh`](../../../../../templates/bootstrap/claude.sh) |
 
 The hooks run the link by its full path, not through `PATH`, so the guard also runs when the agent starts without `~/.local/bin` on `PATH`. They do not run the mise shim: in a project with an untrusted mise config, the shim exits 1 before dcg starts. `postinstall` runs only when mise installs dcg. When the link is missing, run `mise install -f github:Dicklesworthstone/destructive_command_guard`. The upstream `install.sh` is not used, because it edits each agent's config file in `$HOME`, and the next `just chezmoi` overwrites those edits.
 
@@ -18,7 +18,7 @@ To upgrade, change the version in the three pins. The monthly `mise-bump` script
 
 Codex does not run a new or changed hook entry until you trust it. It does not run the old entry in its place, so **from the apply until the new trust, new Codex sessions have no dcg check**. The Codex TUI asks at its start. `codex exec` does not ask and prints no warning. A session that already runs keeps the entry that it loaded until Codex reloads its configuration, for example after a trust in that session.
 
-The trust covers the entry in `~/.codex/hooks.json`, which includes `onFailure`, and not `guard.sh`. After an apply that adds or changes the entry, do these steps on the host and in the devcontainer, because each has its own `~/.codex`:
+The trust covers the entry in `~/.codex/hooks.json`, which includes `onFailure`, and not `guard.sh`. After an apply that adds or changes the entry, do these steps on the host and in the sandbox, because each has its own `~/.codex`:
 
 1. Start a new `codex` session in a terminal. It shows "Hooks need review" with the number of new or changed hooks.
 2. Select "Review hooks", then `PreToolUse`. The guard is the entry with `block-destructive-commands/guard.sh` and the mark "modified", or "new" after the first apply.

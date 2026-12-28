@@ -26,7 +26,7 @@ let branch: unknown[] = [message("user", "the login fails"), message("assistant"
 let sessionId = "a";
 const ctx = {
   mode: "tui",
-  cwd: "/workspaces/example",
+  cwd: "/repositories/example",
   ui: { setTitle: (value: string) => titles.push(value) },
   model: {},
   isIdle: () => true,
