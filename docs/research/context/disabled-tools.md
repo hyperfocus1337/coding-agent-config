@@ -113,7 +113,7 @@ Five of these skills need tools that a terminal session here does not have: `doc
 ## Turn a feature back on
 
 1. For one session, run `claude-full`. To change the default, remove the tool from `permissions.deny` or the `disable*` key from `dot_claude/settings-minimal.json`, or remove `syncClaudeAiSkills` from `dot_claude/modify_private_settings.json.tmpl`.
-2. Run `just chezmoi` to apply the change (see [`.claude/rules/apply.md`](../../../.claude/rules/apply.md) for the host and the devcontainer).
+2. Run `just chezmoi` to apply the change (see [`.claude/rules/apply.md`](../../../.claude/rules/apply.md) for the host and the sandbox).
 3. Restart Claude Code.
 
 ## Environment variables
