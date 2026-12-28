@@ -1,7 +1,7 @@
 {
   "install-mcp": {
-    "version": "0.1.10",
-    "hash": "fa53e4ba8eb7113e217c85fa706678266db3df6be0119c8afc5f7182c0691302"
+    "version": "0.1.11",
+    "hash": "fba272c716e13ec1bbc74e09a811e17701d034f1796333766d246210cc4271a8"
   },
   "meeting-summarizer": {
     "version": "0.1.5",
@@ -12,20 +12,20 @@
     "hash": "29c1246bbde91e549daa5872809e8192838d6f9bac50b24b986e09a10ca96e31"
   },
   "install-agent-resources": {
-    "version": "0.1.5",
-    "hash": "0e8d1dfb741fb1e599f4c360f7da570f1c4aed6c95b278022e4d94a546289cea"
+    "version": "0.1.6",
+    "hash": "9e3bf4d2a064b87e4de24074e4715f32e98d31198d1a1228e16de39a52609060"
   },
   "install-bootstrap": {
     "version": "0.1.11",
     "hash": "0e42f53ad2e35eec6bba33fc7d3deb21a3e42be6f1a6ebbfc97c73114b9b7bd0"
   },
   "install-plugins": {
-    "version": "0.1.15",
-    "hash": "eefa78db9d96f1f455b2dc7816c572b5da8b9ee3142a417cb1456ab204276f9e"
+    "version": "0.1.16",
+    "hash": "ecdb82110a492e00bdbc1ddcf213a5edfc6378ef05c73c8946ef6536fe8f884e"
   },
   "install-skills": {
-    "version": "0.1.15",
-    "hash": "d32edf8a292048d5c8753b1c0330e5845880f94b0ff72752223a9bc72b97dfd2"
+    "version": "0.1.16",
+    "hash": "78bd680580ea6de59ea49a98d85c5f7173ce107ed874285420e1d8ea224bfcc9"
   },
   "technical-writing": {
     "version": "0.1.3",
@@ -48,8 +48,8 @@
     "hash": "a94d11b024ed4c9aa317b5ffacffb2806b2ee0fb7ac29aabf03ece200e5a6464"
   },
   "unlimited-ocr": {
-    "version": "0.1.1",
-    "hash": "12a64edff1fd8e608e13c50ef3f0fe84480361f41304df8f01bc9ff91e29e122"
+    "version": "0.1.2",
+    "hash": "eb6e25542c822877d1ed26f0d7ef5d1f6f9da060c972c1aa99f6d186392d84b8"
   },
   "atdd": {
     "version": "0.1.0",
