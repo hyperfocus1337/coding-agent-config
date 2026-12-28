@@ -52,6 +52,15 @@ mkdir -p "$work/other"
 check "one refused operand keeps the others" 1 "$work/other" kept sh "$GUARD" -rf "$work/other" "$work/repo"
 mkdir -p "$work/home"
 check "the home directory" 1 "$work/home" kept env HOME="$work/home" sh "$GUARD" -rf "$work/home"
+# A copy of the guard with /Users in the work directory, so that a fault deletes no real repository.
+sed "s|/Users|$work/Users|g" "$GUARD" >"$work/users-guard"
+group="$work/Users/example/Repositories/acme"
+mkdir -p "$group/project/src" "$work/Users/example/other"
+for dir in "$group" "${group%/*}" "$work/Users/example" "$work/Users"; do
+  check "the protected directory ${dir#"$work"}" 1 "$group/project/src" kept sh "$work/users-guard" -rf "$dir"
+done
+check "a directory below a group" 0 "$group/project" gone sh "$work/users-guard" -rf "$group/project"
+check "another directory in a home" 0 "$work/Users/example/other" gone sh "$work/users-guard" -rf "$work/Users/example/other"
 check "RM_GUARD=off" 0 "$work/other" gone env RM_GUARD=off sh "$GUARD" -rf "$work/other"
 
 # The fault this guard exists for: a failed mktemp leaves the repository as the work folder,

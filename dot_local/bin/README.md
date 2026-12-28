@@ -10,7 +10,8 @@ The guard exists because of one incident. On 2026-12-10 an agent ran a test scri
 
 The guard refuses a recursive delete when an operand is one of these, and deletes nothing:
 
-- `/`, the home directory, `/tmp`, `/var/tmp`, `$TMPDIR`, `/workspaces`, or a directory directly below `/workspaces`
+- `/`, the home directory, `/tmp`, `/var/tmp`, or `$TMPDIR`
+- `/Users`, a home directory in it, its `Repositories` directory, or a directory directly below `Repositories`: the sandbox has the repositories at the same path as the host
 - a mount point
 - the root of a git repository outside the temporary directories
 

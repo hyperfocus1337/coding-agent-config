@@ -44,10 +44,13 @@ for arg in "$@"; do
   if [ ! -d "$arg" ] || [ -L "$arg" ]; then continue; fi
   dir=$(CDPATH='' cd -- "$arg" 2>/dev/null && pwd -P) || continue
   case $dir in
-    /workspaces/*/*) ;;
-    / | "$home" | /tmp | /var/tmp | "$tmp" | /workspaces | /workspaces/*)
+    /Users/*/Repositories/*/*) ;;
+    / | "$home" | /tmp | /var/tmp | "$tmp" | \
+      /Users | /Users/*/Repositories | /Users/*/Repositories/*)
       refuse "$dir" "a protected directory"
       ;;
+    /Users/*/*) ;;
+    /Users/*) refuse "$dir" "a protected directory" ;;
   esac
   if mountpoint -q -- "$dir" 2>/dev/null; then refuse "$dir" "a mount point"; fi
   # Tests make and delete git repositories in the temporary directory.
