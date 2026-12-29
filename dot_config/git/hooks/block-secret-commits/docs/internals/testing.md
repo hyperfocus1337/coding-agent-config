@@ -8,13 +8,13 @@ node test/check.ts
 
 `just hooks-check` runs it with the checks of the other hooks.
 
-Run the check after each change to the hook, and after each edit to `conf/betterleaks.toml`. A config error stops betterleaks, and the scan then fails open with no sign. A passing check is the only proof that the name rules still load.
+Run the check after each change to the hook, and after each edit to `conf/betterleaks.toml`. A config error stops betterleaks, and the scan then fails open with a warning. A passing check is the only proof that the name rules still load.
 
 ## What it needs
 
 - **Node 23.6 or later**, which runs `.ts` files without a flag.
 - **git** with config-based hooks, to build the throwaway repos and run the commits.
-- **betterleaks** on `PATH`, for most cases. Without it, the check runs only the cases in [Cases that run without betterleaks](#cases-that-run-without-betterleaks) and prints one `skip` line for the others.
+- **betterleaks 2** on `PATH`, for most cases. Without it, the check runs only the cases in [Cases that run without betterleaks](#cases-that-run-without-betterleaks) and prints one `skip` line for the others.
 
 ## How it runs
 
@@ -54,18 +54,20 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 
 - One repo stages a file for each of the 39 secret names. The commit must block, and each name must appear in the message, so a rule that stops to match cannot pass on the exit code alone. Add a name to the `names` list when you change the `path` pattern in `conf/betterleaks.toml`.
 - A second repo stages the same 39 names with binary content. The commit must block, and the message must list each name. `.env.example` and `id_rsa.pub` with binary content must allow.
-- An anchored path rule in a repo config must block a binary, and an anchored path allowlist must clear its name. A `secret-filename` fingerprint must clear the name of a binary, but not a secret in it.
+- An anchored path rule in a repo config must block a binary, and an anchored `prefilter` must clear its name. A value fingerprint must clear a secret in a binary, but not its name.
 - A `.jks` file must block when the global attributes file has `*.jks binary`.
 - A path of about 960 bytes must allow for a clean binary, and block for a secret or a secret name. Such a path does not fit below a temporary folder on macOS.
 - The templates (`.env.example` and the others), ordinary files, `id_rsa.pub`, `server.crt`, and `notes.gpg` must allow.
-- A repo with its own `.betterleaks.toml` or `.gitleaks.toml` keeps it, so the shipped name rule does not apply. betterleaks 1.10 loads neither file by itself, so this checks that the hook passes it.
+- A repo with its own `.betterleaks.toml` or `.gitleaks.toml` keeps it, so the shipped name rule does not apply. betterleaks loads neither file by itself, so this checks that the hook passes it.
 
 ## Content scan
 
 - A staged secret must block.
 - Clean content, an empty commit, and an unstaged secret must allow.
 - The message must name the rule, file, and line, and give the fingerprint. It must keep the secret value out, offer `.betterleaksignore`, and mark `.agent-allow-secrets` as the last resort, with the command that adds it to the exclude file of the repo.
-- The fingerprint of a name finding must be `prod.env:secret-filename:0`, and that line in `.betterleaksignore` must clear the finding.
+- The fingerprint of the message must clear the value as a line in `.betterleaksignore`. A `file:rule:line` entry of betterleaks 1 must clear nothing.
+- A name finding must show `(file name)`.
+- Git config that changes the patch (`diff.noprefix`, `color.ui`, `diff.external`) must not hide a secret.
 - The inspect command of the message must show a name finding, and the message must tell that a `betterleaks:allow` comment does not clear one.
 - In a repo folder whose name holds `$v1`, `$(touch pwned)`, and a single quote, the inspect command and the exclude command of the message must work, and the name must not run as a command.
 
@@ -73,7 +75,8 @@ The fixtures hold a NUL byte. git then reports the blob as binary, which is the 
 
 A shim replaces one betterleaks command in each of these cases, and the other commands run the real program.
 
-- A content scan that reaches the cap must allow and give the warning. The shim catches `SIGTERM` and exits 1, as betterleaks 1.10.1 does.
+- A content scan that reaches the cap must allow and give the warning. The shim catches `SIGTERM` and exits 1.
+- A content scan that exits 126, as betterleaks 1 does for the new flags, or a `git diff` that fails, must allow and give a warning.
 - A `betterleaks config path` that hangs must be stopped at the cap, and the shipped name rule must still block.
 - `SIGINT`, `SIGTERM`, and `SIGHUP` during the binary scan must each remove the temporary folder with the blob copies.
 

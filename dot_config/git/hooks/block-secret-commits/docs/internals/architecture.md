@@ -16,20 +16,20 @@ The parts of the hook and the order in which they run. [`implementation.md`](imp
 2. It reads the allowlist from `.agent-allow-secrets` and `AGENT_ALLOW_SECRETS`, see [Overrides](../usage/overrides.md).
 3. It asks `betterleaks config path` which config betterleaks would use. When the answer is `default`, or when no answer comes within 4 s, it passes the `.betterleaks.toml` or `.gitleaks.toml` of the repo root, else `conf/betterleaks.toml`, see [Per-repo configs](../usage/settings.md#per-repo-configs).
 4. It runs the binary scan. When a binary blocks, the hook stops here.
-5. It runs `betterleaks git --staged`, which scans the index against `HEAD`.
+5. It pipes `git diff --cached` into `betterleaks stdin --git-diff`, which scans the lines that the index adds to `HEAD`. betterleaks 2 has no `--staged`.
 6. It removes the findings in allowlisted files and blocks on each finding that is left. To block, it writes the block message to stderr and exits 1, and git stops the commit.
 
 A commit costs one Node start and the scans. A shell command that does not commit costs nothing. The [historical measurements](research.md#cost) predate the staged-blob export and are not timings of the current hook.
 
 ### The binary scan
 
-git selects the newly added files that it cannot show as text. These are the files that `betterleaks git` skips. The hook scans them with `betterleaks dir`, which reads binary files.
+git selects the newly added files that it cannot show as text. These are the files that the content scan skips. The hook scans them with `betterleaks fs`, which reads binary files.
 
 The hook exports each staged blob to a temporary file with a neutral name. It does not read the working-tree file, which can differ from the staged blob or be absent.
 
-The neutral name hides the real one, so `betterleaks git --staged` first checks the names. It reads a temporary git repository that stages each path with a line of text, see [The name of a binary](implementation.md#the-name-of-a-binary).
+The neutral name hides the real one, so a first scan checks the names. It reads the staged patch of a temporary git repository that stages each path with a line of text, see [The name of a binary](implementation.md#the-name-of-a-binary).
 
-The default betterleaks config exempts image, font, and office extensions from every rule, so a key in `logo.png` would scan clean under its own name. A binary above 100 MiB blocks unless allowlisted, to limit temporary disk use. See [The extension allowlist](implementation.md#the-extension-allowlist).
+The default betterleaks config exempts image and font extensions from every rule, so a key in `logo.png` would scan clean under its own name. A binary above 100 MiB blocks unless allowlisted, to limit temporary disk use. See [The extension allowlist](implementation.md#the-extension-allowlist).
 
 ## Files
 

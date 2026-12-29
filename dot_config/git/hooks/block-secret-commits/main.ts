@@ -12,12 +12,26 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
-/** Each scanner run gets a cap; betterleaks' own --timeout exits 0 on timeout. */
+/** Each scanner run gets a cap: betterleaks has no timeout for a scan. */
 const CAP_MS = 4000;
 /** Do not export larger blobs to the temporary folder; block them instead. */
 const COPY_MAX = 100 * 1024 * 1024;
 /** Separate findings (9) from scanner errors (1). Never report secret values. */
-const FLAGS = ["--no-banner", "--redact", "--log-level", "error", "--exit-code", "9", "-f", "json"];
+const FLAGS = ["--silent", "--redact", "--log-level", "error", "--exit-code", "9", "--output", "-"];
+/**
+ * The staged patch for `betterleaks stdin --git-diff`, which reads no index itself. The flags
+ * undo each git config that changes the patch format or runs a helper program.
+ */
+const DIFF = [
+  "diff",
+  "--cached",
+  "--no-ext-diff",
+  "--no-textconv",
+  "--no-color",
+  "--submodule=short",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+];
 
 interface Ran {
   exitCode: number;
@@ -29,7 +43,8 @@ interface RunOptions {
   timeoutMs?: number;
   /** A file descriptor that receives stdout without buffering blob bytes. */
   output?: number;
-  input?: string;
+  /** Text, or the command whose stdout is the input. A failure of that command fails the run. */
+  input?: string | string[];
   env?: NodeJS.ProcessEnv;
 }
 
@@ -43,13 +58,34 @@ function run(argv: string[], options: RunOptions = {}): Promise<Ran | undefined>
       timeout: options.timeoutMs,
     });
     child.stdin?.on("error", () => {}); // The exit code tells of a child that stops early.
-    child.stdin?.end(options.input);
+    let source: Promise<number | null> = Promise.resolve(0);
+    if (Array.isArray(options.input)) {
+      const [from = "", ...rest] = options.input;
+      const feed = spawn(from, rest, {
+        cwd: root,
+        env: options.env,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+      feed.stdout.pipe(child.stdin!);
+      // A child that stops early leaves the pipe full, and git would then never close it.
+      child.on("close", () => {
+        if (!feed.stdout.readableEnded) feed.kill();
+        feed.stdout.destroy();
+      });
+      source = new Promise((ended) => {
+        feed.on("error", () => ended(1));
+        feed.on("close", ended);
+      });
+    } else child.stdin?.end(options.input);
     let stdout = "";
     child.stdout?.setEncoding("utf8"); // A read can end inside a character.
     child.stdout?.on("data", (chunk) => (stdout += chunk));
     child.on("error", () => done(undefined));
-    // betterleaks 1.10 catches SIGTERM and exits 1, so the exit gives no signal.
-    child.on("close", (code) => done({ exitCode: code ?? -1, stdout, timedOut: child.killed }));
+    // A program can catch SIGTERM and exit 1, so the exit gives no signal.
+    child.on("close", async (code) => {
+      const fed = (await source) === 0;
+      done({ exitCode: fed ? (code ?? -1) : -1, stdout, timedOut: child.killed });
+    });
   });
 }
 
@@ -65,31 +101,28 @@ async function prepare() {
     ...(process.env.AGENT_ALLOW_SECRETS ?? "").split(/[\s:]+/).filter(Boolean),
   ];
   const picked = await run(["betterleaks", "config", "path"], { timeoutMs: CAP_MS });
-  // betterleaks 1.10 reads a repo config only with --unsafe-auto-load-config, and the binary scan
-  // has a temporary folder as its target, so the hook passes the repo config itself.
-  const own = (
-    await Promise.all(
-      [".betterleaks.toml", ".gitleaks.toml"].map((name) =>
-        stat(`${root}/${name}`).then(
-          (found) => (found.isFile() ? `${root}/${name}` : undefined),
-          () => undefined,
-        ),
-      ),
-    )
-  ).find(Boolean);
+  // betterleaks loads no config or ignore file of the repo by itself, so the hook passes them.
+  const inRoot = (name: string) =>
+    stat(`${root}/${name}`).then(
+      (found) => (found.isFile() ? `${root}/${name}` : undefined),
+      () => undefined,
+    );
+  const own = (await inRoot(".betterleaks.toml")) ?? (await inRoot(".gitleaks.toml"));
+  const ignore = await inRoot(".betterleaksignore");
   // No answer within the cap counts as "default", so the name rules still apply.
   const config =
     picked?.timedOut || picked?.stdout.trim() === "default"
       ? ["--config", own ?? fileURLToPath(new URL("./conf/betterleaks.toml", import.meta.url))]
       : [];
-  return { list, betterleaks: picked !== undefined, config };
+  const flags = [...config, ...(ignore ? ["--ignore-file", ignore] : []), ...FLAGS];
+  return { list, betterleaks: picked !== undefined, config, flags };
 }
 
 type Setup = Awaited<ReturnType<typeof prepare>>;
 
 /**
  * New binaries whose name marks them as a secret, or all of them when the scan fails.
- * betterleaks skips a binary in git mode, so a temporary repository stages each path
+ * betterleaks skips a binary in a patch, so a temporary repository stages each path
  * with a line of text. The rules then see the path relative to the repo root, as in
  * the content scan, and no path has to fit below the temporary folder.
  */
@@ -105,20 +138,20 @@ async function scanNames(setup: Setup, repo: string, paths: string[]): Promise<s
   };
   await mkdir(repo);
   // A global attribute such as "*.p12 binary" would hide the text from the diff.
-  // betterleaks 1.10 does not read .git/info/attributes.
   await writeFile(`${repo}/.gitattributes`, "* diff\n");
   await git(["init", "-q", "--template="]);
   // The text is not empty, because betterleaks skips an empty file.
   const text = await git(["hash-object", "-w", "--stdin"], "name only\n");
   const entries = paths.map((path) => `100644 ${text}\t${path}\0`).join("");
   await git(["update-index", "-z", "--index-info"], entries);
-  const ran = await run(
-    ["betterleaks", "git", repo, "--staged", "-i", root, ...setup.config, ...FLAGS, "-r", "-"],
-    { env, timeoutMs: CAP_MS },
-  );
+  const ran = await run(["betterleaks", "stdin", "--git-diff", ...setup.flags], {
+    env,
+    input: ["git", "-C", repo, ...DIFF],
+    timeoutMs: CAP_MS,
+  });
   if (ran?.exitCode === 0) return [];
   if (ran?.exitCode !== 9) return paths;
-  return (JSON.parse(ran.stdout) as Finding[]).map(({ File }) => File ?? "(unknown file)");
+  return findingsOf(ran).map(({ location }) => location?.path ?? "(unknown file)");
 }
 
 /** New binary blobs that hold secrets or that cannot be cleared. */
@@ -167,11 +200,8 @@ async function scanBinary(setup: Setup): Promise<string[]> {
       if (exported?.exitCode === 0) scan.push({ path, copy });
       else offenders.push(path);
     }
-    // Not `-r /dev/null`: betterleaks replaces its report file, and as root also that device.
     const dir = (target: string) =>
-      run(["betterleaks", "dir", target, ...setup.config, ...FLAGS, "-r", "-"], {
-        timeoutMs: CAP_MS,
-      });
+      run(["betterleaks", "fs", target, ...setup.flags], { timeoutMs: CAP_MS });
     // One scan for a clean set; only a dirty set pays for per-file scans.
     if (scan.length && (await dir(blobs))?.exitCode !== 0)
       for (const { path, copy } of scan)
@@ -201,52 +231,55 @@ function binaryMessage(offenders: string[]): string {
     `    and keep it out of git: ${excludeCommand()}, or`,
     "  * set AGENT_ALLOW_SECRETS to the path(s), colon-separated (one-off)",
     "",
-    "Inspect with: betterleaks dir <path> --redact --verbose (reads the worktree, not the index)",
+    "Inspect with: betterleaks fs <path> --redact (reads the worktree, not the index)",
   ].join("\n");
 }
 
+/** A finding of a rule on the file name has no line and no fingerprint. */
 interface Finding {
-  File?: string;
-  RuleID?: string;
-  StartLine?: number;
-  Fingerprint?: string;
+  rule_id?: string;
+  location?: { path?: string; start_line?: number };
+  match?: { fingerprint?: string };
 }
 
-/** The content scan fails open, but a capped scan gives a warning. */
+const findingsOf = (ran: Ran) => (JSON.parse(ran.stdout) as { findings: Finding[] }).findings;
+
+/** The content scan fails open, but a scan without a result gives a warning. */
 async function scanContent(setup: Setup): Promise<string | undefined> {
   if (!setup.betterleaks) return undefined;
-  const ran = await run(["betterleaks", "git", "--staged", ...setup.config, ...FLAGS, "-r", "-"], {
+  // betterleaks finds no secret file name without the config of the hook.
+  const [flag, file] = setup.config;
+  const inspect = `git ${DIFF.join(" ")} | betterleaks stdin --git-diff --redact${file ? ` ${flag} ${quote(file)}` : ""}`;
+  const ran = await run(["betterleaks", "stdin", "--git-diff", ...setup.flags], {
+    input: ["git", ...DIFF],
     timeoutMs: CAP_MS,
   });
-  if (ran?.timedOut)
+  if (ran?.exitCode !== 0 && ran?.exitCode !== 9)
     process.stderr.write(
-      `Warning: betterleaks hit the ${CAP_MS / 1000}s scan cap, so this commit was NOT scanned for secret values. Run 'betterleaks git --staged --redact' by hand before you trust it.\n`,
+      `Warning: betterleaks ${ran?.timedOut ? `hit the ${CAP_MS / 1000}s scan cap` : "failed"}, so this commit was NOT scanned for secret values. The hook needs betterleaks 2, and a repo config in its format. Before you trust the commit, run: ${inspect}\n`,
     );
-  const findings = ran?.exitCode === 9 ? (JSON.parse(ran.stdout) as Finding[]) : [];
-  const lines = findings
-    .filter((finding) => finding.File && !allowed(setup.list, finding.File))
-    .map((f) => {
-      // betterleaks 1.10 leaves the fingerprint of a name finding empty, but accepts this form.
-      const fingerprint = f.Fingerprint || `${f.File}:${f.RuleID}:${f.StartLine}`;
-      return `  - ${f.RuleID} in ${f.File}:${f.StartLine} (fingerprint: ${fingerprint})`;
-    });
+  const findings = ran?.exitCode === 9 ? findingsOf(ran) : [];
+  const lines = findings.flatMap(({ rule_id, location, match }) => {
+    const path = location?.path;
+    if (path === undefined || allowed(setup.list, path)) return [];
+    return match?.fingerprint
+      ? `  - ${rule_id} in ${path}:${location?.start_line} (fingerprint: ${match.fingerprint})`
+      : `  - ${rule_id} in ${path} (file name)`;
+  });
   if (!lines.length) return undefined;
-  // betterleaks finds no secret file name without the config of the hook.
-  const [flag, path] = setup.config;
-  const config = path ? ` ${flag} ${quote(path)}` : "";
   return [
     "Blocked: betterleaks flagged the staged content:",
     ...lines,
     "",
-    "A 'secret-filename' rule means the file name alone marks it as a secret.",
-    "Any other rule means a secret value was found on that line.",
+    "'(file name)' means the file name alone marks it as a secret.",
+    "Any other finding means a secret value was found on that line.",
     "",
-    `Inspect with: betterleaks git --staged --redact --verbose${config}`,
+    `Inspect with: ${inspect}`,
     "Fix one of:",
     "  * remove the secret, or add the file to .gitignore (recommended), or",
     "  * mark a false positive with a 'betterleaks:allow' comment on the line",
-    "    (no effect on a finding at line 0, which is about the file name), or",
-    `  * add the fingerprint above to ${root}/.betterleaksignore, or`,
+    "    (no effect on a file name finding), or",
+    `  * add the fingerprint above to ${root}/.betterleaksignore (it clears this value in each file), or`,
     `  * last resort, and not portable to anyone without this hook: list the file in ${root}/.agent-allow-secrets,`,
     `    and keep it out of git: ${excludeCommand()}`,
   ].join("\n");

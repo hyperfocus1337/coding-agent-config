@@ -12,6 +12,7 @@
 
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -138,7 +139,7 @@ const allows = (repo: string, args?: string[], env?: Record<string, string>) => 
 };
 
 // A NUL byte makes git report a blob as binary, which is the same test
-// betterleaks uses to skip it in git mode. The token is a random string
+// betterleaks uses to skip it in a patch. The token is a random string
 // shaped like a GitHub PAT. It matches no live account.
 const TOKEN = "ghp_9f3Kd82jSlqQm4Zx7VbNc1Rt6Yu0Ii5Oo3Pp"; // betterleaks:allow
 const secret = `token = "${TOKEN}"\n`;
@@ -367,7 +368,7 @@ if (haveBetterleaks) {
   await check("the message tells that a comment does not clear a name finding", () => {
     const ran = commit(mkrepo("name-comment", { ".envrc": "example # betterleaks:allow\n" }));
     assert.notEqual(ran.status, 0);
-    assert.match(ran.stderr, /no effect on a finding at line 0/);
+    assert.match(ran.stderr, /no effect on a file name finding/);
   });
 
   // A real keystore is binary, so only the binary scan sees its name.
@@ -395,17 +396,17 @@ if (haveBetterleaks) {
   await check("anchored path allowlist of a repo config clears a binary name", () =>
     allows(
       mkrepo("anchored-allowlist", {
-        ".betterleaks.toml": `[extend]\npath = "${here}conf/betterleaks.toml"\n[[allowlists]]\npaths = ["^store[.]jks$"]\n`,
+        ".betterleaks.toml": `prefilter = 'attributes["path"] == "store.jks"'\n[extend]\npath = "${here}conf/betterleaks.toml"\n`,
         "store.jks": plainBin,
       }),
     ),
   );
   await check(
-    "name fingerprint in .betterleaksignore clears a binary name, not its content",
+    "value fingerprint in .betterleaksignore clears the content of a binary, not its name",
     () => {
-      const ignore = "store.jks:secret-filename:0\n";
-      allows(mkrepo("ignore-name", { ".betterleaksignore": ignore, "store.jks": plainBin }));
-      blocks(mkrepo("ignore-content", { ".betterleaksignore": ignore, "store.jks": secretBin }));
+      const ignore = `${createHash("sha256").update(TOKEN).digest("hex")}\n`;
+      allows(mkrepo("ignore-content", { ".betterleaksignore": ignore, "a.dat": secretBin }));
+      blocks(mkrepo("ignore-name", { ".betterleaksignore": ignore, "store.jks": secretBin }));
     },
   );
   // A global "*.jks binary" would hide the text that stands for the name from the diff.
@@ -460,7 +461,7 @@ if (haveBetterleaks) {
     ),
   );
   // A repo with its own config keeps it, so the name rule stops applying.
-  // betterleaks 1.10 loads neither file by itself; the hook passes it with --config.
+  // betterleaks loads neither file by itself; the hook passes it with --config.
   for (const name of [".betterleaks.toml", ".gitleaks.toml"]) {
     await check(`repo ${name} wins over the shipped config`, () =>
       allows(
@@ -491,18 +492,41 @@ if (haveBetterleaks) {
     assert.match(message.stderr, /github-pat in app\.py:1/),
   );
   await check("msg    gives the .betterleaksignore entry", () =>
-    assert.match(message.stderr, /fingerprint: app\.py:github-pat:1/),
+    assert.match(message.stderr, /fingerprint: [0-9a-f]{64}\)/),
   );
   await check("msg    keeps the secret value out", () =>
     assert.doesNotMatch(message.stderr, new RegExp(TOKEN)),
   );
-  // betterleaks 1.10 gives no fingerprint for a name finding, but it accepts one.
-  await check("msg    gives a .betterleaksignore entry that clears a name finding", () => {
-    const repo = mkrepo("name-fingerprint", { "prod.env": "placeholder\n" });
+  await check("the .betterleaksignore entry of the message clears the value", () => {
+    const repo = mkrepo("fingerprint", { "app.py": secret });
     const entry = /fingerprint: ([^)]+)\)/.exec(commit(repo).stderr)?.[1];
-    assert.equal(entry, "prod.env:secret-filename:0");
     write(repo, { ".betterleaksignore": `${entry}\n` });
     allows(repo);
+  });
+  // betterleaks 1 used this form. betterleaks 2 skips the line.
+  await check("a location fingerprint of betterleaks 1 clears nothing", () =>
+    blocks(
+      mkrepo("old-fingerprint", {
+        "app.py": secret,
+        ".betterleaksignore": "app.py:github-pat:1\n",
+      }),
+    ),
+  );
+  await check("msg    marks a name finding, which has no fingerprint", () =>
+    assert.match(
+      commit(mkrepo("name-finding", { "prod.env": "placeholder\n" })).stderr,
+      /secret-filename in prod\.env \(file name\)/,
+    ),
+  );
+  // These settings change the patch that the scan reads.
+  await check("git config that changes the diff does not hide a secret", () => {
+    const repo = mkrepo("diff-config", { "app.py": secret });
+    git(repo, "config", "diff.noprefix", "true");
+    git(repo, "config", "color.ui", "always");
+    git(repo, "config", "diff.external", "true");
+    const ran = commit(repo);
+    assert.notEqual(ran.status, 0);
+    assert.match(ran.stderr, /github-pat in app\.py:1/);
   });
   // An agent runs these commands as they are, so a folder name must not reach the shell as code.
   await check("msg    gives commands that take the repo path literally", () => {
@@ -565,17 +589,34 @@ if (haveBetterleaks) {
       betterleaks: `#!/bin/sh\n[ "$1" = ${subcommand} ] || exec "${real}" "$@"\n${script}\n`,
     })}:/usr/bin:/bin`;
 
-  // betterleaks 1.10 catches SIGTERM and exits 1, so no signal reaches the hook.
+  // This program catches SIGTERM and exits 1, so no signal reaches the hook.
   await check("warns when the content scan reaches the cap", () => {
     const ran = commit(mkrepo("cap", { "app.py": secret }), undefined, {
       PATH: shim(
-        "slow-git",
-        "git",
+        "slow-stdin",
+        "stdin",
         "trap 'kill $!; exit 1' TERM\nsleep 30 >/dev/null 2>&1 &\nwait $!",
       ),
     });
     assert.equal(ran.status, 0, ran.stderr);
     assert.match(ran.stderr, /Warning: betterleaks hit the 4s scan cap/);
+  });
+  // betterleaks 1 has no --git-diff and fails so.
+  await check("warns when the content scan fails", () => {
+    const ran = commit(mkrepo("scan-error", { "app.py": secret }), undefined, {
+      PATH: shim("failing-stdin", "stdin", "exit 126"),
+    });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.match(ran.stderr, /Warning: betterleaks failed, so this commit was NOT scanned/);
+  });
+  await check("warns when git gives no patch for the content scan", () => {
+    const noPatch = bin("no-patch", {
+      git: `#!/bin/sh\ncase "$*" in *--no-ext-diff*) exit 1;; esac\nexec "${gitPath}" "$@"\n`,
+    });
+    const ran = commit(mkrepo("no-patch-repo", { "app.py": secret }), undefined, {
+      GIT_EXEC_PATH: noPatch,
+    });
+    assert.match(ran.stderr, /NOT scanned/);
   });
   await check("a hanging config query is capped, and the shipped rules still apply", () => {
     const start = Date.now();
@@ -594,7 +635,7 @@ if (haveBetterleaks) {
         env: {
           ...gitEnv,
           TMPDIR: folder,
-          PATH: shim(`slow-dir-${signal}`, "dir", `: >"${marker}"\nexec sleep 30`),
+          PATH: shim(`slow-fs-${signal}`, "fs", `: >"${marker}"\nexec sleep 30`),
         },
         detached: true, // Its own process group, as a commit in a terminal has.
         stdio: "ignore",
