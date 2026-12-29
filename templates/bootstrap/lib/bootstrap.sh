@@ -63,6 +63,9 @@ git_runs_config_hooks() {
 configure_git() {
   local git ca=/etc/ssl/certs/ca-certificates.crt
   git=$(mise -C "$TOOLS_DIR" which git 2>/dev/null) || return 0
+  # mise puts a wrapper script here, which gives each hook and alias the perl and openssl of conda.
+  # A postinstall in mise.toml could do this too, but mise then refuses the file without a trust.
+  [[ "$git" != */.mise-bins/git ]] || ln -sf ../bin/git "$git"
   "$git" config --system --replace-all include.path /etc/gitconfig '^/etc/gitconfig$'
   [[ ! -f "$ca" ]] || "$git" config --system http.sslCAInfo "$ca"
 }
