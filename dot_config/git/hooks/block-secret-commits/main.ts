@@ -167,8 +167,9 @@ async function scanBinary(setup: Setup): Promise<string[]> {
       if (exported?.exitCode === 0) scan.push({ path, copy });
       else offenders.push(path);
     }
+    // Not `-r /dev/null`: betterleaks replaces its report file, and as root also that device.
     const dir = (target: string) =>
-      run(["betterleaks", "dir", target, ...setup.config, ...FLAGS, "-r", "/dev/null"], {
+      run(["betterleaks", "dir", target, ...setup.config, ...FLAGS, "-r", "-"], {
         timeoutMs: CAP_MS,
       });
     // One scan for a clean set; only a dirty set pays for per-file scans.
