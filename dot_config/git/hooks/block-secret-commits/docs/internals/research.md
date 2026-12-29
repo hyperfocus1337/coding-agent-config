@@ -4,6 +4,8 @@ Measurements, comparisons and rejected alternatives behind the hook. The bash ho
 
 Every measurement was taken on the installed hook with betterleaks 1.7.4. These are historical results, taken before the binary scan exported index blobs. Current code blocks binaries above 100 MiB and reads no binary content from the worktree. A number here is a record of one run on one machine, not a guarantee. Re-measure before you rely on a figure in a new decision.
 
+On 2026-12-29 the hook moved to betterleaks 2, which renamed `dir` to `fs`, removed `git --staged` and `--timeout`, and changed the ignore file: the sections below describe version 1.
+
 ## What `.betterleaksignore` accepts
 
 `.betterleaksignore` is keyed by fingerprint alone. Measured against a staged file carrying a `github-pat` on line 1 and a `stripe-access-token` on line 2:
@@ -158,7 +160,7 @@ Supports [Scan cap](implementation.md#scan-cap).
 
 `betterleaks dir` would catch binary files directly and remove the need for a separate binary scan. Two measured reasons rule it out as the only scan. It does not respect `.gitignore`, which breaks the primary escape hatch. And it walks everything including `.git`, taking 1.4 s on this 118-file repo against 65 ms for a 316-file repo with a smaller object store.
 
-Supports [Why not a `dir` scan](implementation.md#why-not-a-dir-scan).
+Supports [Why not a scan of the whole folder](implementation.md#why-not-a-scan-of-the-whole-folder).
 
 ## Cost
 

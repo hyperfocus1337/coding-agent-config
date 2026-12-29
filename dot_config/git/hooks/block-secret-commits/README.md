@@ -17,16 +17,16 @@ Both checks see only what the commit would add, so a secret in an untracked file
 
 - **git** with config-based hooks: `hook.<name>.command` and `hook.<name>.event`. An older git ignores the `hook.*` entries and shows no error.
 - **Node 23.6 or later** on the `PATH` of git, which runs `.ts` files without a flag. Without it, each commit blocks, see [Failure behavior](docs/usage/failures.md).
-- **betterleaks** on `$PATH`. Without it, the betterleaks scan does nothing and the binary scan blocks each newly added binary. See [Install betterleaks](docs/usage/install.md).
+- **betterleaks 2** on `$PATH`. With version 1, the betterleaks scan gives a warning and does nothing, and the binary scan blocks. Without it, the betterleaks scan does nothing and the binary scan blocks each newly added binary. See [Install betterleaks](docs/usage/install.md).
 
 ## What you see
 
-When the hook blocks, the commit does not occur. The output of `git commit` names the file and lists the fixes, and it never shows the secret value. A passing commit gives no output, except a warning when the content scan reaches its 4 s cap. See [Messages](docs/usage/messages.md) and [Failure behavior](docs/usage/failures.md).
+When the hook blocks, the commit does not occur. The output of `git commit` names the file and lists the fixes, and it never shows the secret value. A passing commit gives no output, except a warning when the content scan fails or reaches its 4 s cap. See [Messages](docs/usage/messages.md) and [Failure behavior](docs/usage/failures.md).
 
 ## When it blocks a file that you want to commit
 
 1. **A real secret:** remove it, or add the file to `.gitignore`.
-2. **A false finding in a text file:** put a `betterleaks:allow` comment on the line, or add the fingerprint to `.betterleaksignore`. Only the fingerprint clears a `secret-filename` finding.
+2. **A false finding in a text file:** put a `betterleaks:allow` comment on the line, or add the fingerprint to `.betterleaksignore`. For a finding on the file name, use `.agent-allow-secrets`.
 3. **A binary file:** add its path to `.agent-allow-secrets` in the repository root.
 
 [Overrides](docs/usage/overrides.md) gives the format of each one. To turn the hook off for one repository, run `git config hook.block-secret-commits.enabled false` in it, see [Settings](docs/usage/settings.md).
