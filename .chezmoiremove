@@ -2,3 +2,4 @@
 # removes each one from the home folder at the next apply. Add each file that
 # the repo stops deploying (docs/hooks/decisions.md).
 .claude/commands/git/branches/scripts/survey-branches.sh
+.config/context7/env
