@@ -34,10 +34,9 @@ The Claude Code proxy gave the following results.
 | ------------------------------------- | ------------------------------------------------------------ | ------------------------------------ | ---------- |
 | The npm registry                      | Allowed                                                      | The mise binary, the `npm:` tools    | 2026-10-24 |
 | PyPI                                  | Allowed                                                      | `apm-cli`, the `pypi:` tools         | 2026-07-15 |
-| `conda.anaconda.org`                  | Allowed by default                                           | moreutils                            | 2026-12-11 |
+| `conda.anaconda.org`                  | Allowed by default                                           | moreutils, git                       | 2026-12-29 |
 | GitHub `releases/download/` URLs      | Allowed                                                      | The tool binaries in `mise.lock`     | 2026-10-24 |
 | `raw.githubusercontent.com`           | Allowed. A copy can be up to 5 minutes old, and no redirects | The fetch of `claude.sh` by the hook | 2026-11-28 |
-| `ppa.launchpadcontent.net`            | Allowed                                                      | git                                  | 2026-12-29 |
 | `api.github.com` and release lookups  | 403, except for the repositories attached to the session     | Not used                             | 2026-10-24 |
 | `mise-versions.jdx.dev`               | Not on the allowlist                                         | Not used                             | 2026-10-24 |
 | `mise.jdx.dev`                        | Not allowed                                                  | Not used                             | 2026-10-24 |

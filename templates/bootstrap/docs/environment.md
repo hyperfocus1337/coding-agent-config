@@ -24,7 +24,7 @@ The [tool manifest](../tools/mise.toml) pins the versions. The scripts link exec
 | Lint code and prose                    | ShellCheck, oxlint, rumdl, tflint, typos, yamllint, ansible-lint, Vale                |
 | Check types                            | pyrefly, pyright, tsc                                                                 |
 | Search and process data                | fd, ast-grep, yq, Miller (`mlr`), HTTPie (`http`), csvkit, moreutils (`sponge`, `ts`) |
-| Apply configuration and check commands | chezmoi, dcg                                                                          |
+| Apply configuration and check commands | chezmoi, dcg, git                                                                     |
 
 ## Skills and configuration
 

@@ -10,7 +10,7 @@ The hook checks the message of each `git commit`, and of each `git merge` that m
 
 ## Requirements
 
-- **git** with config-based hooks: `hook.<name>.command` and `hook.<name>.event`. An older git ignores the `hook.*` entries and shows no error. Ubuntu 24.04 has such an old git, so the [cloud bootstrap](../../../../templates/bootstrap/docs/implementation.md#a-git-that-runs-the-hooks) installs a newer one.
+- **git** with config-based hooks: `hook.<name>.command` and `hook.<name>.event`. An older git ignores the `hook.*` entries and shows no error. Ubuntu 24.04 has such an old git, so the [cloud bootstrap](../../../../templates/bootstrap/docs/implementation.md#a-git-that-runs-the-hooks) pins a newer one.
 - **Node 23.6 or later** on the `PATH` of git, which runs a `.ts` file. Without it, each commit blocks, see [Failure behavior](docs/usage/failures.md).
 
 ## What the model sees
