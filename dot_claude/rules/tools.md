@@ -2,7 +2,7 @@
 
 **Scope:**
 
-Which tool to use for search, code edits, documentation, and package work.
+Which tool to use for search, code edits, documentation, and package work, and how to store a token.
 
 **Search rules:**
 
@@ -30,3 +30,7 @@ Which tool to use for search, code edits, documentation, and package work.
   - CSV: `mlr`, `csvkit`
   - HTTP requests: `http`
   - Pipelines: `sponge`, `ts`
+
+**Token rules:**
+
+- When you add a token or other credential to `.env`, put a comment on the line above it with the service and the name that the credential has there, so that the user can find it to change or revoke it: `# Cloudflare API token: example-photos`.
