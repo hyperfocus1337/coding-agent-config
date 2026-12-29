@@ -58,11 +58,13 @@ Object.assign(base, {
   GIT_COMMITTER_NAME: "test",
   GIT_COMMITTER_EMAIL: "test@example.com",
   GIT_CONFIG_GLOBAL: "/dev/null",
-  GIT_CONFIG_COUNT: "2",
+  GIT_CONFIG_COUNT: "3",
   GIT_CONFIG_KEY_0: "hook.block-commit-attribution.event",
   GIT_CONFIG_VALUE_0: "commit-msg",
   GIT_CONFIG_KEY_1: "hook.block-commit-attribution.command",
   GIT_CONFIG_VALUE_1: command,
+  GIT_CONFIG_KEY_2: "hook.block-commit-attribution.event",
+  GIT_CONFIG_VALUE_2: "pre-push",
 });
 const work = `${tmp}/work`;
 fs.mkdirSync(work);
@@ -166,6 +168,53 @@ check("allows a mention of the trailer inside a line", () =>
   allows([...empty, "-m", "docs: explain why the hook blocks Co-Authored-By: trailers"]),
 );
 check("allows the trailer outside an agent session", () => allows([...empty, "-m", trailer], {}));
+
+// The push. Outside an agent session, commit-msg does not run, as for cherry-pick.
+const user = {};
+const commit = (message: string, env: Record<string, string> = user) =>
+  allows([...empty, "-m", message], env);
+git(["init", "-q", "--bare", `${tmp}/remote`]);
+git(["remote", "add", "origin", `${tmp}/remote`]);
+check("allows a push by the user of a commit of an agent", () =>
+  allows(["push", "-q", "origin", "HEAD:refs/heads/main"], user),
+);
+check("allows a push of a commit on top of one that the remote has", () => {
+  commit("fix: y");
+  allows(["push", "-q", "origin", "HEAD:refs/heads/main"]);
+});
+check("allows a push of a human co-author", () => {
+  commit("fix: y\n\nCo-authored-by: Alice <alice@example.com>");
+  allows(["push", "-q", "origin", "HEAD:refs/heads/main"]);
+});
+for (const [what, message, env] of [
+  ["author", "fix: agent author", agentAuthor],
+  ["committer", "fix: agent committer", agentCommitter],
+  ["co-author", trailer, user],
+] as const)
+  check(`blocks a push with an agent as ${what}, also below the tip`, () => {
+    git(["checkout", "-q", "-B", "topic", "origin/main"]);
+    commit(message, env);
+    const subject = message.split("\n")[0]!;
+    commit("docs: on top");
+    const { stderr } = blocks(["push", "-q", "origin", "topic"]);
+    assert.match(stderr, new RegExp(`- [0-9a-f]+ ${subject}\\n`));
+    assert.doesNotMatch(stderr, /on top/);
+    blocks(["push", "-q", `${tmp}/remote`, "topic"]);
+  });
+check("blocks a push of a cherry-pick that keeps an agent author", () => {
+  git(["checkout", "-q", "-B", "source", "origin/main"]);
+  commit("fix: picked", agentAuthor);
+  git(["checkout", "-q", "-B", "topic", "origin/main"]);
+  allows(["cherry-pick", "--allow-empty", "source"]);
+  blocks(["push", "-q", "origin", "topic"]);
+});
+check("allows a push that deletes a branch, and one of a tag", () => {
+  git(["checkout", "-q", "-B", "topic", "origin/main"]);
+  allows(["push", "-q", "origin", "topic"]);
+  allows(["push", "-q", "origin", ":topic"]);
+  allows(["tag", "-a", "v1", "-m", "v1"]);
+  allows(["push", "-q", "origin", "v1"]);
+});
 
 // Fails closed: with no node on PATH, each agent commit blocks.
 const bin = `${tmp}/bin`;
