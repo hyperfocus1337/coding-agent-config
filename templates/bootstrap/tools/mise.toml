@@ -19,7 +19,7 @@ node = "26.15.1"
 
 # format-code
 "aqua:astral-sh/ruff" = "0.17.8"
-"aqua:mvdan/sh" = "3.14.1"
+"aqua:mvdan/sh" = "3.15.0"
 "aqua:hashicorp/terraform" = "1.17.3"
 "npm:oxfmt" = "0.84.0"
 
@@ -57,4 +57,4 @@ node = "26.15.1"
 # just runs the recipes of a repository, such as `just chezmoi` from .claude/rules/apply.md.
 # ast-grep is the CLI of the ast-grep plugin that the Claude Code settings enable
 "aqua:casey/just" = "1.60.0"
-"aqua:ast-grep/ast-grep" = "0.51.3"
+"aqua:ast-grep/ast-grep" = "0.51.4"
