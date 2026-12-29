@@ -28,7 +28,7 @@ case "$1" in
   lock) echo new >mise.lock; exit "${LOCK_EXIT:-0}" ;;
 esac
 EOF
-chmod +x "$tmp/bin/"*
+chmod +x "$tmp/bin/chezmoi" "$tmp/bin/mise"
 export HOME="$tmp/home" PATH="$tmp/bin:$PATH"
 
 cat >"$HOME/.config/mise/config.toml" <<'EOF'
