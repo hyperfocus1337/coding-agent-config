@@ -120,6 +120,47 @@ for (const [name, value] of [
     blocks([...empty, "-m", trailer], { [name]: value }),
   );
 
+const agentAuthor = { GIT_AUTHOR_NAME: "Claude", GIT_AUTHOR_EMAIL: "noreply@anthropic.com" };
+const agentCommitter = {
+  GIT_COMMITTER_NAME: "Claude",
+  GIT_COMMITTER_EMAIL: "noreply@anthropic.com",
+};
+check("blocks an agent author, with the block message", () =>
+  assert.match(
+    blocks([...empty, "-m", "fix: x"], { ...claude, ...agentAuthor }).stderr,
+    /the author of this commit is Claude <noreply@anthropic\.com>/,
+  ),
+);
+check("blocks an agent committer", () =>
+  assert.match(
+    blocks([...empty, "-m", "fix: x"], { ...claude, ...agentCommitter }).stderr,
+    /the committer of this commit is Claude/,
+  ),
+);
+check("blocks an agent in --author", () =>
+  blocks([...empty, "-m", "fix: x", "--author", "Codex <noreply@openai.com>"]),
+);
+// The command that the Stop hook of Claude Code cloud sessions asks for.
+check("blocks --amend --reset-author to an agent", () =>
+  blocks(["commit", "-q", "--amend", "--no-edit", "--allow-empty", "--reset-author"], {
+    ...claude,
+    ...agentAuthor,
+    ...agentCommitter,
+  }),
+);
+check("allows an agent author outside an agent session", () =>
+  allows([...empty, "-m", "fix: x"], agentAuthor),
+);
+check("blocks an --amend that keeps an agent author", () =>
+  blocks(["commit", "-q", "--amend", "--no-edit", "--allow-empty"]),
+);
+check("allows an --amend that resets an agent author", () =>
+  allows(["commit", "-q", "--amend", "--no-edit", "--allow-empty", "--reset-author"]),
+);
+check("allows a person with the name Claude", () =>
+  allows([...empty, "-m", "fix: x"], { ...claude, GIT_AUTHOR_NAME: "Claude" }),
+);
+
 check("allows a plain message", () => allows([...empty, "-m", "fix: x"]));
 check("allows a mention of the trailer inside a line", () =>
   allows([...empty, "-m", "docs: explain why the hook blocks Co-Authored-By: trailers"]),

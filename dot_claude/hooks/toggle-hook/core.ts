@@ -71,7 +71,10 @@ export function choices(query: string, flag?: string): string[] {
  */
 const GUARDS = new Map([
   ["enforce-cli-tools", "Use .agent-allow-cli-tools in the repo."],
-  ["block-commit-attribution", "Remove the trailer from the commit message."],
+  [
+    "block-commit-attribution",
+    "Remove the trailer from the commit message, or commit with the identity of the user.",
+  ],
   ["block-secret-commits", "Use .agent-allow-secrets in the repo."],
 ]);
 

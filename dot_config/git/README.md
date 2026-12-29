@@ -6,6 +6,8 @@
 | ---------------------------------------------------------------------- | --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
 | [`format-staged-files`](hooks/format-staged-files/README.md)           | `pre-commit`, `post-commit` | Agent sessions     | Formats the staged files. Never blocks a commit.                                                              |
 | [`block-secret-commits`](hooks/block-secret-commits/README.md)         | `pre-commit`                | Every `git commit` | Blocks a commit that adds a secret. Does not run for `git merge`, `cherry-pick`, `revert`, `rebase`, or `am`. |
-| [`block-commit-attribution`](hooks/block-commit-attribution/README.md) | `commit-msg`                | Agent sessions     | Blocks a commit message with a `Co-Authored-By:` trailer.                                                     |
+| [`block-commit-attribution`](hooks/block-commit-attribution/README.md) | `commit-msg`                | Agent sessions     | Blocks a commit message with a `Co-Authored-By:` trailer, and an agent as author or committer.                |
+
+These hooks need a git with config-based hooks. An older git, such as 2.43, ignores them and shows no error.
 
 The two blocking hooks fail closed: without node 23.6 or later on the `PATH` of git, each commit is blocked.
