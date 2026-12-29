@@ -222,11 +222,11 @@ hooks-perf-view file="summary" agent="":
 # Check bootstrap scripts, settings, and failure handling without Docker or network access.
 [group('cloud')]
 bootstrap-check:
-    shellcheck templates/bootstrap/*.sh templates/bootstrap/{lib,test}/*.sh scripts/cloud/*.sh scripts/cloud/test/*.sh
+    shellcheck templates/bootstrap/*.sh templates/bootstrap/{lib,test}/*.sh scripts/cloud/*.sh
     shfmt -d -i 2 -ci templates/bootstrap scripts/cloud
     bash templates/bootstrap/test/tools.sh
     bash templates/bootstrap/test/launchers.sh
-    bash scripts/cloud/test/bump.sh
+    python3 scripts/cloud/test/test-pins.py
     bash dot_claude/skills/install-bootstrap/test/test.sh
     bash dot_codex/hooks/test/modify-hooks-json.sh
 
@@ -243,7 +243,7 @@ cloud-tools-check *PLATFORMS:
 # Set the templates/bootstrap/tools/mise.toml pins for chezmoi and each tool the host mise config pins to the host versions, then lock in the newest lockfile format.
 [group('cloud')]
 cloud-tools-bump:
-    "{{ SCRIPTS }}/cloud/bump.sh"
+    "{{ SCRIPTS }}/cloud/pins.py" cloud
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Lint & format

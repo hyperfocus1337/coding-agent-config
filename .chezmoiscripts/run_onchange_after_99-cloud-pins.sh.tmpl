@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Sets the tool pins in templates/bootstrap/tools/mise.toml to the host versions when they differ, with
-# scripts/cloud/bump.sh, which also locks them. You commit the change and open a pull request, which
+# scripts/cloud/pins.py, which also locks them. You commit the change and open a pull request, which
 # tests the pins: cloud sessions read them from main. With changes of your own in
 # templates/bootstrap, it only prints the pins that differ.
 # chezmoi runs it again when the host pins or the cloud pins change:
@@ -13,14 +13,14 @@ set -eu
 # a cloud session (templates/bootstrap/claude.sh) only reads the pins.
 [ "${CLAUDE_CODE_REMOTE:-}" != true ] || exit 0
 [ "${CHEZMOI_OS:-}" = darwin ] || exit 0
-if ! command -v yq >/dev/null; then
-  echo "cloud-pins: no yq, skipped" >&2
+if ! command -v uv >/dev/null; then
+  echo "cloud-pins: no uv, skipped" >&2
   exit 0
 fi
 src="$CHEZMOI_SOURCE_DIR"
-bump="$src/scripts/cloud/bump.sh"
+pins_py="$src/scripts/cloud/pins.py"
 # A failure only warns, so that it does not stop the scripts after this one.
-if ! pins="$("$bump" --check)"; then
+if ! pins="$("$pins_py" cloud --check)"; then
   echo "cloud-pins: the check failed, see the errors above" >&2
   exit 0
 fi
@@ -32,7 +32,7 @@ if [ -n "$(git -C "$src" status --porcelain -- templates/bootstrap)" ]; then
   exit 0
 fi
 echo "cloud-pins: updating the cloud pins"
-if "$bump"; then
+if "$pins_py" cloud; then
   echo "cloud-pins: done. Commit templates/bootstrap to a branch and open a pull request, which tests the pins"
 else
   # A bump that stops halfway leaves new pins without a lock, and the next run would see pins
