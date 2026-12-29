@@ -18,9 +18,9 @@ The hook also blocks a human co-author in an agent session. In an agent's commit
 
 ## At the push
 
-Git starts the hook on each `git push`, with the refs on stdin. In an agent session, the hook lists the commits that the push adds and that no remote-tracking branch has. It blocks when one of them has an address at `anthropic.com` or `openai.com` as author, committer, or `Co-Authored-By:` trailer. The message names each of these commits. A human co-author passes here, because you can have made that commit by hand.
+Git starts the hook on each `git push`, with the refs on stdin. In an agent session, the hook lists the commits that the push adds and that neither a remote-tracking branch nor the pushed branch on the remote has. It blocks when one of them has an address at `anthropic.com` or `openai.com` as author, committer, or `Co-Authored-By:` trailer. The message names each of these commits. A human co-author passes here, because you can have made that commit by hand.
 
-A commit that a remote already has passes, so an old commit of an agent in the history does not block a push. These routes do not run the hook:
+A commit that a remote already has passes, so an old commit of an agent in the history does not block a push. The hook knows the state of the remote only from the objects in the clone: after a push by someone else, run `git fetch` first. These routes do not run the hook:
 
 - A commit through the GitHub API or the GitHub website, such as a squash merge. GitHub adds a `Co-authored-by:` line for each author in the branch, so keep agents out of the commits of the branch.
 - `git push --no-verify`, which the [`local.git_hooks`](../../../../../dcg/README.md#custom-packs) pack of dcg blocks where dcg is on.

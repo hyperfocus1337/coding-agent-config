@@ -208,6 +208,23 @@ check("blocks a push of a cherry-pick that keeps an agent author", () => {
   allows(["cherry-pick", "--allow-empty", "source"]);
   blocks(["push", "-q", "origin", "topic"]);
 });
+check("allows a push on top of an agent commit that only the remote branch has", () => {
+  git(["checkout", "-q", "-B", "topic", "origin/main"]);
+  commit("fix: old", agentAuthor);
+  allows(["push", "-q", "origin", "topic"], user);
+  git(["update-ref", "-d", "refs/remotes/origin/topic"]);
+  commit("docs: on top");
+  allows(["push", "-q", "origin", "topic"]);
+  // The remote object is not in this clone: the hook still checks the push.
+  const other = `${tmp}/other`;
+  git(["clone", "-q", `${tmp}/remote`, other]);
+  git(["-C", other, "checkout", "-q", "topic"]);
+  git(["-C", other, ...empty, "-m", "docs: unseen"]);
+  git(["-C", other, "push", "-q", "origin", "topic"]);
+  git(["update-ref", "-d", "refs/remotes/origin/topic"]);
+  blocks(["push", "-q", "--force", "origin", "topic"]);
+  git(["push", "-q", "origin", ":topic"]);
+});
 check("allows a push that deletes a branch, and one of a tag", () => {
   git(["checkout", "-q", "-B", "topic", "origin/main"]);
   allows(["push", "-q", "origin", "topic"]);

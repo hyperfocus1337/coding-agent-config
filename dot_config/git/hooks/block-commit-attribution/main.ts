@@ -37,10 +37,12 @@ if (process.argv[3] !== undefined) {
 /** Blocks the push when a commit that no remote has names an agent. */
 function checkPush() {
   // Each line: <local ref> <local object> <remote ref> <remote object>. Zeros delete a ref.
-  const tips = readFileSync(0, "utf8")
+  const refs = readFileSync(0, "utf8")
     .split("\n")
-    .map((line) => line.split(" ")[1] ?? "")
-    .filter((object) => /[^0]/.test(object));
+    .map((line) => line.split(" "));
+  const objects = (field: number) =>
+    refs.map((ref) => ref[field] ?? "").filter((object) => /[^0]/.test(object));
+  const tips = objects(1);
   if (!tips.length) return;
   // A human co-author passes here: the user can have made that commit by hand.
   const log = execFileSync(
@@ -49,10 +51,18 @@ function checkPush() {
       "log",
       "--no-show-signature",
       "--format=%h%x00<%ae>%n<%ce>%n%(trailers:key=Co-Authored-By,valueonly)%x00%s%x00%x00",
+      // The remote object can be missing here, when nobody fetched it.
+      "--ignore-missing",
       "--stdin",
       "--",
     ],
-    { input: [...tips, "--not", "--remotes", ""].join("\n"), encoding: "utf8", maxBuffer: 2 ** 30 },
+    // A shallow or single-branch clone has no remote-tracking ref for each branch, so the remote
+    // objects count too.
+    {
+      input: [...tips, "--not", "--remotes", ...objects(3), ""].join("\n"),
+      encoding: "utf8",
+      maxBuffer: 2 ** 30,
+    },
   );
   const found = log
     .split("\0\0")
