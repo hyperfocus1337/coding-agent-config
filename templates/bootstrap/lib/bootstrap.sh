@@ -58,12 +58,25 @@ git_runs_config_hooks() {
   return "$ok"
 }
 
-# The git from conda has its own system config. Without these keys it misses the LFS filters of
-# the image and the CA certificate of a cloud proxy. GIT_SSL_CAINFO still wins.
+# The git from conda reads its own system config, not /etc/gitconfig. Without these keys it misses
+# the LFS filters of the image and the CA certificate of a cloud proxy. GIT_SSL_CAINFO still wins.
 configure_git() {
-  local config=${GIT_CONFIG_GLOBAL:-$HOME/.gitconfig} ca=/etc/ssl/certs/ca-certificates.crt
-  git config --file "$config" --replace-all include.path /etc/gitconfig '^/etc/gitconfig$'
-  [[ ! -f "$ca" ]] || git config --file "$config" http.sslCAInfo "$ca"
+  local git ca=/etc/ssl/certs/ca-certificates.crt
+  git=$(mise -C "$TOOLS_DIR" which git 2>/dev/null) || return 0
+  "$git" config --system --replace-all include.path /etc/gitconfig '^/etc/gitconfig$'
+  [[ ! -f "$ca" ]] || "$git" config --system http.sslCAInfo "$ca"
+}
+
+# A command that calls git by its full path, or with another PATH, gets the git of the image, which
+# ignores the hooks. dpkg-divert keeps that git, and an apt upgrade does not undo the link.
+replace_system_git() {
+  local git
+  [[ $(id -u) == 0 && -x /usr/bin/git ]] || return 0
+  git=$(mise -C "$TOOLS_DIR" which git 2>/dev/null) || return 0
+  if [[ ! -L /usr/bin/git ]]; then
+    dpkg-divert --quiet --local --rename --divert /usr/bin/git.distrib --add /usr/bin/git || return 1
+  fi
+  ln -sfn "$git" /usr/bin/git
 }
 
 install_cloud_tools() {

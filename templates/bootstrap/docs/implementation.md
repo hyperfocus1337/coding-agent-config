@@ -32,7 +32,9 @@ Claude Code reads the path from `CLAUDE_ENV_FILE` before each Bash call. Codex C
 
 The [git hooks](../../../dot_config/git/README.md) need a git with config-based hooks. The Claude Code image had git 2.43.0 on 2026-12-29, which ignores them and shows no error. So the manifest pins `conda:git`, and `verify_cloud_tools` runs a probe hook with the git on `PATH`.
 
-This git does not read `/etc/gitconfig`, and it brings its own CA certificates. `configure_git` includes `/etc/gitconfig` in the global config, for the LFS filters of the image. It also sets `http.sslCAInfo` to the CA bundle of the system, which has the certificate of a cloud proxy.
+This git has its own system config in its install folder and its own CA certificates. `configure_git` includes `/etc/gitconfig` in that system config, for the LFS filters of the image. It also sets `http.sslCAInfo` to the CA bundle of the system, which has the certificate of a cloud proxy.
+
+In Claude Code cloud sessions, `replace_system_git` also links `/usr/bin/git` to this git, so a command that uses the full path gets the hooks too. `dpkg-divert` keeps the git of the image as `/usr/bin/git.distrib`.
 
 The manifest also pins betterleaks, which `block-secret-commits` needs. Without it, the hook finds no secret in text and [blocks each new binary file](../../../dot_config/git/hooks/block-secret-commits/docs/usage/failures.md), such as a photo.
 
