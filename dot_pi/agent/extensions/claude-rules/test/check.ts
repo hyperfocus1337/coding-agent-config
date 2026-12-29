@@ -180,9 +180,9 @@ check("every installed rule is unscoped", () => {
   );
 });
 
-check("the three unscoped rules retain their paths and full bodies", () => {
+check("the four unscoped rules retain their paths and full bodies", () => {
   const files = instructionFiles(found);
-  for (const name of ["code.md", "tools.md", "writing.md"]) {
+  for (const name of ["code.md", "secrets.md", "tools.md", "writing.md"]) {
     const body = fs.readFileSync(path.join(root, name), "utf-8").trimEnd();
     assert.deepEqual(
       files.find((file) => file.path === path.join(root, name)),

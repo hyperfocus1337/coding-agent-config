@@ -73,7 +73,7 @@ printf '%s\n' '{"id":"rules-smoke","type":"get_state"}' |
   jq -c 'select(.id == "rules-smoke" and .success == true) | {id, systemPrompt: .data.systemPrompt}'
 ```
 
-After applying, `systemPrompt` contains the full bodies of `code.md`, `tools.md`, and `writing.md` once each. The disabled extensions confirm that native rule discovery supplies them.
+After applying, `systemPrompt` contains the full bodies of `code.md`, `secrets.md`, `tools.md`, and `writing.md` once each. The disabled extensions confirm that native rule discovery supplies them.
 
 ## Settings
 
