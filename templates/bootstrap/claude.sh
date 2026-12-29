@@ -36,6 +36,7 @@ warn() {
 # shellcheck source=templates/bootstrap/lib/bootstrap.sh
 source "$REPO_DIR/templates/bootstrap/lib/bootstrap.sh"
 install_cloud_tools warn
+replace_system_git || warn "/usr/bin/git is still the git of the image, which can ignore the git hooks."
 install_apm || warn "apm-cli install failed; APM skills may be missing."
 if [[ -n "${CLAUDE_ENV_FILE:-}" ]]; then
   echo "export PATH=\"$LOCAL_BIN:\$PATH\"" >>"$CLAUDE_ENV_FILE"
