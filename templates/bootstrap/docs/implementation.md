@@ -60,6 +60,12 @@ The script checks the cloud flag again. It clones `main` with depth 1 into `~/co
 
 The [raw URL can lag behind main](research.md#network) by up to five minutes. The script runs the copy in the clone with `BOOTSTRAP_REEXEC=1` to skip a second fetch and keep the entry point, library, and locks on the same revision.
 
+### A git that runs the hooks
+
+The [git hooks](../../../dot_config/git/README.md) need a git with config-based hooks. The image had git 2.43.0 on 2026-12-29, which ignores them and shows no error. `install_git` runs a probe hook. If git ignores it, the function installs git from the PPA of the Ubuntu Git maintainers, in about 3 seconds.
+
+The key in [`lib/git-core-ppa.asc`](../lib/git-core-ppa.asc) has the fingerprint `F911AB184317630C59970973E363C90F8F1B6217`, which the Launchpad API gives for this PPA. If the install fails, the bootstrap continues with a `WARN:` line. On an image that is not Ubuntu, such as the one of the Docker check, the function only prints a note.
+
 ### Config
 
 After installing tools and the APM CLI, the script saves the path in `CLAUDE_ENV_FILE` when available. It sets the guard toggle before running `chezmoi apply` with the full source tree.
