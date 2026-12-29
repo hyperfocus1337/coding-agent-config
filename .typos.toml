@@ -13,3 +13,7 @@ conver = "conver"
 hel = "hel"
 # Letters in the fake token of a test.
 slq = "slq"
+
+# A PGP key is base64, not words.
+[files]
+extend-exclude = ["*.asc"]
