@@ -95,6 +95,7 @@ verify_cloud_tools() {
   fi
   node -e 'if (!process.features.typescript) process.exit(1)' || return 1
   dcg --version 2>/dev/null || return 1
+  betterleaks --version || return 1
   if ! git_runs_config_hooks; then
     echo "$(command -v git) ignores the hooks in ~/.config/git/config, such as block-secret-commits." >&2
     return 1
