@@ -28,6 +28,12 @@ The library uses `mise bin-paths` to find executables. It refreshes links into t
 
 Claude Code reads the path from `CLAUDE_ENV_FILE` before each Bash call. Codex Cloud already includes the directory on `PATH`. The shared `verify_cloud_tools` check looks for missing tools and tests Node TypeScript support, dcg, pnpm, oxfmt, and yq.
 
+### A git that runs the hooks
+
+The [git hooks](../../../dot_config/git/README.md) need a git with config-based hooks. The Claude Code image had git 2.43.0 on 2026-12-29, which ignores them and shows no error. So the manifest pins `conda:git`, and `verify_cloud_tools` runs a probe hook with the git on `PATH`.
+
+This git does not read `/etc/gitconfig`, and it brings its own CA certificates. `configure_git` includes `/etc/gitconfig` in the global config, for the LFS filters of the image. It also sets `http.sslCAInfo` to the CA bundle of the system, which has the certificate of a cloud proxy.
+
 ### One global manifest holds the skills
 
 [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh) copies [`apm.yml`](../../../apm.yml) to `~/.apm/apm.yml` and runs `apm install -g --update --force`. A second global manifest can [remove skills installed by the first](research.md#the-global-manifest-is-the-whole-install). The [relative symlink](../../../dot_agents/symlink_skills) at `~/.agents/skills` points to `~/.claude/skills`.
@@ -59,12 +65,6 @@ The hook exits before downloading anything unless `CLAUDE_CODE_REMOTE=true`. It 
 The script checks the cloud flag again. It clones `main` with depth 1 into `~/coding-agent-config` on the first run. On later runs it rejects symlinked checkouts and verifies the configured origin against the repository’s HTTPS clone URL before fetching `main` and running `git reset --hard origin/main`.
 
 The [raw URL can lag behind main](research.md#network) by up to five minutes. The script runs the copy in the clone with `BOOTSTRAP_REEXEC=1` to skip a second fetch and keep the entry point, library, and locks on the same revision.
-
-### A git that runs the hooks
-
-The [git hooks](../../../dot_config/git/README.md) need a git with config-based hooks. The image had git 2.43.0 on 2026-12-29, which ignores them and shows no error. `install_git` runs a probe hook. If git ignores it, the function installs git from the PPA of the Ubuntu Git maintainers, in about 3 seconds.
-
-The key in [`lib/git-core-ppa.asc`](../lib/git-core-ppa.asc) has the fingerprint `F911AB184317630C59970973E363C90F8F1B6217`, which the Launchpad API gives for this PPA. If the install fails, the bootstrap continues with a `WARN:` line. On an image that is not Ubuntu, such as the one of the Docker check, the function only prints a note.
 
 ### Config
 

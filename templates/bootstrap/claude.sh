@@ -36,8 +36,6 @@ warn() {
 # shellcheck source=templates/bootstrap/lib/bootstrap.sh
 source "$REPO_DIR/templates/bootstrap/lib/bootstrap.sh"
 install_cloud_tools warn
-install_git ||
-  warn "git is too old for the hooks in ~/.config/git/config, so block-secret-commits and block-commit-attribution do not run."
 install_apm || warn "apm-cli install failed; APM skills may be missing."
 if [[ -n "${CLAUDE_ENV_FILE:-}" ]]; then
   echo "export PATH=\"$LOCAL_BIN:\$PATH\"" >>"$CLAUDE_ENV_FILE"

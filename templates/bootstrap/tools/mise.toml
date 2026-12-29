@@ -7,7 +7,7 @@
 # release lookups. For npm: tools, aube uses dependency locks in .mise/locks/ and can also
 # need Sigstore trust data. For pypi: tools, each uv.lock needs uv 0.12.10 or later.
 # The shared installer links python3 when the image has no python command.
-# The conda: lock for moreutils includes its dependencies, such as perl for ts.
+# The conda: lock includes the dependencies of moreutils and git, such as perl for ts.
 [tools]
 chezmoi = "2.75.0"
 "github:Dicklesworthstone/destructive_command_guard" = "0.18.1"
@@ -47,6 +47,10 @@ node = "26.15.1"
 "pypi:httpie" = "3.2.4"
 "pypi:csvkit" = "2.2.0"
 "conda:moreutils" = "0.70"
+
+# The hooks in dot_config/git/config need config-based hooks. The images have an older git, which
+# ignores them and shows no error.
+"conda:git" = "2.56.1"
 
 # just runs the recipes of a repository, such as `just chezmoi` from .claude/rules/apply.md.
 # ast-grep is the CLI of the ast-grep plugin that the Claude Code settings enable

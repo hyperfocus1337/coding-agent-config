@@ -20,40 +20,6 @@ install_apm() {
   fi
 }
 
-# An older git ignores the hooks in ~/.config/git/config and shows no error.
-git_runs_config_hooks() {
-  local dir ok=0
-  dir=$(mktemp -d)
-  git init -q "$dir"
-  GIT_CONFIG_GLOBAL=/dev/null git -C "$dir" -c hook.probe.event=pre-commit -c hook.probe.command=true \
-    hook run pre-commit &>/dev/null || ok=1
-  rm -rf "$dir"
-  return "$ok"
-}
-
-# The git of Ubuntu 24.04 is too old for these hooks. The PPA of the Ubuntu Git maintainers has
-# the current release. Its key is in this folder, so apt trusts no key from the network.
-install_git() {
-  git_runs_config_hooks && return
-  local codename keyring=/etc/apt/keyrings/git-core-ppa.asc
-  # The Claude Code image is Ubuntu. The Docker check runs on Debian, which the PPA does not have.
-  # shellcheck source=/dev/null
-  if ! codename=$(. /etc/os-release && [[ "$ID" == ubuntu ]] && echo "$VERSION_CODENAME"); then
-    echo "NOTE: not Ubuntu, so git stays as it is and does not run the hooks in ~/.config/git/config."
-    return 0
-  fi
-  [[ $(id -u) == 0 ]] || return 1
-  echo "==> Installing a git that runs the hooks in ~/.config/git/config"
-  install -D -m 644 "$TOOLS_DIR/../lib/git-core-ppa.asc" "$keyring" || return 1
-  echo "deb [signed-by=$keyring] https://ppa.launchpadcontent.net/git-core/ppa/ubuntu $codename main" \
-    >/etc/apt/sources.list.d/git-core-ppa.list || return 1
-  apt-get update -qq -o Dir::Etc::sourcelist=sources.list.d/git-core-ppa.list \
-    -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0 || return 1
-  DEBIAN_FRONTEND=noninteractive apt-get install -yqq --no-install-recommends git >/dev/null || return 1
-  hash -r
-  git_runs_config_hooks
-}
-
 # mise needs a command named python for its PyPI tools.
 ensure_python() {
   if ! command -v python >/dev/null && command -v python3 >/dev/null; then
@@ -81,6 +47,25 @@ link_cloud_tools() {
   hash -r
 }
 
+# An older git ignores the hooks in ~/.config/git/config and shows no error.
+git_runs_config_hooks() {
+  local dir ok=0
+  dir=$(mktemp -d)
+  git init -q "$dir"
+  GIT_CONFIG_GLOBAL=/dev/null git -C "$dir" -c hook.probe.event=pre-commit -c hook.probe.command=true \
+    hook run pre-commit &>/dev/null || ok=1
+  rm -rf "$dir"
+  return "$ok"
+}
+
+# The git from conda has its own system config. Without these keys it misses the LFS filters of
+# the image and the CA certificate of a cloud proxy. GIT_SSL_CAINFO still wins.
+configure_git() {
+  local config=${GIT_CONFIG_GLOBAL:-$HOME/.gitconfig} ca=/etc/ssl/certs/ca-certificates.crt
+  git config --file "$config" --replace-all include.path /etc/gitconfig '^/etc/gitconfig$'
+  [[ ! -f "$ca" ]] || git config --file "$config" http.sslCAInfo "$ca"
+}
+
 install_cloud_tools() {
   local policy=$1 missing
   mkdir -p "$LOCAL_BIN"
@@ -98,6 +83,7 @@ install_cloud_tools() {
   mise -C "$TOOLS_DIR" which chezmoi >/dev/null
   mise -C "$TOOLS_DIR" which dcg >/dev/null
   link_cloud_tools
+  configure_git
 }
 
 verify_cloud_tools() {
@@ -109,6 +95,10 @@ verify_cloud_tools() {
   fi
   node -e 'if (!process.features.typescript) process.exit(1)' || return 1
   dcg --version 2>/dev/null || return 1
+  if ! git_runs_config_hooks; then
+    echo "$(command -v git) ignores the hooks in ~/.config/git/config, such as block-secret-commits." >&2
+    return 1
+  fi
   pnpm --version || return 1
   oxfmt --version || return 1
   yq --version
