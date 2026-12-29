@@ -1,12 +1,14 @@
 # block-commit-attribution
 
-A git `commit-msg` hook that blocks a commit made in an agent session when its message has a `Co-Authored-By:` trailer, for any co-author, or when its author or committer is an agent. The model then corrects the commit and runs it again, because you do not want attribution to an agent in commits.
+A git `commit-msg` and `pre-push` hook that blocks a commit made in an agent session when its message has a `Co-Authored-By:` trailer, for any co-author, or when its author or committer is an agent. The model then corrects the commit and runs it again, because you do not want attribution to an agent in commits.
 
 It is a git hook, not an agent hook: it has no adapters, and it covers Claude Code, pi, omp, and Codex with one script, [`main.ts`](main.ts).
 
 ## What it checks
 
 The hook checks the message of each `git commit`, and of each `git merge` that makes a merge commit, in an agent session. It blocks the commit when a line starts with `co-authored-by:`, in upper or lower case and for any name, also the name of a person. It also blocks the commit when the email address of the author or the committer is at `anthropic.com` or `openai.com`. A commit that you make yourself in your own terminal does not get this check. [What it checks](docs/usage/checks.md) gives the exact rule and what passes.
+
+At each `git push` in an agent session, the hook checks the commits that no remote has. It blocks the push when one of them has such an address as author, committer, or co-author. So it also catches a commit of `git cherry-pick`, a plain `git rebase`, or `git commit-tree`.
 
 ## Requirements
 

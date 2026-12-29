@@ -8,7 +8,9 @@ schema_version: 1
 id: local.git_hooks
 name: Git hook bypass
 version: 1.2.0
-description: Blocks --no-verify of git commit, merge and pull, and changes to the hook keys of the guards.
+description: >-
+  Blocks --no-verify of git commit, merge, pull, and push, and changes to the hook keys of the
+  guards.
 keywords:
   - commit
   - hook
@@ -29,18 +31,19 @@ destructive_patterns:
       include block-secret-commits and block-commit-attribution. Fix what
       the hook reports and run the commit again without the flag.
 
-  # The same flag of a merge, also through pull. There -n is --no-stat, and
+  # The same flag of a merge, also through pull, and of a push. There -n is --no-stat or
+  # --dry-run, and
   # --no-verify-signatures is another option, so only the full flag counts.
   - name: merge-no-verify
     pattern: >-
-      \bgit(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=|\s+)(?:"[^"]*"|'[^']*'|\S+)|-\S+))*\s+(?:merge|pull)(?:\s+(?:"[^"]*"|'[^']*'|[^\s"';&|]+))*?\s+--no-verify(?=\s|$|[;&|])
+      \bgit(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--(?:git-dir|work-tree|namespace|exec-path|config-env)(?:=|\s+)(?:"[^"]*"|'[^']*'|\S+)|-\S+))*\s+(?:merge|pull|push)(?:\s+(?:"[^"]*"|'[^']*'|[^\s"';&|]+))*?\s+--no-verify(?=\s|$|[;&|])
     severity: critical
     executables: [git]
-    description: Agents must not skip the git hooks of a merge
+    description: Agents must not skip the git hooks of a merge or a push
     explanation: |
-      --no-verify skips the pre-merge-commit and commit-msg hooks, which
-      include block-commit-attribution. Fix what the hook reports and run
-      the merge again without the flag.
+      --no-verify skips the pre-merge-commit, commit-msg, and pre-push hooks,
+      which include block-commit-attribution. Fix what the hook reports and
+      run the command again without the flag.
 
   # git, its global options, then config with no get, list, --get, --list,
   # or -l in the same command, then a key or the section of a guard. Git

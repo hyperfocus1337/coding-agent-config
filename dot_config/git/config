@@ -21,10 +21,12 @@
 [hook "block-secret-commits"]
 	event = pre-commit
 	command = "command -v node >/dev/null || { echo 'Blocked: block-secret-commits needs node 23.6 or later on the PATH of git. Put node on the PATH, then run the commit again.' >&2; exit 1; }; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/block-secret-commits/main.ts\""
-# Agent sessions: block a commit message with a Co-Authored-By trailer. Git
-# adds the message file as the last argument, so node comes last. Fails
+# Agent sessions: block a commit message with a Co-Authored-By trailer, and an
+# agent as author or committer, also at the push. Git adds the message file, or
+# the remote and its URL, as the last arguments, so node comes last. Fails
 # closed, as above.
 # Source: coding-agent-config, dot_config/git/hooks/block-commit-attribution/
 [hook "block-commit-attribution"]
 	event = commit-msg
+	event = pre-push
 	command = "command -v node >/dev/null || { echo 'Blocked: block-commit-attribution needs node 23.6 or later on the PATH of git. Put node on the PATH, then run the commit again.' >&2; exit 1; }; NODE_COMPILE_CACHE=\"$HOME/.cache/node-compile-cache\" node \"$HOME/.config/git/hooks/block-commit-attribution/main.ts\""
