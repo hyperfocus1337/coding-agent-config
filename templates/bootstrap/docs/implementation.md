@@ -34,7 +34,9 @@ The [git hooks](../../../dot_config/git/README.md) need a git with config-based 
 
 This git has its own system config in its install folder and its own CA certificates. `configure_git` includes `/etc/gitconfig` in that system config, for the LFS filters of the image. It also sets `http.sslCAInfo` to the CA bundle of the system, which has the certificate of a cloud proxy.
 
-In Claude Code cloud sessions, `replace_system_git` also links `/usr/bin/git` to this git, so a command that uses the full path gets the hooks too. `dpkg-divert` keeps the git of the image as `/usr/bin/git.distrib`.
+In Claude Code cloud sessions, `replace_system_git` also links `/usr/bin/git` to this git, so a command that uses the full path gets the hooks too. `dpkg-divert` keeps the git of the image as `/usr/bin/git.distrib`. Limit: the new git is in `/root`, which only root can open, so another user gets `Permission denied` from `/usr/bin/git`. That user can run `/usr/bin/git.distrib`, without the hooks.
+
+mise puts a wrapper script in front of each binary of a conda package. The script puts the `bin` folder of the package first on `PATH`, so a hook, an alias, or `git rebase --exec` would get its perl and openssl. It also breaks `/usr/bin/git-upload-pack`, a link to `git` that needs its own name. So the `postinstall` in the manifest replaces the wrapper of git with a link to the binary.
 
 The manifest also pins betterleaks, which `block-secret-commits` needs. Without it, the hook finds no secret in text and [blocks each new binary file](../../../dot_config/git/hooks/block-secret-commits/docs/usage/failures.md), such as a photo.
 

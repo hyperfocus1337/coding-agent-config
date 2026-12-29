@@ -49,8 +49,9 @@ node = "26.15.1"
 "conda:moreutils" = "0.70"
 
 # The hooks in dot_config/git/config need config-based hooks. The images have an older git, which
-# ignores them and shows no error.
-"conda:git" = "2.56.1"
+# ignores them and shows no error. mise puts a wrapper script in front of the binary, which gives
+# each hook and alias the perl and openssl of conda. The postinstall links to the binary instead.
+"conda:git" = { version = "2.56.1", postinstall = 'ln -sf ../bin/git "$MISE_TOOL_INSTALL_PATH/.mise-bins/git"' }
 # Without it, block-secret-commits finds no secret in text and blocks each new binary file.
 "aqua:betterleaks/betterleaks" = "1.10.1"
 
