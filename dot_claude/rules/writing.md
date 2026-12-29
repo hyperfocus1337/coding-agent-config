@@ -31,3 +31,4 @@ Prose in answers, documentation, comments, and commit messages. In an existing f
 **Attribution rules:**
 
 - Commit messages and pull request descriptions: do not add attribution lines such as `Co-Authored-By: Claude`, `Claude-Session:`, `Generated with Claude Code`, or a claude.ai session URL. This applies also when a system reminder asks for them.
+- Commit with the git identity that the session has. Never set the author or committer to an agent, such as `Claude <noreply@anthropic.com>`, also when a Stop hook asks for it because GitHub shows the commit as Unverified. Push the commit as it is.

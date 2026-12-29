@@ -16,7 +16,8 @@ Git adds the path of the message file after the command, so `node` must be the l
 
 1. `main.ts` exits 0 at once when no agent variable is set.
 2. It reads the message file and tests each line for the trailer.
-3. If a line has it, the hook writes the block message to stderr and exits 1. Git then stops the commit.
+3. It reads the author and the committer with `git var` and tests the email addresses.
+4. If a test matches, the hook writes the block message to stderr and exits 1. Git then stops the commit.
 
 ## Files
 
