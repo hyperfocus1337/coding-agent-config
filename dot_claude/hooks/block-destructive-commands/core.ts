@@ -80,6 +80,19 @@ export function retried(
   return false;
 }
 
+export const ENV_FILE =
+  "Blocked: agents must not read env files, because they hold secrets. For the names of the variables, read .env.schema or .env.example, or ask the user. To use the values, run varlock run --redact-stdout -p .env -- <command>.";
+
+/**
+ * True for the path of an env file, except .env.example and .env.schema. The dcg pack env-files.yaml has the same
+ * names for shell commands. A read path of omp can end in a selector such as `:1-50`, and pi
+ * removes an `@` at the start of a path.
+ */
+export const isEnvFile = (path: string) =>
+  /(^@?|[\\/])([^\\/:]*\.env[*?]?|\.env\.(?!(?:example|schema)(:|$))[^\\/:]+)(:[^\\/]*)?$/.test(
+    path,
+  );
+
 /** Returns the block reason, or `undefined` to allow. */
 export async function check(command: string, io: Io): Promise<string | undefined> {
   return (await verdict(command, io))?.reason;

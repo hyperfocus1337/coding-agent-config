@@ -39,6 +39,8 @@ Both platforms have hooks for formatting, linting, and type checks. In Codex, re
 
 In Claude Code cloud sessions, the [destructive command guard](implementation.md#the-destructive-command-guard-is-off) skips checks on commands such as `git push --force` and `git reset --hard`. Other hooks stay enabled. To turn the guard on for the current session, run `/toggle-hook --global block-destructive-commands`. The next bootstrap turns it off again. Repository overrides take precedence.
 
+The block on env files does not work in Claude Code cloud sessions: the guard is off, and the `Read` deny rules arrive [after Claude Code builds its permissions](implementation.md#the-hook). Set secrets in the environment settings of the platform, and do not write them to an env file there.
+
 ## MCP servers and secrets
 
 Claude Code registers Context7 even without a key. Set `CONTEXT7_API_KEY` in the environment to authenticate. The [header helper](implementation.md#the-context7-mcp-server) reads it when Claude Code connects.

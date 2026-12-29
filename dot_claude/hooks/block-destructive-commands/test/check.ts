@@ -14,6 +14,7 @@ import { join } from "node:path";
 import {
   APPROVAL_HINT,
   check,
+  ENV_FILE,
   FAILURE,
   FALLBACK,
   type Io,
@@ -24,6 +25,7 @@ import {
 } from "../core.ts";
 import { DCG, nodeIo } from "../io.ts";
 import extension from "../pi.ts";
+import { ENV_COMMANDS } from "./env-commands.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "block-destructive-commands-test-"));
 process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));
@@ -370,7 +372,7 @@ assert.equal(result.stderr, "");
 rmSync(binary);
 assert.equal(freehand(event).stderr, `${FAILURE}\n`, "missing dcg");
 
-// pi: only a bash call with a string command reaches dcg.
+// pi: only a bash call with a string command reaches dcg. A read of an env file blocks without it.
 type Handler = (event: unknown, ctx: unknown) => Promise<unknown>;
 let handler: Handler | undefined;
 extension({ on: (_: string, h: Handler) => (handler = h) } as never);
@@ -378,6 +380,45 @@ assert.ok(handler);
 const call = (toolName: string, input: unknown) => handler!({ toolName, input }, { cwd: tmp });
 assert.equal(await call("read", { command: "rm -rf /" }), undefined);
 assert.equal(await call("bash", { command: 1 }), undefined);
+for (const path of [
+  ".env",
+  "/x/.env",
+  "prod.env",
+  ".env.local",
+  ".env.example.local",
+  ".env:1-5",
+  "@.env.local",
+  "a b/.env",
+  "app/.env; app/.env.example",
+  ".env; package.json",
+  "package.json, .env:1-5",
+  "config/*.{env,yaml}",
+])
+  for (const tool of ["read", "grep"])
+    assert.deepEqual(await call(tool, { path }), { block: true, reason: ENV_FILE }, path);
+for (const path of [
+  ".env.example",
+  ".env.schema",
+  "/x/.env.example:1-5",
+  ".envrc",
+  "env.ts",
+  "x.env/a.ts",
+  "a b/.env.example",
+  ".env.example; package.json",
+])
+  assert.equal(await call("read", { path }), undefined, path);
+for (const glob of [
+  ".env",
+  "*.env",
+  "**/.env.*",
+  ".env*",
+  "{.env,.env.local}",
+  "*.{env,yaml}",
+  "{a,{b,.env}}",
+])
+  assert.deepEqual(await call("grep", { pattern: "KEY", glob }), { block: true, reason: ENV_FILE });
+for (const glob of ["!.env", "!*.{env,yaml}", "*.{ts,yaml}", ".env.example"])
+  assert.equal(await call("grep", { pattern: "KEY", glob }), undefined, glob);
 
 // The installed dcg.
 if (existsSync(DCG)) {
@@ -390,6 +431,17 @@ if (existsSync(DCG)) {
     await check("git -C /any/repository rev-parse --show-toplevel", nodeIo(tmp)),
     undefined,
   );
+  // The env-files pack of this repository, not the installed one.
+  const packs = new URL("../../../../dot_config/dcg/packs/env-files.yaml", import.meta.url)
+    .pathname;
+  const config = join(tmp, "dcg.toml");
+  writeFileSync(config, `[packs]\nenabled = []\ncustom_paths = [${JSON.stringify(packs)}]\n`);
+  for (const [decision, commands] of Object.entries(ENV_COMMANDS))
+    for (const command of commands) {
+      const args = ["test", "--dialect", "posix", "--format", "json", "--config", config, command];
+      const run = spawnSync(DCG, args, { cwd: tmp, encoding: "utf8" });
+      assert.equal(JSON.parse(run.stdout).decision, decision, command);
+    }
   // dcg allows a payload over its 256 KiB limit unless DCG_FAIL_CLOSED is set.
   const oversized = `echo ${"a".repeat(300_000)}`;
   assert.ok(await check(oversized, nodeIo(tmp)), "an oversized command blocks");

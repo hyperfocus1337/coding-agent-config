@@ -1,6 +1,6 @@
 # block-destructive-commands
 
-Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) (destructive_command_guard) denies, for example `git reset --hard`, `rm -rf` outside a temporary directory, or `DROP TABLE`. dcg is a Rust binary with its own rule packs. The hook works in Claude Code, pi, omp, Codex, and Freehand.
+Blocks a shell command that [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) (destructive_command_guard) denies, for example `git reset --hard`, `rm -rf` outside a temporary directory, or `DROP TABLE`. It also blocks a command that prints an env file, and in pi and omp a `read` or `grep` call on one. dcg is a Rust binary with its own rule packs. The hook works in Claude Code, pi, omp, Codex, and Freehand.
 
 ## Requirements
 

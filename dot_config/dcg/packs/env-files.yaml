@@ -1,0 +1,71 @@
+# Blocks an agent command that prints an env file, such as .env, prod.env, or
+# .env.local, so that its secrets do not go into the agent context. A command
+# that uses the file and does not print it passes, such as --env-file or
+# source. .env.example and .env.schema stay readable. The varlock rules keep its
+# redaction on. See README.md "Custom packs".
+schema_version: 1
+id: local.env_files
+name: Env file output
+version: 1.0.0
+description: Blocks commands that print an env file. Commands that only use it pass.
+keywords:
+  - .env
+  - varlock
+destructive_patterns:
+  # A command that prints files, then an env file in the same simple command.
+  # Options that print no value pass, such as grep -q, rg -l, diff -q, sed -i,
+  # and cut -s -d= -f1.
+  # The file name must start after a separator, so process.env and \.env pass.
+  # dcg checks the text in $(...) alone, so a reader there is blocked too.
+  - name: read
+    pattern: >-
+      (?:^|[\s;&|(/\x60"'])(?:cat|bat|batcat|tac|nl|head|tail|less|more|(?:[ef]?grep|rg|ag)(?![^;&|\n]*\s(?:-[a-chik-ln-su-zE-LN-SU-Z]*[qcl][A-Za-z]*|--quiet|--silent|--count|--files|--files-with-matches|--files-without-match)(?:\s|$))|sed(?![^;&|\n]*\s-[A-Za-z]*i)|awk|gawk|cut(?!\s+-s\s+-d=\s+-f1\s)|sort|uniq|paste|diff(?![^;&|\n]*\s(?:-[A-Za-z]*q[A-Za-z]*|--brief|--quiet|--name-only|--name-status|--stat|--numstat|--shortstat)(?:\s|$))|strings|xxd|od|hexdump|base64|jq|yq)(?=[\s<])(?:[^;&|\n"']|"[^"\n]*"|'[^'\n]*')*?(?:[\s=/<]|["'](?!:?!|:\(exclude\))(?:[^"'\n]*[\s/])?)(?!(?:process|import\.meta|Bun)\.env\b)(?<!--exclude=)(?<!--exclude=["'])[\w*?{},\[\]-]*(?:\.[\w*?{},\[\]-]+)*\.env(?:\.(?!(?:example|schema)(?![\w.-]))[\w.*?{},\[\]-]+|[*?{\[][\w.*?{},\[\]-]*)?(?=$|[\s"';&|)<>\x60])
+    severity: critical
+    description: Agents must not print env files
+    explanation: &why |
+      Env files hold secrets, and the output of this command goes into the
+      agent context. For the names of the variables, read .env.schema or
+      .env.example, or ask the user. To use the values, run
+      varlock run --redact-stdout -p .env -- <command>, which hides them in
+      the output. Put a command that has $NAME in it in sh -c '...'. Without
+      varlock, run set -a; . ./.env; set +a; <command>, and print no value.
+  # A load of an env file, then a command that prints the variables. Also a
+  # shell trace before or after the load. dcg hides the arguments of echo and
+  # printf, so echo "$NAME" passes.
+  - name: load-then-print
+    pattern: >-
+      (?:^|[\s;&|("'])(?:source|\.)\s+["']?(?:[^\s"';&|]*/)?(?!(?:process|import\.meta|Bun)\.env\b)(?<!--exclude=)(?<!--exclude=["'])[\w*?{},\[\]-]*(?:\.[\w*?{},\[\]-]+)*\.env(?:\.(?!(?:example|schema)(?![\w.-]))[\w.*?{},\[\]-]+|[*?{\[][\w.*?{},\[\]-]*)?(?=$|[\s"';&|)<>\x60])(?s:.*?)[\s;&|](?:(?:env|printenv|export(?:\s+-p)?|set)\s*(?:$|[;&|\n"')])|printenv\s|(?:declare|typeset)\s+-[A-Za-z]*p|(?:\bset\s+(?:-[A-Za-z]+\s+)*(?:-[A-Za-z]*x[A-Za-z]*|-[A-Za-z]*o\s+xtrace)\b|\b(?:bash|zsh|ksh|dash|sh)\s+-[A-Za-z]*x))|(?:\bset\s+(?:-[A-Za-z]+\s+)*(?:-[A-Za-z]*x[A-Za-z]*|-[A-Za-z]*o\s+xtrace)\b|\b(?:bash|zsh|ksh|dash|sh)\s+-[A-Za-z]*x)(?:(?!\bset\s+\+x)[\s\S])*?(?:^|[\s;&|("'])(?:source|\.)\s+["']?(?:[^\s"';&|]*/)?(?!(?:process|import\.meta|Bun)\.env\b)(?<!--exclude=)(?<!--exclude=["'])[\w*?{},\[\]-]*(?:\.[\w*?{},\[\]-]+)*\.env(?:\.(?!(?:example|schema)(?![\w.-]))[\w.*?{},\[\]-]+|[*?{\[][\w.*?{},\[\]-]*)?(?=$|[\s"';&|)<>\x60])
+    severity: critical
+    description: Agents must not print env files
+    explanation: *why
+  # Inline code that prints, and names an env file or gets it from --env-file.
+  # dcg hides the code of
+  # python -c from this rule, so there only an argument matches.
+  - name: inline-code
+    pattern: >-
+      \b(?:python[\d.]*|node|bun|deno|ruby|perl|php)(?=\s)(?=(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?(?:"(?:[^"\\\n]|\\.)*?\\?|'[^'\n]*?)?(?:print|console\.|stdout|puts|echo|say|\s-p))(?:(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?\s-(?:c|e|p|pe|ne|r|-eval|-print)\s(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?(?:"(?:[^"\\\n]|\\.)*?\\?|'[^'\n]*?)?[\s"'/](?!(?:process|import\.meta|Bun)\.env\b)(?<!--exclude=)(?<!--exclude=["'])[\w*?{},\[\]-]*(?:\.[\w*?{},\[\]-]+)*\.env(?:\.(?!(?:example|schema)(?![\w.-]))[\w.*?{},\[\]-]+|[*?{\[][\w.*?{},\[\]-]*)?(?=$|[\s"';&|)<>\x60\\])|(?=(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?\s-(?:e|p|pe|-eval|-print)\s)(?=(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?(?:"(?:[^"\\\n]|\\.)*?\\?|'[^'\n]*?)?(?:process|Bun|Deno)\.env)(?:[^;&|\n"']|"(?:[^"\\\n]|\\.)*"|'[^'\n]*')*?--env-file(?:-if-exists)?[=\s]["']?(?:[^\s"']*/)?(?!(?:process|import\.meta|Bun)\.env\b)(?<!--exclude=)(?<!--exclude=["'])[\w*?{},\[\]-]*(?:\.[\w*?{},\[\]-]+)*\.env(?:\.(?!(?:example|schema)(?![\w.-]))[\w.*?{},\[\]-]+|[*?{\[][\w.*?{},\[\]-]*)?(?=$|[\s"';&|)<>\x60\\]))
+    severity: critical
+    description: Agents must not print env files
+    explanation: *why
+  # The varlock commands that print real values, and the ways to turn its
+  # redaction off. load --agent does not redact lists in the json-full format.
+  - name: varlock-print
+    pattern: >-
+      \bvarlock(?:@\S+)?(?:\s+-[^\s;&|]+(?:\s+[^\s;&|-][^\s;&|]*)??)*\s+(?:(?:printenv|reveal)\b(?!\s+(?:-h|--help)\b)|load\b(?:(?!(?:(?!\s--\s)[^;&|\n])*\s--agent\b)(?:(?!\s--\s)[^;&|\n])*\s(?:--format|-f)|(?:(?!\s--\s)[^;&|\n])*\s(?:--format|-f)[=\s]?["']?json-full)\b|freeze\b(?:(?!\s--\s)[^;&|\n])*\s--allow-plaintext\b)|\bvarlock(?:@\S+)?\s[^;&|\n]*--no-redact-stdout\b|\bvarlock(?:@\S+)?\s+(?!(?:(?!\s--\s)[^;&|\n])*\s--agent\b)(?:(?!\s--\s)[^;&|\n])*(?:--format|-f)[=\s]\S+(?:(?!\s--\s)[^;&|\n])*\sload\b|\b_VARLOCK_REDACT_STDOUT=
+    severity: critical
+    description: Agents must not print secrets with varlock
+    explanation: |
+      This varlock command prints real values into the agent context. Use
+      varlock load --agent -p .env to see the names, and
+      varlock run --redact-stdout -- <command> to use the values.
+  # In a terminal, varlock does not redact and gives no warning. With the
+  # flag it stops before it runs the command.
+  - name: varlock-run-flag
+    pattern: >-
+      \bvarlock(?:@\S+)?(?:\s+-[^\s;&|]+(?:\s+[^\s;&|-][^\s;&|]*)??)*\s+run\b(?!\s+(?:-h|--help)\b)(?!(?:(?!\s--\s)[^;&|\n])*\s--redact-stdout\b)
+    severity: critical
+    description: Agents must run varlock with --redact-stdout
+    explanation: |
+      varlock does not redact output that goes to a terminal. Run
+      varlock run --redact-stdout -- <command>. It stops with an error in a
+      terminal, then run the command again without one.
