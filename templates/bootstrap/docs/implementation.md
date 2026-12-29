@@ -34,6 +34,8 @@ The [git hooks](../../../dot_config/git/README.md) need a git with config-based 
 
 This git does not read `/etc/gitconfig`, and it brings its own CA certificates. `configure_git` includes `/etc/gitconfig` in the global config, for the LFS filters of the image. It also sets `http.sslCAInfo` to the CA bundle of the system, which has the certificate of a cloud proxy.
 
+The manifest also pins betterleaks, which `block-secret-commits` needs. Without it, the hook finds no secret in text and [blocks each new binary file](../../../dot_config/git/hooks/block-secret-commits/docs/usage/failures.md), such as a photo.
+
 ### One global manifest holds the skills
 
 [`scripts/extensions/apm/install.sh`](../../../scripts/extensions/apm/install.sh) copies [`apm.yml`](../../../apm.yml) to `~/.apm/apm.yml` and runs `apm install -g --update --force`. A second global manifest can [remove skills installed by the first](research.md#the-global-manifest-is-the-whole-install). The [relative symlink](../../../dot_agents/symlink_skills) at `~/.agents/skills` points to `~/.claude/skills`.
