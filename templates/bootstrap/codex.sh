@@ -16,7 +16,8 @@ chezmoi apply --source "$PWD" --destination "$HOME" --exclude scripts \
   "$HOME/.claude/CLAUDE.md" "$HOME/.claude/rules" "$HOME/.claude/commands" \
   "$HOME/.claude/hooks" "$HOME/.claude/skills" "$HOME/.agents/skills" \
   "$HOME/.codex/AGENTS.md" "$HOME/.codex/skills/claude-command" \
-  "$HOME/.codex/hooks" "$HOME/.codex/hooks.json" "$HOME/.config/dcg" "$HOME/.config/vale"
+  "$HOME/.codex/hooks" "$HOME/.codex/hooks.json" "$HOME/.config/dcg" "$HOME/.config/vale" \
+  "$HOME/.config/varlock"
 
 # The selective apply skips the chezmoi script that normally installs the skills.
 bash scripts/extensions/apm/install.sh

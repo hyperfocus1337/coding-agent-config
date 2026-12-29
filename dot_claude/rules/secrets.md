@@ -15,3 +15,9 @@ Tokens and other credentials in a local file that allows comments, such as `.env
 # Manage: https://dash.cloudflare.com/<account id>/settings/api-tokens
 CLOUDFLARE_API_TOKEN=...
 ```
+
+**Use rules:**
+
+- Never print a secret or an env file. For the names of the variables, read `.env.schema` or `.env.example`, or run `varlock load --agent -p .env`.
+- Run a command that needs secrets as `varlock run --redact-stdout -p .env -- <command>`, which hides the values in its output. Put a command that has `$NAME` in it in `sh -c '...'`.
+- Do not encode, split, or write a secret to another file: varlock hides only the exact value.

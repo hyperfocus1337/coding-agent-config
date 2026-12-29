@@ -896,11 +896,17 @@ aube = { path = ".mise/locks/npm-oxfmt/0.84.0", digest = "sha256:8a833c19a096554
 backend = "npm:oxfmt"
 specifiers = ["0.84.0"]
 
+[tools."npm:oxfmt".provenance]
+repository = "github.com/oxc-project/oxc"
+
 [[tools."npm:pnpm"]]
 version = "12.31.0"
 aube = { path = ".mise/locks/npm-pnpm/12.31.0", digest = "sha256:f33c57ee66f1a523512dca347d43c3a79e0cb8c51188c2894c74d531049da879" }
 backend = "npm:pnpm"
 specifiers = ["12.31.0"]
+
+[tools."npm:pnpm".provenance]
+repository = "github.com/pnpm/pnpm"
 
 [[tools."npm:pyright"]]
 version = "1.1.414"
@@ -913,6 +919,15 @@ version = "7.1.2"
 aube = { path = ".mise/locks/npm-typescript/7.1.2", digest = "sha256:0b55d5da4fc13e60abde9157379855fd7f019bc1e00b5efe783bbf1bd64dd964" }
 backend = "npm:typescript"
 specifiers = ["7.1.2"]
+
+[[tools."npm:varlock"]]
+version = "1.26.0"
+aube = { path = ".mise/locks/npm-varlock/1.26.0", digest = "sha256:1aa3b7035efae7abef982deeab544cf1cc6304eab98bae6989a708a293a0d12d" }
+backend = "npm:varlock"
+specifiers = ["1.26.0"]
+
+[tools."npm:varlock".provenance]
+repository = "github.com/dmno-dev/varlock"
 
 [[tools."pypi:ansible-lint"]]
 version = "26.11.1"

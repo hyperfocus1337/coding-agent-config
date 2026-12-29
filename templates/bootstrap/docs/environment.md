@@ -24,13 +24,13 @@ The [tool manifest](../tools/mise.toml) pins the versions. The scripts link exec
 | Lint code and prose                    | ShellCheck, oxlint, rumdl, tflint, typos, yamllint, ansible-lint, Vale                |
 | Check types                            | pyrefly, pyright, tsc                                                                 |
 | Search and process data                | fd, ast-grep, yq, Miller (`mlr`), HTTPie (`http`), csvkit, moreutils (`sponge`, `ts`) |
-| Apply configuration and check commands | chezmoi, dcg, git, betterleaks                                                        |
+| Apply configuration and check commands | chezmoi, dcg, git, betterleaks, varlock                                               |
 
 ## Skills and configuration
 
 Both platforms load [repository skills](../../../dot_claude/skills/) and the [APM skill bundles](../../../apm.yml) from `~/.claude/skills`. Codex discovers them through `~/.agents/skills`.
 
-- **Codex Cloud** installs selected files for instructions, hooks, skills, commands, dcg, and Vale. It keeps the environment's `~/.codex/config.toml`. To run a Claude command, try `$claude-command /git:changelog week`. See [how the adapter works](../../../docs/agents/codex.md#claude-commands-in-codex).
+- **Codex Cloud** installs selected files for instructions, hooks, skills, commands, dcg, Vale, and varlock. It keeps the environment's `~/.codex/config.toml`. To run a Claude command, try `$claude-command /git:changelog week`. See [how the adapter works](../../../docs/agents/codex.md#claude-commands-in-codex).
 - **Claude Code** applies the [full cloud configuration](implementation.md#config). The repository's `minimal` and `full` profiles change the project settings. Both install the same tools and skills.
 
 ## Hooks and permissions
