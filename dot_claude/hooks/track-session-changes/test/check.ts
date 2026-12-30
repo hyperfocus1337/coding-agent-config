@@ -1204,17 +1204,24 @@ await check("mod /session-changes: one row per place, each file once", async () 
       row("Write", "A", "", "/r/new/x") +
       row("Bash", "A", "/r/new", "/r/new/y") +
       row("Edit", "M", "/r/new", "/r/new/y") +
-      row("Bash", "C", "/r/a", ""),
+      row("Bash", "C", "/r/a", "") +
+      row("Bash", "A", "/tmp/r", "/tmp/r/x"),
   );
   assert.deepEqual(await run("m4"), {
-    text: "Files changed in this session:\n\n/r/a    2 files\n~/n     1 file   not in a repository\n/r/new  2 files",
+    text: [
+      "Files changed in this session:\n",
+      "Repositories (2)\n  /r/a    2 files\n  /r/new  2 files\n",
+      "Temporary repositories (1)\n  /tmp/r  1 file\n",
+      "Outside a repository (1)\n  ~/n     1 file",
+    ].join("\n"),
   });
   assert.deepEqual(await run("m4", "--files"), {
     text: [
       "Files changed in this session:\n",
-      "/r/a    2 files\n  M   x\n  D   y\n",
-      "~/n     1 file   not in a repository\n  A   z\n",
-      "/r/new  2 files\n  A   x\n  A   y",
+      "Repositories (2)\n  /r/a    2 files\n    M   x\n    D   y\n",
+      "  /r/new  2 files\n    A   x\n    A   y\n",
+      "Temporary repositories (1)\n  /tmp/r  1 file\n    A   x\n",
+      "Outside a repository (1)\n  ~/n     1 file\n    A   z",
     ].join("\n"),
   });
   assert.match(((await run("m4", "--file")) as { text: string }).text, /^Usage: /);
@@ -1238,23 +1245,23 @@ await check(
     // b.txt is back to its first text, and tmp.txt is gone again.
     await step("echo b >b.txt; rm tmp.txt; mkdir d; printf 'n\\n\\0' >d/bin; echo n >d/n.txt");
     // The places and the files share the columns of the numbers.
-    const wide = `${dir}  4 files`.length;
+    const wide = `  ${dir}  4 files`.length;
     const run = async (args: string) =>
       ((await modHooks.get("command.run")!(stub$("report1", tmp), { args })) as { text: string })
         .text;
     assert.equal(
       await run(""),
-      `Files changed in this session:\n\n${dir}  4 files  +2 -2  2 uncommitted`,
+      `Files changed in this session:\n\nTemporary repositories (1)\n  ${dir}  4 files  +2 -2  2 uncommitted`,
     );
     assert.equal(
       await run("--files"),
       [
         "Files changed in this session (* uncommitted):\n",
-        `${dir}  4 files  +2 -2  2 uncommitted`,
-        `${"  M   a.txt".padEnd(wide)}  +1 -1`,
-        `${"  D   c.txt".padEnd(wide)}     -1`,
-        `${"  A * d/bin".padEnd(wide)}         binary`,
-        `${"  A * d/n.txt".padEnd(wide)}  +1`,
+        `Temporary repositories (1)\n  ${dir}  4 files  +2 -2  2 uncommitted`,
+        `${"    M   a.txt".padEnd(wide)}  +1 -1`,
+        `${"    D   c.txt".padEnd(wide)}     -1`,
+        `${"    A * d/bin".padEnd(wide)}         binary`,
+        `${"    A * d/n.txt".padEnd(wide)}  +1`,
       ].join("\n"),
     );
     const diff = `M   ${dir}/a.txt  +1 -1\n@@ -1,3 +1,3 @@\n l1\n-l2\n+two\n l3`;
@@ -1421,7 +1428,7 @@ await check("pi /session-changes: shows the places of the session", async () => 
     ui: { notify: (text: string) => shown.push(text) },
   });
   assert.deepEqual(shown, [
-    `Files changed in this session (* uncommitted):\n\n${pr}  1 file  +3  1 uncommitted\n${"  A * w.txt".padEnd(`${pr}  1 file`.length)}  +3`,
+    `Files changed in this session (* uncommitted):\n\nTemporary repositories (1)\n  ${pr}  1 file  +3  1 uncommitted\n${"    A * w.txt".padEnd(`  ${pr}  1 file`.length)}  +3`,
   ]);
 });
 

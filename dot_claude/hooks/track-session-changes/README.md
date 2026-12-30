@@ -25,12 +25,18 @@ Type `/session-changes` in Claude Code, pi, or omp. It reads the log and uses no
 > /session-changes --files
 Files changed in this session (* uncommitted):
 
-~/Repositories/acme  2 files  +57 -3  1 uncommitted
-  A   docs/setup.md           +45
-  M * src/main.ts             +12 -3
+Repositories (1)
+  ~/Repositories/acme  2 files  +57 -3  1 uncommitted
+    A   docs/setup.md           +45
+    M * src/main.ts             +12 -3
 
-~/.config/example    1 file    +2     not in a repository
-  M   settings.json            +2
+Temporary repositories (1)
+  /tmp/tmp.example/w   1 file    +5     1 uncommitted
+    M * src/main.ts              +5
+
+Outside a repository (1)
+  ~/.config/example    1 file    +2
+    M   settings.json            +2
 ```
 
 `A` is added, `M` is modified, and `D` is deleted. [The /session-changes command](docs/usage/command.md) gives the rules for the paths, the numbers, and the limits.

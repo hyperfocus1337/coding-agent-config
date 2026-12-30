@@ -157,6 +157,8 @@ async function uncommitted(io: Io, top: string): Promise<string[] | undefined> {
 const size = ({ added, removed }: { added: number; removed: number }) =>
   [added && `+${added}`, removed && `-${removed}`].filter(Boolean).join(" ");
 const sizeOf = (diff: Diff | undefined) => (diff?.binary ? "binary" : diff ? size(diff) : "");
+/** A repo here is one that an agent made for a check, on Linux or macOS. */
+const TEMPORARY = /^(\/private)?\/(tmp|var\/tmp|var\/folders)\//;
 /** The cells that hold text, with two spaces between them. */
 const row = (...cells: string[]) => cells.filter(Boolean).join("  ").trimEnd();
 
@@ -180,7 +182,8 @@ export async function report(io: Io, where: Where, cwd: string, args = ""): Prom
   }
   const places = log.tops
     .map((top) => ({ top, files: files.filter((file) => file.top === top) }))
-    .filter((place) => place.files.length || (flag !== "--diff" && log.moved.has(place.top)));
+    .filter((place) => place.files.length || (flag !== "--diff" && log.moved.has(place.top)))
+    .sort((a, b) => (a.top < b.top ? -1 : 1));
   if (!places.length) return "No changes logged in this session.";
 
   const [{ diffs, cut }, ...states] = await Promise.all([
@@ -220,19 +223,18 @@ export async function report(io: Io, where: Where, cwd: string, args = ""): Prom
     const left = files.filter((file) => open.has(file)).length;
     const count = `${`${files.length}`.padStart(digits)} ${files.length === 1 ? "file" : "files"}`;
     const head = {
-      name: `${short(top).padEnd(width)}  ${count}`,
+      name: `  ${short(top).padEnd(width)}  ${count}`,
       added: sizes.reduce((sum, diff) => sum + (diff?.added ?? 0), 0),
       removed: sizes.reduce((sum, diff) => sum + (diff?.removed ?? 0), 0),
       note: row(
         left ? `${left} uncommitted` : "",
-        log.repos.has(top) ? "" : "not in a repository",
         // Such as a commit of files that the session did not change.
         files.length ? "" : "HEAD moved",
       ),
     };
     if (flag !== "--files") return [head];
     const list = files.map((file, i) => ({
-      name: `  ${mark(file)} ${file.path.slice(`${top}/`.length)}`,
+      name: `    ${mark(file)} ${file.path.slice(`${top}/`.length)}`,
       added: sizes[i]?.added ?? 0,
       removed: sizes[i]?.removed ?? 0,
       note: sizes[i]?.binary ? "binary" : "",
@@ -254,7 +256,19 @@ export async function report(io: Io, where: Where, cwd: string, args = ""): Prom
       })
       .join("\n"),
   );
-  // Claude Code puts the plugin name before the first line, so the places start below it.
+  const sectionOf = (top: string) =>
+    !log.repos.has(top)
+      ? "Outside a repository"
+      : TEMPORARY.test(top)
+        ? "Temporary repositories"
+        : "Repositories";
+  const sections = ["Repositories", "Temporary repositories", "Outside a repository"].flatMap(
+    (title) => {
+      const own = lines.filter((_, i) => sectionOf(places[i]!.top) === title);
+      return own.length ? [`${title} (${own.length})\n${own.join(flag ? "\n\n" : "\n")}`] : [];
+    },
+  );
+  // Claude Code puts the plugin name before the first line, so the sections start below it.
   const heading = `Files changed in this session${flag && open.size ? " (* uncommitted)" : ""}:`;
-  return `${heading}\n\n${lines.join(flag ? "\n\n" : "\n")}`;
+  return `${heading}\n\n${sections.join("\n\n")}`;
 }

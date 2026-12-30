@@ -9,6 +9,14 @@ The command compares the text of each file before its first change in the [log](
 - **`*` and `uncommitted`:** the file differs from the last commit of its repository now, for any reason. A git-ignored file and a file outside every repository get no mark.
 - **`HEAD moved`:** a shell call moved `HEAD` of the repository, for example with a commit, and the session changed no file there.
 
+## Sections
+
+The list has up to three sections, each with its number of places. A section with no places does not show. The places of a section sort by path.
+
+- **`Repositories`:** each other repository.
+- **`Temporary repositories`:** a repository below `/tmp`, `/var/tmp`, or `/var/folders`, also with `/private` before it. An agent usually makes one for a check. The path decides, so a repository that you made there is in this section too.
+- **`Outside a repository`:** each folder with a changed file that is in no repository.
+
 ## Paths of --diff
 
 The path can be absolute, start with `~`, or be relative. A relative path counts from the working directory first. When no changed file matches there, it counts from each place in the list, so you can copy a name from `--files`. Do not put quotes around a path with spaces.
