@@ -41,7 +41,12 @@ useDefault = true # keep the upstream rules, then add the one below
 # Public keys and encrypted blobs are absent on purpose. Committing an
 # id_rsa.pub, a *.crt or a *.gpg is a normal workflow, and `id_(rsa|...)$` is
 # anchored so it does not match the .pub sibling.
+#
+# A varlock .env.schema belongs in git, so the filter clears its name. It is not
+# in the prefilter above, because the content rules must still read the file: a
+# value that belongs in .env can end up there.
 [[rules]]
 id = "secret-filename"
 description = "File name indicates a secret. A name alone is proof enough; the file content is not read."
 path = '''(^|/)([^/]*\.env(\.[^/]*)?|\.envrc|\.netrc|\.pgpass|\.htpasswd|\.git-credentials|\.dockercfg|\.s3cfg|\.gitrobrc|credentials\.json|id_(rsa|dsa|ecdsa|ed25519)|\.[A-Za-z0-9]+_history)$|\.(pem|key|keypair|p8|pkcs8|ppk|pfx|p12|pkcs12|keystore|keyring|jks|kdb|keychain|ovpn|kubeconfig)$|\.(tblk|agilekeychain)(/|$)'''
+filter = '''matchesAny(attributes["path"], [`(^|/)[^/]*\.env\.schema$`])'''

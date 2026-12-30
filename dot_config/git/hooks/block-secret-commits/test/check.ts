@@ -307,6 +307,7 @@ if (haveBetterleaks) {
   const names = [
     ".env",
     ".env.local",
+    ".env.schema.local",
     ".envrc",
     ".netrc",
     ".pgpass",
@@ -450,6 +451,8 @@ if (haveBetterleaks) {
           "template.env",
           "dist.env",
           "prod.env.example",
+          ".env.schema",
+          "app/.env.schema",
           "main.go",
           "README.md",
           "config.yaml",
@@ -460,6 +463,13 @@ if (haveBetterleaks) {
       ),
     ),
   );
+  // The name of a schema is exempt, and its content is not.
+  await check("a secret in .env.schema blocked by a content rule", () => {
+    const ran = commit(mkrepo("schema-secret", { ".env.schema": `TOKEN=${TOKEN}\n` }));
+    assert.notEqual(ran.status, 0);
+    assert.match(ran.stderr, /github-pat in \.env\.schema:1/);
+    assert.doesNotMatch(ran.stderr, /secret-filename/);
+  });
   // A repo with its own config keeps it, so the name rule stops applying.
   // betterleaks loads neither file by itself; the hook passes it with --config.
   for (const name of [".betterleaks.toml", ".gitleaks.toml"]) {

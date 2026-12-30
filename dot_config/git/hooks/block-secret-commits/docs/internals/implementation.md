@@ -88,7 +88,7 @@ The hook asks `betterleaks config path` whether `--config` or an environment var
 
 Patterns use Go RE2, which has no lookahead or backreference. An invalid pattern stops the scanner, and the content scan then fails open. Run the tests after every rule edit.
 
-A `filter` runs on a finding, and the `prefilter` on a path before each rule. Template exemptions are in the `prefilter`, for all rules, because the upstream config already exempts those names from content rules ([measured](research.md#rule-dialect)). `[extend] useDefault = true` also preserves upstream exceptions such as the canonical AWS example key.
+A `filter` runs on a finding, and the `prefilter` on a path before each rule. Template exemptions are in the `prefilter`, for all rules, because the upstream config already exempts those names from content rules ([measured](research.md#rule-dialect)). `.env.schema` is in the `filter` of the `secret-filename` rule instead, so the content rules still read it. `[extend] useDefault = true` also preserves upstream exceptions such as the canonical AWS example key.
 
 ## Name ruleset provenance
 

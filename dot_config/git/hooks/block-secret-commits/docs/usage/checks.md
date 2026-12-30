@@ -17,7 +17,7 @@ The betterleaks scan blocks on two kinds of finding, and the block message tells
 
 A content rule matches secret _values_, so it cannot flag a `.pgpass` or a `.netrc`. These files hold a human-chosen password with no entropy and no vendor prefix. The name rule closes this gap, see [the measurements](../internals/research.md#why-the-name-rule-earns-its-place).
 
-The name rule matches each file name that ends in `.env`, not only `.env`, so `prod.env` and `config/production.env` block. Template names are exempt in both spellings: `.env.example` and `example.env` commit freely, and so do `.sample`, `.template`, and `.dist`. Encrypted files (`*.gpg`, `*.pgp`) and public keys (`id_rsa.pub`, `*.crt`) do not match, because a commit of these files is a normal workflow.
+The name rule matches each file name that ends in `.env`, not only `.env`, so `prod.env` and `config/production.env` block. Template names are exempt in both spellings: `.env.example` and `example.env` commit freely, and so do `.sample`, `.template`, and `.dist`. The name `.env.schema`, the varlock schema that belongs in git, is exempt too, but the content rules still scan the file. They miss a simple password, as in each other file. Encrypted files (`*.gpg`, `*.pgp`) and public keys (`id_rsa.pub`, `*.crt`) do not match, because a commit of these files is a normal workflow.
 
 ## Binary files
 
