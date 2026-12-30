@@ -16,6 +16,12 @@ Tokens and other credentials in a local file that allows comments, such as `.env
 CLOUDFLARE_API_TOKEN=...
 ```
 
+**Schema rules:**
+
+- If the project has a `.env.schema`, put the comment there and not in the file with the value, with the link as `@docs("Manage", <url>)`. The `varlock` skill has the syntax. Add a schema only when the user asks.
+- Mark each credential `@sensitive`, because varlock prints it without that mark when the schema has `@defaultSensitive=false`. Never put its value in the schema.
+- In a public repository, give only the service and the purpose of the credential, and a link without an account ID.
+
 **Use rules:**
 
 - Never print a secret or an env file. For the names of the variables, read `.env.schema` or `.env.example`, or run `varlock load --agent -p .env`.
