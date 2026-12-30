@@ -131,6 +131,15 @@
       "use_when": "security questions, focused reviews, or a full codebase audit in any repo"
     },
     {
+      "id": "dmno-dev/varlock/skills/varlock",
+      "channel": "apm",
+      "scope": "user",
+      "status": "user-keep",
+      "requires": ["varlock"],
+      "why": "model-invocable, about 160 resident tokens of description. Env files appear in many repos here. It covers the .env.schema syntax, value encryption, and secret provider plugins, which rules/secrets.md does not. Its examples use varlock run without --redact-stdout, and varlock printenv: the local.env_files pack of dcg blocks both, and rules/secrets.md gives the form that passes. The repo root has no SKILL.md or apm.yml, so the subpath ref takes the one skill under skills/.",
+      "use_when": "writing or editing a .env.schema, or adding varlock to a repo"
+    },
+    {
       "id": "mattpocock/skills/skills/<name>",
       "channel": "apm",
       "skills": [

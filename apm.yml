@@ -22,6 +22,9 @@ dependencies:
     # security-audit: defensive source-first audit workflow. Subpath ref: the repo
     # root has no SKILL.md or apm.yml.
     - git: cloudflare/security-audit-skill/skills/security-audit
+    # varlock: .env.schema syntax, value encryption, and secret provider plugins. Subpath ref: the
+    # repo root has no SKILL.md or apm.yml. rules/secrets.md adds the flags that dcg requires.
+    - git: dmno-dev/varlock/skills/varlock
     # Matt Pocock's skills, moved off the mattpocock-skills Claude plugin so pi loads them from
     # ~/.claude/skills. The bare mattpocock/skills ref deploys a native Claude plugin instead, so
     # each skill is one subpath ref. Keep this list in step with upstream

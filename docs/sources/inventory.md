@@ -78,10 +78,11 @@ Third-party skills pulled by `apm install`, which re-resolves to latest upstream
 
 A bundle is either flat (the whole repo is one skill) or a repo whose `skills/` dir holds many, in which case `apm.yml` names the subset to pull. Add a row here whenever a new bundle is added to `apm.yml`.
 
-| Skill                                                                                                            | Bundle                                                                                                | Description                                        |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [`terraform-skill`](https://github.com/antonbabenko/terraform-skill/blob/master/skills/terraform-skill/SKILL.md) | [`antonbabenko/terraform-skill`](https://github.com/antonbabenko/terraform-skill)                     | Write, review, and debug Terraform or OpenTofu.    |
-| 27 Matt Pocock skills                                                                                            | [`mattpocock/skills/skills/<category>/<name>`](https://github.com/mattpocock/skills/tree/main/skills) | Engineering and productivity skills (table below). |
+| Skill                                                                                                            | Bundle                                                                                                | Description                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`terraform-skill`](https://github.com/antonbabenko/terraform-skill/blob/master/skills/terraform-skill/SKILL.md) | [`antonbabenko/terraform-skill`](https://github.com/antonbabenko/terraform-skill)                     | Write, review, and debug Terraform or OpenTofu.                          |
+| [`varlock`](https://github.com/dmno-dev/varlock/blob/main/skills/varlock/SKILL.md)                               | [`dmno-dev/varlock`](https://github.com/dmno-dev/varlock)                                             | Write `.env.schema` files, encrypt values, and connect secret providers. |
+| 27 Matt Pocock skills                                                                                            | [`mattpocock/skills/skills/<category>/<name>`](https://github.com/mattpocock/skills/tree/main/skills) | Engineering and productivity skills (table below).                       |
 
 ### Matt Pocock skills (`mattpocock/skills`)
 
